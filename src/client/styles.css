@@ -1,0 +1,2393 @@
+/* ==========================================================================
+   Realm of Westeros: Catan — Apple Liquid Glass Spatial Design System
+   - Restrained visionOS / macOS Liquid Glass materiality (NO garish gold UI!)
+   - Dual Themes: 'obsidian-night' & 'citadel-day'
+   - 5-Language Authentic GoT Engraved Serif & Apple Body Typography
+   - Zero-Obstruction Spatial HUD (>=82% Open 3D Viewport + Zen Mode 'H')
+   - Native macOS WKWebView Traffic-Light Safe Zone (88px top-left clearance)
+   ========================================================================== */
+
+:root,
+[data-theme='obsidian-night'] {
+  --wc-bg: #0e1a2d;
+  --wc-bg-accent: radial-gradient(circle at 50% 20%, rgba(125, 178, 232, 0.14), transparent 60%),
+    linear-gradient(180deg, #152742 0%, #0d182b 100%);
+  /* TRUE Crystal-Clear visionOS Polarized Liquid Glass — Royal Midnight-Sapphire (#128) */
+  --wc-glass: rgba(14, 22, 38, 0.24);
+  --wc-glass-elevated: rgba(18, 28, 48, 0.32);
+  --wc-glass-drawer: rgba(14, 22, 38, 0.28);
+  --wc-glass-liquid: rgba(16, 26, 44, 0.26);
+  --wc-glass-bg: linear-gradient(
+    155deg,
+    rgba(20, 32, 54, 0.28) 0%,
+    rgba(10, 16, 30, 0.18) 55%,
+    rgba(16, 28, 48, 0.24) 100%
+  );
+  --wc-glass-bg-elevated: linear-gradient(
+    155deg,
+    rgba(26, 42, 68, 0.38) 0%,
+    rgba(14, 22, 38, 0.24) 55%,
+    rgba(22, 36, 58, 0.32) 100%
+  );
+  --wc-glass-bg-drawer: linear-gradient(
+    155deg,
+    rgba(18, 30, 50, 0.32) 0%,
+    rgba(10, 16, 30, 0.22) 55%,
+    rgba(16, 26, 44, 0.28) 100%
+  );
+  --wc-liquid-filter: blur(11px) saturate(210%) brightness(0.88) contrast(1.06);
+  --wc-liquid-filter-deep: blur(12px) saturate(215%) brightness(0.86) contrast(1.06);
+  --wc-glass-edge-ring: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(186, 230, 253, 0.12) 26%,
+    rgba(255, 255, 255, 0) 54%,
+    rgba(255, 255, 255, 0.02) 76%,
+    rgba(240, 212, 152, 0.22) 100%
+  );
+  --wc-glass-edge-ring-gold: linear-gradient(
+    135deg,
+    rgba(253, 230, 138, 0.78) 0%,
+    rgba(229, 198, 130, 0.26) 28%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(253, 230, 138, 0.38) 100%
+  );
+  --wc-liquid-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+  --wc-liquid-lens-sheen: none;
+  --wc-text-halo: 0 1px 2px rgba(4, 10, 20, 0.85), 0 0 9px rgba(4, 10, 20, 0.5);
+
+  --wc-surface: rgba(255, 255, 255, 0.1);
+  --wc-surface-hover: rgba(255, 255, 255, 0.18);
+  --wc-surface-active: rgba(255, 255, 255, 0.24);
+  --wc-border: rgba(255, 255, 255, 0.16);
+  --wc-border-quiet: rgba(255, 255, 255, 0.14);
+  --wc-border-subtle: rgba(255, 255, 255, 0.1);
+  --wc-border-gold: rgba(253, 230, 138, 0.58);
+  --wc-inner-specular: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+  --wc-satin-sheen: none;
+  --wc-shadow-lg: 0 24px 62px rgba(5, 11, 22, 0.44), 0 6px 18px rgba(5, 11, 22, 0.22);
+  --wc-shadow-md: 0 12px 30px rgba(5, 11, 22, 0.34), 0 2px 8px rgba(5, 11, 22, 0.16);
+  --wc-shadow-sm: 0 4px 14px rgba(5, 11, 22, 0.22);
+
+  --wc-text: #ffffff;
+  --wc-text-secondary: rgba(244, 247, 252, 0.9);
+  --wc-text-tertiary: rgba(214, 224, 238, 0.78);
+  --wc-gold: #fcd977;
+  --wc-gold-bright: #fde68a;
+  --wc-gold-muted: rgba(253, 230, 138, 0.22);
+
+  /* Quiet-Luxury Carved Brushed-Obsidian Satin Dice (Night) */
+  --wc-die-tray-bg: rgba(14, 24, 42, 0.3);
+  --wc-die-bg: radial-gradient(circle at 30% 24%, #313a4d 0%, #202838 62%, #151b28 100%);
+  --wc-die-border: rgba(253, 230, 138, 0.46);
+  --wc-die-inlay: rgba(253, 230, 138, 0.26);
+  --wc-die-pip: #fde68a;
+  --wc-die-pip-garnet: #f0807d;
+  --wc-die-pip-rim: rgba(255, 245, 224, 0.28);
+  --wc-die-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.52),
+    0 4px 10px rgba(5, 11, 22, 0.38);
+
+  /* Luminous Apple Frosted Pearl Primary CTA */
+  --wc-primary-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 242, 248, 0.88) 100%);
+  --wc-primary-text: #0b1220;
+  --wc-primary-border: rgba(255, 255, 255, 0.6);
+  --wc-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px rgba(5, 11, 22, 0.3);
+
+  --wc-danger: #fca5a5;
+  --wc-danger-bg: rgba(239, 68, 68, 0.24);
+  --wc-ice: #bae6fd;
+  --wc-ice-bg: rgba(56, 189, 248, 0.22);
+  --wc-success: #86efac;
+  --wc-success-bg: rgba(16, 185, 129, 0.22);
+  --wc-overlay-scrim: rgba(10, 20, 38, 0.36);
+  --wc-lobby-vignette: radial-gradient(
+      circle at 50% 48%,
+      rgba(14, 26, 45, 0.24) 0%,
+      rgba(14, 26, 45, 0.08) 54%,
+      rgba(10, 20, 36, 0.38) 100%
+    );
+}
+
+[data-theme='citadel-day'] {
+  --wc-bg: #e2e8ec;
+  --wc-bg-accent: radial-gradient(circle at 50% 16%, rgba(255, 255, 255, 0.62), transparent 62%),
+    linear-gradient(180deg, #eef3f6 0%, #dce4e9 100%);
+  /* Apple visionOS Polarized Smoked-Crystal Glass + Luminous White Ink (#128)
+     Preserves crystal transparency over Aegean waves while guaranteeing >= 8:1 legibility! */
+  --wc-glass: rgba(14, 26, 44, 0.28);
+  --wc-glass-elevated: rgba(18, 34, 56, 0.36);
+  --wc-glass-drawer: rgba(14, 26, 44, 0.32);
+  --wc-glass-liquid: rgba(14, 26, 44, 0.3);
+  --wc-glass-bg: linear-gradient(
+    155deg,
+    rgba(16, 30, 48, 0.34) 0%,
+    rgba(12, 24, 40, 0.24) 55%,
+    rgba(20, 36, 56, 0.3) 100%
+  );
+  --wc-glass-bg-elevated: linear-gradient(
+    155deg,
+    rgba(22, 40, 64, 0.42) 0%,
+    rgba(15, 29, 48, 0.3) 55%,
+    rgba(24, 44, 68, 0.38) 100%
+  );
+  --wc-glass-bg-drawer: linear-gradient(
+    155deg,
+    rgba(16, 30, 48, 0.36) 0%,
+    rgba(12, 24, 40, 0.26) 55%,
+    rgba(20, 36, 56, 0.32) 100%
+  );
+  --wc-liquid-filter: blur(11px) saturate(200%) brightness(0.84) contrast(1.06);
+  --wc-liquid-filter-deep: blur(12px) saturate(205%) brightness(0.82) contrast(1.06);
+  --wc-glass-edge-ring: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(216, 240, 255, 0.14) 26%,
+    rgba(255, 255, 255, 0) 54%,
+    rgba(255, 255, 255, 0.03) 76%,
+    rgba(253, 230, 138, 0.22) 100%
+  );
+  --wc-glass-edge-ring-gold: linear-gradient(
+    135deg,
+    rgba(253, 230, 138, 0.8) 0%,
+    rgba(255, 244, 218, 0.26) 28%,
+    rgba(255, 255, 255, 0.02) 55%,
+    rgba(253, 230, 138, 0.38) 100%
+  );
+  --wc-liquid-rim: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 1px rgba(4, 12, 24, 0.22);
+  --wc-liquid-lens-sheen: none;
+  --wc-text-halo: 0 1px 2px rgba(4, 10, 20, 0.78), 0 0 8px rgba(4, 10, 20, 0.42);
+
+  --wc-surface: rgba(255, 255, 255, 0.11);
+  --wc-surface-hover: rgba(255, 255, 255, 0.2);
+  --wc-surface-active: rgba(255, 255, 255, 0.26);
+  --wc-border: rgba(255, 255, 255, 0.18);
+  --wc-border-quiet: rgba(255, 255, 255, 0.15);
+  --wc-border-subtle: rgba(255, 255, 255, 0.11);
+  --wc-border-gold: rgba(253, 230, 138, 0.62);
+  --wc-inner-specular: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  --wc-satin-sheen: none;
+  --wc-shadow-lg: 0 22px 54px rgba(8, 20, 34, 0.28), 0 6px 16px rgba(8, 20, 34, 0.16);
+  --wc-shadow-md: 0 10px 26px rgba(8, 20, 34, 0.22), 0 2px 8px rgba(8, 20, 34, 0.12);
+  --wc-shadow-sm: 0 3px 10px rgba(8, 20, 34, 0.16);
+
+  --wc-text: #ffffff;
+  --wc-text-secondary: rgba(248, 250, 252, 0.9);
+  --wc-text-tertiary: rgba(226, 232, 240, 0.78);
+  --wc-gold: #fcd977;
+  --wc-gold-bright: #fde68a;
+  --wc-gold-muted: rgba(253, 230, 138, 0.22);
+
+  /* Quiet-Luxury Carved Warm Bone-Ivory Satin Dice (Day) */
+  --wc-die-tray-bg: rgba(12, 24, 40, 0.28);
+  --wc-die-bg: radial-gradient(circle at 30% 24%, #faf6ee 0%, #ece4d5 62%, #dcd0bc 100%);
+  --wc-die-border: rgba(253, 230, 138, 0.45);
+  --wc-die-inlay: rgba(146, 120, 74, 0.26);
+  --wc-die-pip: #1e293b;
+  --wc-die-pip-garnet: #993c39;
+  --wc-die-pip-rim: rgba(196, 166, 108, 0.45);
+  --wc-die-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 2px rgba(120, 98, 62, 0.18),
+    0 3px 8px rgba(10, 22, 36, 0.22);
+
+  /* Luminous Apple Frosted Pearl Primary CTA in visionOS Polarized Day */
+  --wc-primary-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.88) 100%);
+  --wc-primary-text: #0b1220;
+  --wc-primary-border: rgba(255, 255, 255, 0.66);
+  --wc-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 22px rgba(8, 20, 34, 0.24);
+
+  --wc-danger: #fca5a5;
+  --wc-danger-bg: rgba(239, 68, 68, 0.24);
+  --wc-ice: #bae6fd;
+  --wc-ice-bg: rgba(56, 189, 248, 0.22);
+  --wc-success: #86efac;
+  --wc-success-bg: rgba(16, 185, 129, 0.22);
+  --wc-overlay-scrim: rgba(10, 22, 38, 0.28);
+  --wc-lobby-vignette: radial-gradient(
+      circle at 50% 48%,
+      rgba(12, 24, 42, 0.16) 0%,
+      rgba(12, 24, 42, 0.04) 54%,
+      rgba(10, 22, 38, 0.24) 100%
+    );
+}
+
+/* 5-Language Authentic Westeros Typography Stacks */
+:root,
+[data-locale='zh-TW'] {
+  --wc-font-serif: 'Cinzel', 'Noto Serif TC', 'Songti TC', 'PMingLiU', Georgia, serif;
+  --wc-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang TC',
+    'Helvetica Neue', sans-serif;
+}
+
+[data-locale='zh-CN'] {
+  --wc-font-serif: 'Cinzel', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
+  --wc-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC',
+    'Helvetica Neue', sans-serif;
+}
+
+[data-locale='en'] {
+  --wc-font-serif: 'Cinzel', 'Cormorant Garamond', 'Baskerville', 'Times New Roman', serif;
+  --wc-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Helvetica Neue', sans-serif;
+}
+
+[data-locale='ja'] {
+  --wc-font-serif: 'Cinzel', 'Shippori Mincho', 'Hiragino Mincho ProN', 'YuMincho', serif;
+  --wc-font-sans: -apple-system, BlinkMacSystemFont, 'Hiragino Sans',
+    'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+}
+
+[data-locale='ko'] {
+  --wc-font-serif: 'Cinzel', 'Noto Serif KR', 'AppleMyungjo', 'Batang', serif;
+  --wc-font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+  font-family: var(--wc-font-sans);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.wc-app-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: var(--wc-bg);
+  background-image: var(--wc-bg-accent);
+  color: var(--wc-text);
+  font-family: var(--wc-font-sans);
+  transition: background-color 0.3s ease, color 0.25s ease;
+  overflow: hidden;
+}
+
+.wc-serif {
+  font-family: var(--wc-font-serif);
+  letter-spacing: 0.04em;
+}
+
+.wc-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Transparent Refractive Apple Liquid Glass Primitives (#118) */
+.wc-glass-panel {
+  position: relative;
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-md);
+  border-radius: 16px;
+  text-shadow: var(--wc-text-halo);
+}
+
+.wc-glass-elevated {
+  position: relative;
+  background: var(--wc-glass-bg-elevated);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  border-radius: 22px;
+  text-shadow: var(--wc-text-halo);
+}
+
+.wc-glass-liquid {
+  position: relative;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  border-radius: 26px;
+  text-shadow: var(--wc-text-halo);
+}
+
+.wc-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--wc-text);
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border-subtle);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wc-pill-btn:hover:not(:disabled) {
+  background: var(--wc-surface-hover);
+  transform: translateY(-0.5px);
+}
+
+.wc-pill-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.wc-pill-btn.is-active {
+  background: var(--wc-gold-muted);
+  border-color: var(--wc-border-gold);
+  color: var(--wc-gold-bright);
+}
+
+/* Preserve crystal refractive glass fill when .wc-pill-btn is paired with .wc-glass-panel */
+.wc-pill-btn.wc-glass-panel {
+  background: var(--wc-glass-bg);
+  border: none;
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+}
+
+.wc-pill-btn.wc-glass-panel:hover:not(:disabled) {
+  background: var(--wc-glass-bg-elevated);
+}
+
+.wc-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 660;
+  letter-spacing: 0.015em;
+  color: var(--wc-primary-text);
+  background: var(--wc-primary-bg);
+  border: 0.5px solid var(--wc-primary-border);
+  box-shadow: var(--wc-primary-shadow);
+  text-shadow: none;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s ease, filter 0.18s ease, opacity 0.16s ease;
+  white-space: nowrap;
+}
+
+.wc-primary-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.wc-primary-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.wc-primary-btn:disabled {
+  background: rgba(255, 255, 255, 0.13);
+  color: rgba(255, 255, 255, 0.58);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  text-shadow: var(--wc-text-halo);
+  opacity: 1;
+}
+
+/* Native macOS Window Titlebar Drag Strip (hidden inside WKWebView which uses a real AppKit titlebar #148) */
+.wc-macos-drag-strip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--macos-titlebar-inset, 0px);
+  z-index: 5;
+  -webkit-app-region: drag;
+  pointer-events: none;
+}
+
+html.is-macos-app .wc-macos-drag-strip {
+  display: none;
+}
+
+/* Apple Segmented Control */
+.wc-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 11px;
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border-subtle);
+}
+
+.wc-segment-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 8.5px;
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--wc-text-secondary);
+  transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+
+.wc-segment-item:hover:not(.is-selected) {
+  color: var(--wc-text);
+}
+
+.wc-segment-item.is-selected {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b1220;
+  font-weight: 660;
+  text-shadow: none;
+  border: 0.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 2px 8px rgba(4, 12, 24, 0.24);
+}
+
+/* ==========================================================================
+   3D Stage & Apple-Minimalist Whisper HUD Layout (>90% Open 3D Viewport!)
+   ========================================================================== */
+.wc-stage-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.wc-hud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(10px + var(--macos-titlebar-inset, 0px)) 16px 14px 16px;
+}
+
+html.is-macos-app .wc-hud-layer {
+  padding-top: 10px;
+}
+
+.wc-hud-interactive {
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+/* Top Edge: 1 Centered Whisper Pill + ONLY 3 Serene 36px Circular Glass Dots */
+.wc-top-hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding-left: var(--macos-traffic-lights-width, 0px);
+  height: 36px;
+  flex-shrink: 0;
+}
+
+html.is-macos-app .wc-top-hud {
+  padding-left: 0;
+}
+
+.wc-whisper-pill {
+  position: relative;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  max-width: min(640px, calc(100vw - 260px));
+  padding: 0 15px 0 8px;
+  border-radius: 999px;
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-md);
+  text-shadow: var(--wc-text-halo);
+  color: var(--wc-text);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.wc-whisper-pill.is-my-turn::before {
+  background: var(--wc-glass-edge-ring-gold);
+}
+
+.wc-whisper-actor {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wc-text);
+  flex-shrink: 0;
+}
+
+.wc-whisper-dot,
+.wc-whisper-sep {
+  font-size: 11px;
+  color: var(--wc-text-tertiary);
+  flex-shrink: 0;
+}
+
+.wc-whisper-phase {
+  font-size: 11.5px;
+  font-weight: 660;
+  color: var(--wc-gold-bright);
+  flex-shrink: 0;
+}
+
+.wc-whisper-prompt {
+  font-size: 11.5px;
+  font-weight: 580;
+  color: var(--wc-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.wc-top-dots {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wc-circle-glass-btn {
+  position: relative;
+  overflow: hidden;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wc-text);
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-md);
+  text-shadow: var(--wc-text-halo);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.16s ease, box-shadow 0.16s ease;
+  flex-shrink: 0;
+}
+
+.wc-circle-glass-btn:hover {
+  background: var(--wc-glass-bg-elevated);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.wc-circle-glass-btn:active {
+  transform: scale(0.86);
+}
+
+.wc-circle-glass-btn.is-active {
+  color: var(--wc-gold-bright);
+}
+
+.wc-circle-glass-btn.is-active::before {
+  background: var(--wc-glass-edge-ring-gold);
+}
+
+.wc-dot-indicator {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wc-gold);
+  box-shadow: 0 0 6px rgba(201, 174, 119, 0.65);
+}
+
+/* Floating macOS Control Center & Camera Popovers (True Crystal Liquid Glass, z-index: 60) */
+.wc-control-popover {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 60;
+  padding: 12px 13px;
+  border-radius: 22px;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: wcModalPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-popover-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--wc-text-secondary);
+  margin-bottom: 5px;
+}
+
+.wc-popover-divider {
+  height: 0.5px;
+  background: var(--wc-border-subtle);
+}
+
+.wc-cc-toggles-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wc-cc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border-subtle);
+  font-size: 10.5px;
+  font-weight: 560;
+  color: var(--wc-text-secondary);
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.wc-cc-tile:hover {
+  background: var(--wc-surface-hover);
+  color: var(--wc-text);
+}
+
+.wc-cc-tile.is-on {
+  color: var(--wc-text);
+  border-color: var(--wc-border);
+}
+
+.wc-cc-bank-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.wc-cc-bank-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 2px;
+  border-radius: 10px;
+  background: var(--wc-surface);
+  font-size: 11px;
+  font-weight: 620;
+  color: var(--wc-text-secondary);
+}
+
+/* Left Edge Ultra-Slim 56px Floating House Medallion Ribbon (fits 4 to 8 Houses effortlessly!) */
+.wc-medallion-ribbon {
+  position: fixed;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 56px;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wc-medallion-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sleek Borderless Crystal Lens Drop for Left House Medallions — ZERO White Donut Ring (#118) */
+.wc-house-medallion-btn {
+  position: relative;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px) saturate(190%);
+  -webkit-backdrop-filter: blur(8px) saturate(190%);
+  border: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 18px rgba(4, 10, 22, 0.34);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.wc-house-medallion-btn:hover,
+.wc-house-medallion-btn.is-open {
+  transform: scale(1.08);
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.wc-house-medallion-btn.is-acting {
+  box-shadow: 0 0 0 1.5px rgba(235, 206, 146, 0.62),
+    0 0 18px rgba(235, 206, 146, 0.44),
+    0 6px 18px rgba(4, 10, 22, 0.36);
+}
+
+.wc-medallion-vp {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 740;
+  color: #f8fafc;
+  background: rgba(12, 20, 34, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: none;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3),
+    0 2px 6px rgba(0, 0, 0, 0.36);
+  text-shadow: none;
+}
+
+.wc-medallion-self-dot {
+  position: absolute;
+  left: -1px;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f4dca6;
+  box-shadow: 0 0 6px rgba(244, 220, 166, 0.75);
+}
+
+.wc-medallion-awards {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: rgba(12, 20, 34, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: none;
+  box-shadow: inset 0 0.5px 0 rgba(248, 226, 176, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.32);
+  color: #f4dca6;
+}
+
+/* Floating Crystal Liquid-Glass Popover Beside Hovered / Clicked House Medallion */
+.wc-medallion-popover {
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 276px;
+  z-index: 62;
+  padding: 11px 12px 11px 15px;
+  border-radius: 18px;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  overflow: hidden;
+  animation: wcFadeIn 0.14s ease-out;
+}
+
+.wc-house-accent-bar {
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  bottom: 10px;
+  width: 2.5px;
+  border-radius: 999px;
+  opacity: 0.86;
+  pointer-events: none;
+}
+
+.wc-mini-tag {
+  flex-shrink: 0;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--wc-surface-hover);
+  color: var(--wc-text-secondary);
+}
+
+.wc-mini-tag.is-gold {
+  background: var(--wc-gold-muted);
+  color: var(--wc-gold-bright);
+}
+
+.wc-medallion-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.wc-medallion-stat-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  background: var(--wc-surface);
+  font-size: 10.5px;
+  color: var(--wc-text-secondary);
+  min-width: 0;
+}
+
+.wc-medallion-stat-cell svg {
+  flex-shrink: 0;
+}
+
+.wc-medallion-stat-cell span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-medallion-stat-cell strong {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--wc-text);
+  font-weight: 700;
+}
+
+.wc-vp-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border);
+}
+
+.wc-vp-num {
+  font-size: 12.5px;
+  font-weight: 740;
+  color: var(--wc-gold-bright);
+  line-height: 1.05;
+}
+
+.wc-vp-label {
+  font-size: 8.5px;
+  font-weight: 620;
+  color: var(--wc-text-secondary);
+}
+
+.wc-player-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.wc-herald-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 640;
+  background: var(--wc-gold-muted);
+  border: 0.5px solid var(--wc-border-gold);
+  color: var(--wc-gold-bright);
+}
+
+/* Edge-Anchored Collapsible Right Side Drawers — Compact Auto-Height Floating Crystal Card (#118) */
+.wc-side-drawer {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  bottom: auto;
+  width: 304px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 140px);
+  z-index: 24;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: wcSlideInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Compact Bottom-Right Floating Museum Placard (DioramaInspector / Harbor Charter #118) */
+.wc-museum-placard {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 288px;
+  max-width: calc(100vw - 36px);
+  max-height: calc(100vh - 96px);
+  z-index: 24;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: wcSlideInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-placard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 0.5px solid var(--wc-border-subtle);
+}
+
+.wc-placard-body {
+  padding: 11px 13px 13px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wc-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 13px;
+  border-bottom: 0.5px solid var(--wc-border-subtle);
+  flex-shrink: 0;
+}
+
+.wc-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Compact Bottom-Anchored Sheet (7-Roll Discard, Steal Victim, Incoming Trade) */
+.wc-bottom-sheet {
+  position: fixed;
+  bottom: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 28px));
+  max-height: 46vh;
+  overflow-y: auto;
+  z-index: 34;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  border-radius: 22px;
+  padding: 13px 16px;
+  animation: wcSheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Context-Aware Slim 54px Floating macOS Pill Dock (#118 True Optical Crystal Glass) */
+.wc-bottom-dock-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.wc-slim-dock {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
+  padding: 0 10px 0 14px;
+  border-radius: 999px;
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  color: var(--wc-text);
+  max-width: calc(100vw - 32px);
+}
+
+.wc-inline-hand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wc-inline-res {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wc-text);
+  transition: opacity 0.18s ease, transform 0.16s ease;
+}
+
+.wc-inline-res:hover:not(.is-zero) {
+  transform: translateY(-1px);
+}
+
+.wc-inline-res.is-zero {
+  opacity: 0.52;
+}
+
+.wc-slim-divider {
+  width: 1px;
+  height: 26px;
+  background: var(--wc-border-subtle);
+  flex-shrink: 0;
+}
+
+.wc-dock-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wc-dice-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 9px 0 5px;
+  border-radius: 999px;
+  background: var(--wc-die-tray-bg);
+  border: 0.5px solid var(--wc-border-quiet);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wc-dice-chip:hover,
+.wc-dice-chip.is-active {
+  border-color: var(--wc-border-gold);
+}
+
+.wc-mini-die {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--wc-die-bg);
+  border: 0.65px solid var(--wc-die-border);
+  box-shadow: var(--wc-die-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wc-mini-die.is-rolling {
+  animation: wcDiceTumble 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Floating Popover Directly Above Slim Dock (Build Palette & Roll Histogram) */
+.wc-dock-popover {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 12px 13px;
+  border-radius: 22px;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  animation: wcSheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-build-palette {
+  width: 300px;
+}
+
+.wc-build-palette-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wc-palette-item {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border-subtle);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.15s ease, border-color 0.15s ease;
+  animation: wcPaletteStagger 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-palette-item:nth-child(1) { animation-delay: 0ms; }
+.wc-palette-item:nth-child(2) { animation-delay: 35ms; }
+.wc-palette-item:nth-child(3) { animation-delay: 70ms; }
+.wc-palette-item:nth-child(4) { animation-delay: 105ms; }
+
+.wc-palette-item:hover:not(:disabled) {
+  background: var(--wc-surface-hover);
+  border-color: var(--wc-border-gold);
+  transform: translateX(2px);
+}
+
+.wc-palette-item:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.wc-palette-item:disabled {
+  opacity: 0.36;
+}
+
+.wc-die-face.is-rolling {
+  animation: wcDiceTumble 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Centered Modal (Victory Coronation & Hotseat Privacy Shield) */
+.wc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--wc-overlay-scrim);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: wcFadeIn 0.2s ease-out;
+}
+
+.wc-modal-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  max-height: calc(100vh - 56px);
+  overflow-y: auto;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  border-radius: 26px;
+  padding: 24px 26px;
+  animation: wcModalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   Minimalist Apple Liquid-Glass Entry Screen (Floating Over Live 3D Board!)
+   ========================================================================== */
+.wc-lobby-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  background: var(--wc-lobby-vignette);
+  overflow-y: auto;
+}
+
+.wc-lobby-topbar {
+  width: 100%;
+  min-height: 46px;
+  padding: calc(10px + var(--macos-titlebar-inset, 0px)) 18px 8px calc(18px + var(--macos-traffic-lights-width, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+html.is-macos-app .wc-lobby-topbar {
+  min-height: 44px;
+  padding: 10px 18px 6px 18px;
+}
+
+.wc-lobby-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px 38px;
+  min-height: 0;
+}
+
+/* Landing Step: Airy Museum Composition */
+.wc-landing-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 520px;
+  width: 100%;
+  padding: 28px 36px;
+  animation: wcModalPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='citadel-day'] .wc-landing-hero::before {
+  content: '';
+  position: absolute;
+  inset: -20px -44px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(8, 20, 36, 0.34) 0%,
+    rgba(8, 20, 36, 0.14) 46%,
+    rgba(8, 20, 36, 0) 74%
+  );
+  filter: blur(20px);
+}
+
+.wc-throne-medallion {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  margin-bottom: 22px;
+}
+
+.wc-landing-title {
+  margin: 0;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.18;
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(8, 18, 34, 0.68), 0 1px 3px rgba(8, 18, 34, 0.85);
+}
+
+.wc-landing-subtitle {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 520;
+  color: rgba(248, 250, 252, 0.94);
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 14px rgba(8, 18, 34, 0.72), 0 1px 2px rgba(8, 18, 34, 0.85);
+}
+
+.wc-landing-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 268px;
+}
+
+.wc-landing-btn-primary {
+  height: 48px;
+  border-radius: 15px;
+  font-size: 14.5px;
+  font-weight: 660;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--wc-primary-text);
+  background: var(--wc-primary-bg);
+  border: 0.5px solid var(--wc-primary-border);
+  box-shadow: var(--wc-primary-shadow);
+  text-shadow: none;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.18s ease, box-shadow 0.2s ease;
+}
+
+.wc-landing-btn-primary:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.03);
+}
+
+.wc-landing-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.wc-landing-btn-glass {
+  height: 46px;
+  border-radius: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--wc-text);
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-md);
+  text-shadow: var(--wc-text-halo);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wc-landing-btn-glass:hover {
+  transform: translateY(-1px);
+  background: var(--wc-glass-bg-elevated);
+}
+
+.wc-landing-btn-glass:active {
+  transform: scale(0.985);
+}
+
+/* Step 2: Compact Apple-Settings Liquid-Glass Sheet (max-width 436px) */
+.wc-setup-sheet {
+  width: 100%;
+  max-width: 436px;
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: wcModalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-sheet-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 580;
+  color: var(--wc-text-secondary);
+  margin-bottom: 6px;
+}
+
+.wc-clean-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 0.5px solid var(--wc-border);
+  background: var(--wc-surface);
+  color: var(--wc-text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.wc-clean-input:focus {
+  border-color: var(--wc-border-gold);
+  background: var(--wc-surface-hover);
+}
+
+/* Single Sleek Row of 8 Circular House Crests */
+.wc-crest-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wc-crest-dot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 2px;
+  border: 1.5px solid transparent;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+}
+
+.wc-crest-dot:hover:not(:disabled) {
+  transform: scale(1.09);
+}
+
+.wc-crest-dot.is-selected {
+  border-color: var(--wc-gold-bright);
+  box-shadow: 0 0 0 2px rgba(214, 182, 118, 0.22), 0 6px 14px rgba(0, 0, 0, 0.28);
+  transform: scale(1.08);
+}
+
+.wc-crest-dot:disabled {
+  opacity: 0.28;
+  filter: grayscale(0.75);
+}
+
+/* Minimal Top-Right Utility Capsule */
+.wc-utility-capsule {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 999px;
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-sm);
+  text-shadow: var(--wc-text-halo);
+}
+
+.wc-lang-btn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 580;
+  color: var(--wc-text-secondary);
+  transition: all 0.14s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wc-lang-btn:hover:not(.is-active) {
+  color: var(--wc-text);
+}
+
+.wc-lang-btn.is-active {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0b1220;
+  font-weight: 680;
+  text-shadow: none;
+  box-shadow: 0 2px 6px rgba(4, 12, 24, 0.24);
+}
+
+/* Subtle Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(155, 150, 140, 0.26);
+  border-radius: 999px;
+}
+
+@keyframes wcFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wcModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes wcSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes wcSheetUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes wcDiceTumble {
+  0% {
+    transform: rotate(0deg) scale(0.92);
+  }
+  25% {
+    transform: rotate(-16deg) translateY(-4px) scale(1.06);
+  }
+  55% {
+    transform: rotate(14deg) translateY(2px) scale(1.03);
+  }
+  80% {
+    transform: rotate(-6deg) translateY(-1px);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@media (max-width: 1220px) {
+  .wc-side-drawer {
+    width: 288px;
+  }
+}
+
+/* ==========================================================================
+   TRUE Liquid-Glass Tactile Micro-Interactions & Click Ripples (#103)
+   ========================================================================== */
+.wc-pill-btn,
+.wc-primary-btn,
+.wc-landing-btn-primary,
+.wc-landing-btn-glass,
+.wc-cc-tile,
+.wc-dice-chip,
+.wc-segment-item {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease,
+    filter 0.16s ease;
+}
+
+.wc-pill-btn:active:not(:disabled),
+.wc-primary-btn:active:not(:disabled),
+.wc-landing-btn-primary:active,
+.wc-landing-btn-glass:active,
+.wc-cc-tile:active,
+.wc-dice-chip:active {
+  transform: scale(0.935);
+}
+
+.wc-house-medallion-btn:active {
+  transform: scale(0.88);
+}
+
+.wc-spring-pop {
+  animation: wcSpringRelease 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Live Cursor-Tracked Curved-Glass Caustic Specular Highlight */
+[data-liquid-hover='1']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle 90px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(186, 230, 253, 0.08) 42%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  mix-blend-mode: screen;
+  z-index: 2;
+}
+
+[data-theme='citadel-day'] [data-liquid-hover='1']::after {
+  background: radial-gradient(
+    circle 90px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(186, 230, 253, 0.1) 44%,
+    rgba(255, 255, 255, 0) 78%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Traveling Pearlescent Highlight Wave on Primary Liquid-Glass CTAs */
+.wc-primary-btn::before,
+.wc-landing-btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.55) 48%,
+    rgba(186, 230, 253, 0.25) 56%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wc-primary-btn:hover:not(:disabled)::before,
+.wc-landing-btn-primary:hover::before {
+  transform: translateX(125%);
+}
+
+/* Radial Expanding Optical Refraction Ripple on Click */
+.wc-liquid-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(186, 230, 253, 0.24) 48%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  transform: scale(0.12);
+  opacity: 0.9;
+  animation: wcLiquidRipple 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Concentric Metallic Crest Ring Pulse for Left House Medallions */
+.wc-crest-pulse-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1.5px solid var(--wc-gold-bright);
+  box-shadow: 0 0 12px rgba(223, 190, 120, 0.55);
+  animation: wcCrestPulse 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Roll Dice Champagne / Glacier-Cyan '7' Shockwave Ring */
+.wc-dice-shockwave {
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  pointer-events: none;
+  border: 1.5px solid rgba(235, 206, 146, 0.78);
+  box-shadow: 0 0 22px rgba(235, 206, 146, 0.44);
+  animation: wcDiceShockwave 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wc-dice-shockwave.is-seven {
+  border-color: rgba(125, 211, 252, 0.92);
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.62);
+}
+
+/* Custom Icon Micro-Motions */
+.wc-icon-celestial {
+  display: inline-flex;
+  animation: wcCelestialSpin 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wc-icon-wave {
+  display: inline-flex;
+  animation: wcWavePulse 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wc-fx-aperture:active .wc-icon-aperture {
+  transform: rotate(32deg) scale(0.86);
+  transition: transform 0.16s ease;
+}
+
+.wc-fx-sliders:hover .wc-icon-sliders {
+  transform: rotate(18deg);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wc-num-pop {
+  display: inline-block;
+  animation: wcNumPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ==========================================================================
+   Collector-Grade Tarot Development Card Fan Showcase & 3D Flip Reveal (#103)
+   ========================================================================== */
+.wc-tarot-showcase-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background: rgba(6, 9, 16, 0.36);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: wcFadeIn 0.2s ease-out;
+}
+
+.wc-tarot-showcase-shell {
+  position: relative;
+  width: min(980px, 95vw);
+  max-height: calc(100vh - 56px);
+  overflow-x: visible;
+  overflow-y: auto;
+  padding: 20px 26px 24px;
+  border-radius: 28px;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  text-shadow: var(--wc-text-halo);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: wcModalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-tarot-showcase-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.wc-tarot-empty-state {
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.wc-tarot-fan-stage {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 36px 42px 32px;
+  min-height: 312px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  perspective: 1100px;
+}
+
+.wc-tarot-fan-stage.is-compact-fan {
+  justify-content: center;
+  overflow: visible;
+}
+
+.wc-tarot-slot {
+  position: relative;
+  flex-shrink: 0;
+  width: 164px;
+  height: 236px;
+  margin: 0 -10px;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
+  transform-origin: center bottom;
+  z-index: 1;
+}
+
+@media (max-width: 920px) {
+  .wc-tarot-fan-stage {
+    padding: 30px 24px 26px;
+  }
+
+  .wc-tarot-slot {
+    width: 146px;
+    height: 214px;
+    margin: 0 -14px;
+  }
+}
+
+.wc-tarot-slot.is-raised {
+  z-index: 25;
+}
+
+.wc-tarot-flipper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.wc-tarot-flipper.is-flipping {
+  animation: wcCardFlipReveal 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.wc-tarot-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(224, 196, 132, 0.56);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 18px 36px rgba(0, 0, 0, 0.48);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 11px 11px 10px;
+}
+
+.wc-tarot-back {
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 42%, #222938 0%, #0d111a 78%);
+  color: #e8d8b0;
+}
+
+.wc-tarot-filigree {
+  position: absolute;
+  inset: 5px;
+  border-radius: 12px;
+  border: 0.75px solid rgba(224, 196, 132, 0.35);
+  pointer-events: none;
+}
+
+.wc-tarot-foil-sheen {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.22) 47%,
+    rgba(244, 220, 166, 0.16) 52%,
+    transparent 64%
+  );
+  transform: translateX(-65%) rotate(12deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-tarot-slot.is-raised .wc-tarot-foil-sheen {
+  transform: translateX(65%) rotate(12deg);
+}
+
+.wc-tarot-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.wc-tarot-cat {
+  font-size: 9px;
+  font-weight: 680;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wc-tarot-seal {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0.5px solid rgba(255, 255, 255, 0.28);
+}
+
+.wc-tarot-seal.is-playable {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: rgba(110, 231, 168, 0.65);
+  color: #d1fae5;
+}
+
+.wc-tarot-seal.is-locked {
+  background: rgba(127, 29, 29, 0.52);
+  border-color: rgba(252, 165, 165, 0.45);
+  color: #fecaca;
+}
+
+.wc-tarot-seal.is-vp {
+  color: #fef3c7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.wc-tarot-art-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  margin: 2px 0;
+}
+
+.wc-tarot-copy {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.wc-tarot-title {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.wc-tarot-desc {
+  margin-top: 3px;
+  font-size: 9.5px;
+  line-height: 1.32;
+  color: rgba(241, 245, 249, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.wc-tarot-btn {
+  position: relative;
+  z-index: 3;
+  margin-top: 6px;
+  width: 100%;
+  height: 26px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 680;
+  color: #11151d;
+  background: linear-gradient(180deg, rgba(250, 242, 224, 0.96), rgba(226, 206, 164, 0.9));
+  border: 0.5px solid rgba(255, 255, 255, 0.7);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.wc-tarot-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.wc-tarot-btn.is-disabled {
+  color: rgba(241, 245, 249, 0.56);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.wc-relic-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.wc-tarot-subcomposer {
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: var(--wc-surface);
+  border: 0.75px solid var(--wc-border-gold);
+}
+
+@keyframes wcLiquidRipple {
+  0% {
+    transform: scale(0.12);
+    opacity: 0.88;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes wcCrestPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+@keyframes wcSpringRelease {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.028);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes wcDiceShockwave {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.22, 1.85);
+    opacity: 0;
+  }
+}
+
+@keyframes wcPaletteStagger {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes wcCelestialSpin {
+  0% {
+    transform: rotate(-180deg) scale(0.72);
+    opacity: 0.35;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes wcWavePulse {
+  0% {
+    transform: scale(0.75);
+  }
+  55% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes wcNumPop {
+  0% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes wcCardFlipReveal {
+  0% {
+    transform: rotateY(180deg) scale(0.88);
+  }
+  65% {
+    transform: rotateY(-10deg) scale(1.04);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+/* ==========================================================================
+   3D Harbor Trading UX, Resource Delta Pills, Frost Vignette & Decree Banner (#104)
+   ========================================================================== */
+.wc-harbor-charter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--wc-text-secondary);
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border-subtle);
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.wc-harbor-charter-chip:hover {
+  background: var(--wc-surface-hover);
+  color: var(--wc-text);
+}
+
+.wc-harbor-charter-chip.is-active {
+  background: var(--wc-gold-muted);
+  border-color: var(--wc-border-gold);
+  color: var(--wc-gold-bright);
+}
+
+.wc-sea-route-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border-subtle);
+}
+
+.wc-sea-route-arrow {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wc-sea-route-line {
+  flex: 1;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(223, 190, 120, 0.15) 0%,
+    rgba(244, 220, 166, 0.85) 50%,
+    rgba(223, 190, 120, 0.15) 100%
+  );
+  background-size: 200% 100%;
+  animation: wcSeaRouteFlow 1.8s linear infinite;
+}
+
+.wc-trade-shimmer {
+  animation: wcTradeShimmerPulse 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Floating +N / -N Resource Delta Chips above Bottom Dock */
+.wc-res-delta {
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 760;
+  white-space: nowrap;
+  z-index: 65;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+  animation: wcDeltaFloat 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wc-res-delta.is-gain {
+  background: rgba(16, 185, 129, 0.32);
+  border: 0.5px solid rgba(110, 231, 168, 0.72);
+  color: #ecfdf5;
+}
+
+.wc-res-delta.is-loss {
+  background: rgba(185, 28, 28, 0.34);
+  border: 0.5px solid rgba(252, 165, 165, 0.62);
+  color: #fef2f2;
+}
+
+/* Rolling 7 / Night King Glacier-Cyan Frost Vignette */
+.wc-winter-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  box-shadow: inset 0 0 96px rgba(56, 189, 248, 0.42),
+    inset 0 0 28px rgba(186, 230, 253, 0.34);
+  animation: wcWinterFlash 1.25s ease-out forwards;
+}
+
+/* Royal Decree Non-Blocking Floating Banner (Longest Road / Largest Army / Monopoly) */
+.wc-decree-banner {
+  position: fixed;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 18px 9px 11px;
+  border-radius: 999px;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), 0 18px 42px rgba(0, 0, 0, 0.36);
+  text-shadow: var(--wc-text-halo);
+  animation: wcDecreeBanner 3.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   Directional Optical Glass-Edge Refraction Ring — ZERO Chalky White Borders (#118)
+   Light gently kisses top-left & bottom-right glass bevels and melts to 0% on sides.
+   Uses ::before so interactive hover caustic sheen ([data-liquid-hover]::after) stays free!
+   ========================================================================== */
+.wc-glass-panel::before,
+.wc-glass-elevated::before,
+.wc-glass-liquid::before,
+.wc-whisper-pill::before,
+.wc-circle-glass-btn::before,
+.wc-control-popover::before,
+.wc-medallion-popover::before,
+.wc-side-drawer::before,
+.wc-museum-placard::before,
+.wc-bottom-sheet::before,
+.wc-slim-dock::before,
+.wc-dock-popover::before,
+.wc-modal-sheet::before,
+.wc-tarot-showcase-shell::before,
+.wc-throne-medallion::before,
+.wc-landing-btn-glass::before,
+.wc-utility-capsule::before,
+.wc-decree-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--wc-glass-edge-ring);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.wc-whisper-pill.is-my-turn::before,
+.wc-circle-glass-btn.is-active::before,
+.wc-decree-banner::before {
+  background: var(--wc-glass-edge-ring-gold);
+}
+
+@keyframes wcSeaRouteFlow {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes wcTradeShimmerPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(235, 206, 146, 0.75);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(235, 206, 146, 0);
+  }
+}
+
+@keyframes wcDeltaFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.84);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -4px) scale(1.06);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -20px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -30px) scale(0.95);
+  }
+}
+
+@keyframes wcWinterFlash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wcDecreeBanner {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.95);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.97);
+  }
+}

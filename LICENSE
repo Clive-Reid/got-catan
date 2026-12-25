@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 Clive Reid and Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Non-Commercial Fan Project & Trademark Disclaimer
+-------------------------------------------------------------------------------
+
+All original source code, procedural 3D geometry generators, shaders, user
+interface components, game engine logic, and macOS application wrapper code in
+this repository are open-source software licensed under the MIT License above.
+
+"Game of Thrones", "A Song of Ice and Fire", and related house names, character
+names, and place names are trademarks or registered trademarks of Home Box
+Office, Inc. (HBO) and/or George R. R. Martin. "CATAN" and "Settlers of Catan"
+are trademarks or registered trademarks of Catan GmbH and Catan Studio.
+
+This project ("Realm of Westeros: Catan") is an independent, non-commercial,
+open-source fan tribute and educational software engineering showcase. It uses
+zero ripped or copyrighted media assets—all 3D dioramas, textures, icons, and
+crests are procedurally generated in code. This project is not affiliated with,
+endorsed by, or sponsored by HBO, George R. R. Martin, Catan GmbH, or Catan
+Studio.

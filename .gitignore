@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+dist-server/
+*.tsbuildinfo
+
+# macOS application bundles & icon build intermediates
+*.app/
+*.app
+.iconset/
+*.iconset/
+macos/build/
+*.dSYM/
+
+# Test & coverage artifacts
+coverage/
+.vitest/
+
+# Logs & runtime files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+*.seed
+*.pid.lock
+
+# macOS & editor metadata
+.DS_Store
+._*
+.AppleDouble
+.LSOverride
+.Spotlight-V100
+.Trashes
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary & cache directories
+.cache/
+tmp/
+temp/
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
