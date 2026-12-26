@@ -336,10 +336,11 @@ function createHorologicalEnamelTextures(): HorologicalEnamelTextures {
     }
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.minFilter = THREE.LinearMipmapNearestFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = true;
     tex.anisotropy = 16;
+    tex.userData = { ...(tex.userData || {}), sharpText: true };
     tex.needsUpdate = true;
     return tex;
   };
@@ -844,10 +845,11 @@ function createHorologicalAtlasTextures(): HorologicalAtlasTextures {
     if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.ClampToEdgeWrapping;
     tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.minFilter = THREE.LinearMipmapNearestFilter;
     tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = true;
     tex.anisotropy = 16;
+    tex.userData = { ...(tex.userData || {}), sharpText: true };
     tex.needsUpdate = true;
     return tex;
   };
@@ -1302,9 +1304,10 @@ function createHarborMedallionTexture(type: HarborType): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 16;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.minFilter = THREE.LinearMipmapNearestFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.generateMipmaps = true;
+  tex.userData = { ...(tex.userData || {}), sharpText: true };
   tex.needsUpdate = true;
   return tex;
 }

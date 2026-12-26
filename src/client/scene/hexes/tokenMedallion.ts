@@ -304,8 +304,9 @@ function getMedallionCanvasTexture(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 16;
   tex.generateMipmaps = true;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.minFilter = THREE.LinearMipmapNearestFilter;
   tex.magFilter = THREE.LinearFilter;
+  tex.userData = { ...(tex.userData || {}), sharpText: true };
   tex.needsUpdate = true;
   medallionTextureCache.set(cacheKey, tex);
   return tex;

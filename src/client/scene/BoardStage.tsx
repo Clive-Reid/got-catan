@@ -170,6 +170,15 @@ function computeCameraFraming(
   };
 }
 
+function computeEffectiveDpr(w: number, h: number): number {
+  // Always render >=2.0x backing buffer: true 2x2 hardware SSAA on 1x QHD monitors + native 1:1 on 2x Retina!
+  const desired = Math.max(2, Math.min(window.devicePixelRatio || 1, 2));
+  const area = Math.max(1, w * h);
+  // Gracefully cap ONLY if backing buffer would exceed 16M physical pixels (covers maximized 2560x1440 at full 2.0x!)
+  const maxDprForBudget = Math.sqrt(16_000_000 / area);
+  return Math.min(desired, maxDprForBudget);
+}
+
 function upgradeTexturesAnisotropy(
   root: THREE.Object3D,
   maxAnisotropy: number
@@ -178,12 +187,16 @@ function upgradeTexturesAnisotropy(
   const apply = (tex: THREE.Texture | null | undefined) => {
     if (!tex || seen.has(tex)) return;
     seen.add(tex);
-    if (
-      tex.anisotropy !== maxAnisotropy ||
-      tex.minFilter !== THREE.LinearMipmapLinearFilter
-    ) {
+    // Preserve sharp mipmap-nearest filtering on oblique text/cartography textures (tokens, harbors, Astrolabe)
+    const preserveSharp =
+      Boolean(tex.userData?.sharpText) ||
+      tex.minFilter === THREE.LinearMipmapNearestFilter;
+    const targetMinFilter = preserveSharp
+      ? THREE.LinearMipmapNearestFilter
+      : THREE.LinearMipmapLinearFilter;
+    if (tex.anisotropy !== maxAnisotropy || tex.minFilter !== targetMinFilter) {
       tex.anisotropy = maxAnisotropy;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.minFilter = targetMinFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = true;
       tex.needsUpdate = true;
@@ -305,9 +318,9 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       powerPreference: 'high-performance',
       alpha: false,
     });
-    // True 1:1 Native 2.0x Retina DPR across all 19/30/37-hex maps (zero fractional upscaling blur, zero transmission pass!)
+    // Always-crisp 2.0x backing buffer: true 2x2 SSAA on 1x QHD monitors + native 1:1 on 2x Retina (<=16M px cap)
     const initialHeavyMap = initialProps.topology.hexes.length >= 30;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(computeEffectiveDpr(width, height));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -358,7 +371,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const hemiLight = new THREE.HemisphereLight(0xfaf7f2, 0x263547, 0.56);
     scene.add(hemiLight);
 
-    // Primary sculpted key light at ~42 deg casting crisp soft tabletop relief shadows (on-demand 2048 / 1536 map)
+    // Primary sculpted key light at ~42 deg casting crisp chiseled tabletop relief shadows (on-demand 2048 / 1536 map)
     let activeShadowSize = initialHeavyMap ? 1536 : 2048;
     const keyLight = new THREE.DirectionalLight(0xffe4b8, 1.48);
     keyLight.position.set(18, 22, 14);
@@ -366,18 +379,18 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     keyLight.shadow.mapSize.set(activeShadowSize, activeShadowSize);
     keyLight.shadow.bias = -0.0008;
     keyLight.shadow.normalBias = 0.045;
-    keyLight.shadow.radius = 2.6;
+    keyLight.shadow.radius = 1.25;
     keyLight.shadow.camera.near = 2;
     keyLight.shadow.camera.far = 70;
     scene.add(keyLight);
 
     const applyGpuBudgetForTopology = (topology: BoardTopology) => {
       const isHeavyMap = topology.hexes.length >= 30;
-      const targetDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, container.clientWidth || window.innerWidth);
+      const h = Math.max(1, container.clientHeight || window.innerHeight);
+      const targetDpr = computeEffectiveDpr(w, h);
       if (Math.abs(renderer.getPixelRatio() - targetDpr) > 0.01) {
         renderer.setPixelRatio(targetDpr);
-        const w = Math.max(1, container.clientWidth || window.innerWidth);
-        const h = Math.max(1, container.clientHeight || window.innerHeight);
         renderer.setSize(w, h);
       }
       const targetShadowSize = isHeavyMap ? 1536 : 2048;
@@ -1193,11 +1206,15 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     window.addEventListener('pointercancel', finishBezelGrab);
     window.addEventListener('blur', finishBezelGrab);
 
-    // --- Responsive ResizeObserver ---
+    // --- Responsive ResizeObserver + Reactive Dual-Display DPR Sync (1x QHD <-> 2x Retina) ---
     const handleResize = () => {
       if (!container) return;
       const w = Math.max(1, container.clientWidth || window.innerWidth);
       const h = Math.max(1, container.clientHeight || window.innerHeight);
+      const targetDpr = computeEffectiveDpr(w, h);
+      if (Math.abs(renderer.getPixelRatio() - targetDpr) > 0.01) {
+        renderer.setPixelRatio(targetDpr);
+      }
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -1205,6 +1222,35 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
     window.addEventListener('resize', handleResize);
+    window.addEventListener('westeros-dpr-change', handleResize);
+
+    // Watch OS display resolution changes via matchMedia so dragging across 1x/2x monitors always resyncs DPR
+    let dprMediaQuery: MediaQueryList | null = null;
+    const onDprMediaChange = () => {
+      handleResize();
+      attachDprMediaWatcher();
+    };
+    const detachDprMediaWatcher = () => {
+      if (!dprMediaQuery) return;
+      if (typeof dprMediaQuery.removeEventListener === 'function') {
+        dprMediaQuery.removeEventListener('change', onDprMediaChange);
+      } else {
+        dprMediaQuery.removeListener(onDprMediaChange);
+      }
+      dprMediaQuery = null;
+    };
+    const attachDprMediaWatcher = () => {
+      detachDprMediaWatcher();
+      if (typeof window.matchMedia !== 'function') return;
+      const curDpr = window.devicePixelRatio || 1;
+      dprMediaQuery = window.matchMedia(`(resolution: ${curDpr}dppx)`);
+      if (typeof dprMediaQuery.addEventListener === 'function') {
+        dprMediaQuery.addEventListener('change', onDprMediaChange);
+      } else {
+        dprMediaQuery.addListener(onDprMediaChange);
+      }
+    };
+    attachDprMediaWatcher();
 
     // --- Responsive Adaptive 60/28 FPS Frame-Paced Loop with WebGL Context Recovery ---
     let rafId = 0;
@@ -1611,6 +1657,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       resizeObserver.disconnect();
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('westeros-dpr-change', handleResize);
+      detachDprMediaWatcher();
       controls.removeEventListener('start', onControlStart);
       controls.removeEventListener('change', onControlChange);
       renderer.domElement.removeEventListener('webglcontextlost', onWebGLContextLost);

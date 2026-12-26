@@ -642,7 +642,7 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
     let playerSlot: Int
     let isIsolatedSession: Bool
     let webView: WKWebView
-    private let vibrancyView: NSVisualEffectView
+    private let contentContainer: NSView
     private let floatingDragBar = FloatingDragBarView(frame: .zero)
     private let splashView = BootSplashView(frame: .zero)
     private var initialURL: URL?
@@ -704,12 +704,15 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         )
         config.userContentController = contentController
 
-        self.webView = WKWebView(frame: .zero, configuration: config)
-        self.webView.setValue(false, forKey: "drawsBackground")
-        self.webView.wantsLayer = true
-        self.webView.allowsMagnification = false
-
         let defaultRect = NSRect(x: 0, y: 0, width: 1480, height: 940)
+        // Let WebKit own its native Metal Retina backing layer directly (no manual wantsLayer/drawsBackground override)
+        self.webView = WKWebView(frame: defaultRect, configuration: config)
+        self.webView.allowsMagnification = false
+        let initialDayColor = NSColor(srgbRed: 0.118, green: 0.212, blue: 0.290, alpha: 1.0)
+        if #available(macOS 12.0, *) {
+            self.webView.underPageBackgroundColor = initialDayColor
+        }
+
         // Borderless full-bleed window chrome; native FloatingDragBarView above WKWebView owns top-30px dragging
         let win = NSWindow(
             contentRect: defaultRect,
@@ -718,7 +721,7 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
             defer: false
         )
         win.appearance = NSAppearance(named: .aqua)
-        win.backgroundColor = NSColor(srgbRed: 0.118, green: 0.212, blue: 0.290, alpha: 1.0)
+        win.backgroundColor = initialDayColor
         win.titlebarAppearsTransparent = true
         win.titleVisibility = .hidden
         win.isMovableByWindowBackground = false
@@ -732,15 +735,11 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
             win.title = "Westeros · Catan — Player #\(playerSlot)"
         }
 
-        // Full-bleed vibrancy container extending seamlessly to top edge behind traffic lights
-        let vibrancy = NSVisualEffectView(frame: defaultRect)
-        vibrancy.material = .underWindowBackground
-        vibrancy.blendingMode = .behindWindow
-        vibrancy.state = .active
-        vibrancy.appearance = NSAppearance(named: .aqua)
-        vibrancy.wantsLayer = true
-        vibrancy.layer?.backgroundColor = NSColor(srgbRed: 0.043, green: 0.055, blue: 0.082, alpha: 1.0).cgColor
-        self.vibrancyView = vibrancy
+        // Crisp plain NSView root container (zero extra full-window NSVisualEffectView compositor pass over WebGL)
+        let container = NSView(frame: defaultRect)
+        container.wantsLayer = true
+        container.layer?.backgroundColor = initialDayColor.cgColor
+        self.contentContainer = container
 
         super.init(window: win)
         win.delegate = self
@@ -749,30 +748,30 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         webView.navigationDelegate = self
         webView.uiDelegate = self
 
-        win.contentView = vibrancy
+        win.contentView = container
 
         webView.translatesAutoresizingMaskIntoConstraints = false
         floatingDragBar.translatesAutoresizingMaskIntoConstraints = false
         splashView.translatesAutoresizingMaskIntoConstraints = false
-        vibrancy.addSubview(webView)
-        vibrancy.addSubview(floatingDragBar)
-        vibrancy.addSubview(splashView)
+        container.addSubview(webView)
+        container.addSubview(floatingDragBar)
+        container.addSubview(splashView)
 
         NSLayoutConstraint.activate([
-            webView.leadingAnchor.constraint(equalTo: vibrancy.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: vibrancy.trailingAnchor),
-            webView.topAnchor.constraint(equalTo: vibrancy.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: vibrancy.bottomAnchor),
+            webView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            webView.topAnchor.constraint(equalTo: container.topAnchor),
+            webView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
 
-            floatingDragBar.leadingAnchor.constraint(equalTo: vibrancy.leadingAnchor),
-            floatingDragBar.trailingAnchor.constraint(equalTo: vibrancy.trailingAnchor),
-            floatingDragBar.topAnchor.constraint(equalTo: vibrancy.topAnchor),
+            floatingDragBar.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            floatingDragBar.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            floatingDragBar.topAnchor.constraint(equalTo: container.topAnchor),
             floatingDragBar.heightAnchor.constraint(equalToConstant: 30.0),
 
-            splashView.leadingAnchor.constraint(equalTo: vibrancy.leadingAnchor),
-            splashView.trailingAnchor.constraint(equalTo: vibrancy.trailingAnchor),
-            splashView.topAnchor.constraint(equalTo: vibrancy.topAnchor),
-            splashView.bottomAnchor.constraint(equalTo: vibrancy.bottomAnchor)
+            splashView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            splashView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            splashView.topAnchor.constraint(equalTo: container.topAnchor),
+            splashView.bottomAnchor.constraint(equalTo: container.bottomAnchor)
         ])
 
         if playerSlot == 1 {
@@ -788,6 +787,8 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         } else {
             win.center()
         }
+
+        syncBackingScaleToWindow(notifyWebView: false)
 
         if let url = initialURL {
             loadGameURL(url)
@@ -858,12 +859,34 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
             : NSColor(srgbRed: 0.055, green: 0.102, blue: 0.176, alpha: 1.0)
         window?.appearance = appearance
         window?.backgroundColor = bgColor
-        vibrancyView.appearance = appearance
-        vibrancyView.layer?.backgroundColor = bgColor.cgColor
+        contentContainer.layer?.backgroundColor = bgColor.cgColor
+        if #available(macOS 12.0, *) {
+            webView.underPageBackgroundColor = bgColor
+        }
         floatingDragBar.applyTheme(isDay: isDay)
     }
 
+    private func syncBackingScaleToWindow(notifyWebView: Bool = true) {
+        guard let win = window else { return }
+        let scale = max(1.0, win.backingScaleFactor)
+        contentContainer.layer?.contentsScale = scale
+        floatingDragBar.layer?.contentsScale = scale
+        splashView.layer?.contentsScale = scale
+        if notifyWebView {
+            let js = "window.dispatchEvent(new CustomEvent('westeros-dpr-change', { detail: \(scale) }));"
+            webView.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+
     // MARK: NSWindowDelegate
+
+    func windowDidChangeBackingProperties(_ notification: Notification) {
+        syncBackingScaleToWindow(notifyWebView: true)
+    }
+
+    func windowDidChangeScreen(_ notification: Notification) {
+        syncBackingScaleToWindow(notifyWebView: true)
+    }
 
     func windowWillEnterFullScreen(_ notification: Notification) {
         floatingDragBar.setRevealed(false, animated: false)
