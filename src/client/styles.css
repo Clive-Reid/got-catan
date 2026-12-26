@@ -494,11 +494,11 @@ html.is-macos-app .wc-macos-drag-strip {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: calc(10px + var(--macos-titlebar-inset, 0px)) 16px 14px 16px;
+  padding: calc(var(--macos-titlebar-inset, 0px) + 10px) 16px 14px 16px;
 }
 
-html.is-macos-app .wc-hud-layer {
-  padding-top: 10px;
+html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
+  padding-top: calc(var(--macos-titlebar-inset, 32px) + 8px);
 }
 
 .wc-hud-interactive {
@@ -506,19 +506,16 @@ html.is-macos-app .wc-hud-layer {
   -webkit-app-region: no-drag;
 }
 
-/* Top Edge: 1 Centered Whisper Pill + ONLY 3 Serene 36px Circular Glass Dots */
+/* Top Edge: 1 Dead-Centered Whisper Pill + ONLY 3 Serene 36px Circular Glass Dots
+   Positioned cleanly below the 30px native hover drag bar so padding-left stays 0! (#167) */
 .wc-top-hud {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  padding-left: var(--macos-traffic-lights-width, 0px);
+  padding-left: 0;
   height: 36px;
   flex-shrink: 0;
-}
-
-html.is-macos-app .wc-top-hud {
-  padding-left: 0;
 }
 
 .wc-whisper-pill {
@@ -947,15 +944,15 @@ html.is-macos-app .wc-top-hud {
   color: var(--wc-gold-bright);
 }
 
-/* Edge-Anchored Collapsible Right Side Drawers — Compact Auto-Height Floating Crystal Card (#118) */
+/* Edge-Anchored Collapsible Right Side Drawers — Compact Auto-Height Floating Crystal Card (#118/#167) */
 .wc-side-drawer {
   position: fixed;
-  top: 60px;
+  top: calc(var(--macos-titlebar-inset, 0px) + 58px);
   right: 16px;
   bottom: auto;
   width: 304px;
   max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - var(--macos-titlebar-inset, 0px) - 138px);
   z-index: 24;
   background: var(--wc-glass-bg-drawer);
   backdrop-filter: var(--wc-liquid-filter-deep);
@@ -1260,7 +1257,7 @@ html.is-macos-app .wc-top-hud {
 .wc-lobby-topbar {
   width: 100%;
   min-height: 46px;
-  padding: calc(10px + var(--macos-titlebar-inset, 0px)) 18px 8px calc(18px + var(--macos-traffic-lights-width, 0px));
+  padding: calc(var(--macos-titlebar-inset, 0px) + 10px) 18px 8px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1268,9 +1265,9 @@ html.is-macos-app .wc-top-hud {
   flex-shrink: 0;
 }
 
-html.is-macos-app .wc-lobby-topbar {
+html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   min-height: 44px;
-  padding: 10px 18px 6px 18px;
+  padding: calc(var(--macos-titlebar-inset, 32px) + 8px) 18px 6px 18px;
 }
 
 .wc-lobby-stage {
@@ -2262,7 +2259,7 @@ html.is-macos-app .wc-lobby-topbar {
 /* Royal Decree Non-Blocking Floating Banner (Longest Road / Largest Army / Monopoly) */
 .wc-decree-banner {
   position: fixed;
-  top: 58px;
+  top: calc(var(--macos-titlebar-inset, 0px) + 56px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 55;

@@ -34,9 +34,9 @@ function drawResourceWatermark(
   if (!resource) return;
   ctx.save();
   ctx.translate(cx, cy - 10);
-  ctx.strokeStyle = 'rgba(110, 92, 66, 0.08)';
-  ctx.fillStyle = 'rgba(110, 92, 66, 0.04)';
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = 'rgba(107, 84, 54, 0.045)';
+  ctx.fillStyle = 'rgba(107, 84, 54, 0.025)';
+  ctx.lineWidth = 4.5;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
@@ -198,97 +198,100 @@ function getMedallionCanvasTexture(
   const cached = medallionTextureCache.get(cacheKey);
   if (cached) return cached;
 
-  // Crisp 256x256 GPU-optimized canvas scaled 0.5x from 512 logical layout (~10x VRAM savings across 37-hex maps! #148)
+  // Crisp 384x384 globally cached matte parchment canvas scaled 0.75x from 512 logical layout (~10 MB total across 35 tokens! #167)
   const size = 512;
-  const pixelSize = 256;
+  const pixelSize = 384;
   const canvas = document.createElement('canvas');
   canvas.width = pixelSize;
   canvas.height = pixelSize;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.scale(0.5, 0.5);
+  ctx.scale(pixelSize / size, pixelSize / size);
 
   const cx = size / 2;
   const cy = size / 2;
   const isHighProb = numberToken === 6 || numberToken === 8;
 
-  // 1. Calm-luxury muted warm alabaster porcelain face (#F2EBDC — soft museum matte, zero glare!)
+  // 1. Zero-glare warm antique parchment face (#DFD3BC center -> #CCBFA4 edge — never blows out white! #167)
   const ivoryGrad = ctx.createRadialGradient(
-    cx - 24,
-    cy - 30,
+    cx - 20,
+    cy - 24,
     24,
     cx,
     cy,
     size * 0.5
   );
-  ivoryGrad.addColorStop(0, '#F7F2E7');
-  ivoryGrad.addColorStop(0.58, '#F2EBDC');
-  ivoryGrad.addColorStop(0.88, '#EAE0CC');
-  ivoryGrad.addColorStop(1, '#DDD0B5');
+  ivoryGrad.addColorStop(0, '#DFD3BC');
+  ivoryGrad.addColorStop(0.62, '#D6C9AF');
+  ivoryGrad.addColorStop(1, '#CCBFA4');
   ctx.fillStyle = ivoryGrad;
   ctx.fillRect(0, 0, size, size);
 
-  // 2. Refined minimal double hairline bezel ring (calm antique bronze / deep burgundy accent)
-  ctx.strokeStyle = isHighProb
-    ? 'rgba(185, 28, 28, 0.52)'
-    : 'rgba(140, 118, 84, 0.54)';
-  ctx.lineWidth = 10;
+  // 2. Crisp dark antique-bronze double bezel ring (#6B5436 regular / #7F1D1D rich crimson 6 & 8)
+  ctx.strokeStyle = isHighProb ? '#7F1D1D' : '#6B5436';
+  ctx.lineWidth = 12;
   ctx.beginPath();
   ctx.arc(cx, cy, size * 0.462, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.strokeStyle = isHighProb
-    ? 'rgba(185, 28, 28, 0.24)'
-    : 'rgba(140, 118, 84, 0.28)';
-  ctx.lineWidth = 3;
+    ? 'rgba(127, 29, 29, 0.44)'
+    : 'rgba(107, 84, 54, 0.46)';
+  ctx.lineWidth = 3.5;
   ctx.beginPath();
-  ctx.arc(cx, cy, size * 0.428, 0, Math.PI * 2);
+  ctx.arc(cx, cy, size * 0.426, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Four subtle cardinal watch-dial micro-dots (calm Apple restraint, zero busy tick clutter)
+  // Four subtle cardinal watch-dial micro-dots
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2;
-    const rDot = size * 0.428;
+    const rDot = size * 0.426;
     ctx.fillStyle = isHighProb
-      ? 'rgba(185, 28, 28, 0.48)'
-      : 'rgba(140, 118, 84, 0.52)';
+      ? 'rgba(127, 29, 29, 0.65)'
+      : 'rgba(107, 84, 54, 0.68)';
     ctx.beginPath();
-    ctx.arc(cx + Math.cos(a) * rDot, cy + Math.sin(a) * rDot, 4.5, 0, Math.PI * 2);
+    ctx.arc(cx + Math.cos(a) * rDot, cy + Math.sin(a) * rDot, 5, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // 3. Whisper-subtle Resource Sigil Watermark (100% language-neutral)
+  // 3. Whisper-quiet Resource Sigil Watermark (alpha 0.045 — zero distraction behind numerals)
   drawResourceWatermark(ctx, cx, cy, resource);
 
   // 4. Optional classical Catan spiral letter (A-R) delicately engraved at top
   if (tokenLetter) {
     ctx.fillStyle = isHighProb
-      ? 'rgba(185, 28, 28, 0.62)'
-      : 'rgba(71, 85, 105, 0.58)';
-    ctx.font = '700 32px Cinzel, "Cormorant Garamond", Georgia, serif';
+      ? 'rgba(153, 27, 27, 0.72)'
+      : 'rgba(30, 41, 59, 0.66)';
+    ctx.font = '800 32px Cinzel, "Cormorant Garamond", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(tokenLetter, cx, cy - 166);
   }
 
-  // 5. Razor-Crisp Serif Numeral (#B91C1C burgundy-crimson for 6/8, architectural #1E293B dark slate for others)
-  const inkColor = isHighProb ? '#B91C1C' : '#1E293B';
+  // 5. Bold High-Contrast Serif Numeral (#991B1B rich crimson for 6/8, #0F172A deep obsidian-navy for others)
+  const inkColor = isHighProb ? '#991B1B' : '#0F172A';
   const numeralText = String(numberToken);
-  const fontSize = numeralText.length >= 2 ? 224 : 252;
+  const fontSize = numeralText.length >= 2 ? 232 : 258;
   ctx.save();
-  ctx.font = `800 ${fontSize}px Cinzel, "Cormorant Garamond", Georgia, serif`;
+  ctx.font = `900 ${fontSize}px Cinzel, "Cormorant Garamond", Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = isHighProb
+    ? 'rgba(69, 10, 10, 0.48)'
+    : 'rgba(15, 23, 42, 0.42)';
+  ctx.strokeText(numeralText, cx, cy - 14);
   ctx.fillStyle = inkColor;
   ctx.fillText(numeralText, cx, cy - 14);
   ctx.restore();
 
-  // 6. Crisp Probability Pips (• to •••••) cleanly balanced below numeral
+  // 6. Bold Crisp Probability Pips (• to •••••) for instant full-board 37-hex readability
   const pipCount = Math.max(1, Math.min(5, pips));
-  const pipRadius = isHighProb ? 19 : 16;
-  const pipSpacing = isHighProb ? 46 : 44;
+  const pipRadius = isHighProb ? 21 : 18.5;
+  const pipSpacing = isHighProb ? 49 : 46;
   const startX = cx - ((pipCount - 1) * pipSpacing) / 2;
-  const pipY = cy + 130;
+  const pipY = cy + 132;
 
   for (let i = 0; i < pipCount; i++) {
     const px = startX + i * pipSpacing;
@@ -323,7 +326,7 @@ export function createTokenMedallion(
   }
 
   const scaleFactor = hexRadius / 2.2;
-  const coinRadius = 0.355 * scaleFactor;
+  const coinRadius = 0.388 * scaleFactor;
   const pips = pipsInput && pipsInput > 0 ? pipsInput : getTokenPips(numberToken);
   const isHighProb = numberToken === 6 || numberToken === 8;
 
@@ -363,9 +366,9 @@ export function createTokenMedallion(
   brassCollar.userData.hexId = hexId;
   anchorGroup.add(brassCollar);
 
-  // 2. Wafer-Thin Porcelain Chess-Tile Coin (sleek 0.030 thin profile, gentle 8 deg south tilt, zero front-lip clip!)
+  // 2. Wafer-Thin Matte Parchment Chess-Tile Coin (sleek 0.030 thin profile, gentle 8 deg south tilt, zero front-lip clip!)
   const coinRig = new THREE.Group();
-  const restCoinY = 0.096;
+  const restCoinY = 0.102;
   coinRig.position.y = restCoinY;
   coinRig.rotation.x = 0.14;
   anchorGroup.add(coinRig);
@@ -374,9 +377,9 @@ export function createTokenMedallion(
   const cradleFoot = shadowMesh(
     tracker.trackGeo(
       new THREE.CylinderGeometry(
-        coinRadius * 0.48,
-        coinRadius * 0.6,
-        0.064,
+        coinRadius * 0.46,
+        coinRadius * 0.58,
+        0.07,
         28
       )
     ),
@@ -384,7 +387,7 @@ export function createTokenMedallion(
     false,
     true
   );
-  cradleFoot.position.y = -0.046;
+  cradleFoot.position.y = -0.05;
   cradleFoot.userData.hexId = hexId;
   coinRig.add(cradleFoot);
 
@@ -416,7 +419,7 @@ export function createTokenMedallion(
   bezelTorus.userData.hexId = hexId;
   coinRig.add(bezelTorus);
 
-  // Globally cached 256x256 Matte-Satin Warm Alabaster Porcelain Face Disc (never disposed by per-hex tracker!)
+  // Globally cached 384x384 Zero-Glare Matte Ceramic/Parchment Face Disc (never blows out under overhead light! #167)
   const faceTex = getMedallionCanvasTexture(
     numberToken,
     pips,
@@ -425,15 +428,14 @@ export function createTokenMedallion(
   );
 
   const faceMat = tracker.trackMat(
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: faceTex,
       emissive: isHighProb ? 0x6b1212 : 0x3b2d13,
       emissiveIntensity: 0.0,
-      roughness: 0.6,
+      roughness: 0.95,
       metalness: 0.0,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.44,
+      envMapIntensity: 0.14,
     })
   );
 

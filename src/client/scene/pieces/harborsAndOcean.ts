@@ -1251,56 +1251,59 @@ function createHarborMedallionTexture(type: HarborType): THREE.CanvasTexture {
     const cx = size / 2;
     const cy = size / 2;
 
-    // Cohesive Antique Bronze outer border (unified calm luxury across all 9-12 harbors — zero neon rainbow!)
-    ctx.fillStyle = '#8b7652';
+    // Cohesive Deep Antique Bronze outer border (zero glare washout!)
+    ctx.fillStyle = '#6E593A';
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.495, 0, Math.PI * 2);
     ctx.fill();
 
-    // Unified warm matte alabaster-ivory heirloom seal face (#EFE7D6)
+    // Warm muted antique parchment heirloom seal face (#DDD1B8 -> #CBBCA0) — zero blinding white!
     const faceGrad = ctx.createRadialGradient(cx, cy - 28, 16, cx, cy, size * 0.45);
-    faceGrad.addColorStop(0, '#F5EFE2');
-    faceGrad.addColorStop(0.76, '#EFE7D6');
-    faceGrad.addColorStop(1, '#DFD3BA');
+    faceGrad.addColorStop(0, '#DDD1B8');
+    faceGrad.addColorStop(0.72, '#D3C5A9');
+    faceGrad.addColorStop(1, '#CBBCA0');
     ctx.fillStyle = faceGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.455, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle restrained resource-tinted hairline inlay ring inside the ivory face
+    // Crisp resource-tinted inlay ring inside the warm parchment face
     ctx.strokeStyle = pal.accentHex;
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 12;
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.432, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(139, 118, 82, 0.45)';
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(92, 74, 48, 0.52)';
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(cx, cy, size * 0.402, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Clean, slightly restrained language-neutral vector emblem in upper half
+    // Bold language-neutral vector emblem in upper half
     ctx.save();
     ctx.translate(cx, cy - 78);
-    ctx.scale(0.86, 0.86);
+    ctx.scale(0.88, 0.88);
     drawHarborResourceEmblem(ctx, type, 0, 0);
     ctx.restore();
 
-    // Whisper-thin antique divider rule
-    ctx.strokeStyle = 'rgba(100, 86, 62, 0.34)';
-    ctx.lineWidth = 3;
+    // Crisp antique divider rule
+    ctx.strokeStyle = 'rgba(72, 58, 38, 0.45)';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(cx - 102, cy + 16);
-    ctx.lineTo(cx + 102, cy + 16);
+    ctx.moveTo(cx - 108, cy + 14);
+    ctx.lineTo(cx + 108, cy + 14);
     ctx.stroke();
 
-    // Crisp dark charcoal serif ratio numerals ("3:1" or "2:1")
-    ctx.fillStyle = '#1E293B';
-    ctx.font = '800 144px Cinzel, "Cormorant Garamond", Georgia, "Times New Roman", serif';
+    // Bold high-contrast deep obsidian-navy serif ratio numerals ("3:1" or "2:1")
+    ctx.font = '900 156px Cinzel, "Cormorant Garamond", Georgia, "Times New Roman", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(pal.ratioText, cx, cy + 106);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.strokeText(pal.ratioText, cx, cy + 108);
+    ctx.fillStyle = '#0F172A';
+    ctx.fillText(pal.ratioText, cx, cy + 108);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -1617,7 +1620,7 @@ export function createOceanAndAstrolabe(
     atlasTextures.bumpMap
   );
 
-  // Layer 1: Deep Grand-Feu Obsidian/Royal-Navy Enamel Dial Band + Luminous Gold 5°/15° Graduation Ticks
+  // Layer 1: Deep Grand-Feu Obsidian/Royal-Navy Enamel Dial Band + Luminous Gold 5°/15° Graduation Ticks (glare-controlled!)
   const enamelDialMat = trackMat(
     new THREE.MeshPhysicalMaterial({
       map: enamelTextures.map,
@@ -1625,10 +1628,11 @@ export function createOceanAndAstrolabe(
       bumpScale: 0.012,
       roughnessMap: enamelTextures.roughnessMap,
       color: 0xffffff,
-      metalness: 0.24,
+      metalness: 0.22,
       roughness: 1.0,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.14,
+      envMapIntensity: 0.55,
+      clearcoat: 0.42,
+      clearcoatRoughness: 0.28,
     })
   );
 
@@ -1992,56 +1996,54 @@ export function createOceanAndAstrolabe(
     const isNight = theme === 'obsidian-night';
     currentThemeIsNight = isNight;
     if (isNight) {
-      // Luminous Royal Candlelit Midnight-Sapphire Map Room (NEVER a pitch-black void!)
-      oceanUniforms.uShallowColor.value.setHex(0x21486e);
-      oceanUniforms.uMidColor.value.setHex(0x193658);
-      oceanUniforms.uDeepColor.value.setHex(0x142844);
-      oceanUniforms.uHorizonColor.value.setHex(0x0e1a2d);
+      // Jewel-toned Royal Midnight-Sapphire calibrated for 0.86 exposure (rich depth, never pitch-black!)
+      oceanUniforms.uShallowColor.value.setHex(0x26547f);
+      oceanUniforms.uMidColor.value.setHex(0x1c3f66);
+      oceanUniforms.uDeepColor.value.setHex(0x162e4d);
+      oceanUniforms.uHorizonColor.value.setHex(0x102036);
       oceanUniforms.uSpecColor.value.setHex(0xcbe2fa);
       oceanUniforms.uFoamColor.value.setHex(0xb8dbf2);
       oceanUniforms.uSunDir.value.set(16, 22, 16).normalize();
       oceanUniforms.uFogDensity.value = 0.0095;
 
-      caseTitaniumMat.color.setHex(0x2c3440);
+      caseTitaniumMat.color.setHex(0x364050);
       caseTitaniumMat.metalness = 0.68;
       caseTitaniumMat.roughness = 0.24;
-      caseTitaniumMat.clearcoat = 0.72;
+      caseTitaniumMat.clearcoat = 0.62;
 
-      chamferInlayMat.color.setHex(0x8a97a8);
+      chamferInlayMat.color.setHex(0x96a4b6);
       chamferInlayMat.metalness = 0.84;
       chamferInlayMat.roughness = 0.2;
 
-      champagneGoldMat.color.setHex(0xedd5a1);
-      // Deep obsidian-sapphire enamel (#151E2E tint) contrasting sharply with bright gold emblems
-      enamelDialMat.color.setHex(0xd2dcef);
-      goldInlayAtlasMat.emissiveIntensity = 0.24;
+      champagneGoldMat.color.setHex(0xf2dbab);
+      enamelDialMat.color.setHex(0xd8e2f4);
+      goldInlayAtlasMat.emissiveIntensity = 0.3;
     } else {
-      // Crystal-Clear Mediterranean Aegean Sapphire-Teal -> Sunlit Turquoise Lagoon -> Airy Pale-Mist Gallery (#DDE4E8)
-      oceanUniforms.uShallowColor.value.setHex(0x4a859c);
-      oceanUniforms.uMidColor.value.setHex(0x366e87);
-      oceanUniforms.uDeepColor.value.setHex(0x2b5b73);
+      // Crystal-Clear Mediterranean Aegean Sapphire-Teal calibrated for 0.88 exposure -> Airy Pale-Mist Gallery (#DDE4E8)
+      oceanUniforms.uShallowColor.value.setHex(0x4f8da6);
+      oceanUniforms.uMidColor.value.setHex(0x3b7691);
+      oceanUniforms.uDeepColor.value.setHex(0x2f637d);
       oceanUniforms.uHorizonColor.value.setHex(0xdde4e8);
       oceanUniforms.uSpecColor.value.setHex(0xfff8eb);
       oceanUniforms.uFoamColor.value.setHex(0xf2f8fa);
-      oceanUniforms.uSunDir.value.set(15, 24, 15).normalize();
+      oceanUniforms.uSunDir.value.set(18, 22, 14).normalize();
       oceanUniforms.uFogDensity.value = 0.0085;
 
-      caseTitaniumMat.color.setHex(0x8a94a2);
-      caseTitaniumMat.metalness = 0.74;
-      caseTitaniumMat.roughness = 0.24;
-      caseTitaniumMat.clearcoat = 0.65;
+      caseTitaniumMat.color.setHex(0x8e98a6);
+      caseTitaniumMat.metalness = 0.72;
+      caseTitaniumMat.roughness = 0.26;
+      caseTitaniumMat.clearcoat = 0.48;
 
       chamferInlayMat.color.setHex(0x434d5b);
       chamferInlayMat.metalness = 0.68;
-      chamferInlayMat.roughness = 0.26;
+      chamferInlayMat.roughness = 0.28;
 
-      champagneGoldMat.color.setHex(0xe2c78e);
-      // Rich royal navy-enamel (#1E2B3E feel) making bright burnished-gold symbols pop 10:1 in daylight!
-      enamelDialMat.color.setHex(0xf0f4fc);
-      goldInlayAtlasMat.emissiveIntensity = 0.16;
+      champagneGoldMat.color.setHex(0xe8ce98);
+      enamelDialMat.color.setHex(0xf2f6ff);
+      goldInlayAtlasMat.emissiveIntensity = 0.22;
     }
-    sunOrbMat.emissiveIntensity = isNight ? 0.68 : 0.36;
-    northIceMat.emissiveIntensity = isNight ? 0.62 : 0.32;
+    sunOrbMat.emissiveIntensity = isNight ? 0.72 : 0.42;
+    northIceMat.emissiveIntensity = isNight ? 0.68 : 0.38;
   };
 
   const update = (elapsedSec: number) => {
@@ -2058,7 +2060,7 @@ export function createOceanAndAstrolabe(
     champagneGoldMat.emissiveIntensity =
       (currentThemeIsNight ? 0.08 : 0.04) + bezelHighlightCurrent * 0.42;
     goldInlayAtlasMat.emissiveIntensity =
-      (currentThemeIsNight ? 0.24 : 0.16) + bezelHighlightCurrent * 0.22;
+      (currentThemeIsNight ? 0.3 : 0.22) + bezelHighlightCurrent * 0.22;
 
     // Gentle living horological vernier glide + counter-meshed mechanical glint (-1.5x) during turntable spin
     innerVernierRing.rotation.y = elapsedSec * 0.022 - manualRotation * 1.5;
@@ -2148,21 +2150,21 @@ export function createHarborsLayer(): HarborsLayerHandle {
     roughness: 0.18,
   });
 
-  const badgeFaceMats = new Map<HarborType, THREE.MeshPhysicalMaterial>();
+  const badgeFaceMats = new Map<HarborType, THREE.MeshStandardMaterial>();
   const sailMats = new Map<HarborType, THREE.MeshStandardMaterial>();
   const accentMats = new Map<HarborType, THREE.MeshPhysicalMaterial>();
 
-  const getBadgeFaceMat = (type: HarborType): THREE.MeshPhysicalMaterial => {
+  const getBadgeFaceMat = (type: HarborType): THREE.MeshStandardMaterial => {
     const existing = badgeFaceMats.get(type);
     if (existing) return existing;
     const tex = getCachedHarborBadgeTexture(type);
-    const mat = new THREE.MeshPhysicalMaterial({
+    // Zero-glare matte antique parchment seal (roughness: 0.92, clearcoat: 0, envMapIntensity: 0.15)
+    const mat = new THREE.MeshStandardMaterial({
       map: tex,
-      color: 0xd8cfbc,
-      roughness: 0.78,
-      metalness: 0.02,
-      clearcoat: 0.04,
-      clearcoatRoughness: 0.65,
+      color: 0xffffff,
+      roughness: 0.92,
+      metalness: 0.0,
+      envMapIntensity: 0.15,
       emissive: 0xffffff,
       emissiveMap: tex,
       emissiveIntensity: 0.0,
@@ -2769,8 +2771,8 @@ export function createHarborsLayer(): HarborsLayerHandle {
     const isNight = theme === 'obsidian-night';
     lanternGlowMat.emissiveIntensity = isNight ? 2.6 : 0.95;
     for (const faceMat of badgeFaceMats.values()) {
-      // Zero daylight glare washout (warm crisp printed porcelain), warm legible contrast at night
-      faceMat.color.setHex(isNight ? 0xf2ead8 : 0xd6ccba);
+      // Calibrated matte parchment seal — zero white blowout in Day, warm clear contrast at Night
+      faceMat.color.setHex(0xffffff);
       faceMat.emissiveIntensity = isNight ? 0.14 : 0.0;
     }
   };

@@ -1594,9 +1594,9 @@ function applyThemeToSharedLibrary(
   lib.warmLantern.emissiveIntensity = isNight ? 2.4 : 1.05;
   lib.iceRuneGlow.emissiveIntensity = isNight ? 1.85 : 0.85;
   lib.glacialIce.emissiveIntensity = isNight ? 0.48 : 0.2;
-  // Honed Italian sandstone-travertine road-corridor adapts with understated luxury between Day (#C4B8A3) & Night (#7D7466)
-  lib.roadCauseway.color.setHex(isNight ? 0x7d7466 : 0xc4b8a3);
-  lib.causewayFillet.color.setHex(isNight ? 0x9e865c : 0xae966a);
+  // Deeper velvety honed Italian sandstone-travertine road-corridor eliminates glare in Day (#A89B84) & Night (#696154) (#167)
+  lib.roadCauseway.color.setHex(isNight ? 0x696154 : 0xa89b84);
+  lib.causewayFillet.color.setHex(isNight ? 0x85704c : 0x968058);
 }
 
 export function setHexDioramaTheme(theme: LightingTheme): void {
@@ -1647,22 +1647,24 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       clearcoatRoughness: 0.22,
     }),
     roadCauseway: new THREE.MeshStandardMaterial({
-      color: 0xc4b8a3,
+      color: 0xa89b84,
       map: pbr?.veinedMarble.map ?? null,
       bumpMap: pbr?.veinedMarble.bumpMap ?? null,
       bumpScale: 0.008,
-      roughness: 0.8,
-      metalness: 0.03,
+      roughness: 0.88,
+      metalness: 0.02,
+      envMapIntensity: 0.25,
     }),
     causewayFillet: new THREE.MeshPhysicalMaterial({
-      color: 0xae966a,
+      color: 0x968058,
       map: pbr?.brass.map ?? null,
       bumpMap: pbr?.brass.bumpMap ?? null,
       bumpScale: 0.005,
-      metalness: 0.68,
-      roughness: 0.38,
-      clearcoat: 0.12,
-      clearcoatRoughness: 0.34,
+      metalness: 0.64,
+      roughness: 0.44,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.4,
+      envMapIntensity: 0.45,
     }),
     agedBronze: new THREE.MeshPhysicalMaterial({
       color: 0x9b723d,
@@ -1746,22 +1748,24 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       metalness: 0.04,
     }),
     carraraMarble: new THREE.MeshPhysicalMaterial({
-      color: 0xf4f2ec,
+      color: 0xddd8ce,
       map: pbr?.veinedMarble.map ?? null,
       bumpMap: pbr?.veinedMarble.bumpMap ?? null,
       bumpScale: 0.01,
-      roughness: 0.24,
-      metalness: 0.04,
-      clearcoat: 0.62,
-      clearcoatRoughness: 0.18,
+      roughness: 0.46,
+      metalness: 0.03,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.32,
+      envMapIntensity: 0.32,
     }),
     creamLimestone: new THREE.MeshStandardMaterial({
-      color: 0xdccdb3,
+      color: 0xc5b69c,
       map: pbr?.stoneMasonry.map ?? null,
       bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
       bumpScale: 0.02,
-      roughness: 0.66,
-      metalness: 0.04,
+      roughness: 0.78,
+      metalness: 0.03,
+      envMapIntensity: 0.28,
     }),
     goldenLimestone: new THREE.MeshStandardMaterial({
       color: 0xc5ad7f,
@@ -1799,12 +1803,13 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       metalness: 0.04,
     }),
     dornishAdobe: new THREE.MeshStandardMaterial({
-      color: 0xcfa072,
+      color: 0xbc8e62,
       map: pbr?.stoneMasonry.map ?? null,
       bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
       bumpScale: 0.018,
-      roughness: 0.68,
-      metalness: 0.04,
+      roughness: 0.76,
+      metalness: 0.03,
+      envMapIntensity: 0.28,
     }),
     charredBasalt: new THREE.MeshStandardMaterial({
       color: 0x26262e,
@@ -1830,12 +1835,13 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       opacity: 0.92,
     }),
     whiteChalk: new THREE.MeshStandardMaterial({
-      color: 0xdce2e8,
+      color: 0xc4cdd6,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
       bumpScale: 0.022,
-      roughness: 0.78,
+      roughness: 0.86,
       metalness: 0.02,
+      envMapIntensity: 0.25,
       flatShading: true,
     }),
 
@@ -2037,16 +2043,17 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       roughness: 0.82,
     }),
 
-    // Water, Ice & Snow
+    // Water, Ice & Snow (calmed matte-velvet snow albedo prevents daylight overexposure #167)
     snowPure: new THREE.MeshPhysicalMaterial({
-      color: 0xe2eaf2,
+      color: 0xd4dee8,
       map: pbr?.glacialIce.map ?? null,
       bumpMap: pbr?.glacialIce.bumpMap ?? null,
       bumpScale: 0.016,
-      roughness: 0.52,
+      roughness: 0.78,
       metalness: 0.02,
-      clearcoat: 0.24,
-      clearcoatRoughness: 0.36,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.5,
+      envMapIntensity: 0.25,
     }),
     frostBoulder: new THREE.MeshPhysicalMaterial({
       color: 0x6f94b2,
@@ -3834,7 +3841,7 @@ export function addFullCircleRimLandscaping(
 
   const tokenX = 0;
   const tokenZ = hexRadius * 0.485;
-  const tokenClearR = terrain === 'desert' ? 0.0 : 0.49 * S;
+  const tokenClearR = terrain === 'desert' ? 0.0 : 0.52 * S;
 
   const isSnowy =
     sceneId === 'haunted_forest' ||

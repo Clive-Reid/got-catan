@@ -482,6 +482,160 @@ final class BootSplashView: NSView {
     }
 }
 
+// MARK: - Native Hover-Revealed Top Window Drag Bar (Zero Canvas / Astrolabe Leak)
+
+final class FloatingDragBarView: NSView {
+    private let visualStrip = NSVisualEffectView()
+    private let hairlineView = NSView()
+    private let grabPillView = NSView()
+    private var hoverTrackingArea: NSTrackingArea?
+    private var isDayTheme: Bool = true
+    private var isPointerInside: Bool = false
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        wantsLayer = true
+        layer?.backgroundColor = NSColor.clear.cgColor
+
+        visualStrip.material = .hudWindow
+        visualStrip.blendingMode = .withinWindow
+        visualStrip.state = .active
+        visualStrip.alphaValue = 0.0
+        visualStrip.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(visualStrip)
+
+        hairlineView.wantsLayer = true
+        hairlineView.translatesAutoresizingMaskIntoConstraints = false
+        visualStrip.addSubview(hairlineView)
+
+        grabPillView.wantsLayer = true
+        grabPillView.layer?.cornerRadius = 2.0
+        grabPillView.translatesAutoresizingMaskIntoConstraints = false
+        visualStrip.addSubview(grabPillView)
+
+        NSLayoutConstraint.activate([
+            visualStrip.leadingAnchor.constraint(equalTo: leadingAnchor),
+            visualStrip.trailingAnchor.constraint(equalTo: trailingAnchor),
+            visualStrip.topAnchor.constraint(equalTo: topAnchor),
+            visualStrip.bottomAnchor.constraint(equalTo: bottomAnchor),
+
+            hairlineView.leadingAnchor.constraint(equalTo: visualStrip.leadingAnchor),
+            hairlineView.trailingAnchor.constraint(equalTo: visualStrip.trailingAnchor),
+            hairlineView.bottomAnchor.constraint(equalTo: visualStrip.bottomAnchor),
+            hairlineView.heightAnchor.constraint(equalToConstant: 0.5),
+
+            grabPillView.centerXAnchor.constraint(equalTo: visualStrip.centerXAnchor),
+            grabPillView.centerYAnchor.constraint(equalTo: visualStrip.centerYAnchor),
+            grabPillView.widthAnchor.constraint(equalToConstant: 44.0),
+            grabPillView.heightAnchor.constraint(equalToConstant: 4.0)
+        ])
+
+        applyTheme(isDay: true)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var mouseDownCanMoveWindow: Bool {
+        true
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    func applyTheme(isDay: Bool) {
+        self.isDayTheme = isDay
+        visualStrip.appearance = NSAppearance(named: isDay ? .aqua : .darkAqua)
+        if isDay {
+            hairlineView.layer?.backgroundColor = NSColor(srgbRed: 0.06, green: 0.09, blue: 0.16, alpha: 0.16).cgColor
+            // 0.78 * 0.62 strip alpha ≈ 0.48 subtle Apple grab pill
+            grabPillView.layer?.backgroundColor = NSColor(srgbRed: 0.08, green: 0.12, blue: 0.20, alpha: 0.78).cgColor
+        } else {
+            hairlineView.layer?.backgroundColor = NSColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 0.18).cgColor
+            grabPillView.layer?.backgroundColor = NSColor(srgbRed: 1.0, green: 1.0, blue: 1.0, alpha: 0.78).cgColor
+        }
+    }
+
+    func setRevealed(_ revealed: Bool, animated: Bool = true) {
+        let targetAlpha: CGFloat = revealed ? 0.62 : 0.0
+        if !animated {
+            visualStrip.alphaValue = targetAlpha
+            return
+        }
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.18
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            self.visualStrip.animator().alphaValue = targetAlpha
+        }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let existing = hoverTrackingArea {
+            removeTrackingArea(existing)
+        }
+        let area = NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(area)
+        hoverTrackingArea = area
+    }
+
+    override func resetCursorRects() {
+        super.resetCursorRects()
+        addCursorRect(bounds, cursor: .openHand)
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        isPointerInside = true
+        setRevealed(true, animated: true)
+        NSCursor.openHand.set()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        isPointerInside = false
+        setRevealed(false, animated: true)
+        NSCursor.arrow.set()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let win = window else { return }
+
+        if event.clickCount == 2 {
+            let action = UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") ?? "Maximize"
+            if action == "Minimize" {
+                win.performMiniaturize(nil)
+            } else if action != "None" {
+                win.performZoom(nil)
+            }
+            return
+        }
+
+        setRevealed(true, animated: false)
+        NSCursor.closedHand.set()
+        win.performDrag(with: event)
+
+        // Restore hover state cleanly after WindowServer drag completes
+        let pt = convert(win.mouseLocationOutsideOfEventStream, from: nil)
+        let stillInside = bounds.contains(pt)
+        isPointerInside = stillInside
+        if stillInside {
+            NSCursor.openHand.set()
+            setRevealed(true, animated: true)
+        } else {
+            NSCursor.arrow.set()
+            setRevealed(false, animated: true)
+        }
+    }
+}
+
 // MARK: - Game Window Controller (Supports Primary Persistent + Independent Non-Persistent ⌘N Windows)
 
 final class GameWindowController: NSWindowController, NSWindowDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
@@ -489,6 +643,7 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
     let isIsolatedSession: Bool
     let webView: WKWebView
     private let vibrancyView: NSVisualEffectView
+    private let floatingDragBar = FloatingDragBarView(frame: .zero)
     private let splashView = BootSplashView(frame: .zero)
     private var initialURL: URL?
     private var recoveryTimestamps: [Date] = []
@@ -515,8 +670,8 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
           root.classList.add('is-macos-app');
           root.dataset.macosApp = 'true';
           root.dataset.playerWindowSlot = '\(playerSlot)';
-          root.style.setProperty('--macos-titlebar-inset', '0px');
-          root.style.setProperty('--macos-traffic-lights-width', '0px');
+          root.style.setProperty('--macos-titlebar-inset', '32px');
+          root.style.setProperty('--macos-traffic-lights-width', '82px');
           window.__WESTEROS_MAC_APP__ = {
             isMacApp: true,
             playerSlot: \(playerSlot),
@@ -555,17 +710,17 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         self.webView.allowsMagnification = false
 
         let defaultRect = NSRect(x: 0, y: 0, width: 1480, height: 940)
-        // Standard native AppKit window with dedicated WindowServer top titlebar drag bar
+        // Borderless full-bleed window chrome; native FloatingDragBarView above WKWebView owns top-30px dragging
         let win = NSWindow(
             contentRect: defaultRect,
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
+            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
         )
         win.appearance = NSAppearance(named: .aqua)
         win.backgroundColor = NSColor(srgbRed: 0.867, green: 0.894, blue: 0.910, alpha: 1.0)
-        win.titlebarAppearsTransparent = false
-        win.titleVisibility = .visible
+        win.titlebarAppearsTransparent = true
+        win.titleVisibility = .hidden
         win.isMovableByWindowBackground = false
         win.minSize = NSSize(width: 1100, height: 740)
         win.collectionBehavior = [.fullScreenPrimary]
@@ -577,7 +732,7 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
             win.title = "Westeros · Catan — Player #\(playerSlot)"
         }
 
-        // Root vibrancy container pinned cleanly below the native macOS titlebar
+        // Full-bleed vibrancy container extending seamlessly to top edge behind traffic lights
         let vibrancy = NSVisualEffectView(frame: defaultRect)
         vibrancy.material = .underWindowBackground
         vibrancy.blendingMode = .behindWindow
@@ -597,8 +752,10 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         win.contentView = vibrancy
 
         webView.translatesAutoresizingMaskIntoConstraints = false
+        floatingDragBar.translatesAutoresizingMaskIntoConstraints = false
         splashView.translatesAutoresizingMaskIntoConstraints = false
         vibrancy.addSubview(webView)
+        vibrancy.addSubview(floatingDragBar)
         vibrancy.addSubview(splashView)
 
         NSLayoutConstraint.activate([
@@ -606,6 +763,11 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
             webView.trailingAnchor.constraint(equalTo: vibrancy.trailingAnchor),
             webView.topAnchor.constraint(equalTo: vibrancy.topAnchor),
             webView.bottomAnchor.constraint(equalTo: vibrancy.bottomAnchor),
+
+            floatingDragBar.leadingAnchor.constraint(equalTo: vibrancy.leadingAnchor),
+            floatingDragBar.trailingAnchor.constraint(equalTo: vibrancy.trailingAnchor),
+            floatingDragBar.topAnchor.constraint(equalTo: vibrancy.topAnchor),
+            floatingDragBar.heightAnchor.constraint(equalToConstant: 30.0),
 
             splashView.leadingAnchor.constraint(equalTo: vibrancy.leadingAnchor),
             splashView.trailingAnchor.constraint(equalTo: vibrancy.trailingAnchor),
@@ -698,11 +860,14 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         window?.backgroundColor = bgColor
         vibrancyView.appearance = appearance
         vibrancyView.layer?.backgroundColor = bgColor.cgColor
+        floatingDragBar.applyTheme(isDay: isDay)
     }
 
     // MARK: NSWindowDelegate
 
-    func windowDidEnterFullScreen(_ notification: Notification) {
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        floatingDragBar.setRevealed(false, animated: false)
+        floatingDragBar.isHidden = true
         let js = """
         document.documentElement.classList.add('is-macos-fullscreen');
         document.documentElement.style.setProperty('--macos-titlebar-inset', '0px');
@@ -711,11 +876,34 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
-    func windowDidExitFullScreen(_ notification: Notification) {
+    func windowDidEnterFullScreen(_ notification: Notification) {
+        floatingDragBar.setRevealed(false, animated: false)
+        floatingDragBar.isHidden = true
         let js = """
-        document.documentElement.classList.remove('is-macos-fullscreen');
+        document.documentElement.classList.add('is-macos-fullscreen');
         document.documentElement.style.setProperty('--macos-titlebar-inset', '0px');
         document.documentElement.style.setProperty('--macos-traffic-lights-width', '0px');
+        """
+        webView.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    func windowWillExitFullScreen(_ notification: Notification) {
+        floatingDragBar.isHidden = false
+        floatingDragBar.setRevealed(false, animated: false)
+        let js = """
+        document.documentElement.classList.remove('is-macos-fullscreen');
+        document.documentElement.style.setProperty('--macos-titlebar-inset', '32px');
+        document.documentElement.style.setProperty('--macos-traffic-lights-width', '82px');
+        """
+        webView.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        floatingDragBar.isHidden = false
+        let js = """
+        document.documentElement.classList.remove('is-macos-fullscreen');
+        document.documentElement.style.setProperty('--macos-titlebar-inset', '32px');
+        document.documentElement.style.setProperty('--macos-traffic-lights-width', '82px');
         """
         webView.evaluateJavaScript(js, completionHandler: nil)
     }

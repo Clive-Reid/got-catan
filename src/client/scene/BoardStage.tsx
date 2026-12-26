@@ -305,15 +305,13 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       powerPreference: 'high-performance',
       alpha: false,
     });
-    // Adaptive DPR: <=1.25 on 30/37-hex 8-player maps, <=1.5 on 19-hex (zero transmission double-render!)
+    // Sharp Retina clarity capped at 1.5x across all 19/30/37-hex maps (44% smaller than 2.0x, zero transmission pass!)
     const initialHeavyMap = initialProps.topology.hexes.length >= 30;
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio || 1, initialHeavyMap ? 1.25 : 1.5)
-    );
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.88;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // On-demand shadow updates avoid re-rendering shadow maps 60x/sec when pieces are static!
@@ -326,19 +324,19 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    // Luminous Apple architectural gallery daylight (#DDE4E8) vs Royal Candlelit Sapphire Map Room (#0E1A2D)
+    // Calibrated Apple architectural gallery daylight (#DDE4E8) vs Royal Candlelit Sapphire Map Room (#102036)
     const bgDay = new THREE.Color(0xdde4e8);
-    const bgNight = new THREE.Color(0x0e1a2d);
+    const bgNight = new THREE.Color(0x102036);
     scene.background = bgDay.clone();
     scene.fog = new THREE.FogExp2(0xdde4e8, 0.0085);
 
-    // Mandatory Studio PMREM Environment for Translucent Ice-Jade (冰種寒玉) & Precision Horological Metals!
+    // Mandatory Studio PMREM Environment calibrated for zero glare on porcelain tokens & rich metallic bevels
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     pmremGenerator.compileEquirectangularShader();
     const roomEnv = new RoomEnvironment();
     const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.86;
+    scene.environmentIntensity = 0.4;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
@@ -373,7 +371,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
 
     const applyGpuBudgetForTopology = (topology: BoardTopology) => {
       const isHeavyMap = topology.hexes.length >= 30;
-      const targetDpr = Math.min(window.devicePixelRatio || 1, isHeavyMap ? 1.25 : 1.5);
+      const targetDpr = Math.min(window.devicePixelRatio || 1, 1.5);
       if (Math.abs(renderer.getPixelRatio() - targetDpr) > 0.01) {
         renderer.setPixelRatio(targetDpr);
         const w = Math.max(1, container.clientWidth || window.innerWidth);
@@ -618,51 +616,52 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         scene.fog.density = isNight ? 0.0095 : 0.0085;
       }
 
-      renderer.toneMappingExposure = isNight ? 1.18 : 1.08;
-      scene.environmentIntensity = isNight ? 0.92 : 0.86;
+      // Physically calibrated museum irradiance (eliminates token/harbor/rim white glare in BOTH Day & Night!)
+      renderer.toneMappingExposure = isNight ? 0.86 : 0.88;
+      scene.environmentIntensity = isNight ? 0.36 : 0.4;
 
       if (isNight) {
-        // Luminous Royal Candlelit Sapphire Map Room — jewel-toned golden-hour key + crisp silver rim (NEVER pitch black!)
-        hemiLight.color.setHex(0x9ec5eb);
-        hemiLight.groundColor.setHex(0x1c2f4a);
-        hemiLight.intensity = 0.78;
+        // Calibrated Royal Candlelit Sapphire Map Room — rich jewel contrast, zero washed-out glare
+        hemiLight.color.setHex(0x7ba7d6);
+        hemiLight.groundColor.setHex(0x16243a);
+        hemiLight.intensity = 0.32;
 
-        keyLight.color.setHex(0xffe5bd);
-        keyLight.intensity = 2.45;
+        keyLight.color.setHex(0xffddb0);
+        keyLight.intensity = 1.14;
         keyLight.position.set(16, 22, 16);
 
-        gallerySpot.color.setHex(0xffe8c2);
-        gallerySpot.intensity = 2.2;
+        gallerySpot.color.setHex(0xffe2b8);
+        gallerySpot.intensity = 0.38;
 
-        rimLight.color.setHex(0x93c5fd);
-        rimLight.intensity = 1.08;
+        rimLight.color.setHex(0x7db2e8);
+        rimLight.intensity = 0.44;
         rimLight.position.set(-16, 12, -16);
 
         hearthLight.color.setHex(0xf59e0b);
-        hearthLight.intensity = 0.75;
+        hearthLight.intensity = 0.28;
 
         ghostMaterial.color.setHex(0xf6f1e6);
         ghostMaterial.emissive.setHex(0xd8c39a);
         ghostHaloMat.color.setHex(0xf5ecd8);
       } else {
-        // Luminous Apple Architectural Gallery Daylight — airy pale-mist horizon, generous warm sunlight, jewel Aegean sea!
-        hemiLight.color.setHex(0xfffdf8);
-        hemiLight.groundColor.setHex(0x6b8299);
-        hemiLight.intensity = 0.9;
+        // Calibrated Apple Architectural Gallery Daylight — crisp velvety relief shadows, zero specular blowout
+        hemiLight.color.setHex(0xf5efe6);
+        hemiLight.groundColor.setHex(0x4a5d73);
+        hemiLight.intensity = 0.44;
 
-        keyLight.color.setHex(0xfff7ea);
-        keyLight.intensity = 1.85;
-        keyLight.position.set(15, 24, 15);
+        keyLight.color.setHex(0xfff1dc);
+        keyLight.intensity = 1.24;
+        keyLight.position.set(18, 22, 14);
 
         gallerySpot.color.setHex(0xfffaf0);
-        gallerySpot.intensity = 0.65;
+        gallerySpot.intensity = 0.0;
 
-        rimLight.color.setHex(0xdbeafe);
-        rimLight.intensity = 0.62;
+        rimLight.color.setHex(0xbad4f5);
+        rimLight.intensity = 0.32;
         rimLight.position.set(-16, 13, -16);
 
         hearthLight.color.setHex(0xfef3c7);
-        hearthLight.intensity = 0.22;
+        hearthLight.intensity = 0.0;
 
         ghostMaterial.color.setHex(0xfffdf8);
         ghostMaterial.emissive.setHex(0x8c7350);
