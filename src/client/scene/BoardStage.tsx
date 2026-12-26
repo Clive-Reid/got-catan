@@ -12,9 +12,19 @@ import type {
   HexDioramaHandle,
   HouseId,
   LightingTheme,
+  NumberDisplayMode,
   ResourceType,
 } from '../../shared/types';
-import { createHexDiorama, setHexDioramaTheme } from './hexes/hexFactory';
+import {
+  createHexDiorama,
+  HEX_EDGE_AXIAL_OFFSETS,
+  HexNeighborEdgeInfo,
+  setHexDioramaTheme,
+} from './hexes/hexFactory';
+import {
+  buildBoardWorldConnections,
+  WorldConnectionsHandle,
+} from './hexes/worldConnections';
 import {
   computeTopologyOuterRadius,
   createHarborsLayer,
@@ -58,31 +68,34 @@ interface PlacementIndicatorEntry {
 }
 
 interface PooledIndicatorResources {
-  geoVertexRing: THREE.BufferGeometry;
-  geoVertexBezel: THREE.BufferGeometry;
-  geoVertexBead: THREE.BufferGeometry;
-  geoCityRing: THREE.BufferGeometry;
-  geoCityBead: THREE.BufferGeometry;
+  geoVertexPlot: THREE.BufferGeometry;
+  geoVertexCord: THREE.BufferGeometry;
+  geoVertexStake: THREE.BufferGeometry;
+  geoCityHalo: THREE.BufferGeometry;
+  geoCityStone: THREE.BufferGeometry;
   geoVertexHit: THREE.BufferGeometry;
   geoCityHit: THREE.BufferGeometry;
   geoBlockedDisc: THREE.BufferGeometry;
   geoBlockedRing: THREE.BufferGeometry;
   geoBlockedCrossBar: THREE.BufferGeometry;
   geoBlockedHit: THREE.BufferGeometry;
-  geoEdgeSlot: THREE.BufferGeometry;
-  geoEdgeCore: THREE.BufferGeometry;
+  geoEdgePath: THREE.BufferGeometry;
+  geoEdgeStone: THREE.BufferGeometry;
   geoEdgeHit: THREE.BufferGeometry;
   geoRobberHit: THREE.BufferGeometry;
+  texSurveyorPlot: THREE.CanvasTexture;
+  texFootpathTrail: THREE.CanvasTexture;
   matHitInvisible: THREE.MeshBasicMaterial;
-  matVertexRing: THREE.MeshBasicMaterial;
-  matVertexBead: THREE.MeshBasicMaterial;
-  matCityRing: THREE.MeshBasicMaterial;
-  matCityBead: THREE.MeshBasicMaterial;
+  matVertexPlot: THREE.MeshBasicMaterial;
+  matVertexCord: THREE.MeshBasicMaterial;
+  matVertexStake: THREE.MeshStandardMaterial;
+  matCityHalo: THREE.MeshBasicMaterial;
+  matCityStone: THREE.MeshStandardMaterial;
   matBlockedDisc: THREE.MeshBasicMaterial;
   matBlockedRing: THREE.MeshBasicMaterial;
   matBlockedCross: THREE.MeshBasicMaterial;
-  matEdgeSlot: THREE.MeshBasicMaterial;
-  matEdgeCore: THREE.MeshBasicMaterial;
+  matEdgePath: THREE.MeshBasicMaterial;
+  matEdgeStone: THREE.MeshStandardMaterial;
   dispose: () => void;
 }
 
@@ -137,9 +150,9 @@ function computeCameraFraming(
   const outerR = computeTopologyOuterRadius(topology) + 1.05;
   const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(40 * 0.5));
 
-  // Framed cleanly so all hexes, harbors, and full Brass Astrolabe rim clear TopHUD & Bottom ActionDock symmetrically
-  const distVert = (outerR * 0.99) / tanHalfFov;
-  const distHoriz = (outerR * 1.02) / (safeAspect * tanHalfFov);
+  // Framed cleanly so all hexes & 9-12 bespoke Harbors clear TopHUD & Bottom Fanned Cards while painted coastlines frame corners
+  const distVert = (outerR * 0.98) / tanHalfFov;
+  const distHoriz = (outerR * 1.01) / (safeAspect * tanHalfFov);
   const dist = Math.max(distVert, distHoriz);
 
   if (preset === 'inspect') {
@@ -236,6 +249,12 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
   const latestPropsRef = useRef<BoardStageProps>(props);
   latestPropsRef.current = props;
 
+  // Rim Bronze Plaque / Pure Diorama display mode + zero-rerender hover/Spacebar peek refs (#253)
+  const numberDisplayModeRef = useRef<NumberDisplayMode>(props.numberDisplayMode ?? 'rim');
+  numberDisplayModeRef.current = props.numberDisplayMode ?? 'rim';
+  const hoveredHexIdRef = useRef<string | null>(null);
+  const spacePeekRef = useRef<boolean>(false);
+
   const engineRef = useRef<{
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
@@ -243,6 +262,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     controls: OrbitControls;
     oceanAstrolabe: OceanAndAstrolabeHandle;
     harborsLayer: HarborsLayerHandle;
+    worldConnections: WorldConnectionsHandle | null;
     nightKing: NightKingHandle;
     hexGroup: THREE.Group;
     hexHitGroup: THREE.Group;
@@ -281,6 +301,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     lastTopology: BoardTopology;
     markShadowsDirty: () => void;
     clearBlockedHover: () => void;
+    bumpInteraction: (ms?: number) => void;
     applyGpuBudgetForTopology: (topology: BoardTopology) => void;
     spawnArcOrb: (
       from: THREE.Vector3,
@@ -304,7 +325,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       maxOpacity?: number
     ) => void;
     applyTheme: (theme: LightingTheme) => void;
-    updateShadowBounds: (outerR: number) => void;
+    updateShadowBounds: (topology: BoardTopology) => void;
+    rebuildBuildGrid: (topology: BoardTopology) => void;
     triggerCameraPreset: (
       preset: BoardCameraPreset,
       topology: BoardTopology,
@@ -330,12 +352,13 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       alpha: false,
     });
     // Always-crisp 2.0x backing buffer: true 2x2 SSAA on 1x QHD monitors + native 1:1 on 2x Retina (<=16M px cap)
-    const initialHeavyMap = initialProps.topology.hexes.length >= 30;
     renderer.setPixelRatio(computeEffectiveDpr(width, height));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    // Three.js r170 AgXToneMapping: zero extra GPU cost, eliminates muddy ACES brown/grey desaturation
+    // and delivers luminous, creamy Tiny Glade / hand-painted gouache color fidelity!
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.03;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // On-demand shadow updates avoid re-rendering shadow maps 60x/sec when pieces are static!
@@ -348,10 +371,10 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    // Serene deep coastal slate-cerulean horizon (#2E4D66 Day) vs Royal Midnight Sapphire (#0D1B2E Night)
-    // ZERO scene.fog veil over the Westeros island, dioramas, tokens, harbors, or Astrolabe!
-    const bgDay = new THREE.Color(0x2e4d66);
-    const bgNight = new THREE.Color(0x0d1b2e);
+    // Serene painterly watercolor cerulean-slate backdrop (#3D6880 Day) vs Moonlit Sapphire Dusk (#102036 Night)
+    // ZERO scene.fog veil over the Westeros island, dioramas, tokens, harbors, or surrounding coastlines!
+    const bgDay = new THREE.Color(0x3d6880);
+    const bgNight = new THREE.Color(0x102036);
     scene.background = bgDay.clone();
     scene.fog = null;
 
@@ -361,7 +384,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const roomEnv = new RoomEnvironment();
     const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.44;
+    scene.environmentIntensity = 0.3;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
@@ -378,25 +401,25 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     controls.maxPolarAngle = Math.PI * 0.465; // Never clip beneath Narrow Sea plane
     controls.minPolarAngle = 0.08;
 
-    // --- Refined Hand-Painted Museum-Vitrine Lighting Rig ('citadel-day' vs 'obsidian-night') ---
-    const hemiLight = new THREE.HemisphereLight(0xfff6e8, 0x4d6280, 0.44);
+    // --- Dorfromantik Sunlit Watercolor Tabletop Lighting Rig ('citadel-day' vs 'obsidian-night') ---
+    // Cool airy cerulean-sky / slate-blue bounce lets crisp warm directional sun shadows sing across meadows & roofs!
+    const hemiLight = new THREE.HemisphereLight(0x9ec8ed, 0x5b748d, 0.64);
     scene.add(hemiLight);
 
-    // Primary sculpted key light at ~42 deg casting crisp chiseled tabletop relief shadows (on-demand 2048 / 1536 map)
-    let activeShadowSize = initialHeavyMap ? 1536 : 2048;
-    const keyLight = new THREE.DirectionalLight(0xffeed4, 1.48);
-    keyLight.position.set(18, 22, 14);
+    // Bright warm cream-gold directional sun at raking 36° afternoon angle carving crisp Dorfromantik shadows
+    // Full 2048x2048 PCFSoftShadowMap on ALL map sizes (zero 60fps overhead thanks to shadowMap.autoUpdate = false!)
+    const keyLight = new THREE.DirectionalLight(0xfff3d8, 1.68);
+    keyLight.position.set(22, 18.5, 13.5);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(activeShadowSize, activeShadowSize);
-    keyLight.shadow.bias = -0.0008;
-    keyLight.shadow.normalBias = 0.045;
-    keyLight.shadow.radius = 1.25;
-    keyLight.shadow.camera.near = 2;
-    keyLight.shadow.camera.far = 70;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.bias = -0.00035;
+    keyLight.shadow.normalBias = 0.022;
+    keyLight.shadow.radius = 2.4;
+    keyLight.shadow.camera.near = 8;
+    keyLight.shadow.camera.far = 62;
     scene.add(keyLight);
 
-    const applyGpuBudgetForTopology = (topology: BoardTopology) => {
-      const isHeavyMap = topology.hexes.length >= 30;
+    const applyGpuBudgetForTopology = (_topology: BoardTopology) => {
       const w = Math.max(1, container.clientWidth || window.innerWidth);
       const h = Math.max(1, container.clientHeight || window.innerHeight);
       const targetDpr = computeEffectiveDpr(w, h);
@@ -404,16 +427,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         renderer.setPixelRatio(targetDpr);
         renderer.setSize(w, h);
       }
-      const targetShadowSize = isHeavyMap ? 1536 : 2048;
-      if (targetShadowSize !== activeShadowSize) {
-        activeShadowSize = targetShadowSize;
-        keyLight.shadow.mapSize.set(targetShadowSize, targetShadowSize);
-        if (keyLight.shadow.map) {
-          keyLight.shadow.map.dispose();
-          keyLight.shadow.map = null;
-        }
-        renderer.shadowMap.needsUpdate = true;
-      }
+      renderer.shadowMap.needsUpdate = true;
     };
 
     // Focused overhead Museum Vitrine Spotlight — makes Westeros glow softly while distant sea falls into tranquil dark vignette!
@@ -430,9 +444,9 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     scene.add(gallerySpot);
     scene.add(gallerySpot.target);
 
-    // Luminous cool-azure painterly back-rim light — gives shaded trees & silhouettes crisp cool-blue bounce!
-    const rimLight = new THREE.DirectionalLight(0x9bc4f0, 0.44);
-    rimLight.position.set(-16, 12, -16);
+    // Subtle sunlit warm cream atmospheric rim light — catches storybook roof & tree contours without washing out shadows!
+    const rimLight = new THREE.DirectionalLight(0xffe8c2, 0.26);
+    rimLight.position.set(-18, 11, -14);
     scene.add(rimLight);
 
     // Subtle warm hearth fill
@@ -440,9 +454,16 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     hearthLight.position.set(-5, 7, 8);
     scene.add(hearthLight);
 
-    const updateShadowBounds = (boardRadius: number) => {
-      // Fit 2048x2048 shadow frustum tightly around island hexes for razor-crisp miniature terrain shadows!
-      const bound = Math.max(10.8, boardRadius + 1.45);
+    const updateShadowBounds = (topology: BoardTopology) => {
+      // Fit 2048x2048 shadow frustum tightly to the active island radius (±12.0 / ±15.0 / ±17.2) for razor-crisp Dorfromantik shadows!
+      const bound =
+        topology.mapPreset === 'standard_19'
+          ? 12.0
+          : topology.mapPreset === 'extended_30'
+            ? 15.0
+            : topology.mapPreset === 'grand_37'
+              ? 17.2
+              : Math.max(12.0, topology.boardRadius + 1.2);
       keyLight.shadow.camera.left = -bound;
       keyLight.shadow.camera.right = bound;
       keyLight.shadow.camera.top = bound;
@@ -476,6 +497,49 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     indicatorsGroup.name = 'ValidPlacementPinsLayer';
     scene.add(indicatorsGroup);
 
+    // Whisper-faint Build-Time Dotted Cartographic Hex-Edge Guidelines (1 draw call; opacity=0 at rest so continent is 100% seamless!)
+    const buildGridMat = new THREE.LineDashedMaterial({
+      color: 0xf4dca4,
+      dashSize: 0.14,
+      gapSize: 0.12,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const buildGridLines = new THREE.LineSegments(
+      new THREE.BufferGeometry(),
+      buildGridMat
+    );
+    buildGridLines.name = 'BuildTimeCartographicGrid';
+    buildGridLines.visible = false;
+    buildGridLines.renderOrder = 2;
+    scene.add(buildGridLines);
+
+    const rebuildBuildGrid = (topology: BoardTopology) => {
+      const positions = new Float32Array(topology.edges.length * 6);
+      let idx = 0;
+      const gridY = 0.058;
+      for (const eNode of topology.edges) {
+        const v0 = topology.vertexById[eNode.vertexIds[0]];
+        const v1 = topology.vertexById[eNode.vertexIds[1]];
+        if (!v0 || !v1) continue;
+        positions[idx++] = v0.pos.x;
+        positions[idx++] = gridY;
+        positions[idx++] = v0.pos.z;
+        positions[idx++] = v1.pos.x;
+        positions[idx++] = gridY;
+        positions[idx++] = v1.pos.z;
+      }
+      buildGridLines.geometry.dispose();
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute(
+        'position',
+        new THREE.BufferAttribute(positions.subarray(0, idx), 3)
+      );
+      buildGridLines.geometry = geo;
+      buildGridLines.computeLineDistances();
+    };
+
     // Dedicated Apple-magic Hover Preview Layer (single frosted-glass halo + translucent 3D Great House ghost piece!)
     const hoverPreviewGroup = new THREE.Group();
     hoverPreviewGroup.name = 'HoverGhostPreviewLayer';
@@ -490,34 +554,102 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const sharedVfxRingGeo = new THREE.RingGeometry(0.76, 1.0, 32);
     sharedVfxRingGeo.rotateX(-Math.PI / 2);
 
-    // Pooled & Shared Placement Beacon + Blocked Prohibition Geometries & Materials (ZERO per-turn WebGL buffer churn!)
-    const indGeoVertexRing = new THREE.RingGeometry(0.145, 0.215, 28);
-    indGeoVertexRing.rotateX(-Math.PI / 2);
-    const indGeoVertexBezel = new THREE.TorusGeometry(0.18, 0.018, 8, 28);
-    indGeoVertexBezel.rotateX(Math.PI / 2);
-    const indGeoVertexBead = new THREE.SphereGeometry(
-      0.115,
-      14,
-      8,
-      0,
-      Math.PI * 2,
-      0,
-      Math.PI * 0.65
-    );
-    const indGeoCityRing = new THREE.RingGeometry(0.35, 0.44, 28);
-    indGeoCityRing.rotateX(-Math.PI / 2);
-    const indGeoCityBead = new THREE.TorusGeometry(0.395, 0.02, 8, 28);
-    indGeoCityBead.rotateX(Math.PI / 2);
+    // =========================================================================
+    // ORGANIC TERRAIN-INTEGRATED TINY GLADE / DORFROMANTIK GROUND MARKERS (#340)
+    // Zero floating sci-fi neon cursors! Sunlit cleared-earth surveyor plots,
+    // earthen stepping-stone footpaths, golden foundation halos & hover-only boundary marks!
+    // =========================================================================
+    const createSurveyorPlotTexture = (): THREE.CanvasTexture => {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const c = size / 2;
+        ctx.clearRect(0, 0, size, size);
+        // Soft sunlit cleared-earth & golden-parchment meadow clearing feathered gently to alpha=0
+        const grad = ctx.createRadialGradient(c, c, size * 0.08, c, c, size * 0.48);
+        grad.addColorStop(0.0, 'rgba(235, 214, 158, 0.72)');
+        grad.addColorStop(0.55, 'rgba(218, 192, 134, 0.56)');
+        grad.addColorStop(0.8, 'rgba(196, 170, 114, 0.24)');
+        grad.addColorStop(1.0, 'rgba(196, 170, 114, 0.0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(c, c, size * 0.48, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Delicate sunlit honey-gold chalk dashed survey perimeter
+        ctx.strokeStyle = 'rgba(250, 232, 174, 0.85)';
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([9, 7]);
+        ctx.beginPath();
+        ctx.arc(c, c, size * 0.36, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    };
+
+    const createFootpathTrailTexture = (): THREE.CanvasTexture => {
+      const w = 128;
+      const h = 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.clearRect(0, 0, w, h);
+        // Feathered sunlit dirt-path trail tapering smoothly at both ends & outer grass verges
+        const hGrad = ctx.createLinearGradient(0, 0, w, 0);
+        hGrad.addColorStop(0.0, 'rgba(226, 200, 140, 0.0)');
+        hGrad.addColorStop(0.16, 'rgba(226, 200, 140, 0.68)');
+        hGrad.addColorStop(0.5, 'rgba(236, 212, 154, 0.78)');
+        hGrad.addColorStop(0.84, 'rgba(226, 200, 140, 0.68)');
+        hGrad.addColorStop(1.0, 'rgba(226, 200, 140, 0.0)');
+        ctx.fillStyle = hGrad;
+        ctx.fillRect(0, 10, w, h - 20);
+
+        // Soft vertical edge feather mask via destination-in
+        ctx.globalCompositeOperation = 'destination-in';
+        const vGrad = ctx.createLinearGradient(0, 0, 0, h);
+        vGrad.addColorStop(0.0, 'rgba(255,255,255,0)');
+        vGrad.addColorStop(0.28, 'rgba(255,255,255,1)');
+        vGrad.addColorStop(0.72, 'rgba(255,255,255,1)');
+        vGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
+        ctx.fillStyle = vGrad;
+        ctx.fillRect(0, 0, w, h);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    };
+
+    const texSurveyorPlot = createSurveyorPlotTexture();
+    const texFootpathTrail = createFootpathTrailTexture();
+
+    const indGeoVertexPlot = new THREE.PlaneGeometry(0.56, 0.56);
+    indGeoVertexPlot.rotateX(-Math.PI / 2);
+    const indGeoVertexCord = new THREE.TorusGeometry(0.215, 0.007, 6, 24);
+    indGeoVertexCord.rotateX(Math.PI / 2);
+    const indGeoVertexStake = new THREE.CylinderGeometry(0.011, 0.014, 0.11, 6);
+    const indGeoCityHalo = new THREE.RingGeometry(0.32, 0.43, 28);
+    indGeoCityHalo.rotateX(-Math.PI / 2);
+    const indGeoCityStone = new THREE.BoxGeometry(0.056, 0.026, 0.056);
     const indGeoVertexHit = new THREE.CylinderGeometry(0.52, 0.52, 0.6, 10);
     const indGeoCityHit = new THREE.CylinderGeometry(0.56, 0.56, 0.82, 10);
-    const indGeoBlockedDisc = new THREE.CircleGeometry(0.185, 24);
+    const indGeoBlockedDisc = new THREE.CircleGeometry(0.18, 24);
     indGeoBlockedDisc.rotateX(-Math.PI / 2);
-    const indGeoBlockedRing = new THREE.RingGeometry(0.155, 0.198, 28);
+    const indGeoBlockedRing = new THREE.RingGeometry(0.15, 0.19, 24);
     indGeoBlockedRing.rotateX(-Math.PI / 2);
-    const indGeoBlockedCrossBar = new THREE.BoxGeometry(0.22, 0.014, 0.036);
+    const indGeoBlockedCrossBar = new THREE.BoxGeometry(0.2, 0.014, 0.032);
     const indGeoBlockedHit = new THREE.CylinderGeometry(0.46, 0.46, 0.55, 10);
-    const indGeoEdgeSlot = new THREE.BoxGeometry(1, 0.024, 0.108);
-    const indGeoEdgeCore = new THREE.BoxGeometry(1, 0.013, 0.044);
+    const indGeoEdgePath = new THREE.PlaneGeometry(1, 0.25);
+    indGeoEdgePath.rotateX(-Math.PI / 2);
+    const indGeoEdgeStone = new THREE.CylinderGeometry(0.044, 0.054, 0.016, 7);
     const indGeoEdgeHit = new THREE.BoxGeometry(1, 0.4, 0.5);
     const indGeoRobberHit = new THREE.CylinderGeometry(1, 1, 0.55, 6);
 
@@ -526,147 +658,159 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       opacity: 0,
       depthWrite: false,
     });
-    // High-Contrast Valid Settlement Emerald-Jade Jewel Beacon (#10B981 / #34D399 + #ECFDF5 pearl core!)
-    const indMatVertexRing = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      transparent: true,
-      opacity: 0.9,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const indMatVertexBead = new THREE.MeshBasicMaterial({
-      color: 0xecfdf5,
-      transparent: true,
-      opacity: 0.95,
-    });
-    // High-Contrast Valid City Upgrade Royal Sapphire-Cyan Double Halo (#38BDF8 + #E0F2FE!)
-    const indMatCityRing = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.9,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const indMatCityBead = new THREE.MeshBasicMaterial({
-      color: 0xe0f2fe,
-      transparent: true,
-      opacity: 0.95,
-    });
-    // Refined Crimson-Rose Prohibition Glyph for Catan Distance-Rule Blocked Intersections
-    const indMatBlockedDisc = new THREE.MeshBasicMaterial({
-      color: 0x881337,
-      transparent: true,
-      opacity: 0.36,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const indMatBlockedRing = new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.82,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const indMatBlockedCross = new THREE.MeshBasicMaterial({
-      color: 0xfda4af,
-      transparent: true,
-      opacity: 0.92,
-      depthWrite: false,
-    });
-    // High-Contrast Valid Road Emerald-Gold Track Bar (#34D399 + #ECFDF5 core!)
-    const indMatEdgeSlot = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
+    // Sunlit cleared-earth surveyor plot + warm honey-gold cord & weathered oak stakes (ZERO neon!)
+    const indMatVertexPlot = new THREE.MeshBasicMaterial({
+      map: texSurveyorPlot,
+      color: 0xffffff,
       transparent: true,
       opacity: 0.88,
       depthWrite: false,
     });
-    const indMatEdgeCore = new THREE.MeshBasicMaterial({
-      color: 0xecfdf5,
+    const indMatVertexCord = new THREE.MeshBasicMaterial({
+      color: 0xe8c97a,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.84,
       depthWrite: false,
+    });
+    const indMatVertexStake = new THREE.MeshStandardMaterial({
+      color: 0x7c5b3e,
+      roughness: 0.86,
+      metalness: 0.04,
+    });
+    // Warm sunlit golden-amber royal flagstone foundation halo for City upgrades
+    const indMatCityHalo = new THREE.MeshBasicMaterial({
+      color: 0xeab964,
+      transparent: true,
+      opacity: 0.84,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const indMatCityStone = new THREE.MeshStandardMaterial({
+      color: 0xe6dac2,
+      roughness: 0.78,
+      metalness: 0.06,
+    });
+    // Hover-only muted carved terracotta boundary stone mark for Distance-Rule Blocked Intersections (100% hidden at rest!)
+    const indMatBlockedDisc = new THREE.MeshBasicMaterial({
+      color: 0x7c3a2d,
+      transparent: true,
+      opacity: 0.34,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const indMatBlockedRing = new THREE.MeshBasicMaterial({
+      color: 0xb85d4e,
+      transparent: true,
+      opacity: 0.84,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const indMatBlockedCross = new THREE.MeshBasicMaterial({
+      color: 0xf2d5cb,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    });
+    // Whisper-soft sunlit dirt footpath trail + weathered sandstone stepping stones for valid Road edges
+    const indMatEdgePath = new THREE.MeshBasicMaterial({
+      map: texFootpathTrail,
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.82,
+      depthWrite: false,
+    });
+    const indMatEdgeStone = new THREE.MeshStandardMaterial({
+      color: 0xd9cbb2,
+      roughness: 0.84,
+      metalness: 0.04,
     });
 
     const indicatorPool: PooledIndicatorResources = {
-      geoVertexRing: indGeoVertexRing,
-      geoVertexBezel: indGeoVertexBezel,
-      geoVertexBead: indGeoVertexBead,
-      geoCityRing: indGeoCityRing,
-      geoCityBead: indGeoCityBead,
+      geoVertexPlot: indGeoVertexPlot,
+      geoVertexCord: indGeoVertexCord,
+      geoVertexStake: indGeoVertexStake,
+      geoCityHalo: indGeoCityHalo,
+      geoCityStone: indGeoCityStone,
       geoVertexHit: indGeoVertexHit,
       geoCityHit: indGeoCityHit,
       geoBlockedDisc: indGeoBlockedDisc,
       geoBlockedRing: indGeoBlockedRing,
       geoBlockedCrossBar: indGeoBlockedCrossBar,
       geoBlockedHit: indGeoBlockedHit,
-      geoEdgeSlot: indGeoEdgeSlot,
-      geoEdgeCore: indGeoEdgeCore,
+      geoEdgePath: indGeoEdgePath,
+      geoEdgeStone: indGeoEdgeStone,
       geoEdgeHit: indGeoEdgeHit,
       geoRobberHit: indGeoRobberHit,
+      texSurveyorPlot,
+      texFootpathTrail,
       matHitInvisible: indMatHitInvisible,
-      matVertexRing: indMatVertexRing,
-      matVertexBead: indMatVertexBead,
-      matCityRing: indMatCityRing,
-      matCityBead: indMatCityBead,
+      matVertexPlot: indMatVertexPlot,
+      matVertexCord: indMatVertexCord,
+      matVertexStake: indMatVertexStake,
+      matCityHalo: indMatCityHalo,
+      matCityStone: indMatCityStone,
       matBlockedDisc: indMatBlockedDisc,
       matBlockedRing: indMatBlockedRing,
       matBlockedCross: indMatBlockedCross,
-      matEdgeSlot: indMatEdgeSlot,
-      matEdgeCore: indMatEdgeCore,
+      matEdgePath: indMatEdgePath,
+      matEdgeStone: indMatEdgeStone,
       dispose: () => {
-        indGeoVertexRing.dispose();
-        indGeoVertexBezel.dispose();
-        indGeoVertexBead.dispose();
-        indGeoCityRing.dispose();
-        indGeoCityBead.dispose();
+        indGeoVertexPlot.dispose();
+        indGeoVertexCord.dispose();
+        indGeoVertexStake.dispose();
+        indGeoCityHalo.dispose();
+        indGeoCityStone.dispose();
         indGeoVertexHit.dispose();
         indGeoCityHit.dispose();
         indGeoBlockedDisc.dispose();
         indGeoBlockedRing.dispose();
         indGeoBlockedCrossBar.dispose();
         indGeoBlockedHit.dispose();
-        indGeoEdgeSlot.dispose();
-        indGeoEdgeCore.dispose();
+        indGeoEdgePath.dispose();
+        indGeoEdgeStone.dispose();
         indGeoEdgeHit.dispose();
         indGeoRobberHit.dispose();
+        texSurveyorPlot.dispose();
+        texFootpathTrail.dispose();
         indMatHitInvisible.dispose();
-        indMatVertexRing.dispose();
-        indMatVertexBead.dispose();
-        indMatCityRing.dispose();
-        indMatCityBead.dispose();
+        indMatVertexPlot.dispose();
+        indMatVertexCord.dispose();
+        indMatVertexStake.dispose();
+        indMatCityHalo.dispose();
+        indMatCityStone.dispose();
         indMatBlockedDisc.dispose();
         indMatBlockedRing.dispose();
         indMatBlockedCross.dispose();
-        indMatEdgeSlot.dispose();
-        indMatEdgeCore.dispose();
+        indMatEdgePath.dispose();
+        indMatEdgeStone.dispose();
       },
     };
 
     const ghostMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xf6f1e6,
-      emissive: 0xd8c39a,
-      emissiveIntensity: 0.36,
-      roughness: 0.18,
-      metalness: 0.08,
-      clearcoat: 0.92,
-      clearcoatRoughness: 0.12,
+      color: 0xf8f3e8,
+      emissive: 0xdcb46c,
+      emissiveIntensity: 0.34,
+      roughness: 0.24,
+      metalness: 0.06,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.16,
       transparent: true,
-      opacity: 0.62,
+      opacity: 0.64,
       depthWrite: false,
     });
 
     const ghostHaloMat = new THREE.MeshBasicMaterial({
-      color: 0x34d399,
+      color: 0xe8c97a,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.78,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
 
     const ghostBlockedMat = new THREE.MeshBasicMaterial({
-      color: 0xf43f5e,
+      color: 0xb85d4e,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.85,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
@@ -692,56 +836,56 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       // Keep scene.fog strictly null so 0% haze ever clouds the island, dioramas, tokens, or Astrolabe!
       scene.fog = null;
 
-      // Crisp museum key-to-fill contrast (zero haze, zero white specular blowout, 1:1 Retina optical clarity!)
-      renderer.toneMappingExposure = isNight ? 0.94 : 0.96;
-      scene.environmentIntensity = isNight ? 0.4 : 0.44;
+      // AgXToneMapping calibrated exposure: crisp Dorfromantik sunlit depth with <=0.89 matte token luminance (zero glare!)
+      renderer.toneMappingExposure = isNight ? 0.98 : 1.03;
+      scene.environmentIntensity = isNight ? 0.34 : 0.3;
 
       if (isNight) {
-        // Painterly Royal Candlelit Sapphire Map Room — warm golden key vs luminous cool-indigo shadow bounce, zero haze
-        hemiLight.color.setHex(0x8ab8eb);
-        hemiLight.groundColor.setHex(0x1e3252);
-        hemiLight.intensity = 0.34;
+        // Moonlit Sapphire Watercolor Dusk — luminous moonlit sapphire key + cozy warm amber lantern/hearth glow
+        hemiLight.color.setHex(0x76a8e8);
+        hemiLight.groundColor.setHex(0x203559);
+        hemiLight.intensity = 0.5;
 
-        keyLight.color.setHex(0xffdca6);
-        keyLight.intensity = 1.38;
-        keyLight.position.set(16, 22, 16);
+        keyLight.color.setHex(0xb8d4ff);
+        keyLight.intensity = 1.24;
+        keyLight.position.set(18, 20, 14);
 
-        gallerySpot.color.setHex(0xffe2b8);
-        gallerySpot.intensity = 0.42;
+        gallerySpot.color.setHex(0xffe0b2);
+        gallerySpot.intensity = 0.24;
 
-        rimLight.color.setHex(0x88bef5);
-        rimLight.intensity = 0.56;
-        rimLight.position.set(-16, 12, -16);
+        rimLight.color.setHex(0xffc878);
+        rimLight.intensity = 0.46;
+        rimLight.position.set(-16, 11, -14);
 
         hearthLight.color.setHex(0xf59e0b);
-        hearthLight.intensity = 0.3;
+        hearthLight.intensity = 0.48;
 
-        ghostMaterial.color.setHex(0xf6f1e6);
-        ghostMaterial.emissive.setHex(0x10b981);
-        ghostHaloMat.color.setHex(0x34d399);
+        ghostMaterial.color.setHex(0xf8f3e8);
+        ghostMaterial.emissive.setHex(0xe8c97a);
+        ghostHaloMat.color.setHex(0xf0d58c);
       } else {
-        // Painterly Hand-Crafted Tabletop Daylight (Tiny Glade warm-ivory sun + luminous cool blue-violet shadow bounce, zero glare!)
-        hemiLight.color.setHex(0xfff6e8);
-        hemiLight.groundColor.setHex(0x4d6280);
-        hemiLight.intensity = 0.44;
+        // Dorfromantik Sunlit Watercolor Daylight — punchy warm cream-gold sun + cool cerulean-slate shadow bounce!
+        hemiLight.color.setHex(0x9ec8ed);
+        hemiLight.groundColor.setHex(0x5b748d);
+        hemiLight.intensity = 0.64;
 
-        keyLight.color.setHex(0xffeed4);
-        keyLight.intensity = 1.48;
-        keyLight.position.set(18, 22, 14);
+        keyLight.color.setHex(0xfff3d8);
+        keyLight.intensity = 1.68;
+        keyLight.position.set(22, 18.5, 13.5);
 
         gallerySpot.color.setHex(0xfffaf0);
         gallerySpot.intensity = 0.0;
 
-        rimLight.color.setHex(0x9bc4f0);
-        rimLight.intensity = 0.44;
-        rimLight.position.set(-16, 13, -16);
+        rimLight.color.setHex(0xffe8c2);
+        rimLight.intensity = 0.26;
+        rimLight.position.set(-18, 11, -14);
 
         hearthLight.color.setHex(0xfef3c7);
         hearthLight.intensity = 0.0;
 
         ghostMaterial.color.setHex(0xfffdf8);
-        ghostMaterial.emissive.setHex(0x10b981);
-        ghostHaloMat.color.setHex(0x10b981);
+        ghostMaterial.emissive.setHex(0xdcb46c);
+        ghostHaloMat.color.setHex(0xe8c97a);
       }
 
       setHexDioramaTheme(theme);
@@ -860,6 +1004,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       controls,
       oceanAstrolabe,
       harborsLayer,
+      worldConnections: null as WorldConnectionsHandle | null,
       nightKing,
       hexGroup,
       hexHitGroup,
@@ -905,11 +1050,15 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       clearBlockedHover() {
         setBlockedHover(null);
       },
+      bumpInteraction(ms = 500) {
+        bumpInteractionWindow(ms);
+      },
       applyGpuBudgetForTopology,
       spawnArcOrb,
       spawnGroundRipple,
       applyTheme,
       updateShadowBounds,
+      rebuildBuildGrid,
       triggerCameraPreset(
         preset: BoardCameraPreset,
         topology: BoardTopology,
@@ -946,7 +1095,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     };
 
     engineRef.current = state;
-    updateShadowBounds(initialProps.topology.boardRadius);
+    updateShadowBounds(initialProps.topology);
+    rebuildBuildGrid(initialProps.topology);
     applyTheme(initialProps.lightingTheme);
     upgradeTexturesAnisotropy(scene, maxAnisotropy);
 
@@ -957,75 +1107,28 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       if (until > orbitActiveUntilMs) orbitActiveUntilMs = until;
     };
 
-    // Stop automatic camera glide & turntable inertia as soon as user manually grabs OrbitControls
+    // Stop automatic camera glide as soon as user manually grabs OrbitControls
     const onControlStart = () => {
       state.cameraAnimating = false;
       state.cinematicOrbitActive = false;
-      bezelVelocity = 0;
       bumpInteractionWindow(900);
     };
     const onControlChange = () => {
       bumpInteractionWindow(450);
-    };
-    controls.addEventListener('start', onControlStart);
-    controls.addEventListener('change', onControlChange);
-
-    // --- Precision Raycasting for Vertex / Edge / Harbor / Astrolabe Turntable / Hex ---
-    const raycaster = new THREE.Raycaster();
-    const pointerNdc = new THREE.Vector2();
-    const Y_UP = new THREE.Vector3(0, 1, 0);
-    const ZERO_ORIGIN = new THREE.Vector3(0, 0, 0);
-    const turntableProjVec = new THREE.Vector3();
-    const turntablePivot = new THREE.Vector3();
-    const turntableOffset = new THREE.Vector3();
-    let pointerDownX = 0;
-    let pointerDownY = 0;
-
-    // Physical 1:1 Full-Board Astrolabe Turntable Grab & Inertia State (#126)
-    let isGrabbingBezel = false;
-    let isHoveringBezel = false;
-    let bezelAngle = 0;
-    let bezelVelocity = 0;
-    let bezelCenterScreenX = 0;
-    let bezelCenterScreenY = 0;
-    let bezelLastScreenAngle = 0;
-    let bezelLastMoveMs = 0;
-    let bezelDetentIndex = 0;
-    let grabbedPointerId: number | null = null;
-    const BEZEL_DETENT_RAD = Math.PI / 12; // 15° (24 mechanical watch-bezel clicks per revolution)
-
-    const emitBezelTickIfCrossed = (angle: number) => {
-      const nextDetent = Math.floor(angle / BEZEL_DETENT_RAD);
-      if (nextDetent !== bezelDetentIndex) {
-        bezelDetentIndex = nextDetent;
-        window.dispatchEvent(new CustomEvent('westeros-bezel-tick'));
-      }
-    };
-
-    const rotateBoardTurntable = (deltaRad: number) => {
-      if (Math.abs(deltaRad) < 1e-7) return;
-      // Rotate camera (and small framing offset of controls.target) cleanly around vertical Y axis
-      // keeping exact pitch, zoom distance, and centered board silhouette with ZERO eccentric wobble!
-      if (turntablePivot.lengthSq() < 1e-4) {
-        camera.position.applyAxisAngle(Y_UP, deltaRad);
-        controls.target.applyAxisAngle(Y_UP, deltaRad);
-      } else {
-        turntableOffset.copy(camera.position).sub(turntablePivot);
-        turntableOffset.applyAxisAngle(Y_UP, deltaRad);
-        camera.position.copy(turntablePivot).add(turntableOffset);
-      }
-      camera.lookAt(controls.target);
-
-      bezelAngle += deltaRad;
-      oceanAstrolabe.setManualRotation(bezelAngle);
-      renderer.domElement.dataset.bezelAngle = bezelAngle.toFixed(4);
       renderer.domElement.dataset.cameraAzimuth = Math.atan2(
         camera.position.x - controls.target.x,
         camera.position.z - controls.target.z
       ).toFixed(4);
-      emitBezelTickIfCrossed(bezelAngle);
     };
-    renderer.domElement.dataset.bezelAngle = '0.0000';
+    controls.addEventListener('start', onControlStart);
+    controls.addEventListener('change', onControlChange);
+
+    // --- Precision Raycasting for Vertex / Edge / Harbor / Hex ---
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    let pointerDownX = 0;
+    let pointerDownY = 0;
+
     renderer.domElement.dataset.cameraAzimuth = Math.atan2(
       camera.position.x - controls.target.x,
       camera.position.z - controls.target.z
@@ -1046,7 +1149,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     };
 
     const pickInteractiveTarget = ():
-      | { kind: 'vertex' | 'edge' | 'harbor' | 'astrolabe' | 'hex'; id: string }
+      | { kind: 'vertex' | 'edge' | 'harbor' | 'hex'; id: string }
       | { kind: 'blocked_vertex'; id: string; reason: BlockedPlacementReason }
       | null => {
       raycaster.setFromCamera(pointerNdc, camera);
@@ -1104,16 +1207,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         }
       }
 
-      // Priority 3: Grabbable Mechanical Astrolabe Bezel Ring (#119)
-      const bezelHits = raycaster.intersectObject(
-        oceanAstrolabe.astrolabeGrabTarget,
-        false
-      );
-      if (bezelHits.length > 0) {
-        return { kind: 'astrolabe', id: 'bezel' };
-      }
-
-      // Priority 4: Lightweight 19-37 Hex Colliders (O(1) hover raycast instead of traversing 4,400+ meshes!)
+      // Priority 3: Lightweight 19-37 Hex Colliders (O(1) hover raycast instead of traversing 4,400+ meshes!)
       const hexHits = raycaster.intersectObjects(hexHitGroup.children, false);
       if (hexHits.length > 0 && typeof hexHits[0].object.userData?.hexId === 'string') {
         return { kind: 'hex', id: hexHits[0].object.userData.hexId };
@@ -1122,141 +1216,43 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       return null;
     };
 
-    const finishBezelGrab = () => {
-      if (!isGrabbingBezel) return;
-      isGrabbingBezel = false;
-      if (performance.now() - bezelLastMoveMs > 90) {
-        bezelVelocity = 0;
+    const updateHoveredHex = (nextHexId: string | null) => {
+      if (hoveredHexIdRef.current !== nextHexId) {
+        hoveredHexIdRef.current = nextHexId;
+        bumpInteractionWindow(450);
       }
-      if (grabbedPointerId !== null) {
-        try {
-          if (renderer.domElement.hasPointerCapture(grabbedPointerId)) {
-            renderer.domElement.releasePointerCapture(grabbedPointerId);
-          }
-        } catch {
-          // Ignore synthetic pointer event release errors
-        }
-        grabbedPointerId = null;
-      }
-      controls.enabled = true;
-      oceanAstrolabe.setBezelHover(isHoveringBezel, false);
-      renderer.domElement.style.cursor = state.hoveredHitKey
-        ? 'pointer'
-        : isHoveringBezel
-          ? 'grab'
-          : 'grab';
-    };
-
-    const onWindowPointerMove = (ev: PointerEvent) => {
-      if (!isGrabbingBezel) return;
-
-      // Feedback-free screen-space polar tracking around projected board center (zero camera-raycast jitter!)
-      const currScreenAngle = Math.atan2(
-        ev.clientY - bezelCenterScreenY,
-        ev.clientX - bezelCenterScreenX
-      );
-      const dScreenAngle = Math.atan2(
-        Math.sin(currScreenAngle - bezelLastScreenAngle),
-        Math.cos(currScreenAngle - bezelLastScreenAngle)
-      );
-      bezelLastScreenAngle = currScreenAngle;
-
-      const now = performance.now();
-      const dtMove = Math.max(0.008, (now - bezelLastMoveMs) * 0.001);
-      bezelLastMoveMs = now;
-
-      // Rotating camera azimuth by +dScreenAngle locks the entire board + Astrolabe 1:1 directly under cursor!
-      const instVel = THREE.MathUtils.clamp(dScreenAngle / dtMove, -12, 12);
-      bezelVelocity = bezelVelocity * 0.42 + instVel * 0.58;
-
-      rotateBoardTurntable(dScreenAngle);
-      renderer.domElement.style.cursor = 'grabbing';
     };
 
     const onPointerMove = (ev: PointerEvent) => {
-      if (isGrabbingBezel) return;
       updatePointerNdc(ev);
       const hit = pickInteractiveTarget();
-      if (hit && hit.kind === 'astrolabe') {
-        state.hoveredHitKey = null;
-        setBlockedHover(null);
-        isHoveringBezel = true;
-        oceanAstrolabe.setBezelHover(true, false);
-        renderer.domElement.style.cursor = 'grab';
-      } else if (hit && hit.kind === 'blocked_vertex') {
-        isHoveringBezel = false;
-        oceanAstrolabe.setBezelHover(false, false);
+      if (hit && hit.kind === 'blocked_vertex') {
         state.hoveredHitKey = `blocked_vertex:${hit.id}`;
+        updateHoveredHex(null);
         setBlockedHover({ kind: 'vertex', id: hit.id, reason: hit.reason });
         renderer.domElement.style.cursor = 'not-allowed';
       } else if (hit) {
-        isHoveringBezel = false;
-        oceanAstrolabe.setBezelHover(false, false);
         setBlockedHover(null);
         state.hoveredHitKey = `${hit.kind}:${hit.id}`;
+        updateHoveredHex(hit.kind === 'hex' ? hit.id : null);
         renderer.domElement.style.cursor = 'pointer';
       } else {
-        isHoveringBezel = false;
-        oceanAstrolabe.setBezelHover(false, false);
         setBlockedHover(null);
         state.hoveredHitKey = null;
+        updateHoveredHex(null);
         renderer.domElement.style.cursor = 'grab';
       }
     };
 
-    // Registered in CAPTURE phase so grabbing the Astrolabe locks out OrbitControls cleanly BEFORE it sees pointerdown!
     const onPointerDown = (ev: PointerEvent) => {
       pointerDownX = ev.clientX;
       pointerDownY = ev.clientY;
-
-      if (ev.button === 0) {
-        updatePointerNdc(ev);
-        const hit = pickInteractiveTarget();
-        if (hit && hit.kind === 'astrolabe') {
-          // Project board turntable pivot (0,0,0 when viewing whole island, or target if zoomed off-center) to screen space
-          turntablePivot.copy(
-            controls.target.length() < 3.0 ? ZERO_ORIGIN : controls.target
-          );
-          const rect = renderer.domElement.getBoundingClientRect();
-          turntableProjVec.copy(turntablePivot).project(camera);
-          bezelCenterScreenX = rect.left + (turntableProjVec.x * 0.5 + 0.5) * rect.width;
-          bezelCenterScreenY = rect.top + (-turntableProjVec.y * 0.5 + 0.5) * rect.height;
-
-          isGrabbingBezel = true;
-          isHoveringBezel = true;
-          bezelLastScreenAngle = Math.atan2(
-            ev.clientY - bezelCenterScreenY,
-            ev.clientX - bezelCenterScreenX
-          );
-          bezelVelocity = 0;
-          bezelLastMoveMs = performance.now();
-          state.cameraAnimating = false;
-          state.cinematicOrbitActive = false;
-          controls.enabled = false;
-          oceanAstrolabe.setBezelHover(true, true);
-          renderer.domElement.style.cursor = 'grabbing';
-          try {
-            renderer.domElement.setPointerCapture(ev.pointerId);
-            grabbedPointerId = ev.pointerId;
-          } catch {
-            grabbedPointerId = null;
-          }
-          ev.stopImmediatePropagation();
-          return;
-        }
-      }
-
       if (!state.hoveredHitKey) {
         renderer.domElement.style.cursor = 'grabbing';
       }
     };
 
     const onPointerUp = (ev: PointerEvent) => {
-      if (isGrabbingBezel) {
-        finishBezelGrab();
-        return;
-      }
-
       const moved = Math.hypot(
         ev.clientX - pointerDownX,
         ev.clientY - pointerDownY
@@ -1268,7 +1264,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
 
       updatePointerNdc(ev);
       const hit = pickInteractiveTarget();
-      if (!hit || hit.kind === 'astrolabe') return;
+      if (!hit) return;
 
       const curProps = latestPropsRef.current;
       if (hit.kind === 'blocked_vertex') {
@@ -1305,23 +1301,56 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     };
 
     const onPointerLeave = () => {
-      if (!isGrabbingBezel) {
-        state.hoveredHitKey = null;
-        setBlockedHover(null);
-        isHoveringBezel = false;
-        oceanAstrolabe.setBezelHover(false, false);
-        renderer.domElement.style.cursor = 'default';
+      state.hoveredHitKey = null;
+      updateHoveredHex(null);
+      setBlockedHover(null);
+      renderer.domElement.style.cursor = 'default';
+    };
+
+    const isEditableElement = (el: EventTarget | null): boolean => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      return (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        el.isContentEditable
+      );
+    };
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key !== ' ' && ev.code !== 'Space') return;
+      if (isEditableElement(document.activeElement) || isEditableElement(ev.target)) {
+        return;
+      }
+      if (!spacePeekRef.current) {
+        spacePeekRef.current = true;
+        bumpInteractionWindow(450);
+      }
+    };
+
+    const onKeyUp = (ev: KeyboardEvent) => {
+      if (ev.key !== ' ' && ev.code !== 'Space') return;
+      if (spacePeekRef.current) {
+        spacePeekRef.current = false;
+        bumpInteractionWindow(450);
+      }
+    };
+
+    const onWindowBlur = () => {
+      if (spacePeekRef.current) {
+        spacePeekRef.current = false;
+        bumpInteractionWindow(450);
       }
     };
 
     renderer.domElement.addEventListener('pointermove', onPointerMove);
-    renderer.domElement.addEventListener('pointerdown', onPointerDown, true);
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
     renderer.domElement.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('pointermove', onWindowPointerMove);
-    window.addEventListener('pointerup', finishBezelGrab);
-    window.addEventListener('pointercancel', finishBezelGrab);
-    window.addEventListener('blur', finishBezelGrab);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onWindowBlur);
 
     // --- Responsive ResizeObserver + Reactive Dual-Display DPR Sync (1x QHD <-> 2x Retina) ---
     const handleResize = () => {
@@ -1543,7 +1572,6 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
 
       // Smart Frame Pacing: cap active interaction at <=60fps (15.5ms, guarding 120Hz ProMotion)
       // and pace resting idle board at ~28fps (35ms) so 8-player 37-hex WKWebView GPU stays whisper-cool!
-      const bezelSpinning = isGrabbingBezel || Math.abs(bezelVelocity) > 0.002;
       let anyPieceStillSpawning = false;
       for (const b of state.activeBuildings.values()) {
         if (b.spawnProgress < 1) {
@@ -1566,7 +1594,6 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         activeOrbs.length > 0 ||
         activeRipples.length > 0 ||
         harborsLayer.hasActiveVfx() ||
-        bezelSpinning ||
         nowMs < orbitActiveUntilMs ||
         state.hoveredHitKey !== null;
 
@@ -1580,9 +1607,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       const dt = Math.min(0.1, Math.max(0.0005, (nowMs - prevTimeMs) * 0.001));
       prevTimeMs = nowMs;
 
-      // 1. Smooth Camera Preset Glide, Turntable Inertia & Cinematic GoT Title-Sequence Orbit
+      // 1. Smooth Camera Preset Glide & Cinematic GoT Panoramic Orbit
       if (state.cameraAnimating) {
-        bezelVelocity = 0;
         const lerpAlpha = 1 - Math.exp(-dt * 5.2);
         camera.position.lerp(state.desiredCamPos, lerpAlpha);
         controls.target.lerp(state.desiredCamTarget, lerpAlpha);
@@ -1593,12 +1619,6 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
           camera.position.copy(state.desiredCamPos);
           controls.target.copy(state.desiredCamTarget);
           state.cameraAnimating = false;
-        }
-      } else if (!isGrabbingBezel && Math.abs(bezelVelocity) > 0.002) {
-        rotateBoardTurntable(bezelVelocity * dt);
-        bezelVelocity *= Math.exp(-3.6 * dt);
-        if (Math.abs(bezelVelocity) <= 0.002) {
-          bezelVelocity = 0;
         }
       } else if (state.cinematicOrbitActive) {
         state.cinematicAngle += dt * 0.14;
@@ -1612,9 +1632,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
           controls.target.z + Math.cos(state.cinematicAngle) * radiusXZ;
       }
 
-      if (!isGrabbingBezel) {
-        controls.update();
-      }
+      controls.update();
 
       // 2. Narrow Sea Waves, Astrolabe Clockwork & Interactive Westeros Harbors
       const hoveredHarborId = state.hoveredHitKey?.startsWith('harbor:')
@@ -1632,18 +1650,44 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       }
       harborsLayer.setInteractionState(hoveredHarborId, reusableOwnedHarborIds);
       oceanAstrolabe.update(elapsedSec);
-      harborsLayer.update(elapsedSec, camera, dt);
+      state.worldConnections?.update(elapsedSec);
+      const displayMode = numberDisplayModeRef.current;
+      const isSpacePeek = spacePeekRef.current;
+      const harborBadgeOpacity = displayMode === 'pure' && !isSpacePeek ? 0.0 : 1.0;
+      harborsLayer.update(elapsedSec, camera, dt, harborBadgeOpacity);
 
-      // 3. All 19 / 30 / 37 Unique GoT Hex Dioramas
+      // 3. All 19 / 30 / 37 Unique GoT Hex Dioramas (with Rim Plaque Auto-Fade, Hover Peek & Pure Mode!)
       reusableProducingSet.clear();
       for (let i = 0; i < curProps.producingHexIds.length; i++) {
         reusableProducingSet.add(curProps.producingHexIds[i]);
       }
+      const hoveredHexId = hoveredHexIdRef.current;
+      const camDist = camera.position.distanceTo(controls.target);
+      const zoomFade =
+        camDist < 11.2
+          ? THREE.MathUtils.clamp((camDist - 6.8) / 4.4, 0.14, 1.0)
+          : 1.0;
+
       for (const [hexId, handle] of state.hexHandles.entries()) {
+        const isProducing = reusableProducingSet.has(hexId);
+        const isSelected = curProps.selectedHexId === hexId;
+
+        let tokenOpacity: number;
+        if (isProducing) {
+          tokenOpacity = 1.0;
+        } else if (isSelected) {
+          tokenOpacity = 0.0;
+        } else if (displayMode === 'pure') {
+          tokenOpacity = isSpacePeek || hoveredHexId === hexId ? 1.0 : 0.0;
+        } else {
+          tokenOpacity = isSpacePeek || hoveredHexId === hexId ? 1.0 : zoomFade;
+        }
+
         handle.update(elapsedSec, {
           isRobbed: curProps.game.robberHexId === hexId,
-          isSelected: curProps.selectedHexId === hexId,
-          isProducing: reusableProducingSet.has(hexId),
+          isSelected,
+          isProducing,
+          tokenOpacity,
         });
       }
 
@@ -1683,21 +1727,41 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         }
       }
 
-      // 6. Quiet Pearl Pins & Frosted-Crystal 3D Hover Ghost Preview
+      // 6. Quiet Pearl Pins, Whisper-Faint Build-Time Cartographic Grid & Frosted-Crystal 3D Hover Ghost Preview
       syncHoverGhost();
 
+      // Fade subtle champagne-gold dotted guidelines in ONLY while actively placing Roads / Settlements / Cities!
+      const isBuildGridActive =
+        ((curProps.game.phase === 'setup_round_1' ||
+          curProps.game.phase === 'setup_round_2') &&
+          (curProps.validVertexIds.length > 0 || curProps.validEdgeIds.length > 0)) ||
+        curProps.game.subPhase === 'road_building_1' ||
+        curProps.game.subPhase === 'road_building_2' ||
+        curProps.hoveredBuildMode === 'road' ||
+        curProps.hoveredBuildMode === 'settlement' ||
+        curProps.hoveredBuildMode === 'city';
+      const targetGridOpacity = isBuildGridActive
+        ? curProps.lightingTheme === 'citadel-day'
+          ? 0.22
+          : 0.24
+        : 0;
+      const gridStep = 1 - Math.exp(-dt * 9);
+      buildGridMat.opacity += (targetGridOpacity - buildGridMat.opacity) * gridStep;
+      if (Math.abs(targetGridOpacity - buildGridMat.opacity) < 0.004) {
+        buildGridMat.opacity = targetGridOpacity;
+      }
+      buildGridLines.visible = buildGridMat.opacity > 0.005;
+
       if (state.activeGhostPiece) {
-        state.activeGhostPiece.position.y = 0.045 + Math.sin(elapsedSec * 3.4) * 0.018;
+        state.activeGhostPiece.position.y = 0.056 + Math.sin(elapsedSec * 3.4) * 0.018;
       }
 
-      const sharedBreathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.6);
+      const sharedBreathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.2);
       const pooled = state.indicatorPool;
-      pooled.matVertexRing.opacity = 0.9 * (0.86 + sharedBreathe * 0.14);
-      pooled.matVertexBead.opacity = Math.min(1, 0.94 * (0.9 + sharedBreathe * 0.1));
-      pooled.matCityRing.opacity = 0.9 * (0.86 + sharedBreathe * 0.14);
-      pooled.matCityBead.opacity = Math.min(1, 0.94 * (0.9 + sharedBreathe * 0.1));
-      pooled.matEdgeSlot.opacity = 0.88 * (0.86 + sharedBreathe * 0.14);
-      pooled.matEdgeCore.opacity = Math.min(1, 0.94 * (0.9 + sharedBreathe * 0.1));
+      pooled.matVertexPlot.opacity = 0.78 + sharedBreathe * 0.14;
+      pooled.matVertexCord.opacity = 0.72 + sharedBreathe * 0.18;
+      pooled.matCityHalo.opacity = 0.72 + sharedBreathe * 0.18;
+      pooled.matEdgePath.opacity = 0.68 + sharedBreathe * 0.16;
 
       for (let i = 0; i < state.indicators.length; i++) {
         const ind = state.indicators[i];
@@ -1708,17 +1772,17 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         const isHovered = state.hoveredHitKey === hitKey;
 
         if (ind.kind === 'blocked_vertex') {
-          // Keep distance-rule crimson ✕ glyphs rock-steady (scale slightly on hover; only valid emerald beacons breathe!)
-          ind.visualGroup.visible = ind.baseOpacity > 0.01;
+          // 100% INVISIBLE AT REST (zero clutter!) — reveal muted terracotta boundary stone mark ONLY on hover!
+          ind.visualGroup.visible = isHovered && ind.baseOpacity > 0.01;
           if (ind.visualGroup.visible) {
-            ind.visualGroup.scale.setScalar(isHovered ? 1.14 : 1.0);
+            ind.visualGroup.scale.setScalar(1.06);
           }
         } else {
-          // Hide the valid resting beacon underneath the materialized 3D Ghost Preview when hovered
+          // Hide resting surveyor plot / footpath underneath materialized 3D watercolor Ghost Preview when hovered
           ind.visualGroup.visible = !isHovered && ind.baseOpacity > 0.01;
           if (ind.visualGroup.visible) {
-            const breathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.6 + i * 0.35);
-            ind.visualGroup.scale.setScalar(1 + breathe * 0.075);
+            const breathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.1 + i * 0.35);
+            ind.visualGroup.scale.setScalar(1 + breathe * 0.035);
           }
         }
       }
@@ -1801,16 +1865,20 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       renderer.domElement.removeEventListener('webglcontextlost', onWebGLContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onWebGLContextRestored);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown, true);
+      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
-      window.removeEventListener('pointermove', onWindowPointerMove);
-      window.removeEventListener('pointerup', finishBezelGrab);
-      window.removeEventListener('pointercancel', finishBezelGrab);
-      window.removeEventListener('blur', finishBezelGrab);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onWindowBlur);
 
       for (const h of state.hexHandles.values()) h.dispose();
       state.hexHandles.clear();
+      if (state.worldConnections) {
+        scene.remove(state.worldConnections.group);
+        state.worldConnections.dispose();
+        state.worldConnections = null;
+      }
 
       while (hexHitGroup.children.length > 0) {
         const m = hexHitGroup.children[0] as THREE.Mesh;
@@ -1831,6 +1899,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       }
       state.indicators = [];
       indicatorPool.dispose();
+      buildGridLines.geometry.dispose();
+      buildGridMat.dispose();
 
       clearHoverGhost();
       ghostMaterial.dispose();
@@ -1876,6 +1946,15 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     engineRef.current?.applyTheme(props.lightingTheme);
   }, [props.lightingTheme]);
 
+  // Wake smooth 60fps fade transition briefly whenever Rim / Pure Diorama mode or inspected hex changes (zero scene rebuild!)
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+    const mode = props.numberDisplayMode ?? 'rim';
+    engine.renderer.domElement.dataset.numberDisplayMode = mode;
+    engine.bumpInteraction(550);
+  }, [props.numberDisplayMode, props.selectedHexId]);
+
   // =========================================================================
   // 3. SYNC CAMERA PRESET & INSPECTED HEX TRANSITIONS
   // =========================================================================
@@ -1914,7 +1993,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       engine.topologySignature = nextTopologySig;
       engine.applyGpuBudgetForTopology(topology);
       engine.oceanAstrolabe.syncTopology(topology);
-      engine.updateShadowBounds(topology.boardRadius);
+      engine.updateShadowBounds(topology);
+      engine.rebuildBuildGrid(topology);
       engine.markShadowsDirty();
     }
 
@@ -1947,6 +2027,11 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         h.dispose();
       }
       engine.hexHandles.clear();
+      if (engine.worldConnections) {
+        engine.scene.remove(engine.worldConnections.group);
+        engine.worldConnections.dispose();
+        engine.worldConnections = null;
+      }
 
       // Rebuild lightweight 19-37 hex invisible hit colliders for O(1) pointer raycasting
       while (engine.hexHitGroup.children.length > 0) {
@@ -1959,10 +2044,25 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       engine.hexSignature = nextSig;
       engine.initialPiecesLoaded = false;
 
+      // Build O(1) axial-coordinate lookup so every hex receives its exact 6 seamless biome neighbors (e = 0..5)
+      const tileByAxial = new Map<string, typeof game.hexes[string]>();
+      for (const hNode of topology.hexes) {
+        const tile = game.hexes[hNode.id];
+        if (tile) {
+          tileByAxial.set(`${hNode.q}:${hNode.r}`, tile);
+        }
+      }
+
       for (const hNode of topology.hexes) {
         const tile = game.hexes[hNode.id];
         if (!tile) continue;
-        const handle = createHexDiorama(tile, hNode.center, topology.hexRadius);
+        const neighbors: HexNeighborEdgeInfo = {
+          edgeNeighborSceneIds: HEX_EDGE_AXIAL_OFFSETS.map(
+            (off) => tileByAxial.get(`${hNode.q + off.dq}:${hNode.r + off.dr}`)?.sceneId ?? null
+          ),
+          worldPos: hNode.center,
+        };
+        const handle = createHexDiorama(tile, hNode.center, topology.hexRadius, neighbors);
         engine.hexGroup.add(handle.group);
         engine.hexHandles.set(tile.id, handle);
 
@@ -1995,8 +2095,15 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         );
       }
 
-      // Apply max hardware anisotropic filtering across all newly created 19/30/37 hex diorama textures
+      // Build Concept Sheet 08 Cross-Hex World Connections (flowing rivers/deltas, Horse-Gate & Harbor roads,
+      // organic non-hexagonal coastlines/coving beaches/shoals, woodland canopy bridges, mountain spurs & hedgerows!)
+      const nextWorldConnections = buildBoardWorldConnections(game.hexes, topology);
+      engine.scene.add(nextWorldConnections.group);
+      engine.worldConnections = nextWorldConnections;
+
+      // Apply max hardware anisotropic filtering across all newly created 19/30/37 hex diorama & connection textures
       upgradeTexturesAnisotropy(engine.hexGroup, engine.maxAnisotropy);
+      upgradeTexturesAnisotropy(nextWorldConnections.group, engine.maxAnisotropy);
       engine.markShadowsDirty();
     }
   }, [props.game.id, props.game.hexes, props.game.harbors, props.topology]);
@@ -2432,18 +2539,19 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     }
 
     const pool = engine.indicatorPool;
-    // High-contrast jewel tones clearly legible over BOTH warm beige travertine AND dark sapphire ocean!
-    pool.matVertexRing.color.setHex(isDay ? 0x10b981 : 0x34d399);
-    pool.matVertexBead.color.setHex(0xecfdf5);
-    pool.matCityRing.color.setHex(0x38bdf8);
-    pool.matCityBead.color.setHex(0xe0f2fe);
-    pool.matEdgeSlot.color.setHex(isDay ? 0x10b981 : 0x34d399);
-    pool.matEdgeCore.color.setHex(0xecfdf5);
-    pool.matBlockedDisc.color.setHex(0x881337);
-    pool.matBlockedRing.color.setHex(0xf43f5e);
-    pool.matBlockedCross.color.setHex(isDay ? 0xffe4e6 : 0xfda4af);
+    // Calm Tiny Glade / Dorfromantik warm honey-gold & weathered-earth palette (zero loud sci-fi neon!)
+    pool.matVertexPlot.color.setHex(isDay ? 0xffffff : 0xf4e3ba);
+    pool.matVertexCord.color.setHex(isDay ? 0xe8c97a : 0xf4dc98);
+    pool.matVertexStake.color.setHex(isDay ? 0x7c5b3e : 0x9c7b5c);
+    pool.matCityHalo.color.setHex(isDay ? 0xeab964 : 0xf6cf7e);
+    pool.matCityStone.color.setHex(isDay ? 0xe6dac2 : 0xdccfae);
+    pool.matEdgePath.color.setHex(isDay ? 0xffffff : 0xf0deb4);
+    pool.matEdgeStone.color.setHex(isDay ? 0xd9cbb2 : 0xcfc2a8);
+    pool.matBlockedDisc.color.setHex(0x7c3a2d);
+    pool.matBlockedRing.color.setHex(0xb85d4e);
+    pool.matBlockedCross.color.setHex(0xf2d5cb);
 
-    // 1. Valid Vertices: Luminous Emerald-Jade Jewel Beacon (Settlement) or Royal Sapphire Double Halo (City)
+    // 1. Valid Vertices: Organic Cleared-Earth Surveyor Plot w/ 4 Wooden Stakes (Settlement) or Sunlit Flagstone Halo (City)
     for (const vId of validVertexIds) {
       const vNode = topology.vertexById[vId];
       if (!vNode) continue;
@@ -2453,28 +2561,49 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         game.vertices[vId]?.building?.type === 'settlement';
 
       const visualGroup = new THREE.Group();
-      const baseY = isCityUpgrade ? 0.048 : 0.046;
+      const baseY = isCityUpgrade ? 0.054 : 0.051;
       visualGroup.position.set(vNode.pos.x, baseY, vNode.pos.z);
 
       if (isCityUpgrade) {
-        const cityRing = new THREE.Mesh(pool.geoCityRing, pool.matCityRing);
-        visualGroup.add(cityRing);
+        const cityHalo = new THREE.Mesh(pool.geoCityHalo, pool.matCityHalo);
+        visualGroup.add(cityHalo);
 
-        const cityBead = new THREE.Mesh(pool.geoCityBead, pool.matCityBead);
-        cityBead.position.y = 0.014;
-        visualGroup.add(cityBead);
+        // 4 subtle carved limestone foundation cornerstones encircling the Settlement courtyard
+        for (const [sx, sz] of [
+          [-0.27, -0.27],
+          [0.27, -0.27],
+          [-0.27, 0.27],
+          [0.27, 0.27],
+        ]) {
+          const stone = new THREE.Mesh(pool.geoCityStone, pool.matCityStone);
+          stone.position.set(sx, 0.012, sz);
+          stone.rotation.y = Math.atan2(sz, sx);
+          visualGroup.add(stone);
+        }
       } else {
-        const socketRing = new THREE.Mesh(pool.geoVertexRing, pool.matVertexRing);
-        visualGroup.add(socketRing);
+        // Flush sunlit cleared-earth & golden-parchment building plot
+        const plot = new THREE.Mesh(pool.geoVertexPlot, pool.matVertexPlot);
+        plot.renderOrder = 2;
+        visualGroup.add(plot);
 
-        const socketBezel = new THREE.Mesh(pool.geoVertexBezel, pool.matVertexRing);
-        socketBezel.position.y = 0.009;
-        visualGroup.add(socketBezel);
+        // Delicate warm honey-gold hemp surveyor's cord
+        const cord = new THREE.Mesh(pool.geoVertexCord, pool.matVertexCord);
+        cord.position.y = 0.036;
+        visualGroup.add(cord);
 
-        const pearlBead = new THREE.Mesh(pool.geoVertexBead, pool.matVertexBead);
-        pearlBead.scale.set(1.0, 0.65, 1.0);
-        pearlBead.position.y = 0.006;
-        visualGroup.add(pearlBead);
+        // 4 tiny weathered wooden surveyor's corner stakes pitched gently outward
+        for (const [sx, sz] of [
+          [-0.155, -0.155],
+          [0.155, -0.155],
+          [-0.155, 0.155],
+          [0.155, 0.155],
+        ]) {
+          const stake = new THREE.Mesh(pool.geoVertexStake, pool.matVertexStake);
+          stake.position.set(sx, 0.042, sz);
+          stake.rotation.z = sx > 0 ? -0.14 : 0.14;
+          stake.rotation.x = sz > 0 ? 0.14 : -0.14;
+          visualGroup.add(stake);
+        }
       }
 
       engine.indicatorsGroup.add(visualGroup);
@@ -2497,14 +2626,15 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       });
     }
 
-    // 2. Blocked Settlement Vertices: Pooled Crimson-Rose ✕ Prohibition Glyphs (Distance Rule) + Misclick Guard Colliders
+    // 2. Blocked Settlement Vertices: 100% INVISIBLE AT REST! Hover-Only Muted Terracotta Boundary Mark + Misclick Guard Colliders
     for (const blk of blockedVertices) {
       const vNode = topology.vertexById[blk.id];
       if (!vNode) continue;
 
       const visualGroup = new THREE.Group();
-      const baseY = 0.045;
+      const baseY = 0.056;
       visualGroup.position.set(vNode.pos.x, baseY, vNode.pos.z);
+      visualGroup.visible = false; // Strictly hidden at rest — reveals ONLY on hover!
 
       if (blk.showGlyph) {
         const disc = new THREE.Mesh(pool.geoBlockedDisc, pool.matBlockedDisc);
@@ -2523,8 +2653,6 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         barB.rotation.y = -Math.PI / 4;
         barB.position.y = 0.01;
         visualGroup.add(barB);
-      } else {
-        visualGroup.visible = false;
       }
 
       engine.indicatorsGroup.add(visualGroup);
@@ -2545,26 +2673,36 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       });
     }
 
-    // 3. Valid Edges: Pooled Luminous Emerald-Gold Road-Slot Track Bars
+    // 3. Valid Edges: Whisper-Soft Sunlit Dirt Footpath Trail + 4 Flat Weathered Stepping Stones!
     for (const eId of validEdgeIds) {
       const eNode = topology.edgeById[eId];
       if (!eNode) continue;
 
-      const baseY = 0.038;
-      const slotLength = eNode.length * 0.64;
+      const baseY = 0.051;
+      const trailLength = eNode.length * 0.68;
 
       const visualGroup = new THREE.Group();
       visualGroup.position.set(eNode.midpoint.x, baseY, eNode.midpoint.z);
       visualGroup.rotation.y = eNode.angleY;
 
-      const slotBar = new THREE.Mesh(pool.geoEdgeSlot, pool.matEdgeSlot);
-      slotBar.scale.x = slotLength;
-      visualGroup.add(slotBar);
+      const pathStrip = new THREE.Mesh(pool.geoEdgePath, pool.matEdgePath);
+      pathStrip.scale.x = trailLength;
+      pathStrip.renderOrder = 2;
+      visualGroup.add(pathStrip);
 
-      const coreHighlight = new THREE.Mesh(pool.geoEdgeCore, pool.matEdgeCore);
-      coreHighlight.scale.x = slotLength * 0.88;
-      coreHighlight.position.y = 0.015;
-      visualGroup.add(coreHighlight);
+      // 4 organically staggered sunlit sandstone stepping stones pressed into the grass trail
+      for (const [fx, fz, sx, sz] of [
+        [-0.33, 0.014, 1.15, 0.88],
+        [-0.11, -0.016, 0.96, 1.1],
+        [0.12, 0.016, 1.12, 0.92],
+        [0.34, -0.012, 1.0, 0.96],
+      ]) {
+        const stone = new THREE.Mesh(pool.geoEdgeStone, pool.matEdgeStone);
+        stone.scale.set(sx, 1, sz);
+        stone.position.set(fx * trailLength, 0.006, fz);
+        stone.rotation.y = fx * 2.5;
+        visualGroup.add(stone);
+      }
 
       engine.indicatorsGroup.add(visualGroup);
 

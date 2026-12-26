@@ -14,67 +14,67 @@ export interface ResourceMeta {
   softTint: string;
 }
 
-/** Muted natural-mineral Quiet Luxury resource palettes */
+/** Hand-inked sunlit watercolor & mineral palettes matching Plates 1–3 */
 export const RESOURCE_VISUALS: Record<ResourceType, ResourceMeta> = {
   lumber: {
     labelZh: '心樹原木',
     shortZh: '木材',
     labelEn: 'Timber',
     terrainZh: '森林',
-    bgStart: '#314437',
-    bgEnd: '#19231c',
-    rim: '#5c7c65',
-    glyph: '#dde6df',
-    accent: '#9ab3a0',
-    softTint: 'rgba(92, 124, 101, 0.14)',
+    bgStart: '#dce8cf',
+    bgEnd: '#b4cb9e',
+    rim: '#6f8a58',
+    glyph: '#5a3f28',
+    accent: '#946b42',
+    softTint: 'rgba(111, 138, 88, 0.18)',
   },
   wool: {
     labelZh: '牧場羊毛',
     shortZh: '羊毛',
     labelEn: 'Fleece',
     terrainZh: '牧場',
-    bgStart: '#545048',
-    bgEnd: '#282622',
-    rim: '#c9c1b2',
-    glyph: '#f2efe9',
-    accent: '#d8d0c2',
-    softTint: 'rgba(201, 193, 178, 0.14)',
+    bgStart: '#eef3dc',
+    bgEnd: '#d5e0b8',
+    rim: '#8c9c6b',
+    glyph: '#faf6ec',
+    accent: '#6a5b48',
+    softTint: 'rgba(140, 156, 107, 0.18)',
   },
   grain: {
     labelZh: '河灣麥穗',
     shortZh: '麥糧',
     labelEn: 'Grain',
     terrainZh: '麥田',
-    bgStart: '#63502b',
-    bgEnd: '#2d2413',
-    rim: '#c29b52',
-    glyph: '#f3ead4',
-    accent: '#d9be83',
-    softTint: 'rgba(194, 155, 82, 0.14)',
+    bgStart: '#f8ecc9',
+    bgEnd: '#e6cb89',
+    rim: '#b68c44',
+    glyph: '#b8832c',
+    accent: '#78551e',
+    softTint: 'rgba(182, 140, 68, 0.2)',
   },
   brick: {
     labelZh: '窯燒紅磚',
     shortZh: '紅磚',
     labelEn: 'Brick',
     terrainZh: '丘陵',
-    bgStart: '#5d372b',
-    bgEnd: '#2a1813',
-    rim: '#a65d46',
-    glyph: '#eee2dc',
-    accent: '#c98e79',
-    softTint: 'rgba(166, 93, 70, 0.14)',
+    bgStart: '#f2d9c9',
+    bgEnd: '#dfb296',
+    rim: '#a65c42',
+    glyph: '#b85a3a',
+    accent: '#7a3520',
+    softTint: 'rgba(166, 92, 66, 0.2)',
   },
   ore: {
     labelZh: '黑曜鐵礦',
     shortZh: '礦石',
     labelEn: 'Ore',
     terrainZh: '山脈',
-    bgStart: '#34404d',
-    bgEnd: '#181e26',
-    rim: '#6b7f94',
-    glyph: '#e1e7ee',
-    accent: '#9eb0c4',
-    softTint: 'rgba(107, 127, 148, 0.15)',
+    bgStart: '#e0e5ea',
+    bgEnd: '#bec7d0',
+    rim: '#6a7887',
+    glyph: '#596675',
+    accent: '#39434f',
+    softTint: 'rgba(106, 120, 135, 0.2)',
   },
 };
 
@@ -94,92 +94,76 @@ export interface ResourceIconProps {
 }
 
 const renderResourceGlyph = (resource: ResourceType, glyph: string, accent: string) => {
+  const ink = '#3a2b1d';
   switch (resource) {
     case 'lumber':
-      // Northern Pine / Weirwood Canopy & Cut Timber Trunk
+      // Stacked Hand-Inked Split Cedar Logs (matching Plate 3!)
       return (
-        <g>
-          <polygon points="24,11 13,24 18,24 11,34 37,34 30,24 35,24" fill={glyph} />
-          <rect x="21.5" y="34" width="5" height="7" rx="1" fill={accent} />
-          {/* Cut timber log cross-section */}
-          <rect x="14" y="38.5" width="20" height="4.5" rx="2.2" fill={glyph} opacity="0.9" />
+        <g stroke={ink} strokeWidth="1.25" strokeLinejoin="round">
+          <path d="M13 28 L27 17 C29 16, 33 18, 33 21 L19 32 Z" fill={accent} />
+          <ellipse cx="16" cy="30" rx="3.4" ry="3.8" fill="#ebd6ad" />
+          <path d="M19 33 L33 22 C35 21, 39 23, 39 26 L25 37 Z" fill={glyph} />
+          <ellipse cx="22" cy="35" rx="3.5" ry="3.8" fill="#ebd6ad" />
+          <path d="M18 22 L30 13 C32 12, 35 14, 35 17 L23 26 Z" fill="#a87c4f" />
+          <ellipse cx="20.5" cy="24" rx="3.2" ry="3.5" fill="#f2e1bc" />
         </g>
       );
 
     case 'wool':
-      // Sculpted Fluffy Fleece Cloud & Ram Horns
+      // Hand-Inked Fluffy Cream Sheep Profile (matching Plate 3!)
       return (
-        <g>
+        <g stroke={ink} strokeWidth="1.25" strokeLinejoin="round">
+          <line x1="18" y1="31" x2="17" y2="37" strokeWidth="2" strokeLinecap="round" />
+          <line x1="22" y1="31" x2="22" y2="37" strokeWidth="2" strokeLinecap="round" />
+          <line x1="29" y1="31" x2="29" y2="37" strokeWidth="2" strokeLinecap="round" />
+          <line x1="33" y1="31" x2="34" y2="37" strokeWidth="2" strokeLinecap="round" />
           <path
-            d="M15 29 C12 29, 11 24, 14 22 C13 18, 18 15, 22 17 C25 14, 31 15, 32 19 C36 19, 38 24, 35 27 C37 31, 33 35, 29 34 C26 37, 20 37, 18 33 C15 34, 13 31, 15 29 Z"
+            d="M15 27 C12 26, 12 20, 16 19 C17 15, 23 14, 26 17 C29 15, 34 17, 34 21 C38 22, 38 27, 34 29 C34 32, 29 33, 26 31 C22 33, 17 32, 15 27 Z"
             fill={glyph}
           />
-          {/* Curved Golden Horns */}
-          <path
-            d="M16 21 C12 18, 10 22, 12 25 M32 21 C36 18, 38 22, 36 25"
-            fill="none"
-            stroke={accent}
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-          <circle cx="22" cy="25" r="1.1" fill="#1e293b" />
-          <circle cx="26.5" cy="25" r="1.1" fill="#1e293b" />
+          <ellipse cx="14.5" cy="23.5" rx="4.2" ry="3.1" fill="#e8dcc8" />
+          <circle cx="13.5" cy="23" r="0.9" fill={ink} stroke="none" />
         </g>
       );
 
     case 'grain':
-      // Braided Golden Wheat Ear Sheaf
+      // Hand-Inked Golden Wheat Sheaf (matching Plate 3!)
       return (
-        <g>
-          <path
-            d="M24 39 L24 13 M24 13 L21 9 M24 13 L27 9"
-            stroke={accent}
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          {[17, 23, 29, 34].map((y) => (
+        <g stroke={ink} strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M24 38 L24 14 M24 38 L17 16 M24 38 L31 16" fill="none" stroke={accent} strokeWidth="1.6" />
+          {[16, 21, 26].map((y) => (
             <g key={y}>
-              <ellipse
-                cx="20"
-                cy={y}
-                rx="3.6"
-                ry="2.1"
-                transform={`rotate(-32 20 ${y})`}
-                fill={glyph}
-              />
-              <ellipse
-                cx="28"
-                cy={y}
-                rx="3.6"
-                ry="2.1"
-                transform={`rotate(32 28 ${y})`}
-                fill={glyph}
-              />
+              <ellipse cx="20.5" cy={y} rx="3.4" ry="1.9" transform={`rotate(-32 20.5 ${y})`} fill="#e3b655" />
+              <ellipse cx="27.5" cy={y} rx="3.4" ry="1.9" transform={`rotate(32 27.5 ${y})`} fill="#d9a53c" />
             </g>
           ))}
+          <ellipse cx="24" cy="13" rx="2.4" ry="3.4" fill="#ecc465" />
+          <path d="M19 31 Q24 33 29 31" fill="none" stroke="#8a5a26" strokeWidth="2.2" />
         </g>
       );
 
     case 'brick':
-      // Three-Course Beveled Kiln Brick Pyramid
+      // Hand-Inked Kiln Terracotta Brick Stack (matching Plate 3!)
       return (
-        <g>
-          <rect x="17.5" y="14" width="13" height="6.2" rx="1.3" fill={glyph} />
-          <rect x="11.5" y="22.2" width="12" height="6.2" rx="1.3" fill={accent} />
-          <rect x="25.5" y="22.2" width="11" height="6.2" rx="1.3" fill={glyph} />
-          <rect x="13" y="30.4" width="10.5" height="6.2" rx="1.3" fill={glyph} />
-          <rect x="25.5" y="30.4" width="10" height="6.2" rx="1.3" fill={accent} />
+        <g stroke={ink} strokeWidth="1.2" strokeLinejoin="round">
+          <polygon points="14,24 24,19 35,24 25,29" fill="#d97b58" />
+          <polygon points="14,24 25,29 25,35 14,30" fill={glyph} />
+          <polygon points="25,29 35,24 35,30 25,35" fill="#9a462b" />
+          <polygon points="16,18 26,13 35,17.5 25,22.5" fill="#e38d6b" />
+          <polygon points="16,18 25,22.5 25,27 16,22.5" fill="#c46240" />
+          <polygon points="25,22.5 35,17.5 35,22 25,27" fill={accent} />
         </g>
       );
 
     case 'ore':
-      // Faceted Dragonglass & Casterly Iron Crystal Cluster
+      // Hand-Inked Faceted Slate Iron Crag Cluster (matching Plate 3!)
       return (
-        <g>
-          <polygon points="24,10 31,21 28,37 20,37 17,21" fill={glyph} />
-          <polygon points="24,10 31,21 28,37 24,37" fill={accent} opacity="0.65" />
-          <polygon points="15,19 20,25 19,37 12,35" fill={accent} opacity="0.88" />
-          <polygon points="33,18 37,26 35,36 29,37" fill={glyph} opacity="0.85" />
+        <g stroke={ink} strokeWidth="1.25" strokeLinejoin="round">
+          <polygon points="24,12 32,19 30,34 18,34 16,20" fill="#7c8a98" />
+          <polygon points="24,12 32,19 30,34 24,34" fill={glyph} />
+          <polygon points="24,12 16,20 22,22" fill="#b4bec8" />
+          <polygon points="11,26 18,22 20,35 12,35" fill="#6b7885" />
+          <polygon points="30,22 37,26 35,35 28,35" fill={accent} />
         </g>
       );
   }
@@ -227,20 +211,19 @@ export const ResourceIcon: React.FC<ResourceIconProps> = ({
       <circle
         cx="24"
         cy="24"
-        r="22"
+        r="21.5"
         fill={`url(#${gradId})`}
         stroke={meta.rim}
-        strokeWidth="1.5"
-        strokeOpacity="0.88"
+        strokeWidth="1.6"
       />
       <circle
         cx="24"
         cy="24"
-        r="18.6"
+        r="19.2"
         fill="none"
-        stroke="#ffffff"
-        strokeOpacity="0.16"
-        strokeWidth="0.7"
+        stroke="#fffbf2"
+        strokeOpacity="0.62"
+        strokeWidth="0.9"
       />
       {renderResourceGlyph(resource, meta.glyph, meta.accent)}
     </svg>
@@ -256,12 +239,13 @@ export const HarborBadgeIcon: React.FC<{ harbor: HarborType; size?: number }> = 
   }
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <circle cx="24" cy="24" r="22" fill="#212630" stroke="#c2a36b" strokeWidth="1.6" />
+      <circle cx="24" cy="24" r="21.5" fill="#efe6d2" stroke="#8b6734" strokeWidth="1.7" />
+      <circle cx="24" cy="24" r="18.6" fill="none" stroke="#c7a162" strokeWidth="0.9" />
       {/* Braavosi Maritime Anchor */}
-      <circle cx="24" cy="14.5" r="3" stroke="#e3d2ab" strokeWidth="1.9" />
+      <circle cx="24" cy="14.5" r="3" stroke="#3a2b1d" strokeWidth="2" />
       <path
         d="M24 17.5 L24 35 M18 22 L30 22 M15 29 C15 34.5, 33 34.5, 33 29"
-        stroke="#e3d2ab"
+        stroke="#3a2b1d"
         strokeWidth="2.1"
         strokeLinecap="round"
       />
@@ -274,57 +258,73 @@ export const PieceSilhouetteIcon: React.FC<{
   size?: number;
   color?: string;
 }> = ({ piece, size = 18, color = 'currentColor' }) => {
+  const ink = '#3a2b1d';
   switch (piece) {
     case 'road':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
-            d="M4 17.5 L17.5 4 L20 6.5 L6.5 20 Z"
-            fill={color}
-            opacity="0.92"
+            d="M4.2 16.5 L16.2 4.8 L19.8 7.5 L7.8 19.2 Z"
+            fill="#d9be8d"
+            stroke={ink}
+            strokeWidth="1.35"
+            strokeLinejoin="round"
           />
-          <path
-            d="M8.5 13 L13 8.5"
-            stroke="#0f172a"
-            strokeOpacity="0.45"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
+          <path d="M8.5 14.2 L15 7.9" stroke="#8b6734" strokeWidth="1.15" strokeLinecap="round" />
         </svg>
       );
     case 'settlement':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
-            d="M4 11.5 L12 4.5 L20 11.5 V19.5 H14.2 V14.5 H9.8 V19.5 H4 Z"
-            fill={color}
+            d="M4.2 11.4 L12 4.6 L19.8 11.4 V19.2 H4.2 Z"
+            fill="#dfc496"
+            stroke={ink}
+            strokeWidth="1.35"
+            strokeLinejoin="round"
           />
+          <path d="M3.2 11.8 L12 4.2 L20.8 11.8" stroke="#8b6734" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="9.9" y="13.4" width="4.2" height="5.8" rx="0.6" fill="#7c5630" stroke={ink} strokeWidth="0.9" />
         </svg>
       );
     case 'city':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
-            d="M3 20 V11 L7 8 L11 11 V7 L14.5 3.5 L18 7 V12 H21 V20 Z"
-            fill={color}
+            d="M3.5 19.6 V10.8 L7.2 8.2 L10.8 10.8 V7.2 L14.5 4.2 L18.2 7.2 V11.6 H20.5 V19.6 Z"
+            fill="#d6bf96"
+            stroke={ink}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
           />
+          <rect x="13" y="13.8" width="3" height="5.8" rx="0.5" fill="#7c5630" stroke={ink} strokeWidth="0.85" />
+          <rect x="6" y="13" width="2.4" height="2.6" rx="0.4" fill="#6b563c" />
         </svg>
       );
     case 'dev':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect
-            x="5"
-            y="3"
-            width="14"
-            height="18"
-            rx="2.5"
-            stroke={color}
-            strokeWidth="1.8"
-            fill={color}
-            fillOpacity="0.16"
+            x="5.2"
+            y="3.2"
+            width="13.6"
+            height="17.6"
+            rx="2.4"
+            fill="#f5ecd8"
+            stroke={ink}
+            strokeWidth="1.3"
           />
-          <polygon points="12,7.2 13.5,10.5 17,11 14.4,13.4 15,16.8 12,15.1 9,16.8 9.6,13.4 7,11 10.5,10.5" fill={color} />
+          <rect
+            x="7.4"
+            y="5.4"
+            width="9.2"
+            height="13.2"
+            rx="1.2"
+            fill="none"
+            stroke="#b58d4e"
+            strokeWidth="0.9"
+          />
+          <circle cx="12" cy="12" r="2.6" fill={color === 'currentColor' ? '#b58d4e' : color} opacity="0.82" />
         </svg>
       );
   }

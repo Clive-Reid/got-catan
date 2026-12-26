@@ -20,6 +20,11 @@ import type {
 } from '../../shared/types';
 import type { TranslationBundle } from '../../shared/i18n/types';
 import {
+  getLocalizedCardShortTitle,
+  getLocalizedCardTitle,
+  RESOURCE_CARD_VARIANTS,
+} from './cardArtwork';
+import {
   PieceSilhouetteIcon,
   RESOURCE_ORDER,
   ResourceIcon,
@@ -72,18 +77,25 @@ const PIP_COORDS: Record<number, Array<[number, number]>> = {
   ],
 };
 
-/** Compact Quiet-Luxury Satin Mini Die Face (24px) */
-const MiniLuxuryDie: React.FC<{ value: number; rolling: boolean }> = ({
-  value,
-  rolling,
-}) => {
+const HAND_FAN_ANGLES = [-7.5, -3.6, 0, 3.6, 7.5];
+const HAND_FAN_LIFTS = [8, 2, 0, 2, 8];
+
+/** Sculpted Bone-Ivory Die seated inside the Plate 2 Ceramic Dice Dish */
+const IvoryDishDie: React.FC<{
+  value: number;
+  rolling: boolean;
+  tiltDeg: number;
+}> = ({ value, rolling, tiltDeg }) => {
   const safeVal = value >= 1 && value <= 6 ? value : 6;
   const pips = PIP_COORDS[safeVal];
   const isGarnet = safeVal === 1 || safeVal === 4;
 
   return (
-    <div className={`wc-mini-die ${rolling ? 'is-rolling' : ''}`}>
-      <svg width={20} height={20} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <div
+      className={`wc-dish-die ${rolling ? 'is-rolling' : ''}`}
+      style={{ transform: `rotate(${tiltDeg}deg)` }}
+    >
+      <svg width={24} height={24} viewBox="0 0 32 32" fill="none" aria-hidden="true">
         {pips.map(([cx, cy], idx) => (
           <circle
             key={idx}
@@ -103,11 +115,12 @@ function hasResources(hand: ResourceCountMap, cost: ResourceCountMap): boolean {
 }
 
 /**
- * Context-Aware Slim Floating macOS Pill Dock (#102):
- * - HIDDEN completely during `setup_round_1` / `setup_round_2` & `finished`!
- * - During `playing`: compact 54px pill with inline 5-resource strip + ONLY actions
- *   relevant to the current turn & sub-phase (ZERO wall of 10 disabled buttons!).
- * - Clicking `Build` opens a sleek floating Build Palette Popover directly above the dock.
+ * Plate 2 — Three-Zone Spatial Bottom HUD Composition:
+ * - COMPLETELY HIDDEN during Setup Round 1 & 2 and Finished (>92% unobstructed 3D board!)
+ * - Bottom-Left: Sculpted Ivory-Ceramic Dice Dish (clickable to roll / toggle histogram) + Antique-Bronze Sum Coin
+ * - Bottom-Center: Graceful Overlapping Fanned Hand of 5 Hand-Painted Watercolor Resource Cards
+ * - Bottom-Right: Frosted Alabaster-Vellum Action Capsule (Build | Trade | Dev Card | Burnished-Gold End Turn)
+ *   with the Plate 3 Frosted-Vellum Build Popover opening cleanly above it!
  */
 export const ActionDock: React.FC<ActionDockProps> = ({
   game,
@@ -131,10 +144,10 @@ export const ActionDock: React.FC<ActionDockProps> = ({
   >({});
   const prevHandRef = useRef<ResourceCountMap | null>(null);
   const deltaSeqRef = useRef(0);
-  const dockRef = useRef<HTMLDivElement | null>(null);
+  const footerRef = useRef<HTMLElement | null>(null);
   const exp = getExpansionStrings(t.locale);
 
-  // Floating +N / -N Resource Delta Chips whenever player hand changes!
+  // Floating +N / -N Resource Delta Chips whenever player hand changes
   useEffect(() => {
     const curHand = selfPlayer?.hand ?? null;
     if (!curHand || game.phase !== 'playing') {
@@ -195,7 +208,6 @@ export const ActionDock: React.FC<ActionDockProps> = ({
     return () => window.clearTimeout(timer);
   }, [game.lastDiceRoll?.seq]);
 
-  // Close build/histogram popover when phase changes or clicking outside
   useEffect(() => {
     setOpenPopover(null);
   }, [game.turnNumber, game.subPhase, activeBuildMode]);
@@ -203,7 +215,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
   useEffect(() => {
     if (!openPopover) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (dockRef.current && !dockRef.current.contains(e.target as Node)) {
+      if (footerRef.current && !footerRef.current.contains(e.target as Node)) {
         setOpenPopover(null);
       }
     };
@@ -211,7 +223,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
     return () => window.removeEventListener('mousedown', onPointerDown);
   }, [openPopover]);
 
-  // COMPLETELY HIDE during Setup Round 1 & 2 and Finished! Opens up the entire southern 3D ocean & island!
+  // COMPLETELY HIDE during Setup Round 1 & 2 and Finished
   if (game.phase !== 'playing') {
     return null;
   }
@@ -227,7 +239,9 @@ export const ActionDock: React.FC<ActionDockProps> = ({
   const isSpecialBuildTurn =
     game.subPhase === 'special_build' &&
     Boolean(selfPlayer && game.specialBuildPlayerId === selfPlayer.id);
-  const isMyMainTurn = Boolean(selfPlayer && game.activePlayerId === selfPlayer.id);
+  const isMyMainTurn = Boolean(
+    selfPlayer && game.activePlayerId === selfPlayer.id
+  );
 
   const getBuildStatus = (
     type: BuildableType
@@ -244,7 +258,6 @@ export const ActionDock: React.FC<ActionDockProps> = ({
         reason: t.actionDock.disabledReasons.insufficientResources,
       };
     }
-
     if (type === 'road') {
       if (selfPlayer.remainingPieces.roads <= 0) {
         return { enabled: false, reason: t.actionDock.disabledReasons.outOfPieces };
@@ -272,7 +285,6 @@ export const ActionDock: React.FC<ActionDockProps> = ({
       }
       return { enabled: true, reason: '' };
     }
-
     if (game.devDeckCount <= 0) {
       return { enabled: false, reason: t.actionDock.disabledReasons.devDeckEmpty };
     }
@@ -349,73 +361,25 @@ export const ActionDock: React.FC<ActionDockProps> = ({
   const die2 = game.lastDiceRoll?.die2 ?? 4;
   const diceTotal = game.lastDiceRoll?.total ?? null;
 
+  const handleDishClick = () => {
+    if (game.validMoves.canRollDice) {
+      soundEngine.playDiceRoll();
+      onAction({ type: 'roll_dice' });
+      return;
+    }
+    soundEngine.playUiTap();
+    setOpenPopover((p) => (p === 'histogram' ? null : 'histogram'));
+  };
+
   return (
-    <footer className="wc-bottom-dock-wrap">
-      <div
-        ref={dockRef}
-        className="wc-slim-dock-anchor wc-hud-interactive"
-        style={{ position: 'relative' }}
-      >
-        {/* Floating Build Palette Popover directly above the slim dock */}
-        {openPopover === 'build' && (
-          <div className="wc-dock-popover wc-build-palette">
-            <div className="wc-popover-section-label">
-              <span>{t.actionDock.buildTitle}</span>
-            </div>
-            <div className="wc-build-palette-grid">
-              {buildEntries.map((item) => {
-                const info = t.buildables[item.type];
-                const cost = BUILDING_COSTS[item.type];
-                const costList = RESOURCE_ORDER.filter((r) => cost[r] > 0);
-
-                return (
-                  <button
-                    key={item.type}
-                    type="button"
-                    disabled={!item.status.enabled}
-                    title={item.status.enabled ? info.description : item.status.reason}
-                    className="wc-palette-item"
-                    onClick={item.onSelect}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <PieceSilhouetteIcon
-                        piece={item.piece}
-                        size={16}
-                        color={item.status.enabled ? 'var(--wc-gold-bright)' : 'currentColor'}
-                      />
-                      <span style={{ fontSize: 12.5, fontWeight: 620 }}>
-                        {info.actionLabel}
-                      </span>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      {costList.map((r: ResourceType) => (
-                        <span
-                          key={r}
-                          className="wc-tabular"
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 2,
-                            fontSize: 10.5,
-                            color: 'var(--wc-text-secondary)',
-                          }}
-                        >
-                          <ResourceIcon resource={r} size={14} />
-                          {cost[r] > 1 ? cost[r] : ''}
-                        </span>
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Floating Roll Histogram Popover */}
+    <footer ref={footerRef} className="wc-bottom-hud-grid">
+      {/* ====================================================================
+          ZONE 1 (Bottom-Left): Sculpted Ivory-Ceramic Dice Dish + Bronze Coin
+         ==================================================================== */}
+      <div className="wc-dice-dish-zone wc-hud-interactive">
+        {/* Roll History Histogram Popover above Dice Dish */}
         {openPopover === 'histogram' && (
-          <div className="wc-dock-popover" style={{ width: 268 }}>
+          <div className="wc-dish-popover">
             <div
               style={{
                 display: 'flex',
@@ -459,7 +423,9 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                       gap: 2,
                     }}
                   >
-                    <span style={{ fontSize: 8.5, color: 'var(--wc-text-secondary)' }}>
+                    <span
+                      style={{ fontSize: 8.5, color: 'var(--wc-text-secondary)' }}
+                    >
                       {c > 0 ? c : ''}
                     </span>
                     <div
@@ -476,7 +442,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                         opacity: c === 0 ? 0.22 : 0.88,
                       }}
                     />
-                    <span style={{ fontSize: 9, fontWeight: 620 }}>{n}</span>
+                    <span style={{ fontSize: 9, fontWeight: 640 }}>{n}</span>
                   </div>
                 );
               })}
@@ -484,8 +450,23 @@ export const ActionDock: React.FC<ActionDockProps> = ({
           </div>
         )}
 
-        {/* Slim 54px Floating macOS Liquid-Glass Pill Dock */}
-        <div className="wc-slim-dock">
+        <button
+          type="button"
+          className={`wc-ceramic-dice-dish ${
+            game.validMoves.canRollDice ? 'is-roll-ready' : ''
+          }`}
+          title={
+            game.validMoves.canRollDice
+              ? t.actionDock.rollDiceBtn
+              : t.actionDock.rollHistoryTitle
+          }
+          aria-label={
+            game.validMoves.canRollDice
+              ? t.actionDock.rollDiceBtn
+              : t.actionDock.rollHistoryTitle
+          }
+          onClick={handleDishClick}
+        >
           {shockwaveKind && (
             <span
               key={game.lastDiceRoll?.seq ?? 'roll'}
@@ -495,47 +476,268 @@ export const ActionDock: React.FC<ActionDockProps> = ({
               aria-hidden="true"
             />
           )}
-          {/* 1. Compact Inline 5-Resource Hand Strip with Floating +N / -N Delta Chips */}
-          <div className="wc-inline-hand" aria-label={t.actionDock.handTitle}>
-            {RESOURCE_ORDER.map((res) => {
-              const count = hand[res] ?? 0;
-              const delta = deltas[res];
-              return (
-                <div
-                  key={res}
-                  className={`wc-inline-res wc-tabular ${
+          <div className="wc-dish-inner-well">
+            <IvoryDishDie value={die1} rolling={rollingAnim} tiltDeg={-10} />
+            <IvoryDishDie value={die2} rolling={rollingAnim} tiltDeg={11} />
+          </div>
+        </button>
+
+        {/* Sculpted Antique-Bronze Sum Medallion (or Roll Prompt Pill when awaiting roll) */}
+        {game.validMoves.canRollDice ? (
+          <button
+            type="button"
+            className="wc-bronze-sum-coin is-roll-cta"
+            title={t.actionDock.rollDiceBtn}
+            aria-label={t.actionDock.rollDiceBtn}
+            onClick={handleDishClick}
+          >
+            <Dices size={14} />
+            <span>{exp.rollDiceShort}</span>
+          </button>
+        ) : diceTotal !== null ? (
+          <button
+            type="button"
+            className={`wc-bronze-sum-coin wc-tabular ${
+              diceTotal === 7
+                ? 'is-seven'
+                : diceTotal === 6 || diceTotal === 8
+                ? 'is-hot'
+                : ''
+            }`}
+            title={t.actionDock.rollHistoryTitle}
+            onClick={() => {
+              soundEngine.playUiTap();
+              setOpenPopover((p) => (p === 'histogram' ? null : 'histogram'));
+            }}
+          >
+            {diceTotal}
+          </button>
+        ) : null}
+      </div>
+
+      {/* ====================================================================
+          ZONE 2 (Bottom-Center): 15 Non-Repeating Layered Watercolor Resource Stacks
+          - count === 1 -> Variant #1 cleanly
+          - count === 2 -> Staggered 2-card peek (Variants #2 + #1), fans wider on hover
+          - count >= 3  -> Staggered 3-card peek (Variants #3 + #2 + #1), fans wider on hover!
+         ==================================================================== */}
+      <div
+        className="wc-resource-fan wc-hud-interactive"
+        aria-label={t.actionDock.handTitle}
+      >
+        {RESOURCE_ORDER.map((res, idx) => {
+          const count = hand[res] ?? 0;
+          const delta = deltas[res];
+          const angle = HAND_FAN_ANGLES[idx] ?? 0;
+          const lift = HAND_FAN_LIFTS[idx] ?? 0;
+          const variants = RESOURCE_CARD_VARIANTS[res];
+          const visibleLayers = count <= 1 ? 1 : Math.min(count, 3);
+          const frontVariant = variants[0];
+          const frontRegionalTitle = getLocalizedCardTitle(
+            frontVariant,
+            t.locale
+          );
+          const frontShortRegion = getLocalizedCardShortTitle(
+            frontVariant,
+            t.locale
+          );
+          const stackTooltip =
+            visibleLayers > 1
+              ? `${t.resources[res].name} (${count}) — ${variants
+                  .slice(0, visibleLayers)
+                  .map((v) => getLocalizedCardTitle(v, t.locale))
+                  .join(' · ')}`
+              : `${t.resources[res].name} (${count}) — ${frontRegionalTitle}`;
+
+          return (
+            <div
+              key={res}
+              className={`wc-hand-stack ${count === 0 ? 'is-empty' : ''} ${
+                visibleLayers === 2
+                  ? 'has-stack-2'
+                  : visibleLayers >= 3
+                  ? 'has-stack-3'
+                  : ''
+              }`}
+              style={
+                {
+                  '--fan-rot': `${angle}deg`,
+                  '--fan-y': `${lift}px`,
+                  zIndex: idx + 1,
+                } as React.CSSProperties
+              }
+              title={stackTooltip}
+            >
+              {/* Layered Back-Left Card (Variant #3 when count >= 3) */}
+              {visibleLayers >= 3 && (
+                <div className="wc-hand-card wc-hand-card-back-left" aria-hidden="true">
+                  <div className="wc-hand-card-inner">
+                    <div className="wc-hand-card-label">
+                      {t.resources[res].shortName}
+                    </div>
+                    <div className="wc-hand-card-art">
+                      <img
+                        src={variants[2].src}
+                        alt=""
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="wc-hand-card-region">
+                      {getLocalizedCardShortTitle(variants[2], t.locale)}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Layered Back-Right Card (Variant #2 when count >= 2) */}
+              {visibleLayers >= 2 && (
+                <div className="wc-hand-card wc-hand-card-back-right" aria-hidden="true">
+                  <div className="wc-hand-card-inner">
+                    <div className="wc-hand-card-label">
+                      {t.resources[res].shortName}
+                    </div>
+                    <div className="wc-hand-card-art">
+                      <img
+                        src={variants[1].src}
+                        alt=""
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="wc-hand-card-region">
+                      {getLocalizedCardShortTitle(variants[1], t.locale)}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Front Primary Resource Card (Variant #1 + Count Badge + Delta Pill) */}
+              <div className="wc-hand-card wc-hand-card-front">
+                <span
+                  className={`wc-hand-card-count wc-tabular ${
                     count === 0 ? 'is-zero' : ''
                   }`}
-                  style={{ position: 'relative' }}
-                  title={`${t.resources[res].loreName} (${t.resources[res].name}): ${count}`}
                 >
-                  <ResourceIcon resource={res} size={22} />
-                  <span>{count}</span>
-                  {delta && (
-                    <span
-                      key={delta.seq}
-                      className={`wc-res-delta ${
-                        delta.amount > 0 ? 'is-gain' : 'is-loss'
-                      }`}
-                    >
-                      {delta.amount > 0 ? `+${delta.amount}` : delta.amount}
-                    </span>
-                  )}
+                  {count}
+                </span>
+
+                {delta && (
+                  <span
+                    key={delta.seq}
+                    className={`wc-res-delta ${
+                      delta.amount > 0 ? 'is-gain' : 'is-loss'
+                    }`}
+                  >
+                    {delta.amount > 0 ? `+${delta.amount}` : delta.amount}
+                  </span>
+                )}
+
+                <div className="wc-hand-card-inner">
+                  <div className="wc-hand-card-label">
+                    {t.resources[res].shortName}
+                  </div>
+                  <div className="wc-hand-card-art">
+                    <img
+                      src={frontVariant.src}
+                      alt={`${t.resources[res].name} — ${frontRegionalTitle}`}
+                      draggable={false}
+                    />
+                  </div>
+                  <div className="wc-hand-card-region">
+                    {frontShortRegion}
+                  </div>
                 </div>
-              );
-            })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ====================================================================
+          ZONE 3 (Bottom-Right): Frosted-Vellum Action Capsule + Build Popover
+         ==================================================================== */}
+      <div className="wc-action-capsule-zone wc-hud-interactive">
+        {/* Plate 3 Frosted-Vellum Build Popover Directly Above Action Capsule */}
+        {openPopover === 'build' && (
+          <div className="wc-build-popover">
+            <div className="wc-build-popover-head">
+              <span className="wc-serif">{t.actionDock.buildTitle}</span>
+            </div>
+            <div className="wc-build-palette-grid">
+              {buildEntries.map((item) => {
+                const info = t.buildables[item.type];
+                const cost = BUILDING_COSTS[item.type];
+                const costList = RESOURCE_ORDER.filter((r) => cost[r] > 0);
+                const isSelected = activeBuildMode === item.type;
+
+                return (
+                  <button
+                    key={item.type}
+                    type="button"
+                    disabled={!item.status.enabled}
+                    title={
+                      item.status.enabled ? info.description : item.status.reason
+                    }
+                    className={`wc-palette-item ${
+                      isSelected ? 'is-selected' : ''
+                    }`}
+                    onClick={item.onSelect}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 9,
+                        minWidth: 0,
+                      }}
+                    >
+                      <PieceSilhouetteIcon piece={item.piece} size={20} />
+                      <div style={{ minWidth: 0, textAlign: 'left' }}>
+                        <div
+                          style={{
+                            fontSize: 12.5,
+                            fontWeight: 660,
+                            lineHeight: 1.2,
+                          }}
+                        >
+                          {info.shortName}
+                        </div>
+                        <div className="wc-palette-cost-row">
+                          {costList.map((r: ResourceType) => (
+                            <span
+                              key={r}
+                              className="wc-palette-cost-chip wc-tabular"
+                            >
+                              <ResourceIcon resource={r} size={16} />
+                              <span className="wc-palette-cost-qty">
+                                {cost[r]}
+                              </span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`wc-palette-radio ${
+                        isSelected ? 'is-on' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                );
+              })}
+            </div>
           </div>
+        )}
 
-          <div className="wc-slim-divider" />
-
-          {/* 2. Context-Aware Action Zone */}
+        {/* Frosted-Vellum Floating Action Capsule (Plate 2) */}
+        <div className="wc-action-capsule">
           {game.validMoves.canRollDice ? (
-            /* Pre-Roll (Your Turn): ONE luminous Roll pill + optional Pre-Roll Knight / Dev */
-            <div className="wc-dock-actions">
+            <>
               <button
                 type="button"
                 className="wc-primary-btn"
-                style={{ height: 36, padding: '0 16px', fontSize: 12.5 }}
+                style={{ height: 34, padding: '0 16px', fontSize: 12.5 }}
                 onClick={() => {
                   soundEngine.playDiceRoll();
                   onAction({ type: 'roll_dice' });
@@ -548,8 +750,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
               {canPlayPreRollKnight && (
                 <button
                   type="button"
-                  className="wc-pill-btn"
-                  style={{ height: 34 }}
+                  className="wc-capsule-btn"
                   title={t.devCards.knightActionHint}
                   onClick={() => {
                     soundEngine.playNightKingHorn();
@@ -561,61 +762,25 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                 </button>
               )}
 
-              {unplayedDevs.length > 0 && !canPlayPreRollKnight && (
-                <button
-                  type="button"
-                  className="wc-pill-btn"
-                  style={{ height: 34, position: 'relative' }}
-                  onClick={() => {
-                    soundEngine.playUiTap();
-                    onOpenDevCards();
-                  }}
-                >
-                  <ScrollText size={13} />
-                  <span className="wc-tabular">{unplayedDevs.length}</span>
-                </button>
-              )}
-            </div>
+              <button
+                type="button"
+                className="wc-capsule-btn"
+                title={t.devCards.drawerTitle}
+                onClick={() => {
+                  soundEngine.playUiTap();
+                  onOpenDevCards();
+                }}
+              >
+                <ScrollText size={13} />
+                <span className="wc-tabular">{unplayedDevs.length}</span>
+              </button>
+            </>
           ) : isMyMainTurn && game.subPhase === 'main_actions' ? (
-            /* Main Actions (Your Turn): Mini Last Roll + Build Popover + Trade + Dev + End Turn */
-            <div className="wc-dock-actions">
-              {diceTotal !== null && (
-                <button
-                  type="button"
-                  className={`wc-dice-chip ${
-                    openPopover === 'histogram' ? 'is-active' : ''
-                  }`}
-                  title={t.actionDock.rollHistoryTitle}
-                  onClick={() => {
-                    soundEngine.playUiTap();
-                    setOpenPopover((p) => (p === 'histogram' ? null : 'histogram'));
-                  }}
-                >
-                  <MiniLuxuryDie value={die1} rolling={rollingAnim} />
-                  <MiniLuxuryDie value={die2} rolling={rollingAnim} />
-                  <span
-                    className="wc-tabular"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color:
-                        diceTotal === 7
-                          ? 'var(--wc-ice)'
-                          : diceTotal === 6 || diceTotal === 8
-                          ? 'var(--wc-danger)'
-                          : 'var(--wc-gold-bright)',
-                    }}
-                  >
-                    {diceTotal}
-                  </span>
-                </button>
-              )}
-
+            <>
               {activeBuildMode ? (
                 <button
                   type="button"
-                  className="wc-pill-btn is-active"
-                  style={{ height: 34, padding: '0 13px' }}
+                  className="wc-capsule-btn is-active"
                   onClick={() => {
                     soundEngine.playUiTap();
                     onSetBuildMode(null);
@@ -631,10 +796,9 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                 <>
                   <button
                     type="button"
-                    className={`wc-pill-btn ${
+                    className={`wc-capsule-btn ${
                       openPopover === 'build' ? 'is-active' : ''
                     }`}
-                    style={{ height: 34, padding: '0 12px', position: 'relative' }}
                     onClick={() => {
                       soundEngine.playUiTap();
                       setOpenPopover((p) => (p === 'build' ? null : 'build'));
@@ -650,8 +814,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                   {game.validMoves.canTrade && (
                     <button
                       type="button"
-                      className="wc-pill-btn"
-                      style={{ height: 34, padding: '0 12px' }}
+                      className="wc-capsule-btn"
                       onClick={() => {
                         soundEngine.playUiTap();
                         setOpenPopover(null);
@@ -665,8 +828,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
 
                   <button
                     type="button"
-                    className="wc-pill-btn"
-                    style={{ height: 34, padding: '0 10px', position: 'relative' }}
+                    className="wc-capsule-btn"
                     title={t.devCards.drawerTitle}
                     onClick={() => {
                       soundEngine.playUiTap();
@@ -674,8 +836,13 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                       onOpenDevCards();
                     }}
                   >
-                    <ScrollText size={13} color="var(--wc-gold-bright)" />
-                    <span className="wc-tabular">{unplayedDevs.length}</span>
+                    <ScrollText size={13} />
+                    <span>{t.buildables.dev_card.shortName}</span>
+                    {unplayedDevs.length > 0 && (
+                      <span className="wc-capsule-badge wc-tabular">
+                        {unplayedDevs.length}
+                      </span>
+                    )}
                     {hasPlayableDev && (
                       <span
                         className="wc-dot-indicator"
@@ -690,7 +857,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
               <button
                 type="button"
                 className="wc-primary-btn"
-                style={{ height: 36, padding: '0 15px', fontSize: 12.5 }}
+                style={{ height: 34, padding: '0 15px', fontSize: 12.5 }}
                 disabled={!game.validMoves.canEndTurn}
                 onClick={() => {
                   soundEngine.playUiTap();
@@ -702,15 +869,13 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                 <CheckCircle2 size={14} />
                 {t.actionDock.endTurnBtn}
               </button>
-            </div>
+            </>
           ) : isSpecialBuildTurn || game.validMoves.canEndSpecialBuild ? (
-            /* 5–8p Special Building Phase */
-            <div className="wc-dock-actions">
+            <>
               {activeBuildMode ? (
                 <button
                   type="button"
-                  className="wc-pill-btn is-active"
-                  style={{ height: 34 }}
+                  className="wc-capsule-btn is-active"
                   onClick={() => {
                     soundEngine.playUiTap();
                     onSetBuildMode(null);
@@ -722,10 +887,9 @@ export const ActionDock: React.FC<ActionDockProps> = ({
               ) : (
                 <button
                   type="button"
-                  className={`wc-pill-btn ${
+                  className={`wc-capsule-btn ${
                     openPopover === 'build' ? 'is-active' : ''
                   }`}
-                  style={{ height: 34 }}
                   onClick={() => {
                     soundEngine.playUiTap();
                     setOpenPopover((p) => (p === 'build' ? null : 'build'));
@@ -739,7 +903,7 @@ export const ActionDock: React.FC<ActionDockProps> = ({
               <button
                 type="button"
                 className="wc-primary-btn"
-                style={{ height: 36, padding: '0 15px', fontSize: 12.5 }}
+                style={{ height: 34, padding: '0 15px', fontSize: 12.5 }}
                 onClick={() => {
                   soundEngine.playUiTap();
                   onSetBuildMode(null);
@@ -750,56 +914,23 @@ export const ActionDock: React.FC<ActionDockProps> = ({
                 <CheckCircle2 size={14} />
                 {t.actionDock.endSpecialBuildBtn || exp.endSpecialBuildBtn}
               </button>
-            </div>
+            </>
           ) : (
-            /* Rival / AI Turn or Sub-Phase: Ultra-compact Hand + Mini Last Roll chip ONLY */
-            <div className="wc-dock-actions">
-              <button
-                type="button"
-                className={`wc-dice-chip ${
-                  openPopover === 'histogram' ? 'is-active' : ''
-                }`}
-                title={t.actionDock.rollHistoryTitle}
-                onClick={() => {
-                  soundEngine.playUiTap();
-                  setOpenPopover((p) => (p === 'histogram' ? null : 'histogram'));
-                }}
-              >
-                <MiniLuxuryDie value={die1} rolling={rollingAnim} />
-                <MiniLuxuryDie value={die2} rolling={rollingAnim} />
-                {diceTotal !== null && (
-                  <span
-                    className="wc-tabular"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color:
-                        diceTotal === 7
-                          ? 'var(--wc-ice)'
-                          : diceTotal === 6 || diceTotal === 8
-                          ? 'var(--wc-danger)'
-                          : 'var(--wc-gold-bright)',
-                    }}
-                  >
-                    {diceTotal}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                className="wc-pill-btn"
-                style={{ height: 34, padding: '0 10px', position: 'relative' }}
-                title={t.devCards.drawerTitle}
-                onClick={() => {
-                  soundEngine.playUiTap();
-                  onOpenDevCards();
-                }}
-              >
-                <ScrollText size={13} color="var(--wc-gold-bright)" />
-                <span className="wc-tabular">{unplayedDevs.length}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              className="wc-capsule-btn"
+              title={t.devCards.drawerTitle}
+              onClick={() => {
+                soundEngine.playUiTap();
+                onOpenDevCards();
+              }}
+            >
+              <ScrollText size={13} />
+              <span>{t.buildables.dev_card.shortName}</span>
+              <span className="wc-capsule-badge wc-tabular">
+                {unplayedDevs.length}
+              </span>
+            </button>
           )}
         </div>
       </div>

@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookMarked, PlusCircle, ScrollText, X } from 'lucide-react';
-import { ALL_VP_CARD_IDS } from '../../shared/types';
 import type {
   ClientAction,
   ClientGameView,
@@ -12,6 +11,12 @@ import type {
   VpCardId,
 } from '../../shared/types';
 import type { TranslationBundle } from '../../shared/i18n/types';
+import {
+  assignDevCardVariantIndices,
+  DEV_CARD_VARIANTS,
+  getDevCardVariant,
+  getLocalizedCardTitle,
+} from './cardArtwork';
 import { TarotDevCard } from './DevCardArt';
 import { RESOURCE_ORDER, RESOURCE_VISUALS, ResourceIcon } from './ResourceIcon';
 import { getExpansionStrings, tpl } from './i18nHelpers';
@@ -63,8 +68,23 @@ export const DevCardModal: React.FC<DevCardModalProps> = ({
   const [plentyPicks, setPlentyPicks] = useState<ResourceType[]>([]);
   const [monopolyPick, setMonopolyPick] = useState<ResourceType>('ore');
   const [newlyDrawnIds, setNewlyDrawnIds] = useState<Set<string>>(new Set());
-  const [selectedRelicPreview, setSelectedRelicPreview] =
-    useState<VpCardId>('iron_throne');
+  const [galleryActiveType, setGalleryActiveType] =
+    useState<DevCardType>('victory_point');
+  const [galleryVariantIdx, setGalleryVariantIdx] = useState<
+    Record<DevCardType, number>
+  >({
+    knight: 0,
+    road_building: 0,
+    year_of_plenty: 0,
+    monopoly: 0,
+    victory_point: 3, // Red Keep Iron Throne default
+  });
+
+  // Deterministic non-repeating variant index per Development Card instance in hand
+  const handVariantMap = useMemo(
+    () => assignDevCardVariantIndices(cards),
+    [cards]
+  );
 
   // Synchronously sync default tab on every open/seat transition (zero flash frame!)
   // When holding 0 cards, immediately showcase the Collector Tarot Fan Gallery!
@@ -204,9 +224,21 @@ export const DevCardModal: React.FC<DevCardModalProps> = ({
       >
         {/* Top Showcase Header */}
         <div className="wc-tarot-showcase-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ScrollText size={18} color="var(--wc-gold-bright)" />
-            <div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              minWidth: 0,
+              flex: '1 1 320px',
+            }}
+          >
+            <ScrollText
+              size={18}
+              color="var(--wc-gold-bright)"
+              style={{ flexShrink: 0 }}
+            />
+            <div style={{ minWidth: 0 }}>
               <div className="wc-serif" style={{ fontSize: 16, fontWeight: 700 }}>
                 {t.devCards.drawerTitle}
               </div>
@@ -217,7 +249,14 @@ export const DevCardModal: React.FC<DevCardModalProps> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              flexShrink: 0,
+            }}
+          >
             {/* Segmented Tab Switcher: Hand vs Deck Gallery */}
             <div className="wc-segmented">
               <button
@@ -318,12 +357,23 @@ export const DevCardModal: React.FC<DevCardModalProps> = ({
                   card.boughtOnTurn === game.turnNumber;
                 const { angle, liftY } = computeFanMetrics(idx, cards.length);
 
+                const vIdx = handVariantMap.get(card.id) ?? 0;
+                const artVariant = getDevCardVariant(
+                  card.type,
+                  vIdx,
+                  card.vpCardId
+                );
+                const flavorTitle = getLocalizedCardTitle(artVariant, t.locale);
+
                 return (
                   <TarotDevCard
                     key={card.id}
                     type={card.type}
                     vpCardId={card.vpCardId}
-                    title={relicText ? relicText.name : cardText.name}
+                    variantIndex={vIdx}
+                    customArtUrl={artVariant.src}
+                    title={cardText.name}
+                    flavorTitle={flavorTitle}
                     subtitle={cardText.catanName}
                     description={
                       relicText ? relicText.description : cardText.shortDesc
@@ -361,7 +411,7 @@ export const DevCardModal: React.FC<DevCardModalProps> = ({
             </div>
           )
         ) : (
-          /* Collector Card Deck Art Gallery (Inspect all 5 Card Types + all 5 VP Relics anytime!) */
+          /* 15-Card Non-Repeating Westeros Tarot Deck Gallery (Click any card or pill to cycle all 15 paintings!) */
           <div
             style={{
               width: '100%',
@@ -374,11 +424,13 @@ export const DevCardModal: React.FC<DevCardModalProps> = ({
             <div className="wc-tarot-fan-stage is-compact-fan">
               {GALLERY_SPEC.map((spec, idx) => {
                 const cardText = t.devCards.cards[spec.type];
-                const activeVpId =
-                  spec.type === 'victory_point' ? selectedRelicPreview : undefined;
-                const relicText = activeVpId
-                  ? t.devCards.vpRelics[activeVpId]
-                  : null;
+                const variants = DEV_CARD_VARIANTS[spec.type];
+                const vIdx = galleryVariantIdx[spec.type] ?? 0;
+                const activeVariant = variants[vIdx % variants.length];
+                const flavorTitle = getLocalizedCardTitle(
+                  activeVariant,
+                  t.locale
+                );
                 const { angle, liftY } = computeFanMetrics(
                   idx,
                   GALLERY_SPEC.length
@@ -386,45 +438,75 @@ export const DevCardModal: React.FC<DevCardModalProps> = ({
 
                 return (
                   <TarotDevCard
-                    key={`${spec.type}-${activeVpId ?? 'std'}`}
+                    key={`${spec.type}-${activeVariant.id}`}
                     type={spec.type}
-                    vpCardId={activeVpId}
-                    title={relicText ? relicText.name : cardText.name}
+                    variantIndex={vIdx}
+                    customArtUrl={activeVariant.src}
+                    title={cardText.name}
+                    flavorTitle={flavorTitle}
                     subtitle={cardText.catanName}
-                    description={
-                      relicText ? relicText.description : cardText.shortDesc
-                    }
-                    badgeText={
-                      spec.type === 'victory_point'
-                        ? '+1 VP'
-                        : cardText.deckCountLabel
-                    }
+                    description={cardText.shortDesc}
+                    badgeText={`${vIdx + 1}/${variants.length}`}
                     badgeVariant={spec.type === 'victory_point' ? 'vp' : 'deck'}
                     fanAngle={angle}
                     fanLiftY={liftY}
+                    onCardClick={() => {
+                      soundEngine.playBezelTick();
+                      setGalleryActiveType(spec.type);
+                      setGalleryVariantIdx((prev) => ({
+                        ...prev,
+                        [spec.type]: (prev[spec.type] + 1) % variants.length,
+                      }));
+                    }}
                   />
                 );
               })}
             </div>
 
-            {/* Interactive Switcher for all 5 Individual Victory Point Relic Artworks */}
-            <div className="wc-relic-switcher">
-              {ALL_VP_CARD_IDS.map((rid) => (
-                <button
-                  key={rid}
-                  type="button"
-                  className={`wc-pill-btn ${
-                    selectedRelicPreview === rid ? 'is-active' : ''
-                  }`}
-                  style={{ height: 28, fontSize: 11 }}
-                  onClick={() => {
-                    soundEngine.playUiTap();
-                    setSelectedRelicPreview(rid);
-                  }}
-                >
-                  {t.devCards.vpRelics[rid].name}
-                </button>
-              ))}
+            {/* Interactive 15-Card Westeros Painting Switcher (All 5 VP + 4 Knights + 2 Roads + 2 Monopoly + 2 Plenty!) */}
+            <div className="wc-gallery-switcher-wrap">
+              <div className="wc-relic-switcher">
+                {GALLERY_SPEC.map((spec) => (
+                  <button
+                    key={spec.type}
+                    type="button"
+                    className={`wc-pill-btn ${
+                      galleryActiveType === spec.type ? 'is-active' : ''
+                    }`}
+                    style={{ height: 26, fontSize: 10.5, padding: '0 10px' }}
+                    onClick={() => {
+                      soundEngine.playUiTap();
+                      setGalleryActiveType(spec.type);
+                    }}
+                  >
+                    {t.devCards.cards[spec.type].catanName} (
+                    {DEV_CARD_VARIANTS[spec.type].length})
+                  </button>
+                ))}
+              </div>
+              <div className="wc-relic-switcher">
+                {DEV_CARD_VARIANTS[galleryActiveType].map((variant, vIdx) => (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    className={`wc-pill-btn ${
+                      galleryVariantIdx[galleryActiveType] === vIdx
+                        ? 'is-active'
+                        : ''
+                    }`}
+                    style={{ height: 27, fontSize: 11 }}
+                    onClick={() => {
+                      soundEngine.playBezelTick();
+                      setGalleryVariantIdx((prev) => ({
+                        ...prev,
+                        [galleryActiveType]: vIdx,
+                      }));
+                    }}
+                  >
+                    {getLocalizedCardTitle(variant, t.locale)}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

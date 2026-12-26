@@ -22,6 +22,7 @@ import type {
   HouseId,
   LightingTheme,
   Locale,
+  NumberDisplayMode,
   ProductionBurstEvent,
   ResourceType,
   TradeFxTrigger,
@@ -91,6 +92,8 @@ export const App: React.FC = () => {
     detectInitialTheme()
   );
   const [cameraPreset, setCameraPreset] = useState<BoardCameraPreset>('diorama');
+  const [numberDisplayMode, setNumberDisplayMode] =
+    useState<NumberDisplayMode>('rim');
   const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [zenMode, setZenMode] = useState<boolean>(false);
   const [activeBuildMode, setActiveBuildMode] = useState<HoveredBuildMode>(null);
@@ -481,7 +484,7 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [winterFlashSeq]);
 
-  // Global Keyboard Shortcuts: 'H' toggles Zen Mode, 'Escape' cancels build / drawer / Zen
+  // Global Keyboard Shortcuts: 'N' toggles Rim Plaques / Pure Diorama, 'H' toggles Zen Mode, 'Escape' cancels build / drawer / Zen
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -489,12 +492,29 @@ export const App: React.FC = () => {
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
           target.isContentEditable)
       ) {
         return;
       }
 
-      if (e.key === 'h' || e.key === 'H') {
+      if (
+        (e.key === 'n' || e.key === 'N') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        if (game && game.phase !== 'lobby') {
+          e.preventDefault();
+          soundEngine.playUiTap();
+          setNumberDisplayMode((m) => (m === 'rim' ? 'pure' : 'rim'));
+        }
+      } else if (
+        (e.key === 'h' || e.key === 'H') &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
         if (game) {
           e.preventDefault();
           soundEngine.playUiTap();
@@ -550,6 +570,10 @@ export const App: React.FC = () => {
 
   const handleToggleZen = useCallback(() => {
     setZenMode((v) => !v);
+  }, []);
+
+  const handleToggleNumberDisplayMode = useCallback(() => {
+    setNumberDisplayMode((m) => (m === 'rim' ? 'pure' : 'rim'));
   }, []);
 
   const handleOpenTrade = useCallback(() => {
@@ -902,6 +926,7 @@ export const App: React.FC = () => {
               hoveredBuildMode={effectiveHoveredBuildMode}
               cameraPreset={cameraPreset}
               lightingTheme={lightingTheme}
+              numberDisplayMode={numberDisplayMode}
               locale={locale}
               lastDiceRoll={boardLastDiceRoll}
               producingHexIds={game.producingHexIds}
@@ -957,6 +982,7 @@ export const App: React.FC = () => {
               activeBuildMode={activeBuildMode}
               cameraPreset={cameraPreset}
               lightingTheme={lightingTheme}
+              numberDisplayMode={numberDisplayMode}
               muted={muted}
               zenMode={zenMode}
               activeDrawer={activeDrawer}
@@ -973,6 +999,7 @@ export const App: React.FC = () => {
                   setActiveDrawer('inspector');
                 }
               }}
+              onToggleNumberDisplayMode={handleToggleNumberDisplayMode}
               onToggleTheme={handleToggleTheme}
               onToggleMute={handleToggleMute}
               onToggleZen={handleToggleZen}

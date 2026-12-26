@@ -44,6 +44,10 @@ export interface ExpansionUiStrings {
   harborTradeNowBtn: string;
   monopolyDecreeTitle: string;
   blockedPlacement: Record<BlockedPlacementReason, string>;
+  numberDisplayToggleTooltip: string;
+  playModeEyebrow: string;
+  hexInspectorEyebrow: string;
+  rollDiceShort: string;
 }
 
 const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
@@ -76,6 +80,10 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
       no_road: '不可建造：需先連接己方道路至此交叉點',
       occupied: '不可建造：此交叉點已有建築',
     },
+    numberDisplayToggleTooltip: '邊框銘牌 / 純淨沙盤 (N)',
+    playModeEyebrow: '對戰模式',
+    hexInspectorEyebrow: '領地微縮檢視',
+    rollDiceShort: '擲骰',
   },
   'zh-CN': {
     playersCountUnit: (n) => `${n} 人局`,
@@ -106,6 +114,10 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
       no_road: '不可建造：需先连接己方道路至此交叉点',
       occupied: '不可建造：此交叉点已有建筑',
     },
+    numberDisplayToggleTooltip: '边框铭牌 / 纯净沙盘 (N)',
+    playModeEyebrow: '对战模式',
+    hexInspectorEyebrow: '领地微缩检视',
+    rollDiceShort: '掷骰',
   },
   en: {
     playersCountUnit: (n) => `${n} Players`,
@@ -136,6 +148,10 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
       no_road: 'Cannot build: connect one of your roads here first',
       occupied: 'Cannot build: intersection already occupied',
     },
+    numberDisplayToggleTooltip: 'Rim Plaques / Pure Diorama (N)',
+    playModeEyebrow: 'PLAY MODE',
+    hexInspectorEyebrow: 'HEX INSPECTOR',
+    rollDiceShort: 'Roll',
   },
   ja: {
     playersCountUnit: (n) => `${n}人対戦`,
@@ -166,6 +182,10 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
       no_road: '建設不可：先に自分の街道をここまで繋いでください',
       occupied: '建設不可：この交差点はすでに占有されています',
     },
+    numberDisplayToggleTooltip: '縁プレート / 純粋ジオラマ (N)',
+    playModeEyebrow: 'プレイモード',
+    hexInspectorEyebrow: 'ヘックス詳細',
+    rollDiceShort: '振る',
   },
   ko: {
     playersCountUnit: (n) => `${n}인 대전`,
@@ -196,6 +216,10 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
       no_road: '건설 불가: 먼저 자신의 도로를 이곳까지 연결하세요',
       occupied: '건설 불가: 이미 건물이 있는 교차로입니다',
     },
+    numberDisplayToggleTooltip: '테두리 명판 / 순수 디오라마 (N)',
+    playModeEyebrow: '플레이 모드',
+    hexInspectorEyebrow: '영토 상세 정보',
+    rollDiceShort: '굴리기',
   },
 };
 

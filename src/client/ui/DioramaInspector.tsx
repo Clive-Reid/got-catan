@@ -9,7 +9,12 @@ import type {
 import type { TranslationBundle } from '../../shared/i18n/types';
 import { HouseSigil } from './HouseSigil';
 import { PieceSilhouetteIcon, ResourceIcon } from './ResourceIcon';
-import { getHouseTranslation, getSceneTranslation, tpl } from './i18nHelpers';
+import {
+  getExpansionStrings,
+  getHouseTranslation,
+  getSceneTranslation,
+  tpl,
+} from './i18nHelpers';
 import { soundEngine } from '../audio/soundEngine';
 
 export interface DioramaInspectorProps {
@@ -67,6 +72,7 @@ export const DioramaInspector: React.FC<DioramaInspectorProps> = ({
 
   const scene = getSceneTranslation(t, tile.sceneId);
   const terrain = t.terrains[tile.terrain];
+  const exp = getExpansionStrings(t.locale);
   const pips = tile.numberToken ? TOKEN_PIP_COUNT[tile.numberToken] ?? tile.pips : 0;
   const pct = tile.numberToken
     ? (((DICE_WAYS[tile.numberToken] ?? 0) / 36) * 100).toFixed(1)
@@ -94,17 +100,20 @@ export const DioramaInspector: React.FC<DioramaInspectorProps> = ({
       className="wc-museum-placard wc-hud-interactive"
       aria-label={t.inspector.drawerTitle}
     >
-      {/* Slim Gallery Header */}
+      {/* Slim Gallery Header (Plate 3 HEX INSPECTOR Eyebrow + Gallery Stepper) */}
       <div className="wc-placard-header">
-        <span
-          className="wc-tabular"
-          style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--wc-text-secondary)' }}
-        >
-          {tpl(t.inspector.galleryCounter, {
-            current: currentIndex + 1,
-            total: hexOrder.length,
-          })}
-        </span>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span className="wc-inspector-eyebrow">{exp.hexInspectorEyebrow}</span>
+          <span
+            className="wc-tabular"
+            style={{ fontSize: 10, fontWeight: 600, color: 'var(--wc-text-tertiary)' }}
+          >
+            {tpl(t.inspector.galleryCounter, {
+              current: currentIndex + 1,
+              total: hexOrder.length,
+            })}
+          </span>
+        </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <button
@@ -203,25 +212,19 @@ export const DioramaInspector: React.FC<DioramaInspectorProps> = ({
           ) : null}
         </div>
 
-        {/* Resource + Terrain Sub-line */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 7,
-            fontSize: 11,
-            color: 'var(--wc-text-secondary)',
-          }}
-        >
-          {tile.resource ? (
-            <ResourceIcon resource={tile.resource} size={18} />
-          ) : (
-            <Snowflake size={15} color="var(--wc-ice)" />
-          )}
-          <span>
-            {tile.resource
-              ? `${t.resources[tile.resource].loreName} · ${terrain.catanName}`
-              : t.inspector.desertNoToken}
+        {/* Resource + Terrain Ivory Chip Badge (Plate 3 Style!) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap' }}>
+          <span className="wc-inspector-resource-pill">
+            {tile.resource ? (
+              <ResourceIcon resource={tile.resource} size={18} />
+            ) : (
+              <Snowflake size={14} color="var(--wc-ice)" />
+            )}
+            <span>
+              {tile.resource
+                ? `+1 ${t.resources[tile.resource].shortName} · ${terrain.catanName}`
+                : t.inspector.desertNoToken}
+            </span>
           </span>
         </div>
 

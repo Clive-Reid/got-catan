@@ -21,6 +21,7 @@ import type {
   HoveredBuildMode,
   LightingTheme,
   Locale,
+  NumberDisplayMode,
   PublicPlayerView,
 } from '../../shared/types';
 import type {
@@ -46,6 +47,7 @@ export interface TopHUDProps {
   activeBuildMode: HoveredBuildMode;
   cameraPreset: BoardCameraPreset;
   lightingTheme: LightingTheme;
+  numberDisplayMode: NumberDisplayMode;
   muted: boolean;
   zenMode: boolean;
   activeDrawer: RightDrawerTab;
@@ -56,6 +58,7 @@ export interface TopHUDProps {
   lanInviteUrls: string[];
   t: TranslationBundle;
   onChangeCamera: (preset: BoardCameraPreset) => void;
+  onToggleNumberDisplayMode: () => void;
   onToggleTheme: () => void;
   onToggleMute: () => void;
   onToggleZen: () => void;
@@ -88,12 +91,39 @@ const COMPACT_LOCALE_LABEL: Record<Locale, string> = {
  *     3. macOS Control Center popover (5-Language bar, Theme, Sound, Zen, Bank Supply, Almanac, Room Invite, Leave)
  * - Left: >=88px completely clean safe zone for macOS window traffic lights + window drag strip
  */
+/** Minimalist Hexagon-Numeral SVG icon for Rim Plaques / Pure Diorama toggle (#254) */
+const HexPlaqueToggleIcon: React.FC<{ pure: boolean }> = ({ pure }) => (
+  <svg
+    width={15}
+    height={15}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.75}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 2.4 20.3 7.2v9.6L12 21.6 3.7 16.8V7.2L12 2.4Z" />
+    {pure ? (
+      <path d="M9.5 14.5 12 9.2l2.5 5.3M10.4 12.8h3.2" opacity={0.92} />
+    ) : (
+      <>
+        <rect x="8.1" y="13.8" width="7.8" height="4.4" rx="1.2" fill="currentColor" fillOpacity={0.22} />
+        <path d="M10.8 16h2.4" strokeWidth={1.6} />
+        <path d="M12 7.2v3.6M10.5 8.6 12 7.2l1.5 1.4" opacity={0.85} />
+      </>
+    )}
+  </svg>
+);
+
 export const TopHUD: React.FC<TopHUDProps> = ({
   game,
   selfPlayer,
   activeBuildMode,
   cameraPreset,
   lightingTheme,
+  numberDisplayMode,
   muted,
   zenMode,
   activeDrawer,
@@ -104,6 +134,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
   lanInviteUrls,
   t,
   onChangeCamera,
+  onToggleNumberDisplayMode,
   onToggleTheme,
   onToggleMute,
   onToggleZen,
@@ -274,7 +305,13 @@ export const TopHUD: React.FC<TopHUDProps> = ({
     );
   }
 
-  const promptText = computePromptText();
+  const rawPromptText = computePromptText();
+  const promptText =
+    phaseShortText && rawPromptText.startsWith(phaseShortText)
+      ? rawPromptText
+          .slice(phaseShortText.length)
+          .replace(/^[\s:：—–-]+/, '')
+      : rawPromptText;
 
   return (
     <header className="wc-top-hud">
@@ -290,7 +327,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
       >
         {actingPlayer && (
           <div style={{ flexShrink: 0, display: 'flex' }}>
-            <HouseSigil house={actingPlayer.house} size={22} />
+            <HouseSigil house={actingPlayer.house} size={20} variant="shield" />
           </div>
         )}
         <span className="wc-serif wc-whisper-actor">
@@ -306,13 +343,32 @@ export const TopHUD: React.FC<TopHUDProps> = ({
         <span className="wc-whisper-prompt">{promptText}</span>
       </div>
 
-      {/* Right: ONLY 3 Serene 36px Circular Frosted-Glass Buttons */}
+      {/* Right: Discreet 36px Circular Frosted-Vellum Utility Orbs (Plate 2) */}
       <div
         ref={controlsRef}
         className="wc-top-dots wc-hud-interactive"
         style={{ position: 'relative' }}
       >
-        {/* 1. Camera & Diorama Loupe Popover */}
+        {/* 1. Rim Plaques / Pure Diorama Toggle (N) */}
+        <button
+          type="button"
+          className={`wc-circle-glass-btn ${
+            numberDisplayMode === 'pure' ? 'is-active' : ''
+          }`}
+          aria-pressed={numberDisplayMode === 'pure'}
+          data-number-display-mode={numberDisplayMode}
+          title={exp.numberDisplayToggleTooltip}
+          aria-label={exp.numberDisplayToggleTooltip}
+          onClick={() => {
+            soundEngine.playUiTap();
+            setOpenMenu(null);
+            onToggleNumberDisplayMode();
+          }}
+        >
+          <HexPlaqueToggleIcon pure={numberDisplayMode === 'pure'} />
+        </button>
+
+        {/* 2. Camera & Diorama Loupe Popover */}
         <button
           type="button"
           className={`wc-circle-glass-btn wc-fx-aperture ${
@@ -328,7 +384,7 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           <Camera size={15} className="wc-icon-aperture" />
         </button>
 
-        {/* 2. Chronicle / Ravens Log & Chat Toggle */}
+        {/* 3. Chronicle / Ravens Log & Chat Toggle */}
         <button
           type="button"
           className={`wc-circle-glass-btn ${
@@ -348,7 +404,24 @@ export const TopHUD: React.FC<TopHUDProps> = ({
           )}
         </button>
 
-        {/* 3. macOS Control Center Popover */}
+        {/* 4. Rules / Almanac 1-Click Toggle */}
+        <button
+          type="button"
+          className={`wc-circle-glass-btn ${
+            activeDrawer === 'almanac' ? 'is-active' : ''
+          }`}
+          title={t.hud.almanacBtn}
+          aria-label={t.hud.almanacBtn}
+          onClick={() => {
+            soundEngine.playUiTap();
+            setOpenMenu(null);
+            onToggleDrawer('almanac');
+          }}
+        >
+          <BookOpen size={15} />
+        </button>
+
+        {/* 5. macOS Control Center Popover */}
         <button
           type="button"
           className={`wc-circle-glass-btn wc-fx-sliders ${

@@ -39,6 +39,7 @@ import {
   addSheepMiniature,
   addTowerCrenellations,
   addWheatSheaf,
+  applyPainterlyStyle,
   createContactShadow,
   createFlowingRiverRibbon,
   createFlowingWaterMaterial,
@@ -72,24 +73,24 @@ export const EXPANSION_SCENE_GROUND_HEX: Record<
   ExpansionSceneId,
   { upper: number; lower: number }
 > = {
-  rainwood_stormlands: { upper: 0x264234, lower: 0x192d23 },
-  whispering_wood: { upper: 0x2d4832, lower: 0x1e3322 },
-  isle_of_faces: { upper: 0x274536, lower: 0x133540 },
-  bear_island_moors: { upper: 0x455f38, lower: 0x314528 },
-  horn_hill_downs: { upper: 0x4b6e3c, lower: 0x36522b },
-  lhazar_lamb_valleys: { upper: 0x767f41, lower: 0x586030 },
-  tumbleton_market: { upper: 0xa28342, lower: 0x765e2d },
-  castle_darry_plowlands: { upper: 0x8f7139, lower: 0x563f22 },
-  pentos_velvet_estates: { upper: 0xb19457, lower: 0x836b3c },
-  sunspear_water_gardens: { upper: 0xb57146, lower: 0x874e2d },
-  astapor_red_pyramids: { upper: 0x98422a, lower: 0x6c2d1b },
-  meereen_great_pyramid: { upper: 0xa65934, lower: 0x783d22 },
-  red_keep_crimson_cliffs: { upper: 0x924432, lower: 0x652d20 },
-  the_wall_castle_black: { upper: 0x637a8f, lower: 0x344352 },
-  golden_tooth_mines: { upper: 0x756a58, lower: 0x4d4539 },
-  great_wyk_iron_crags: { upper: 0x3c4754, lower: 0x242c35 },
-  old_valyria_volcanoes: { upper: 0x2a242b, lower: 0x18141a },
-  red_waste_vaes_tolorro: { upper: 0xb0633e, lower: 0x7f4327 },
+  rainwood_stormlands: { upper: 0x466d4a, lower: 0x2d4e38 },
+  whispering_wood: { upper: 0x557d4f, lower: 0x36593c },
+  isle_of_faces: { upper: 0x4d7954, lower: 0x2a6678 },
+  bear_island_moors: { upper: 0x749556, lower: 0x4e6c46 },
+  horn_hill_downs: { upper: 0x89aa5a, lower: 0x597d48 },
+  lhazar_lamb_valleys: { upper: 0xb4a766, lower: 0x827c4a },
+  tumbleton_market: { upper: 0xd4b56f, lower: 0xa28345 },
+  castle_darry_plowlands: { upper: 0xc49f59, lower: 0x886738 },
+  pentos_velvet_estates: { upper: 0xdabe7f, lower: 0xa98d52 },
+  sunspear_water_gardens: { upper: 0xdca06a, lower: 0xaa6f42 },
+  astapor_red_pyramids: { upper: 0xca754e, lower: 0x944b2f },
+  meereen_great_pyramid: { upper: 0xd28c56, lower: 0x9b5c34 },
+  red_keep_crimson_cliffs: { upper: 0xc06a4d, lower: 0x8a4431 },
+  the_wall_castle_black: { upper: 0x8aaac4, lower: 0x56748e },
+  golden_tooth_mines: { upper: 0x9e947f, lower: 0x6b685c },
+  great_wyk_iron_crags: { upper: 0x5d6e80, lower: 0x3b4a5c },
+  old_valyria_volcanoes: { upper: 0x4a414c, lower: 0x2c2633 },
+  red_waste_vaes_tolorro: { upper: 0xd68c5a, lower: 0xa35e37 },
 };
 
 export interface ExpansionSceneHandle extends SceneBuildResult {
@@ -119,6 +120,9 @@ interface ExpansionAccentMaterials {
   darryCloth: THREE.MeshStandardMaterial;
   tilledLoam: THREE.MeshStandardMaterial;
   oxHide: THREE.MeshStandardMaterial;
+  horseChestnut: THREE.MeshStandardMaterial;
+  horseManeDark: THREE.MeshStandardMaterial;
+  falconPlumage: THREE.MeshStandardMaterial;
   oliveLeaf: THREE.MeshStandardMaterial;
   dornishTerracottaDome: THREE.MeshPhysicalMaterial;
   astaporCrimsonBrick: THREE.MeshPhysicalMaterial;
@@ -133,7 +137,16 @@ interface ExpansionAccentMaterials {
   reedGreen: THREE.MeshStandardMaterial;
   citrusOrange: THREE.MeshStandardMaterial;
   wildflowerCream: THREE.MeshStandardMaterial;
+  glacierIceMid: THREE.MeshPhysicalMaterial;
   glacierIceDeep: THREE.MeshPhysicalMaterial;
+  smokySlateCliff: THREE.MeshStandardMaterial;
+  smokyBasalt: THREE.MeshStandardMaterial;
+  crackedRedClay: THREE.MeshStandardMaterial;
+  cobblePathMat: THREE.MeshStandardMaterial;
+  surfFoamMat: THREE.MeshStandardMaterial;
+  smokePuffMat: THREE.MeshStandardMaterial;
+  marketOchreCloth: THREE.MeshStandardMaterial;
+  sunGoldDome: THREE.MeshPhysicalMaterial;
   wheatCarpet: THREE.MeshStandardMaterial;
   weirwoodCloud: THREE.MeshStandardMaterial;
   palmFrondBlade: THREE.MeshStandardMaterial;
@@ -147,169 +160,184 @@ function getExpansionAccentMaterials(): ExpansionAccentMaterials {
 
   cachedAccentMats = {
     mossStone: new THREE.MeshStandardMaterial({
-      color: 0x2d4538,
+      color: 0x67825f,
       map: mats.darkSlate.map,
       bumpMap: mats.darkSlate.bumpMap,
-      bumpScale: 0.013,
-      roughness: 0.86,
+      bumpScale: 0.014,
+      roughness: 0.84,
       envMapIntensity: 0.3,
       flatShading: false,
     }),
     mossFoliage: new THREE.MeshStandardMaterial({
-      color: 0x3b6344,
+      color: 0x588a52,
       map: mats.meadowEmerald.map,
       bumpMap: mats.meadowEmerald.bumpMap,
       bumpScale: 0.012,
-      roughness: 0.86,
+      roughness: 0.84,
       envMapIntensity: 0.28,
       vertexColors: true,
       flatShading: false,
     }),
     ravineMoss: new THREE.MeshStandardMaterial({
-      color: 0x314e35,
+      color: 0x4e704b,
       map: mats.northernGranite.map,
       bumpMap: mats.northernGranite.bumpMap,
       bumpScale: 0.013,
-      roughness: 0.87,
+      roughness: 0.86,
       envMapIntensity: 0.3,
       flatShading: false,
     }),
     birchLeaf: new THREE.MeshStandardMaterial({
-      color: 0x4f7644,
+      color: 0x76a256,
       map: mats.meadowEmerald.map,
       bumpMap: mats.meadowEmerald.bumpMap,
       bumpScale: 0.012,
-      roughness: 0.84,
+      roughness: 0.82,
       envMapIntensity: 0.28,
       vertexColors: true,
       flatShading: false,
     }),
     starkWhiteCloth: new THREE.MeshStandardMaterial({
-      color: 0xd8dce2,
+      color: 0xe8e2d4,
       roughness: 0.82,
       envMapIntensity: 0.32,
       side: THREE.DoubleSide,
     }),
     weirwoodSap: new THREE.MeshStandardMaterial({
-      color: 0xb91c1c,
+      color: 0xc22727,
       emissive: 0x6b1111,
       emissiveIntensity: 0.36,
       roughness: 0.42,
     }),
     isleMossCrown: new THREE.MeshStandardMaterial({
-      color: 0x2a4d36,
+      color: 0x4f7f4f,
       map: mats.meadowEmerald.map,
       bumpMap: mats.meadowEmerald.bumpMap,
       bumpScale: 0.013,
-      roughness: 0.86,
+      roughness: 0.85,
       envMapIntensity: 0.3,
     }),
     mormontGreenCloth: new THREE.MeshStandardMaterial({
-      color: 0x1e4d34,
+      color: 0x2d6945,
       roughness: 0.82,
       envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     heatherPlum: new THREE.MeshStandardMaterial({
-      color: 0x6f5078,
+      color: 0xa66bb5,
       map: mats.meadowEmerald.map,
       bumpMap: mats.meadowEmerald.bumpMap,
-      bumpScale: 0.011,
-      roughness: 0.86,
-      envMapIntensity: 0.28,
+      bumpScale: 0.012,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
       vertexColors: true,
       flatShading: false,
     }),
     tarlyGreenCloth: new THREE.MeshStandardMaterial({
-      color: 0x245d39,
+      color: 0x35744a,
       roughness: 0.82,
       envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     azureCloth: new THREE.MeshStandardMaterial({
-      color: 0x2c4e80,
+      color: 0x3e6ba0,
       roughness: 0.82,
       envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     emeraldCloth: new THREE.MeshStandardMaterial({
-      color: 0x275f3d,
+      color: 0x37784f,
       roughness: 0.82,
       envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     darryCloth: new THREE.MeshStandardMaterial({
-      color: 0x73301b,
+      color: 0x8f3f26,
       roughness: 0.82,
       envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     tilledLoam: new THREE.MeshStandardMaterial({
-      color: 0x4a311f,
+      color: 0x725036,
       map: mats.ochreClay.map,
       bumpMap: mats.ochreClay.bumpMap,
-      bumpScale: 0.012,
-      roughness: 0.92,
+      bumpScale: 0.016,
+      roughness: 0.9,
       envMapIntensity: 0.26,
     }),
     oxHide: new THREE.MeshStandardMaterial({
-      color: 0x52311d,
-      roughness: 0.84,
+      color: 0x6b4229,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
+    }),
+    horseChestnut: new THREE.MeshStandardMaterial({
+      color: 0x8a5130,
+      roughness: 0.78,
+      envMapIntensity: 0.32,
+    }),
+    horseManeDark: new THREE.MeshStandardMaterial({
+      color: 0x2f2119,
+      roughness: 0.86,
+      envMapIntensity: 0.26,
+    }),
+    falconPlumage: new THREE.MeshStandardMaterial({
+      color: 0x5c4637,
+      roughness: 0.8,
       envMapIntensity: 0.3,
     }),
     oliveLeaf: new THREE.MeshStandardMaterial({
-      color: 0x5d774d,
+      color: 0x7b9865,
       map: mats.meadowEmerald.map,
       bumpMap: mats.meadowEmerald.bumpMap,
       bumpScale: 0.012,
-      roughness: 0.84,
+      roughness: 0.82,
       envMapIntensity: 0.28,
       vertexColors: true,
       flatShading: false,
     }),
     // Hand-painted velvety matte-satin kiln-fired Dornish terracotta
     dornishTerracottaDome: new THREE.MeshPhysicalMaterial({
-      color: 0xb25634,
+      color: 0xc96d4b,
       map: mats.terracottaTile.map,
       bumpMap: mats.terracottaTile.bumpMap,
       bumpScale: 0.014,
       roughness: 0.56,
       metalness: 0.04,
-      clearcoat: 0.24,
+      clearcoat: 0.22,
       clearcoatRoughness: 0.38,
       envMapIntensity: 0.36,
     }),
     astaporCrimsonBrick: new THREE.MeshPhysicalMaterial({
-      color: 0x913721,
+      color: 0xb65436,
       map: mats.terracottaBrick.map,
       bumpMap: mats.terracottaBrick.bumpMap,
       bumpScale: 0.014,
-      roughness: 0.78,
+      roughness: 0.76,
       metalness: 0.03,
-      clearcoat: 0.1,
+      clearcoat: 0.08,
       envMapIntensity: 0.34,
     }),
     meereenTealBrick: new THREE.MeshPhysicalMaterial({
-      color: 0x26716e,
+      color: 0x3da8a2,
       map: mats.terracottaBrick.map,
       bumpMap: mats.terracottaBrick.bumpMap,
       bumpScale: 0.013,
-      roughness: 0.44,
-      metalness: 0.08,
-      clearcoat: 0.45,
+      roughness: 0.42,
+      metalness: 0.06,
+      clearcoat: 0.42,
       envMapIntensity: 0.38,
     }),
     redKeepStone: new THREE.MeshStandardMaterial({
-      color: 0xa6533e,
+      color: 0xbf664d,
       map: mats.redSandstone.map,
       bumpMap: mats.redSandstone.bumpMap,
       bumpScale: 0.014,
-      roughness: 0.8,
+      roughness: 0.78,
       metalness: 0.02,
       envMapIntensity: 0.34,
     }),
     redKeepSlateCap: new THREE.MeshStandardMaterial({
-      color: 0x6b2520,
+      color: 0x8e3c32,
       map: mats.slateShingle.map,
       bumpMap: mats.slateShingle.bumpMap,
       bumpScale: 0.014,
@@ -317,79 +345,155 @@ function getExpansionAccentMaterials(): ExpansionAccentMaterials {
       envMapIntensity: 0.34,
     }),
     leffordAzureCloth: new THREE.MeshStandardMaterial({
-      color: 0x2c4d7e,
+      color: 0x3b6599,
       roughness: 0.8,
       envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     fossilBone: new THREE.MeshPhysicalMaterial({
-      color: 0xe6decb,
+      color: 0xdfd0b4,
       map: mats.birchWeirwood.map,
       bumpMap: mats.birchWeirwood.bumpMap,
-      bumpScale: 0.011,
-      roughness: 0.72,
+      bumpScale: 0.012,
+      roughness: 0.74,
       metalness: 0.02,
-      clearcoat: 0.12,
-      envMapIntensity: 0.34,
+      clearcoat: 0.08,
+      envMapIntensity: 0.32,
     }),
     fusedValyrianStone: new THREE.MeshPhysicalMaterial({
-      color: 0x1e1d27,
+      color: 0x33303d,
       map: mats.charredBasalt.map,
       bumpMap: mats.charredBasalt.bumpMap,
       bumpScale: 0.013,
-      roughness: 0.42,
-      metalness: 0.18,
-      clearcoat: 0.44,
-      envMapIntensity: 0.42,
+      roughness: 0.48,
+      metalness: 0.16,
+      clearcoat: 0.36,
+      envMapIntensity: 0.4,
     }),
+    // Warm sun-baked desert travertine sandstone (NO stark chalk-white glare on Red Waste!)
     bleachedBoneStone: new THREE.MeshPhysicalMaterial({
-      color: 0xece6d8,
-      map: mats.carraraMarble.map,
-      bumpMap: mats.carraraMarble.bumpMap,
-      bumpScale: 0.011,
-      roughness: 0.72,
+      color: 0xdcc7a4,
+      map: mats.creamLimestone.map,
+      bumpMap: mats.creamLimestone.bumpMap,
+      bumpScale: 0.014,
+      roughness: 0.78,
       metalness: 0.02,
-      clearcoat: 0.1,
-      envMapIntensity: 0.34,
+      clearcoat: 0.06,
+      envMapIntensity: 0.3,
     }),
     aridScrub: new THREE.MeshStandardMaterial({
-      color: 0x6d5235,
+      color: 0x8c714a,
       map: mats.meadowEmerald.map,
       bumpMap: mats.meadowEmerald.bumpMap,
       bumpScale: 0.011,
-      roughness: 0.9,
+      roughness: 0.88,
       envMapIntensity: 0.26,
       vertexColors: true,
       flatShading: false,
     }),
     reedGreen: new THREE.MeshStandardMaterial({
-      color: 0x4b6a3c,
-      roughness: 0.86,
+      color: 0x62854b,
+      roughness: 0.84,
       envMapIntensity: 0.28,
     }),
     citrusOrange: new THREE.MeshStandardMaterial({
-      color: 0xd97706,
-      roughness: 0.56,
+      color: 0xf08c18,
+      roughness: 0.52,
       envMapIntensity: 0.34,
     }),
     wildflowerCream: new THREE.MeshStandardMaterial({
-      color: 0xebe3cc,
+      color: 0xf4ebd6,
       roughness: 0.8,
       envMapIntensity: 0.3,
     }),
-    // Deep crystalline sapphire glacier-ice facets for The Wall (crystalline ice stays faceted!)
-    glacierIceDeep: new THREE.MeshPhysicalMaterial({
-      color: 0x7dc2dc,
+    // Stratified luminous cerulean glacier-blue Wall ice materials (ZERO transmission > 0!)
+    glacierIceMid: new THREE.MeshPhysicalMaterial({
+      color: 0x8cd2ee,
       map: mats.glacialIce.map,
       bumpMap: mats.glacialIce.bumpMap,
-      bumpScale: 0.016,
-      emissive: 0x103e5c,
+      bumpScale: 0.02,
+      emissive: 0x1e6087,
+      emissiveIntensity: 0.16,
+      roughness: 0.24,
+      metalness: 0.04,
+      clearcoat: 0.82,
+      clearcoatRoughness: 0.14,
+      flatShading: true,
+    }),
+    glacierIceDeep: new THREE.MeshPhysicalMaterial({
+      color: 0x529dca,
+      map: mats.glacialIce.map,
+      bumpMap: mats.glacialIce.bumpMap,
+      bumpScale: 0.022,
+      emissive: 0x134a70,
       emissiveIntensity: 0.2,
       roughness: 0.22,
-      metalness: 0.06,
-      clearcoat: 0.92,
+      metalness: 0.05,
+      clearcoat: 0.88,
       clearcoatRoughness: 0.12,
       flatShading: true,
+    }),
+    smokySlateCliff: new THREE.MeshStandardMaterial({
+      color: 0x627487,
+      map: mats.northernGranite.map,
+      bumpMap: mats.northernGranite.bumpMap,
+      bumpScale: 0.02,
+      roughness: 0.84,
+      envMapIntensity: 0.3,
+      flatShading: false,
+    }),
+    smokyBasalt: new THREE.MeshStandardMaterial({
+      color: 0x4c4756,
+      map: mats.darkSlate.map,
+      bumpMap: mats.darkSlate.bumpMap,
+      bumpScale: 0.02,
+      roughness: 0.84,
+      envMapIntensity: 0.3,
+      flatShading: false,
+    }),
+    crackedRedClay: new THREE.MeshStandardMaterial({
+      color: 0xbc6740,
+      map: mats.ochreClay.map,
+      bumpMap: mats.ochreClay.bumpMap,
+      bumpScale: 0.022,
+      roughness: 0.9,
+      envMapIntensity: 0.26,
+    }),
+    cobblePathMat: new THREE.MeshStandardMaterial({
+      color: 0xd6c39c,
+      map: mats.creamLimestone.map,
+      bumpMap: mats.creamLimestone.bumpMap,
+      bumpScale: 0.016,
+      roughness: 0.86,
+      envMapIntensity: 0.28,
+    }),
+    surfFoamMat: new THREE.MeshStandardMaterial({
+      color: 0xf5f0e2,
+      roughness: 0.72,
+      envMapIntensity: 0.28,
+    }),
+    smokePuffMat: new THREE.MeshStandardMaterial({
+      color: 0xebe6db,
+      roughness: 0.92,
+      transparent: true,
+      opacity: 0.54,
+      depthWrite: false,
+    }),
+    marketOchreCloth: new THREE.MeshStandardMaterial({
+      color: 0xde9e40,
+      roughness: 0.8,
+      envMapIntensity: 0.3,
+      side: THREE.DoubleSide,
+    }),
+    sunGoldDome: new THREE.MeshPhysicalMaterial({
+      color: 0xe6bb52,
+      emissive: 0x3b2606,
+      emissiveIntensity: 0.14,
+      roughness: 0.28,
+      metalness: 0.74,
+      clearcoat: 0.52,
+      clearcoatRoughness: 0.2,
+      envMapIntensity: 0.58,
     }),
     // Lush wind-rippled vertex-colored golden wheat carpet volume (#92)
     wheatCarpet: new THREE.MeshStandardMaterial({
@@ -429,7 +533,294 @@ function getExpansionAccentMaterials(): ExpansionAccentMaterials {
     }),
   };
 
+  // Share the exact 4 cached Tiny Glade / Studio Ghibli gouache shader programs (`wc_gouache_v1_*`)
+  // across all expansion accent materials (excluding crystal glacier ice & emissive weirwood sap!).
+  for (const m of [
+    cachedAccentMats.mossFoliage,
+    cachedAccentMats.birchLeaf,
+    cachedAccentMats.isleMossCrown,
+    cachedAccentMats.heatherPlum,
+    cachedAccentMats.oliveLeaf,
+    cachedAccentMats.aridScrub,
+    cachedAccentMats.reedGreen,
+    cachedAccentMats.citrusOrange,
+    cachedAccentMats.wildflowerCream,
+    cachedAccentMats.wheatCarpet,
+    cachedAccentMats.weirwoodCloud,
+    cachedAccentMats.palmFrondBlade,
+  ]) {
+    applyPainterlyStyle(m, 'foliage');
+  }
+  for (const m of [
+    cachedAccentMats.mossStone,
+    cachedAccentMats.ravineMoss,
+    cachedAccentMats.dornishTerracottaDome,
+    cachedAccentMats.astaporCrimsonBrick,
+    cachedAccentMats.meereenTealBrick,
+    cachedAccentMats.redKeepStone,
+    cachedAccentMats.redKeepSlateCap,
+    cachedAccentMats.fossilBone,
+    cachedAccentMats.fusedValyrianStone,
+    cachedAccentMats.bleachedBoneStone,
+    cachedAccentMats.surfFoamMat,
+    cachedAccentMats.smokySlateCliff,
+    cachedAccentMats.smokyBasalt,
+  ]) {
+    applyPainterlyStyle(m, 'stone');
+  }
+  for (const m of [
+    cachedAccentMats.starkWhiteCloth,
+    cachedAccentMats.mormontGreenCloth,
+    cachedAccentMats.tarlyGreenCloth,
+    cachedAccentMats.azureCloth,
+    cachedAccentMats.emeraldCloth,
+    cachedAccentMats.darryCloth,
+    cachedAccentMats.leffordAzureCloth,
+    cachedAccentMats.marketOchreCloth,
+    cachedAccentMats.oxHide,
+    cachedAccentMats.horseChestnut,
+    cachedAccentMats.horseManeDark,
+    cachedAccentMats.falconPlumage,
+  ]) {
+    applyPainterlyStyle(m, 'wood');
+  }
+  for (const m of [
+    cachedAccentMats.tilledLoam,
+    cachedAccentMats.crackedRedClay,
+    cachedAccentMats.cobblePathMat,
+  ]) {
+    applyPainterlyStyle(m, 'terrain');
+  }
+
   return cachedAccentMats;
+}
+
+/**
+ * Winding cobbled / stepping-stone footpath conforming cleanly along terrain (`+0.011*S`).
+ */
+function addCobblePath(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  pts: ReadonlyArray<readonly [number, number]>,
+  yAt: TerrainHeightSampler,
+  width: number,
+  mat: THREE.Material,
+  S: number
+): void {
+  if (pts.length < 2) return;
+  const curve = new THREE.CatmullRomCurve3(
+    pts.map(([x, z]) => new THREE.Vector3(x, 0, z))
+  );
+  const steps = Math.max(8, Math.round(curve.getLength() / (0.095 * S)));
+  const stoneGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(width * 0.48, width * 0.54, 0.016 * S, 9)
+  );
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const p = curve.getPoint(t);
+    const py = yAt(p.x, p.z);
+    const stone = shadowMesh(stoneGeo, mat, false, true);
+    const wobble = 0.86 + ((i * 7) % 4) * 0.09;
+    stone.scale.set(wobble, 1, 0.78 + ((i * 3) % 3) * 0.12);
+    stone.position.set(p.x, py + 0.008 * S, p.z);
+    stone.rotation.y = (i * 1.1) % Math.PI;
+    parent.add(stone);
+  }
+}
+
+/**
+ * Painted cream-white watercolor shoreline surf foam hugging coastal bays & riverbanks.
+ */
+function addPaintedSurfFoam(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  pts: ReadonlyArray<readonly [number, number]>,
+  waterY: number,
+  S: number,
+  yAt?: TerrainHeightSampler
+): THREE.Mesh {
+  const acc = getExpansionAccentMaterials();
+  const sy = 0.22;
+  const curve = new THREE.CatmullRomCurve3(
+    pts.map(([x, z]) => {
+      const localY = yAt ? Math.max(waterY, yAt(x, z) + 0.016 * S) : waterY;
+      return new THREE.Vector3(x, (localY - waterY) / sy, z);
+    })
+  );
+  const foam = markAnimated(
+    new THREE.Mesh(
+      tracker.trackGeo(new THREE.TubeGeometry(curve, 18, 0.022 * S, 6, false)),
+      acc.surfFoamMat
+    )
+  );
+  foam.scale.y = sy;
+  foam.position.y = waterY + 0.006 * S;
+  parent.add(foam);
+  return foam;
+}
+
+/**
+ * Gentle rising translucent gouache smoke puffs above village stone chimneys & calderas.
+ */
+function addChimneySmokePuffs(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  S: number,
+  scale = 1.0
+): THREE.Group {
+  const acc = getExpansionAccentMaterials();
+  const smoke = markAnimated(new THREE.Group());
+  smoke.position.set(x, y, z);
+  const puffSizes = [0.024, 0.032, 0.04] as const;
+  puffSizes.forEach((rad, i) => {
+    const puff = new THREE.Mesh(
+      tracker.trackGeo(new THREE.SphereGeometry(rad * scale * S, 8, 6)),
+      acc.smokePuffMat
+    );
+    puff.position.set(i * 0.024 * scale * S, (0.025 + i * 0.052) * scale * S, -i * 0.016 * scale * S);
+    smoke.add(puff);
+  });
+  parent.add(smoke);
+  return smoke;
+}
+
+/**
+ * Colorful striped medieval timber market stall with alternating canvas stripes, counter & crates.
+ */
+function addStripedMarketStall(
+  parent: THREE.Group,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  rotY: number,
+  stripeA: THREE.Material,
+  stripeB: THREE.Material,
+  S: number
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  addGroundedShadow(parent, tracker, x, y, z, 0.14 * S);
+  const stall = new THREE.Group();
+  stall.position.set(x, y, z);
+  stall.rotation.y = rotY;
+  parent.add(stall);
+
+  const counter = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.2 * S, 0.062 * S, 0.095 * S)),
+    mats.oakTimber
+  );
+  counter.position.set(0, 0.032 * S, 0.01 * S);
+  stall.add(counter);
+
+  const postGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(0.007 * S, 0.008 * S, 0.155 * S, 6)
+  );
+  for (const px of [-0.092, 0.092]) {
+    for (const pz of [-0.044, 0.044]) {
+      const hScale = pz < 0 ? 1.04 : 0.88;
+      const post = shadowMesh(postGeo, mats.darkTimber);
+      post.scale.y = hScale;
+      post.position.set(px * S, 0.077 * hScale * S, pz * S);
+      stall.add(post);
+    }
+  }
+
+  // 5 alternating hand-painted canvas stripes on the pitched awning
+  const stripeW = (0.23 / 5) * S;
+  const stripeGeo = tracker.trackGeo(
+    new THREE.BoxGeometry(stripeW * 1.02, 0.014 * S, 0.135 * S)
+  );
+  for (let i = 0; i < 5; i++) {
+    const st = shadowMesh(stripeGeo, i % 2 === 0 ? stripeA : stripeB);
+    st.position.set((-0.115 + (i + 0.5) * (0.23 / 5)) * S, 0.154 * S, 0);
+    st.rotation.x = 0.22;
+    stall.add(st);
+  }
+
+  // Market wares (mini wooden crate & burlap sack sitting right on the counter!)
+  const crate = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.042 * S, 0.032 * S, 0.042 * S)),
+    mats.darkTimber,
+    false,
+    true
+  );
+  crate.position.set(-0.048 * S, 0.078 * S, 0.012 * S);
+  stall.add(crate);
+
+  const sack = shadowMesh(
+    tracker.trackGeo(new THREE.SphereGeometry(0.022 * S, 8, 6)),
+    mats.burlapSack,
+    false,
+    true
+  );
+  sack.scale.set(1.1, 0.8, 0.9);
+  sack.position.set(0.042 * S, 0.078 * S, 0.012 * S);
+  stall.add(sack);
+
+  return stall;
+}
+
+/**
+ * Arched rustic wooden plank footbridge with twin timber handrails (strictly dry-to-dry!).
+ */
+function addTimberFootbridge(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  rotY: number,
+  span: number,
+  width: number,
+  S: number
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const bridge = new THREE.Group();
+  bridge.position.set(x, y, z);
+  bridge.rotation.y = rotY;
+  parent.add(bridge);
+
+  const plankCount = 7;
+  const plankGeo = tracker.trackGeo(
+    new THREE.BoxGeometry((span / plankCount) * 0.88, 0.014 * S, width)
+  );
+  for (let i = 0; i < plankCount; i++) {
+    const t = (i + 0.5) / plankCount - 0.5;
+    const archH = Math.cos(t * Math.PI) * 0.038 * S;
+    const plank = shadowMesh(plankGeo, i % 2 === 0 ? mats.oakTimber : mats.darkTimber);
+    plank.position.set(t * span, archH + 0.018 * S, 0);
+    plank.rotation.z = -Math.sin(t * Math.PI) * 0.16;
+    bridge.add(plank);
+  }
+
+  // Grounded bank-side timber posts & arched stringer rails
+  const postGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(0.009 * S, 0.011 * S, 0.095 * S, 6)
+  );
+  for (const side of [-1, 1] as const) {
+    const rz = side * (width * 0.46);
+    const railCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-span * 0.48, 0.068 * S, rz),
+      new THREE.Vector3(0, 0.105 * S, rz),
+      new THREE.Vector3(span * 0.48, 0.068 * S, rz),
+    ]);
+    bridge.add(
+      shadowMesh(
+        tracker.trackGeo(new THREE.TubeGeometry(railCurve, 10, 0.008 * S, 6, false)),
+        mats.darkTimber
+      )
+    );
+    for (const px of [-0.46, 0, 0.46]) {
+      const post = shadowMesh(postGeo, mats.darkTimber);
+      post.position.set(px * span, (px === 0 ? 0.056 : 0.025) * S, rz);
+      bridge.add(post);
+    }
+  }
+
+  return bridge;
 }
 
 let cachedContactShadowMat: THREE.MeshBasicMaterial | null = null;
@@ -470,6 +861,10 @@ function isInsideTokenClearance(
 ): boolean {
   if (isDesert) return false;
   const S = hexRadius / 2.2;
+  // Guard the Front-Rim Engraved Bronze Plaque (|x| < 0.36*S, z in [1.32*S, 1.84*S])
+  if (Math.abs(x) < (0.36 + extraMargin) * S && z > (1.32 - extraMargin) * S) {
+    return true;
+  }
   const tz = hexRadius * 0.485;
   return Math.hypot(x, z - tz) < (0.54 + extraMargin) * S;
 }
@@ -1383,7 +1778,7 @@ function addHarvestCart(
   z: number,
   rotY: number,
   S: number,
-  options?: { coveredMat?: THREE.Material; goldCargo?: boolean }
+  options?: { coveredMat?: THREE.Material; goldCargo?: boolean; withDraftHorse?: boolean }
 ): THREE.Group {
   const mats = getSharedHexMaterials();
   addGroundedShadow(parent, tracker, x, y, z, 0.16 * S);
@@ -1428,12 +1823,13 @@ function addHarvestCart(
   }
 
   const shaftGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.007 * S, 0.008 * S, 0.14 * S, 5)
+    new THREE.CylinderGeometry(0.007 * S, 0.008 * S, 0.14 * S, 6)
   );
+  const shaftZ = options?.withDraftHorse ? 0.048 * S : 0.042 * S;
   for (const side of [-1, 1] as const) {
     const shaft = shadowMesh(shaftGeo, mats.darkTimber, false, false);
     shaft.rotation.z = Math.PI / 2;
-    shaft.position.set(0.15 * S, 0.06 * S, side * 0.042 * S);
+    shaft.position.set(0.15 * S, 0.068 * S, side * shaftZ);
     cart.add(shaft);
   }
 
@@ -1464,7 +1860,7 @@ function addHarvestCart(
           0.012 * S,
           8.0,
           'cart_load',
-          { faceted: true }
+          { faceted: Boolean(options?.goldCargo) }
         )
       ),
       options?.goldCargo ? mats.goldLeaf : mats.wheatGold
@@ -1474,8 +1870,450 @@ function addHarvestCart(
     cart.add(cargo);
   }
 
+  if (options?.withDraftHorse) {
+    const acc = getExpansionAccentMaterials();
+    addSculptedDraftHorse(cart, tracker, 0.215 * S, 0, 0, 0, 0.92 * S, {
+      coatMat: acc.horseChestnut,
+      maneMat: acc.horseManeDark,
+      pose: 'alert',
+      harnessed: true,
+    });
+  }
+
   parent.add(cart);
   return cart;
+}
+
+interface LoftSection {
+  p: THREE.Vector3;
+  rx: number;
+  ry: number;
+}
+
+/**
+ * Builds a continuous, smooth-shaded anatomical loft geometry from elliptical cross-sections
+ * along a 3D spine curve (with outward-guaranteed normals & end caps). Zero sausage capsules!
+ */
+function createSculptedLoft(
+  sections: readonly LoftSection[],
+  radialSegs = 10,
+  sideAxis?: THREE.Vector3
+): THREE.BufferGeometry {
+  const n = sections.length;
+  const ringVerts = radialSegs + 1;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const T = new THREE.Vector3();
+  const R = new THREE.Vector3();
+  const U = new THREE.Vector3();
+  const prevR = new THREE.Vector3();
+  const fallbackZ = new THREE.Vector3(0, 0, 1);
+  const fallbackX = new THREE.Vector3(1, 0, 0);
+  const tmp = new THREE.Vector3();
+
+  for (let i = 0; i < n; i++) {
+    const sec = sections[i];
+    if (i === 0) {
+      T.subVectors(sections[1].p, sec.p);
+    } else if (i === n - 1) {
+      T.subVectors(sec.p, sections[i - 1].p);
+    } else {
+      T.subVectors(sections[i + 1].p, sections[i - 1].p);
+    }
+    if (T.lengthSq() < 1e-10) T.set(1, 0, 0);
+    else T.normalize();
+
+    if (sideAxis && Math.abs(T.dot(sideAxis)) < 0.94) {
+      R.copy(sideAxis).addScaledVector(T, -sideAxis.dot(T)).normalize();
+    } else if (i === 0) {
+      const ref = Math.abs(T.dot(fallbackZ)) < 0.9 ? fallbackZ : fallbackX;
+      R.copy(ref).addScaledVector(T, -ref.dot(T)).normalize();
+    } else {
+      R.copy(prevR).addScaledVector(T, -prevR.dot(T));
+      if (R.lengthSq() < 1e-8) {
+        const ref = Math.abs(T.dot(fallbackZ)) < 0.9 ? fallbackZ : fallbackX;
+        R.copy(ref).addScaledVector(T, -ref.dot(T));
+      }
+      R.normalize();
+    }
+    prevR.copy(R);
+    U.crossVectors(R, T).normalize();
+
+    const vCoord = n > 1 ? i / (n - 1) : 0;
+    for (let j = 0; j <= radialSegs; j++) {
+      const a = (j / radialSegs) * Math.PI * 2;
+      const ca = Math.cos(a) * sec.rx;
+      const sa = Math.sin(a) * sec.ry;
+      tmp
+        .copy(sec.p)
+        .addScaledVector(R, ca)
+        .addScaledVector(U, sa);
+      positions.push(tmp.x, tmp.y, tmp.z);
+      uvs.push(j / radialSegs, vCoord);
+    }
+  }
+
+  for (let i = 0; i < n - 1; i++) {
+    const r0 = i * ringVerts;
+    const r1 = (i + 1) * ringVerts;
+    for (let j = 0; j < radialSegs; j++) {
+      const a = r0 + j;
+      const b = r1 + j;
+      const c = r1 + j + 1;
+      const d = r0 + j + 1;
+      indices.push(a, b, c, a, c, d);
+    }
+  }
+
+  // Back cap (outward normal -T)
+  if (sections[0].rx > 1e-4 && sections[0].ry > 1e-4) {
+    const cIdx = positions.length / 3;
+    positions.push(sections[0].p.x, sections[0].p.y, sections[0].p.z);
+    uvs.push(0.5, 0);
+    for (let j = 0; j < radialSegs; j++) {
+      indices.push(cIdx, j, j + 1);
+    }
+  }
+
+  // Front cap (outward normal +T)
+  const last = n - 1;
+  if (sections[last].rx > 1e-4 && sections[last].ry > 1e-4) {
+    const cIdx = positions.length / 3;
+    const rLast = last * ringVerts;
+    positions.push(sections[last].p.x, sections[last].p.y, sections[last].p.z);
+    uvs.push(0.5, 1);
+    for (let j = 0; j < radialSegs; j++) {
+      indices.push(cIdx, rLast + j + 1, rLast + j);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Anatomically sculpted miniature Horse (continuous lofted croup -> waist -> deep chest ->
+ * gracefully arched neck -> tapered equine head/muzzle, flowing mane & sweeping tail,
+ * pointed ears, and jointed striding anatomical legs with dark hooves — ZERO capsules/sticks!).
+ */
+function addSculptedDraftHorse(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  rotY: number,
+  scale: number,
+  options?: {
+    coatMat?: THREE.Material;
+    maneMat?: THREE.Material;
+    pose?: 'alert' | 'grazing';
+    harnessed?: boolean;
+  }
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const acc = getExpansionAccentMaterials();
+  const coatMat = options?.coatMat ?? acc.horseChestnut;
+  const maneMat = options?.maneMat ?? acc.horseManeDark;
+  const grazing = options?.pose === 'grazing';
+
+  const horse = new THREE.Group();
+  horse.position.set(x, y, z);
+  horse.rotation.y = rotY;
+  horse.scale.setScalar(scale);
+
+  // Grounded soft contact shadow
+  const shDisc = new THREE.Mesh(
+    tracker.trackGeo(new THREE.CircleGeometry(0.11, 14)),
+    getSharedContactShadowMaterial()
+  );
+  shDisc.rotation.x = -Math.PI / 2;
+  shDisc.position.set(0.01, 0.005, 0);
+  shDisc.renderOrder = 1;
+  horse.add(shDisc);
+
+  const sideZ = new THREE.Vector3(0, 0, 1);
+
+  // 1. Continuous lofted torso (rounded muscular rump -> subtly tucked waist -> deep broad chest)
+  const torsoGeo = tracker.trackGeo(
+    createSculptedLoft(
+      [
+        { p: new THREE.Vector3(-0.088, 0.118, 0), rx: 0.014, ry: 0.018 },
+        { p: new THREE.Vector3(-0.072, 0.125, 0), rx: 0.036, ry: 0.039 },
+        { p: new THREE.Vector3(-0.042, 0.128, 0), rx: 0.041, ry: 0.042 },
+        { p: new THREE.Vector3(0.0, 0.121, 0), rx: 0.037, ry: 0.039 },
+        { p: new THREE.Vector3(0.046, 0.126, 0), rx: 0.042, ry: 0.046 },
+        { p: new THREE.Vector3(0.078, 0.124, 0), rx: 0.034, ry: 0.039 },
+        { p: new THREE.Vector3(0.092, 0.12, 0), rx: 0.016, ry: 0.02 },
+      ],
+      12,
+      sideZ
+    )
+  );
+  horse.add(shadowMesh(torsoGeo, coatMat));
+
+  // 2. Gracefully arched equine neck -> sculpted tapered equine head & muzzle (alert or grazing!)
+  const neckHeadSections: LoftSection[] = grazing
+    ? [
+        { p: new THREE.Vector3(0.052, 0.132, 0), rx: 0.032, ry: 0.036 },
+        { p: new THREE.Vector3(0.084, 0.118, 0), rx: 0.024, ry: 0.03 },
+        { p: new THREE.Vector3(0.118, 0.092, 0), rx: 0.019, ry: 0.024 },
+        { p: new THREE.Vector3(0.142, 0.068, 0), rx: 0.018, ry: 0.022 }, // poll/cheek
+        { p: new THREE.Vector3(0.15, 0.046, 0), rx: 0.015, ry: 0.017 }, // bridge
+        { p: new THREE.Vector3(0.155, 0.026, 0), rx: 0.011, ry: 0.012 }, // soft muzzle
+      ]
+    : [
+        { p: new THREE.Vector3(0.052, 0.134, 0), rx: 0.032, ry: 0.037 },
+        { p: new THREE.Vector3(0.072, 0.168, 0), rx: 0.024, ry: 0.031 },
+        { p: new THREE.Vector3(0.09, 0.204, 0), rx: 0.019, ry: 0.025 },
+        { p: new THREE.Vector3(0.106, 0.222, 0), rx: 0.019, ry: 0.023 }, // cranium/cheek
+        { p: new THREE.Vector3(0.13, 0.204, 0), rx: 0.014, ry: 0.016 }, // tapered bridge
+        { p: new THREE.Vector3(0.15, 0.186, 0), rx: 0.011, ry: 0.012 }, // soft muzzle
+      ];
+  const neckHeadGeo = tracker.trackGeo(
+    createSculptedLoft(neckHeadSections, 10, sideZ)
+  );
+  horse.add(shadowMesh(neckHeadGeo, coatMat));
+
+  // Pointed equine ears
+  const earGeo = tracker.trackGeo(new THREE.ConeGeometry(0.0055, 0.022, 6));
+  for (const side of [-1, 1] as const) {
+    const ear = shadowMesh(earGeo, coatMat, false, true);
+    if (grazing) {
+      ear.position.set(0.146, 0.088, side * 0.012);
+      ear.rotation.set(side * 0.28, 0, -0.35);
+    } else {
+      ear.position.set(0.103, 0.244, side * 0.012);
+      ear.rotation.set(side * 0.24, 0, -0.18);
+    }
+    horse.add(ear);
+  }
+
+  // Flowing sculpted mane crest along the arched neck
+  const maneCurve = grazing
+    ? new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.044, 0.162, 0),
+        new THREE.Vector3(0.082, 0.144, 0),
+        new THREE.Vector3(0.118, 0.114, 0),
+        new THREE.Vector3(0.142, 0.084, 0),
+      ])
+    : new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.04, 0.165, 0),
+        new THREE.Vector3(0.06, 0.194, 0),
+        new THREE.Vector3(0.08, 0.224, 0),
+        new THREE.Vector3(0.098, 0.238, 0),
+      ]);
+  const mane = shadowMesh(
+    tracker.trackGeo(new THREE.TubeGeometry(maneCurve, 10, 0.011, 7, false)),
+    maneMat
+  );
+  mane.scale.set(1, 1, 0.72);
+  horse.add(mane);
+
+  // Sweeping S-curved tail flowing cleanly from the dock
+  const tailGeo = tracker.trackGeo(
+    createSculptedLoft(
+      [
+        { p: new THREE.Vector3(-0.082, 0.132, 0), rx: 0.009, ry: 0.009 },
+        { p: new THREE.Vector3(-0.102, 0.116, 0), rx: 0.014, ry: 0.014 },
+        { p: new THREE.Vector3(-0.112, 0.082, 0), rx: 0.016, ry: 0.015 },
+        { p: new THREE.Vector3(-0.116, 0.046, 0), rx: 0.011, ry: 0.011 },
+        { p: new THREE.Vector3(-0.114, 0.022, 0), rx: 0.004, ry: 0.004 },
+      ],
+      8,
+      sideZ
+    )
+  );
+  horse.add(shadowMesh(tailGeo, maneMat));
+
+  // Optional leather draft collar when hitched to a harvest cart
+  if (options?.harnessed) {
+    const collar = shadowMesh(
+      tracker.trackGeo(new THREE.TorusGeometry(0.036, 0.008, 7, 14)),
+      mats.darkTimber
+    );
+    collar.position.set(0.066, 0.142, 0);
+    collar.rotation.y = Math.PI / 2;
+    collar.rotation.x = 0.48;
+    horse.add(collar);
+  }
+
+  // 3. Four Jointed Anatomical Striding Legs + Dark Flared Hooves (ZERO vertical sticks!)
+  const hoofGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(0.0075, 0.0105, 0.016, 8)
+  );
+  for (const side of [-1, 1] as const) {
+    const zOff = side * 0.024;
+    const stride = side * 0.012;
+
+    // Hind leg: muscular thigh -> angled hock -> slender cannon -> fetlock -> hoof
+    const hindGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(-0.056, 0.112, zOff), rx: 0.017, ry: 0.021 },
+          { p: new THREE.Vector3(-0.066 + stride * 0.4, 0.072, zOff), rx: 0.011, ry: 0.013 },
+          { p: new THREE.Vector3(-0.074 + stride * 0.7, 0.05, zOff), rx: 0.0085, ry: 0.0095 },
+          { p: new THREE.Vector3(-0.062 + stride, 0.024, zOff), rx: 0.0068, ry: 0.0072 },
+          { p: new THREE.Vector3(-0.058 + stride, 0.01, zOff), rx: 0.0072, ry: 0.0076 },
+        ],
+        8,
+        sideZ
+      )
+    );
+    horse.add(shadowMesh(hindGeo, coatMat));
+    const hHoof = shadowMesh(hoofGeo, maneMat, false, true);
+    hHoof.position.set(-0.058 + stride, 0.008, zOff);
+    horse.add(hHoof);
+
+    // Foreleg: muscular shoulder/arm -> subtle knee -> slender cannon -> fetlock -> hoof
+    const foreGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(0.058, 0.108, zOff), rx: 0.015, ry: 0.018 },
+          { p: new THREE.Vector3(0.062 - stride * 0.3, 0.068, zOff), rx: 0.01, ry: 0.011 },
+          { p: new THREE.Vector3(0.064 - stride * 0.6, 0.048, zOff), rx: 0.008, ry: 0.0085 },
+          { p: new THREE.Vector3(0.066 - stride, 0.022, zOff), rx: 0.0065, ry: 0.007 },
+          { p: new THREE.Vector3(0.07 - stride, 0.01, zOff), rx: 0.007, ry: 0.0075 },
+        ],
+        8,
+        sideZ
+      )
+    );
+    horse.add(shadowMesh(foreGeo, coatMat));
+    const fHoof = shadowMesh(hoofGeo, maneMat, false, true);
+    fHoof.position.set(0.07 - stride, 0.008, zOff);
+    horse.add(fHoof);
+  }
+
+  parent.add(horse);
+  return horse;
+}
+
+/**
+ * Anatomically sculpted horned Draught Ox (deep muscular shoulder hump & dewlap, tapered loin,
+ * rounded rump, sculpted bovine head & muzzle, lyre-curved tapering ivory horns, jointed striding
+ * legs with dark cloven hooves, and curved tufted tail — faces +Z for the Castle Darry plow team!).
+ */
+function createSculptedOx(
+  tracker: DisposableTracker,
+  hideMat: THREE.Material,
+  hornMat: THREE.Material,
+  hoofMat: THREE.Material,
+  S: number,
+  strideDir = 1
+): THREE.Group {
+  const ox = new THREE.Group();
+  const sideX = new THREE.Vector3(1, 0, 0);
+
+  // 1. Continuous muscular bovine body: rump -> loin -> deep broad barrel/shoulder hump -> bull neck
+  const bodyGeo = tracker.trackGeo(
+    createSculptedLoft(
+      [
+        { p: new THREE.Vector3(0, 0.095 * S, -0.088 * S), rx: 0.015 * S, ry: 0.018 * S },
+        { p: new THREE.Vector3(0, 0.104 * S, -0.066 * S), rx: 0.042 * S, ry: 0.044 * S },
+        { p: new THREE.Vector3(0, 0.102 * S, -0.018 * S), rx: 0.046 * S, ry: 0.048 * S },
+        { p: new THREE.Vector3(0, 0.108 * S, 0.036 * S), rx: 0.05 * S, ry: 0.054 * S }, // broad shoulder hump
+        { p: new THREE.Vector3(0, 0.104 * S, 0.072 * S), rx: 0.038 * S, ry: 0.044 * S }, // thick bull neck & dewlap
+        { p: new THREE.Vector3(0, 0.106 * S, 0.098 * S), rx: 0.031 * S, ry: 0.033 * S }, // broad forehead/poll
+        { p: new THREE.Vector3(0, 0.094 * S, 0.124 * S), rx: 0.022 * S, ry: 0.023 * S }, // bridge
+        { p: new THREE.Vector3(0, 0.082 * S, 0.142 * S), rx: 0.017 * S, ry: 0.016 * S }, // squared-round bovine muzzle
+      ],
+      12,
+      sideX
+    )
+  );
+  ox.add(shadowMesh(bodyGeo, hideMat));
+
+  // 2. Sweeping lyre-curved tapering ivory ox horns + drooping ears
+  const earGeo = tracker.trackGeo(new THREE.SphereGeometry(0.011 * S, 7, 5));
+  for (const hSide of [-1, 1] as const) {
+    const hornGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(hSide * 0.02 * S, 0.122 * S, 0.098 * S), rx: 0.0085 * S, ry: 0.0085 * S },
+          { p: new THREE.Vector3(hSide * 0.042 * S, 0.128 * S, 0.108 * S), rx: 0.0068 * S, ry: 0.0068 * S },
+          { p: new THREE.Vector3(hSide * 0.054 * S, 0.145 * S, 0.118 * S), rx: 0.0044 * S, ry: 0.0044 * S },
+          { p: new THREE.Vector3(hSide * 0.048 * S, 0.164 * S, 0.122 * S), rx: 0.0018 * S, ry: 0.0018 * S },
+        ],
+        8
+      )
+    );
+    ox.add(shadowMesh(hornGeo, hornMat));
+
+    const ear = shadowMesh(earGeo, hideMat, false, true);
+    ear.scale.set(1.5, 0.65, 0.8);
+    ear.position.set(hSide * 0.032 * S, 0.11 * S, 0.092 * S);
+    ear.rotation.z = -hSide * 0.35;
+    ox.add(ear);
+  }
+
+  // 3. Curved bovine tail with tuft
+  const tailGeo = tracker.trackGeo(
+    createSculptedLoft(
+      [
+        { p: new THREE.Vector3(0, 0.106 * S, -0.084 * S), rx: 0.006 * S, ry: 0.006 * S },
+        { p: new THREE.Vector3(0, 0.082 * S, -0.098 * S), rx: 0.005 * S, ry: 0.005 * S },
+        { p: new THREE.Vector3(0, 0.046 * S, -0.096 * S), rx: 0.0065 * S, ry: 0.0065 * S },
+        { p: new THREE.Vector3(0, 0.026 * S, -0.094 * S), rx: 0.009 * S, ry: 0.009 * S },
+      ],
+      7,
+      sideX
+    )
+  );
+  ox.add(shadowMesh(tailGeo, hoofMat, false, true));
+
+  // 4. Jointed Muscular Striding Legs + Dark Cloven Hooves (ZERO vertical sticks!)
+  const hoofGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(0.009 * S, 0.0125 * S, 0.016 * S, 8)
+  );
+  for (const lSide of [-1, 1] as const) {
+    const xOff = lSide * 0.027 * S;
+    const st = lSide * strideDir * 0.012 * S;
+
+    // Hind leg (thigh -> hock -> lower shank -> hoof)
+    const hindGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(xOff, 0.088 * S, -0.052 * S), rx: 0.016 * S, ry: 0.019 * S },
+          { p: new THREE.Vector3(xOff, 0.056 * S, -0.062 * S + st * 0.4), rx: 0.011 * S, ry: 0.012 * S },
+          { p: new THREE.Vector3(xOff, 0.032 * S, -0.054 * S + st), rx: 0.0085 * S, ry: 0.009 * S },
+          { p: new THREE.Vector3(xOff, 0.01 * S, -0.048 * S + st), rx: 0.009 * S, ry: 0.0095 * S },
+        ],
+        8,
+        sideX
+      )
+    );
+    ox.add(shadowMesh(hindGeo, hideMat));
+    const hHoof = shadowMesh(hoofGeo, hoofMat, false, true);
+    hHoof.position.set(xOff, 0.008 * S, -0.048 * S + st);
+    ox.add(hHoof);
+
+    // Foreleg (muscular shoulder -> knee -> sturdy cannon -> hoof)
+    const foreGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(xOff, 0.086 * S, 0.046 * S), rx: 0.016 * S, ry: 0.018 * S },
+          { p: new THREE.Vector3(xOff, 0.054 * S, 0.05 * S - st * 0.3), rx: 0.011 * S, ry: 0.0115 * S },
+          { p: new THREE.Vector3(xOff, 0.03 * S, 0.048 * S - st), rx: 0.0085 * S, ry: 0.009 * S },
+          { p: new THREE.Vector3(xOff, 0.01 * S, 0.052 * S - st), rx: 0.009 * S, ry: 0.0095 * S },
+        ],
+        8,
+        sideX
+      )
+    );
+    ox.add(shadowMesh(foreGeo, hideMat));
+    const fHoof = shadowMesh(hoofGeo, hoofMat, false, true);
+    fHoof.position.set(xOff, 0.008 * S, 0.052 * S - st);
+    ox.add(fHoof);
+  }
+
+  return ox;
 }
 
 /**
@@ -2037,7 +2875,10 @@ function addMidRingProps(
     }
     if (
       sceneId === 'rainwood_stormlands' &&
-      Math.hypot(x - 0.48 * S, z - 0.12 * S) < 0.46 * S
+      x > 0.12 * S &&
+      x < 0.96 * S &&
+      z > -0.94 * S &&
+      z < 0.78 * S
     ) {
       continue;
     }
@@ -2253,7 +3094,7 @@ function buildRainwoodStormlands(
     4,
     0.042 * S,
     'rainwood_knoll',
-    mats.darkSlate,
+    acc.mossStone,
     tracker
   );
   slateKnoll.position.set(towerX, baseGroundY + 0.11 * S, towerZ);
@@ -2268,7 +3109,7 @@ function buildRainwoodStormlands(
     tracker.trackGeo(
       new THREE.CylinderGeometry(0.235 * S, 0.285 * S, 0.45 * S, 20)
     ),
-    mats.darkSlate
+    acc.mossStone
   );
   baseDrum.position.y = 0.22 * S;
   tower.add(baseDrum);
@@ -2281,6 +3122,14 @@ function buildRainwoodStormlands(
   );
   cornice.position.y = 0.43 * S;
   tower.add(cornice);
+
+  // Tapered slate-shingle storm watchtower turret cap tucked inside the crenellated parapet
+  const turretCap = shadowMesh(
+    tracker.trackGeo(new THREE.ConeGeometry(0.175 * S, 0.2 * S, 18)),
+    mats.slateShingle
+  );
+  turretCap.position.y = 0.54 * S;
+  tower.add(turretCap);
 
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
@@ -2337,7 +3186,7 @@ function buildRainwoodStormlands(
   const lanternPivots: THREE.Group[] = [];
   const lanternPosts = [
     { x: -0.02 * S, z: -0.18 * S, rotY: 0.4 },
-    { x: 0.44 * S, z: -0.22 * S, rotY: -0.7 },
+    { x: 0.16 * S, z: 0.22 * S, rotY: -0.55 },
   ];
   for (const lp of lanternPosts) {
     const py = yAt(lp.x, lp.z);
@@ -2390,27 +3239,66 @@ function buildRainwoodStormlands(
     swingPivot.add(cap);
   }
 
-  // --- Live Rippling Rain-Slicked Forest Pool (Animated GLSL Flowing Pool Shader!) ---
+  // --- Foaming Rocky Rain-Swollen Stream & Eddy Pool (Concept Plate 1 #5!) ---
+  const rainStreamCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.28 * S, 0, -0.76 * S),
+    new THREE.Vector3(0.46 * S, 0, -0.26 * S),
+    new THREE.Vector3(0.5 * S, 0, 0.14 * S),
+    new THREE.Vector3(0.74 * S, 0, 0.56 * S),
+  ]);
   const px = 0.48 * S;
   const pz = 0.12 * S;
-  const puddleY = yAt(px, pz) + 0.014 * S;
-  const rainPoolMat = createFlowingWaterMaterial('pool');
-  const puddle1 = markAnimated(
-    new THREE.Mesh(
-      tracker.trackGeo(new THREE.CircleGeometry(0.32 * S, 24)),
-      rainPoolMat
+  const puddleY = yAt(px, pz) + 0.015 * S;
+  const rainStreamMat = createFlowingWaterMaterial('river', {
+    deep: 0x2b7592,
+    shallow: 0x62b4ca,
+    foam: 0xf4faf7,
+    opacity: 0.95,
+  });
+  group.add(
+    conformWaterRibbonToTerrain(
+      createFlowingRiverRibbon(rainStreamCurve, 0.28 * S, 22, puddleY, rainStreamMat, tracker, true),
+      yAt,
+      0.015 * S
     )
   );
-  puddle1.scale.set(1.15, 0.78, 1);
-  puddle1.rotation.x = -Math.PI / 2;
-  puddle1.position.set(px, puddleY, pz);
-  group.add(puddle1);
+  addPaintedSurfFoam(
+    group,
+    tracker,
+    [[0.36 * S, -0.52 * S], [0.42 * S, -0.06 * S], [0.58 * S, 0.34 * S]],
+    puddleY,
+    S,
+    yAt
+  );
+
+  // Winding cobbled storm-forest trail leading down from the watchtower
+  addCobblePath(
+    group,
+    tracker,
+    [[-0.24 * S, -0.14 * S], [-0.04 * S, 0.04 * S], [0.06 * S, 0.28 * S], [-0.14 * S, 0.44 * S]],
+    yAt,
+    0.13 * S,
+    acc.cobblePathMat,
+    S
+  );
+
+  // Shoreline reed clumps & wet mossy stones lining the rain-swollen stream banks
+  const rwReedGeo = tracker.trackGeo(new THREE.CylinderGeometry(0.005 * S, 0.009 * S, 0.16 * S, 5));
+  for (const [rx, rz] of [[0.24, -0.32], [0.68, -0.12], [0.34, 0.32], [0.84, 0.38]] as const) {
+    const ry = yAt(rx * S, rz * S);
+    for (let k = 0; k < 4; k++) {
+      const stalk = shadowMesh(rwReedGeo, acc.reedGreen, false, true);
+      stalk.position.set((rx + (k - 1.5) * 0.022) * S, ry + 0.072 * S, (rz + (k % 2) * 0.024) * S);
+      stalk.rotation.z = (k - 1.5) * 0.1;
+      group.add(stalk);
+    }
+  }
 
   const rippleMat1 = tracker.trackMat(
     new THREE.MeshBasicMaterial({
-      color: 0x93c5fd,
+      color: 0xe6f6fc,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.36,
       side: THREE.DoubleSide,
     })
   );
@@ -2493,24 +3381,25 @@ function buildRainwoodStormlands(
     cyp.rotation.z = 0.12;
   }
 
-  // Dense lush storm-forest ferns, mossy boulders & stacked firewood
+  // Dense lush storm-forest overlapping pine/moss-oak groves & mossy river boulders (Plate 1 #5!)
   for (const [px, pz, sc] of [
-    [-0.58, -0.98, 1.02],
-    [0.98, -0.84, 0.96],
-    [-1.16, -0.52, 1.0],
-    [0.64, 0.62, 0.9],
+    [-0.58, -0.98, 1.08],
+    [0.98, -0.84, 1.02],
+    [-1.16, -0.52, 1.06],
+    [0.4, 0.64, 0.96],
+    [-0.78, -0.34, 1.04],
+    [-0.12, -0.86, 1.04],
   ] as const) {
     const pine = addPineTree(group, tracker, px * S, yAt(px * S, pz * S) - 0.01 * S, pz * S, sc * S);
-    pine.rotation.z = 0.1;
+    pine.rotation.z = 0.08;
   }
   for (const [fx, fz, sc] of [
-    [-0.74, 0.02, 0.92],
-    [-0.36, 0.44, 0.88],
-    [0.24, -0.54, 0.9],
-    [0.92, 0.18, 0.86],
-    [-0.86, 0.72, 0.84],
+    [-0.74, 0.02, 1.04],
+    [-0.36, 0.44, 1.02],
+    [0.02, -0.62, 1.0],
+    [0.92, 0.18, 0.98],
   ] as const) {
-    addOrganicShrub(group, tracker, fx * S, yAt(fx * S, fz * S), fz * S, sc * S, acc.mossFoliage);
+    addOrganicShrub(group, tracker, fx * S, yAt(fx * S, fz * S), fz * S, sc * S, acc.mossFoliage, acc.wildflowerCream);
   }
 
   addBoulderCluster(group, tracker, 0.88 * S, yAt(0.88 * S, -0.32 * S) - 0.012 * S, -0.32 * S, acc.mossStone, [0.14 * S, 0.095 * S]);
@@ -2592,7 +3481,12 @@ function buildWhisperingWood(
   ]);
   const streamWaterY =
     Math.max(yAt(-0.02 * S, -0.34 * S), yAt(0.24 * S, 0.08 * S)) + 0.018 * S;
-  const riverMat = createFlowingWaterMaterial('river');
+  const riverMat = createFlowingWaterMaterial('river', {
+    deep: 0x2b7896,
+    shallow: 0x63b5cc,
+    foam: 0xf4faf7,
+    opacity: 0.95,
+  });
   group.add(
     conformWaterRibbonToTerrain(
       createFlowingRiverRibbon(streamCurve, 0.28 * S, 30, streamWaterY, riverMat, tracker, true),
@@ -2653,14 +3547,57 @@ function buildWhisperingWood(
     { coveredMat: mats.crimsonCloth }
   );
 
+  // Winding cobbled forest ambush road approaching both dry abutments of the stone bridge
+  addCobblePath(
+    group,
+    tracker,
+    [[-0.78 * S, 0.28 * S], [-0.52 * S, -0.06 * S], [westBankX, westBankZ]],
+    yAt,
+    0.13 * S,
+    acc.cobblePathMat,
+    S
+  );
+  addCobblePath(
+    group,
+    tracker,
+    [[eastBankX, eastBankZ], [0.56 * S, -0.44 * S], [0.76 * S, -0.78 * S]],
+    yAt,
+    0.13 * S,
+    acc.cobblePathMat,
+    S
+  );
+
+  // Mossy fallen nurse log & shoreline reed clumps along the ravine stream banks
+  const wwLog = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.03 * S, 0.038 * S, 0.28 * S, 8)),
+    mats.darkTimber
+  );
+  wwLog.rotation.z = Math.PI / 2;
+  wwLog.rotation.y = -0.35;
+  wwLog.position.set(-0.42 * S, yAt(-0.42 * S, 0.28 * S) + 0.025 * S, 0.28 * S);
+  group.add(wwLog);
+
+  const wwReedGeo = tracker.trackGeo(new THREE.CylinderGeometry(0.005 * S, 0.008 * S, 0.15 * S, 5));
+  for (const [rx, rz] of [[-0.36, -0.64], [0.16, -0.62], [-0.14, 0.08], [0.46, 0.06]] as const) {
+    const ry = yAt(rx * S, rz * S);
+    for (let k = 0; k < 4; k++) {
+      const stalk = shadowMesh(wwReedGeo, acc.reedGreen, false, true);
+      stalk.position.set((rx + (k - 1.5) * 0.02) * S, ry + 0.068 * S, (rz + (k % 2) * 0.022) * S);
+      stalk.rotation.z = (k - 1.5) * 0.1;
+      group.add(stalk);
+    }
+  }
+
   // --- Silver-Birch & Northern Pine Canopy Grounded Solidly on Ravine Crag Crowns & Dry Slopes ---
   // Note: Crag centers are (-0.82,-0.52 h=0.28), (-0.88,0.08 h=0.24), (0.82,-0.56 h=0.27), (0.92,-0.04 h=0.22)
-  for (const [bx, bz, sc, cragBoost] of [
-    [-0.84, -0.54, 1.04, 0.22],
-    [-0.86, 0.08, 0.96, 0.18],
-    [0.82, -0.56, 1.04, 0.21],
-    [0.92, -0.04, 0.98, 0.16],
-    [-0.64, -1.04, 0.96, -0.015],
+  for (const [bx, bz, sc, cragBoost, leafMat] of [
+    [-0.84, -0.54, 1.06, 0.22, acc.birchLeaf],
+    [-0.86, 0.08, 0.98, 0.18, mats.autumnGold],
+    [0.82, -0.56, 1.06, 0.21, acc.birchLeaf],
+    [0.92, -0.04, 0.98, 0.16, mats.autumnGold],
+    [-0.64, -1.04, 0.96, -0.015, acc.birchLeaf],
+    [-0.56, 0.56, 0.88, -0.015, acc.birchLeaf],
+    [0.54, -0.88, 0.9, -0.015, acc.birchLeaf],
   ] as const) {
     addBroadleafTree(
       group,
@@ -2669,7 +3606,7 @@ function buildWhisperingWood(
       yAt(bx * S, bz * S) + cragBoost * S,
       bz * S,
       sc * S,
-      acc.birchLeaf,
+      leafMat,
       mats.birchWeirwood
     );
   }
@@ -2765,9 +3702,10 @@ function buildIsleOfFaces(
 
   // --- Live GPU-Animated Flowing Gods Eye Lake Waters Encircling the Sacred Island ---
   const godsEyeMat = createFlowingWaterMaterial('pool', {
-    deep: 0x0c3d52,
-    shallow: 0x1d7a92,
-    foam: 0xc2f0ff,
+    deep: 0x2a7d98,
+    shallow: 0x63b9ce,
+    foam: 0xf4faf7,
+    opacity: 0.95,
   });
   const lakeWater = markAnimated(
     new THREE.Mesh(
@@ -2779,6 +3717,17 @@ function buildIsleOfFaces(
   lakeWater.scale.set(1.06, 0.72, 1);
   lakeWater.position.set(0, lakeBaseY + 0.02 * S, -0.34 * S);
   group.add(lakeWater);
+
+  // Painted cream-white watercolor shoreline foam halo lapping cleanly around the sacred island
+  const isleFoamRing = shadowMesh(
+    tracker.trackGeo(new THREE.RingGeometry(0.75 * S, 0.83 * S, 32)),
+    acc.surfFoamMat,
+    false,
+    true
+  );
+  isleFoamRing.rotation.x = -Math.PI / 2;
+  isleFoamRing.position.set(0, lakeBaseY + 0.026 * S, centerZ);
+  group.add(isleFoamRing);
 
   // Sculpted Sacred Mossy Rock Island Rising Organically from the Gods Eye (wide crown supporting all 5 Weirwoods!)
   const islandShore = createSculptedCrag(
@@ -2891,6 +3840,8 @@ function buildIsleOfFaces(
   for (const [ix, iz, ir, ih, treeKind] of [
     [-1.24, -0.44, 0.24, 0.22, 'pine'],
     [1.22, -0.48, 0.23, 0.22, 'pine'],
+    [-0.96, -1.02, 0.22, 0.21, 'pine'],
+    [0.96, -1.02, 0.22, 0.21, 'pine'],
     [-1.08, 0.46, 0.22, 0.21, 'oak'],
     [1.04, 0.48, 0.21, 0.21, 'pine'],
     [-0.78, 0.78, 0.19, 0.17, 'shrub'],
@@ -2990,6 +3941,15 @@ function buildBearIslandMoors(
   hall.position.set(hallX, hallY, hallZ);
   hall.rotation.y = 0.12;
   group.add(hall);
+  const hallSmoke = addChimneySmokePuffs(
+    group,
+    tracker,
+    hallX + 0.24 * S,
+    hallY + 0.62 * S,
+    hallZ - 0.06 * S,
+    S,
+    1.05
+  );
 
   const logRibGeo = tracker.trackGeo(
     new THREE.CylinderGeometry(0.022 * S, 0.022 * S, 0.79 * S, 7)
@@ -3003,21 +3963,51 @@ function buildBearIslandMoors(
     }
   }
 
-  // --- Curved Timber Palisade Courtyard Wrapping the Mormont Longhall ---
+  // --- Rough Dry-Stone Courtyard Wall, Carved Stone Bear-Archway & Fenced Sheep Pen (Concept Plate 2 #5!) ---
   const gateX = -0.12 * S;
   const gateZ = -0.08 * S;
   const gateBaseY = yAt(gateX, gateZ);
-  const stakeGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.014 * S, 0.021 * S, 0.21 * S, 6)
+
+  addDryStoneWall(
+    group,
+    tracker,
+    [[-0.74 * S, -0.34 * S], [-0.46 * S, -0.18 * S], [-0.26 * S, -0.08 * S]],
+    yAt,
+    0.095 * S,
+    0.055 * S,
+    mats.northernGranite,
+    S
   );
-  for (let i = -8; i <= 8; i++) {
-    if (i === -1 || i === 0 || i === 1) continue;
-    const sx = gateX + i * 0.068 * S;
-    const sz = gateZ - Math.abs(i) * 0.036 * S;
-    const stake = shadowMesh(stakeGeo, mats.darkTimber);
-    stake.position.set(sx, yAt(sx, sz) + 0.1 * S, sz);
-    group.add(stake);
-  }
+  addDryStoneWall(
+    group,
+    tracker,
+    [[0.02 * S, -0.08 * S], [0.24 * S, -0.16 * S], [0.46 * S, -0.32 * S]],
+    yAt,
+    0.095 * S,
+    0.055 * S,
+    mats.northernGranite,
+    S
+  );
+
+  // Wooden post-and-rail sheep pen cleanly enclosing the eastern pasture flock
+  addRailFence(
+    group,
+    tracker,
+    [[0.46 * S, -0.08 * S], [0.96 * S, -0.06 * S], [0.94 * S, 0.56 * S], [0.48 * S, 0.56 * S]],
+    yAt,
+    S
+  );
+
+  // Winding stone footpath from the Bear Archway toward the southern moor
+  addCobblePath(
+    group,
+    tracker,
+    [[gateX, gateZ - 0.14 * S], [gateX, gateZ + 0.16 * S], [-0.04 * S, 0.36 * S]],
+    yAt,
+    0.13 * S,
+    acc.cobblePathMat,
+    S
+  );
 
   // Courtyard Watchfire Hearth & Stacked Firewood Pile
   const fireX = 0.3 * S;
@@ -3054,27 +4044,27 @@ function buildBearIslandMoors(
     }
   }
 
-  // Dedicated stout timber gateposts directly supporting both ends of the Bear Island gate arch
+  // Carved Granite Stone Bear-Archway Piers & Vaulted Stone Lintel Framing the Mormont Crest
   const gatePostGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.022 * S, 0.028 * S, 0.24 * S, 7)
+    new THREE.BoxGeometry(0.062 * S, 0.25 * S, 0.064 * S)
   );
   for (const side of [-1, 1] as const) {
     const gx = gateX + side * 0.12 * S;
-    const gPost = shadowMesh(gatePostGeo, mats.darkTimber);
-    gPost.position.set(gx, yAt(gx, gateZ) + 0.105 * S, gateZ);
+    const gPost = shadowMesh(gatePostGeo, mats.northernGranite);
+    gPost.position.set(gx, yAt(gx, gateZ) + 0.115 * S, gateZ);
     group.add(gPost);
   }
 
   const lintelCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-0.12 * S, 0, 0),
-    new THREE.Vector3(0, 0.042 * S, 0),
+    new THREE.Vector3(0, 0.055 * S, 0),
     new THREE.Vector3(0.12 * S, 0, 0),
   ]);
   const gateArch = shadowMesh(
-    tracker.trackGeo(new THREE.TubeGeometry(lintelCurve, 10, 0.022 * S, 6, false)),
-    mats.oakTimber
+    tracker.trackGeo(new THREE.TubeGeometry(lintelCurve, 12, 0.032 * S, 8, false)),
+    mats.northernGranite
   );
-  gateArch.position.set(gateX, gateBaseY + 0.2 * S, gateZ);
+  gateArch.position.set(gateX, gateBaseY + 0.215 * S, gateZ);
   group.add(gateArch);
 
   const bearShield = shadowMesh(
@@ -3087,12 +4077,46 @@ function buildBearIslandMoors(
   bearShield.position.set(gateX, gateBaseY + 0.24 * S, gateZ + 0.022 * S);
   group.add(bearShield);
 
-  const bearSilhouette = shadowMesh(
-    tracker.trackGeo(new THREE.DodecahedronGeometry(0.034 * S, 0)),
-    mats.charredBasalt
+  const shieldRim = shadowMesh(
+    tracker.trackGeo(new THREE.TorusGeometry(0.062 * S, 0.007 * S, 7, 22)),
+    mats.agedBronze,
+    false,
+    true
   );
-  bearSilhouette.scale.set(0.95, 1.15, 0.45);
-  bearSilhouette.position.set(gateX, gateBaseY + 0.24 * S, gateZ + 0.034 * S);
+  shieldRim.position.set(gateX, gateBaseY + 0.24 * S, gateZ + 0.032 * S);
+  group.add(shieldRim);
+
+  // Carved heraldic rearing Mormont Bear crest silhouette (ZERO amorphous rock blobs!)
+  const bearShape = new THREE.Shape();
+  bearShape.moveTo(-0.016 * S, -0.042 * S);
+  bearShape.lineTo(-0.026 * S, -0.022 * S);
+  bearShape.quadraticCurveTo(-0.028 * S, 0.002 * S, -0.018 * S, 0.016 * S);
+  bearShape.lineTo(-0.034 * S, 0.024 * S);
+  bearShape.lineTo(-0.016 * S, 0.032 * S);
+  bearShape.lineTo(-0.012 * S, 0.044 * S);
+  bearShape.quadraticCurveTo(0, 0.049 * S, 0.012 * S, 0.042 * S);
+  bearShape.lineTo(0.024 * S, 0.036 * S);
+  bearShape.lineTo(0.016 * S, 0.022 * S);
+  bearShape.lineTo(0.03 * S, 0.014 * S);
+  bearShape.lineTo(0.022 * S, -0.016 * S);
+  bearShape.lineTo(0.026 * S, -0.042 * S);
+  bearShape.lineTo(0.006 * S, -0.042 * S);
+  bearShape.lineTo(0, -0.022 * S);
+  bearShape.lineTo(-0.006 * S, -0.042 * S);
+  bearShape.closePath();
+  const bearSilhouette = shadowMesh(
+    tracker.trackGeo(
+      new THREE.ExtrudeGeometry(bearShape, {
+        depth: 0.012 * S,
+        bevelEnabled: true,
+        bevelSize: 0.0025 * S,
+        bevelThickness: 0.0025 * S,
+        bevelSegments: 1,
+      })
+    ),
+    acc.horseManeDark
+  );
+  bearSilhouette.position.set(gateX, gateBaseY + 0.238 * S, gateZ + 0.03 * S);
   group.add(bearSilhouette);
 
   const banners: THREE.Mesh[] = [];
@@ -3112,18 +4136,36 @@ function buildBearIslandMoors(
     banners.push(flag);
   }
 
-  // Volumetric Purple Northern Heather Shrubs, Dense Spruce/Pine Forest, Granite Crags & Shaggy Highland Flock
-  for (const [hx, hz] of [
-    [-0.84, -0.16],
-    [0.64, -0.58],
-    [0.88, -0.06],
-    [-0.8, 0.36],
-    [0.54, 0.24],
-    [-0.36, 0.34],
-    [0.84, 0.56],
-    [-0.78, -0.78],
+  // Volumetric Purple Northern Heather & Wildflower Carpets + Weathered Standing Runestones (Plate 2 #5!)
+  for (const [rx, rz, rh] of [[-0.84, -0.58, 0.28], [0.58, -0.68, 0.26]] as const) {
+    const rune = createSculptedCrag(
+      0.022 * S,
+      0.056 * S,
+      rh * S,
+      7,
+      3,
+      0.012 * S,
+      `bi_rune_${rx}`,
+      mats.northernGranite,
+      tracker
+    );
+    rune.position.set(rx * S, yAt(rx * S, rz * S) + rh * 0.46 * S, rz * S);
+    rune.rotation.z = rx < 0 ? 0.06 : -0.05;
+    group.add(rune);
+  }
+  for (const [hx, hz, sc] of [
+    [-0.84, -0.14, 1.18],
+    [0.62, -0.66, 1.14],
+    [0.92, -0.04, 1.12],
+    [-0.86, 0.34, 1.18],
+    [-0.38, 0.38, 1.16],
+    [0.88, 0.58, 1.12],
+    [-0.74, -0.82, 1.12],
+    [0.24, 0.42, 1.16],
+    [-0.18, 0.54, 1.12],
+    [0.34, -0.46, 1.12],
   ] as const) {
-    addOrganicShrub(group, tracker, hx * S, yAt(hx * S, hz * S), hz * S, 0.92 * S, acc.heatherPlum, acc.wildflowerCream);
+    addOrganicShrub(group, tracker, hx * S, yAt(hx * S, hz * S), hz * S, sc * S, acc.heatherPlum, acc.wildflowerCream);
   }
 
   // 14 Lush Multi-Tier Northern Spruce & Pine Trees Framing the Entire Bear Island Circle
@@ -3152,19 +4194,18 @@ function buildBearIslandMoors(
 
   const sheepList: THREE.Group[] = [];
   for (const [sx, sz, rot, sc] of [
-    [0.58, -0.22, 0.6, 1.08],
-    [0.86, 0.16, -1.1, 1.04],
+    [0.58, -0.22, 0.6, 1.06],
+    [0.86, 0.16, -1.1, 1.02],
     [0.7, 0.48, 2.1, 1.0],
-    [-0.64, 0.18, 0.3, 1.06],
-    [-0.68, 0.54, -0.4, 0.96],
+    [-0.64, 0.18, 0.3, 1.04],
+    [-0.78, 0.52, -0.4, 0.96],
     [0.24, 0.14, 1.5, 1.02],
     [-0.18, 0.24, -0.8, 0.98],
-    [0.42, 0.46, 2.5, 0.92],
-    [0.88, -0.44, -2.1, 1.0],
+    [0.62, 0.24, 2.5, 0.96],
+    [0.74, -0.48, -2.1, 1.0],
     [-0.86, -0.34, 1.2, 0.96],
   ] as const) {
     const sh = addSheepMiniature(group, tracker, sx * S, yAt(sx * S, sz * S), sz * S, rot, sc * S);
-    sh.scale.z *= 1.16;
     if (sheepList.length === 0) markAnimated(sh);
     sheepList.push(sh);
   }
@@ -3182,6 +4223,7 @@ function buildBearIslandMoors(
       }
       const fp = 0.85 + 0.24 * Math.sin(elapsedSec * 7.5);
       watchFlame.scale.set(1, fp, 1);
+      hallSmoke.position.y = hallY + 0.62 * S + Math.sin(elapsedSec * 1.3) * 0.016 * S;
     },
   };
 }
@@ -3230,6 +4272,37 @@ function buildHornHillDowns(
   );
   manor.position.set(-0.19 * S, manorY, -0.58 * S);
   group.add(manor);
+  const manorSmoke = addChimneySmokePuffs(
+    group,
+    tracker,
+    -0.05 * S,
+    manorY + 0.45 * S,
+    -0.62 * S,
+    S,
+    0.95
+  );
+
+  // Carved stone entrance stairs descending south from the curved terrace onto a cobbled garden walk
+  for (let st = 0; st < 3; st++) {
+    const stH = (0.145 - st * 0.042) * S;
+    const step = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry((0.18 + st * 0.03) * S, stH, 0.055 * S)),
+      mats.creamLimestone,
+      false,
+      true
+    );
+    step.position.set(-0.22 * S, baseY + stH * 0.5, (0.04 + st * 0.05) * S);
+    group.add(step);
+  }
+  addCobblePath(
+    group,
+    tracker,
+    [[-0.2 * S, 0.22 * S], [-0.04 * S, 0.36 * S], [0.22 * S, 0.42 * S]],
+    yAt,
+    0.13 * S,
+    acc.cobblePathMat,
+    S
+  );
 
   // Silky Round Reach Falconry Tower positioned cleanly clear of the west manor gable eaves
   const falconTowerGroup = new THREE.Group();
@@ -3308,10 +4381,23 @@ function buildHornHillDowns(
 
   const tentCone = shadowMesh(
     tracker.trackGeo(new THREE.ConeGeometry(0.24 * S, 0.22 * S, 20)),
-    mats.crimsonCloth
+    acc.tarlyGreenCloth
   );
   tentCone.position.y = 0.27 * S;
   pavilion.add(tentCone);
+
+  // Gilded radial tournament pavilion stripe ribs (Concept Plate 2 #6 green-and-gold striped tent!)
+  const stripeRibGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(0.008 * S, 0.012 * S, 0.31 * S, 6)
+  );
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const rib = shadowMesh(stripeRibGeo, mats.goldCloth, false, true);
+    rib.position.set(Math.cos(a) * 0.118 * S, 0.27 * S, Math.sin(a) * 0.118 * S);
+    rib.rotation.y = -a;
+    rib.rotation.z = 0.82;
+    pavilion.add(rib);
+  }
 
   const hornFinial = shadowMesh(
     tracker.trackGeo(
@@ -3326,37 +4412,115 @@ function buildHornHillDowns(
   tarlyPennant.position.set(0, 0.46 * S, 0);
   pavilion.add(tarlyPennant);
 
-  // --- Soaring Hunting Falcon Miniature Circling Above Horn Hill ---
+  // --- Sculpted Soaring Reach Hunting Falcon Circling Above Horn Hill ---
   const falconOrbit = markAnimated(new THREE.Group());
   falconOrbit.position.set(-0.22 * S, manorY + 0.78 * S, -0.44 * S);
   group.add(falconOrbit);
 
   const falconBody = new THREE.Group();
   falconBody.position.set(0.36 * S, 0, 0);
+  // Bank smoothly inward along the counterclockwise orbital tangent (-Z forward)
+  falconBody.rotation.z = 0.26;
   falconOrbit.add(falconBody);
 
+  const falconProfile = [
+    new THREE.Vector2(0.001 * S, -0.056 * S),
+    new THREE.Vector2(0.011 * S, -0.036 * S),
+    new THREE.Vector2(0.02 * S, -0.008 * S),
+    new THREE.Vector2(0.019 * S, 0.02 * S),
+    new THREE.Vector2(0.014 * S, 0.038 * S), // raptor head
+    new THREE.Vector2(0.006 * S, 0.048 * S), // hooked beak base
+    new THREE.Vector2(0.001 * S, 0.056 * S),
+  ];
   const birdTorso = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.022 * S, 0.085 * S, 6)),
-    mats.darkTimber
+    tracker.trackGeo(new THREE.LatheGeometry(falconProfile, 12)),
+    acc.falconPlumage
   );
-  birdTorso.rotation.x = Math.PI / 2;
+  birdTorso.rotation.x = -Math.PI / 2; // beak points forward along -Z
   falconBody.add(birdTorso);
 
-  const wingCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.095 * S, 0.012 * S, 0.015 * S),
-    new THREE.Vector3(-0.04 * S, 0.008 * S, -0.01 * S),
-    new THREE.Vector3(0, 0, -0.015 * S),
-    new THREE.Vector3(0.04 * S, 0.008 * S, -0.01 * S),
-    new THREE.Vector3(0.095 * S, 0.012 * S, 0.015 * S),
-  ]);
-  const wings = shadowMesh(
-    tracker.trackGeo(new THREE.TubeGeometry(wingCurve, 10, 0.011 * S, 5, false)),
-    mats.oakTimber
-  );
-  wings.scale.set(1, 0.4, 1.4);
-  falconBody.add(wings);
+  // Swept-back aerodynamic Peregrine raptor wings with soaring dihedral (positive scale on both sides!)
+  for (const side of [-1, 1] as const) {
+    const wingShape = new THREE.Shape();
+    if (side === 1) {
+      wingShape.moveTo(0, -0.014 * S);
+      wingShape.quadraticCurveTo(0.048 * S, -0.026 * S, 0.118 * S, 0.022 * S);
+      wingShape.lineTo(0.106 * S, 0.036 * S);
+      wingShape.quadraticCurveTo(0.054 * S, 0.022 * S, 0, 0.02 * S);
+    } else {
+      wingShape.moveTo(0, 0.02 * S);
+      wingShape.quadraticCurveTo(-0.054 * S, 0.022 * S, -0.106 * S, 0.036 * S);
+      wingShape.lineTo(-0.118 * S, 0.022 * S);
+      wingShape.quadraticCurveTo(-0.048 * S, -0.026 * S, 0, -0.014 * S);
+    }
+    wingShape.closePath();
+    const wGeo = tracker.trackGeo(
+      new THREE.ExtrudeGeometry(wingShape, {
+        depth: 0.005 * S,
+        bevelEnabled: true,
+        bevelSize: 0.0018 * S,
+        bevelThickness: 0.0018 * S,
+        bevelSegments: 1,
+      })
+    );
+    wGeo.rotateX(Math.PI / 2);
+    const w = shadowMesh(wGeo, mats.oakTimber);
+    w.rotation.z = side * 0.14;
+    w.position.set(0, 0.005 * S, 0);
+    falconBody.add(w);
+  }
 
-  // --- Lush Reach Oak & Cypress Orchard Groves, Stone Hunting Cottage & Dry-Stone Paddocks ---
+  // Fanned notched raptor tail trailing cleanly behind (+Z)
+  const tailFanShape = new THREE.Shape();
+  tailFanShape.moveTo(-0.008 * S, 0);
+  tailFanShape.lineTo(0.008 * S, 0);
+  tailFanShape.lineTo(0.024 * S, 0.042 * S);
+  tailFanShape.lineTo(0, 0.036 * S);
+  tailFanShape.lineTo(-0.024 * S, 0.042 * S);
+  tailFanShape.closePath();
+  const tailFanGeo = tracker.trackGeo(
+    new THREE.ExtrudeGeometry(tailFanShape, {
+      depth: 0.004 * S,
+      bevelEnabled: false,
+    })
+  );
+  tailFanGeo.rotateX(Math.PI / 2);
+  const tailFan = shadowMesh(tailFanGeo, acc.falconPlumage);
+  tailFan.position.set(0, 0.003 * S, 0.046 * S);
+  falconBody.add(tailFan);
+
+  // Sculpted Noble Huntsman's Bay Steeds Grazing Beside House Tarly's Pavilion & Paddock (Plate 2 #6!)
+  addSculptedDraftHorse(
+    group,
+    tracker,
+    0.52 * S,
+    yAt(0.52 * S, -0.74 * S),
+    -0.74 * S,
+    -2.35,
+    1.04 * S,
+    {
+      coatMat: acc.horseChestnut,
+      maneMat: acc.horseManeDark,
+      pose: 'grazing',
+    }
+  );
+  addSculptedDraftHorse(
+    group,
+    tracker,
+    0.26 * S,
+    yAt(0.26 * S, 0.58 * S),
+    0.58 * S,
+    0.65,
+    0.98 * S,
+    {
+      coatMat: acc.oxHide,
+      maneMat: acc.horseManeDark,
+      pose: 'alert',
+    }
+  );
+
+  // --- Lush Blooming Reach Apple/Fruit Orchard Groves, Stone Hunting Cottage & Dry-Stone Paddocks ---
+  const orchardFruitGeo = tracker.trackGeo(new THREE.SphereGeometry(0.015 * S, 6, 5));
   for (const [ox, oz, sc, mat] of [
     [-1.12, -0.54, 1.0, mats.meadowEmerald],
     [-1.18, 0.22, 0.94, mats.autumnGold],
@@ -3365,7 +4529,13 @@ function buildHornHillDowns(
     [1.06, 0.38, 0.92, mats.autumnGold],
     [0.82, 0.84, 0.88, mats.meadowEmerald],
   ] as const) {
-    addBroadleafTree(group, tracker, ox * S, yAt(ox * S, oz * S) - 0.01 * S, oz * S, sc * S, mat);
+    const tGroup = addBroadleafTree(group, tracker, ox * S, yAt(ox * S, oz * S) - 0.01 * S, oz * S, sc * S, mat);
+    for (let f = 0; f < 5; f++) {
+      const a = (f / 5) * Math.PI * 2 + ox;
+      const fruit = new THREE.Mesh(orchardFruitGeo, f % 2 === 0 ? acc.citrusOrange : mats.crimsonCloth);
+      fruit.position.set(Math.cos(a) * 0.11, 0.31 + (f % 2) * 0.06, Math.sin(a) * 0.11);
+      tGroup.add(fruit);
+    }
   }
   for (const [cx, cz, sc] of [
     [0.24, -0.98, 1.06],
@@ -3436,10 +4606,10 @@ function buildHornHillDowns(
     [0.74, 0.44, 1.1],
     [0.52, 0.46, -0.6],
     [0.14, 0.1, 0.2],
-    [-0.14, 0.14, 2.4],
+    [-0.14, 0.24, 2.4],
     [0.34, 0.28, -1.8],
     [0.94, -0.16, 0.8],
-    [-0.58, 0.04, -2.2],
+    [-0.46, 0.34, -2.2],
   ] as const) {
     addSheepMiniature(group, tracker, sx * S, yAt(sx * S, sz * S), sz * S, rot, 0.96 * S);
   }
@@ -3452,6 +4622,7 @@ function buildHornHillDowns(
       falconOrbit.rotation.y = elapsedSec * 0.95;
       falconBody.position.y = Math.sin(elapsedSec * 2.2) * 0.035 * S;
       tarlyPennant.rotation.y = Math.sin(elapsedSec * 3.2) * 0.22;
+      manorSmoke.position.y = manorY + 0.45 * S + Math.sin(elapsedSec * 1.4) * 0.016 * S;
     },
   };
 }
@@ -3658,22 +4829,22 @@ function buildLhazarLambValleys(
   group.add(troughWater);
 
   // --- Dense Lhazareen Sheep & Lamb Flocks + Woven Awnings, Flowing Irrigation Canal & Olive/Fig Groves ---
-  // All sheep strictly placed on dry grass clear of the western irrigation canal (x ~ -0.78..-0.48)!
+  // All sheep strictly placed on dry grass clear of canal, domes, corral rails, trough, haybales & trees!
   const flockSpots = [
     [0.36, -0.06, 0.5, 1.0],
     [0.54, 0.1, -1.2, 0.96],
     [0.24, 0.16, 2.3, 0.94],
     [0.44, 0.24, 0.9, 0.76],
     [0.58, -0.04, -2.0, 0.92],
-    [0.22, -0.04, 1.4, 0.9],
+    [0.38, -0.22, 1.4, 0.9],
     [-0.18, -0.16, -0.4, 0.98],
-    [-0.24, 0.18, 0.9, 0.94],
-    [-0.92, 0.22, 1.1, 1.02],
-    [-1.02, 0.42, 0.2, 0.92],
-    [-0.22, 0.44, -1.8, 0.74],
-    [0.98, 0.18, 2.7, 0.95],
-    [0.64, 0.72, -0.7, 0.92],
-    [0.14, -0.44, 1.6, 0.94],
+    [-0.18, 0.06, 0.9, 0.94],
+    [-0.92, 0.2, 1.1, 1.02],
+    [-0.86, 0.38, 0.2, 0.92],
+    [-0.36, 0.42, -1.8, 0.74],
+    [0.56, 0.62, 2.7, 0.95],
+    [0.4, 0.68, -0.7, 0.92],
+    [0.16, -0.6, 1.6, 0.94],
   ] as const;
 
   const animatedLambs: { group: THREE.Group; baseY: number }[] = [];
@@ -3686,7 +4857,7 @@ function buildLhazarLambValleys(
     }
   });
 
-  // Flowing Stone-Lined Irrigation Canal Winding Past the Village & Olive Groves
+  // Flowing Cerulean-Aqua Irrigation Canal + Perpendicular Timber Footbridge & Reeds (Concept Plate 2 #7!)
   const canalCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-1.14 * S, 0, -0.68 * S),
     new THREE.Vector3(-0.78 * S, 0, -0.28 * S),
@@ -3697,14 +4868,58 @@ function buildLhazarLambValleys(
   const canalY = yAt(-0.62 * S, 0.1 * S) + 0.014 * S;
   group.add(
     conformWaterRibbonToTerrain(
-      createFlowingRiverRibbon(canalCurve, 0.14 * S, 20, canalY, createFlowingWaterMaterial('river'), tracker, true),
+      createFlowingRiverRibbon(
+        canalCurve,
+        0.15 * S,
+        22,
+        canalY,
+        createFlowingWaterMaterial('river', {
+          deep: 0x2d809c,
+          shallow: 0x66bace,
+          foam: 0xf4faf7,
+          opacity: 0.95,
+        }),
+        tracker,
+        true
+      ),
       yAt,
       0.015 * S
     )
   );
 
-  // Woven Pastoral Sun Awnings Cleanly Beside Shepherd Huts (Zero Canopy-into-Dome Clipping!)
+  // Perpendicular Wooden Plank Footbridge Spanning Cleanly Dry-to-Dry Over the Canal!
+  const fbT = 0.52;
+  const fbPt = canalCurve.getPoint(fbT);
+  const fbTan = canalCurve.getTangent(fbT).normalize();
+  const fbPerpX = fbTan.z;
+  const fbPerpZ = -fbTan.x;
+  const fbRotY = Math.atan2(-fbPerpZ, fbPerpX);
+  const fbBaseY = Math.max(yAt(fbPt.x, fbPt.z), canalY) - 0.005 * S;
+  addTimberFootbridge(group, tracker, fbPt.x, fbBaseY, fbPt.z, fbRotY, 0.34 * S, 0.12 * S, S);
+
+  // Lush reed tufts hugging both canal banks & cobbled village footpath
   const acc = getExpansionAccentMaterials();
+  const cReedGeo = tracker.trackGeo(new THREE.CylinderGeometry(0.005 * S, 0.008 * S, 0.14 * S, 5));
+  for (const [rx, rz] of [[-0.68, -0.36], [-0.36, -0.02], [-0.4, 0.36], [-0.72, 0.54]] as const) {
+    const ry = yAt(rx * S, rz * S);
+    for (let k = 0; k < 4; k++) {
+      const st = shadowMesh(cReedGeo, acc.reedGreen, false, true);
+      st.position.set((rx + (k - 1.5) * 0.02) * S, ry + 0.064 * S, (rz + (k % 2) * 0.02) * S);
+      st.rotation.z = (k - 1.5) * 0.09;
+      group.add(st);
+    }
+  }
+  addCobblePath(
+    group,
+    tracker,
+    [[-0.36 * S, -0.36 * S], [-0.28 * S, -0.04 * S], [fbPt.x + fbPerpX * 0.18 * S, fbPt.z + fbPerpZ * 0.18 * S]],
+    yAt,
+    0.11 * S,
+    acc.cobblePathMat,
+    S
+  );
+
+  // Woven Pastoral Sun Awnings Cleanly Beside Shepherd Huts (Zero Canopy-into-Dome Clipping!)
   for (const [ax, az, rotY, clothMat] of [
     [-0.14, -0.5, 0.25, mats.goldCloth],
     [0.98, -0.54, -0.4, mats.crimsonCloth],
@@ -3745,6 +4960,22 @@ function buildLhazarLambValleys(
   addCypressTree(group, tracker, 0.44 * S, yAt(0.44 * S, -1.04 * S) + 0.01 * S, -1.04 * S, 0.94 * S);
   addHayBale(group, tracker, -0.18 * S, yAt(-0.18 * S, 0.34 * S), 0.34 * S, 0.4, S);
   addHayBale(group, tracker, 0.96 * S, yAt(0.96 * S, 0.06 * S), 0.06 * S, -0.5, S);
+  // Twin Golden Conical Lhazareen Haystacks on the Sunlit Foreground Meadow (Concept Plate 2 #7!)
+  for (const [hx, hz, sc] of [[0.06, 0.62, 0.84], [-0.16, 0.68, 0.72]] as const) {
+    const hy = yAt(hx * S, hz * S);
+    const hBase = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.08 * sc * S, 0.095 * sc * S, 0.08 * sc * S, 14)),
+      mats.thatchStraw
+    );
+    hBase.position.set(hx * S, hy + 0.038 * sc * S, hz * S);
+    group.add(hBase);
+    const hCap = shadowMesh(
+      tracker.trackGeo(new THREE.ConeGeometry(0.1 * sc * S, 0.115 * sc * S, 14)),
+      mats.wheatGold
+    );
+    hCap.position.set(hx * S, hy + 0.132 * sc * S, hz * S);
+    group.add(hCap);
+  }
   addTerracottaAmphora(group, tracker, -0.44 * S, yAt(-0.44 * S, -0.24 * S), -0.24 * S, 0.78 * S, mats.terracottaBrick);
   addTerracottaAmphora(group, tracker, 0.72 * S, yAt(0.72 * S, -0.34 * S), -0.34 * S, 0.72 * S, mats.dornishAdobe);
 
@@ -3795,7 +5026,12 @@ function buildTumbletonMarket(
         0.42 * S,
         26,
         riverY,
-        createFlowingWaterMaterial('river'),
+        createFlowingWaterMaterial('river', {
+          deep: 0x2b7896,
+          shallow: 0x62b4cc,
+          foam: 0xf4faf7,
+          opacity: 0.95,
+        }),
         tracker,
         true
       ),
@@ -3803,8 +5039,24 @@ function buildTumbletonMarket(
       0.016 * S
     )
   );
+  addPaintedSurfFoam(
+    group,
+    tracker,
+    [[0.72 * S, -0.72 * S], [0.88 * S, -0.18 * S], [0.8 * S, 0.42 * S]],
+    riverY,
+    S,
+    yAt
+  );
 
-  // Timber River Wharf & Gently Rocking Curved-Hull Grain Barge (Cleanly Separated!)
+  // Grounded stone quay apron & timber river wharf with bollards + gently rocking grain barge
+  const quayApron = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.11 * S, 0.095 * S, 0.4 * S)),
+    mats.creamLimestone
+  );
+  quayApron.position.set(0.62 * S, riverY - 0.005 * S, -0.04 * S);
+  quayApron.rotation.y = -0.1;
+  group.add(quayApron);
+
   const dock = new THREE.Group();
   dock.position.set(0.78 * S, riverY + 0.026 * S, -0.04 * S);
   dock.rotation.y = -0.1;
@@ -3828,6 +5080,14 @@ function buildTumbletonMarket(
       piling.position.set(px * S, -0.055 * S, pz * S);
       dock.add(piling);
     }
+  }
+  const bollardGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(0.014 * S, 0.017 * S, 0.052 * S, 8)
+  );
+  for (const bz of [-0.15, 0.15]) {
+    const bollard = shadowMesh(bollardGeo, mats.darkTimber);
+    bollard.position.set(0.095 * S, 0.026 * S, bz * S);
+    dock.add(bollard);
   }
 
   const bargeBaseY = riverY + 0.024 * S;
@@ -3891,7 +5151,9 @@ function buildTumbletonMarket(
     pennants.push(flag);
   }
 
-  addHarvestCart(group, tracker, 0.26 * S, yAt(0.26 * S, 0.18 * S), 0.18 * S, 0.55, S);
+  addHarvestCart(group, tracker, 0.24 * S, yAt(0.24 * S, 0.22 * S), 0.22 * S, 0.95, S, {
+    withDraftHorse: true,
+  });
 
   const sackGeo = tracker.trackGeo(new THREE.SphereGeometry(0.036 * S, 10, 7));
   for (const [sx, sz] of [
@@ -3926,39 +5188,23 @@ function buildTumbletonMarket(
   addGoldenWheatField(group, tracker, -0.82 * S, -0.94 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, 0.2, S, { sheaves: 1 });
   addHayBale(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.38 * S), 0.38 * S, 0.4, S);
   addHayBale(group, tracker, 0.08 * S, yAt(0.08 * S, -0.22 * S), -0.22 * S, -0.3, S);
+  addWheatSheaf(group, tracker, 0.04 * S, yAt(0.04 * S, 0.34 * S), 0.34 * S, 0.96 * S);
+  addWheatSheaf(group, tracker, 0.4 * S, yAt(0.4 * S, 0.36 * S), 0.36 * S, 0.92 * S);
 
-  // Two Bustling Timber Market Stalls with Striped Cloth Canopies
-  for (const [mx, mz, rotY, canopyMat] of [
-    [-0.14, -0.34, 0.18, mats.crimsonCloth],
-    [0.34, -0.24, -0.35, acc.azureCloth],
-  ] as const) {
-    const my = yAt(mx * S, mz * S);
-    const stall = new THREE.Group();
-    stall.position.set(mx * S, my, mz * S);
-    stall.rotation.y = rotY;
-    group.add(stall);
-    const counter = shadowMesh(
-      tracker.trackGeo(new THREE.BoxGeometry(0.19 * S, 0.065 * S, 0.095 * S)),
-      mats.oakTimber
-    );
-    counter.position.y = 0.034 * S;
-    stall.add(counter);
-    for (const px of [-0.085, 0.085]) {
-      const post = shadowMesh(
-        tracker.trackGeo(new THREE.CylinderGeometry(0.007 * S, 0.008 * S, 0.15 * S, 5)),
-        mats.darkTimber
-      );
-      post.position.set(px * S, 0.075 * S, -0.036 * S);
-      stall.add(post);
-    }
-    const roof = shadowMesh(
-      tracker.trackGeo(new THREE.BoxGeometry(0.22 * S, 0.015 * S, 0.13 * S)),
-      canopyMat
-    );
-    roof.position.set(0, 0.15 * S, 0);
-    roof.rotation.x = 0.22;
-    stall.add(roof);
-  }
+  // Vibrant 4-Stall Colorful Striped Tumbleton Market Square on Cobbled Plaza (Concept Plate 3 #5!)
+  addCobblePath(
+    group,
+    tracker,
+    [[-0.36 * S, -0.34 * S], [0.06 * S, -0.26 * S], [0.46 * S, -0.18 * S], [0.76 * S, -0.06 * S]],
+    yAt,
+    0.16 * S,
+    acc.cobblePathMat,
+    S
+  );
+  addStripedMarketStall(group, tracker, -0.22 * S, yAt(-0.22 * S, -0.32 * S), -0.32 * S, 0.22, mats.crimsonCloth, mats.sailCanvas, S);
+  addStripedMarketStall(group, tracker, 0.14 * S, yAt(0.14 * S, -0.44 * S), -0.44 * S, -0.08, acc.marketOchreCloth, mats.sailCanvas, S);
+  addStripedMarketStall(group, tracker, 0.42 * S, yAt(0.42 * S, -0.24 * S), -0.24 * S, -0.45, acc.azureCloth, mats.sailCanvas, S);
+  addStripedMarketStall(group, tracker, 0.08 * S, yAt(0.08 * S, -0.14 * S), -0.14 * S, 0.35, acc.emeraldCloth, mats.goldCloth, S);
 
   addBroadleafTree(group, tracker, -1.24 * S, yAt(-1.24 * S, -0.46 * S) - 0.01 * S, -0.46 * S, 0.92 * S, mats.meadowEmerald);
   addBroadleafTree(group, tracker, -1.24 * S, yAt(-1.24 * S, 0.34 * S) - 0.01 * S, 0.34 * S, 0.86 * S, mats.autumnGold);
@@ -4086,99 +5332,105 @@ function buildCastleDarryPlowlands(
   );
   addHarvestCart(group, tracker, 0.12 * S, yAt(0.12 * S, 0.36 * S), 0.36 * S, 0.42, S);
 
-  // Clean plowed dark-earth furrow lines beneath the yoked oxen team
-  for (let r = 0; r < 5; r++) {
-    const fx = (0.24 + r * 0.11) * S;
+  // High-Contrast Furrowed Rich-Brown Plowed Soil Bed & Raised Furrow Ridges Beneath Yoked Oxen (Plate 3 #6!)
+  const plowBedY = yAt(0.46 * S, -0.15 * S);
+  const plowBed = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.56 * S, 0.018 * S, 0.78 * S)),
+    acc.tilledLoam,
+    false,
+    true
+  );
+  plowBed.position.set(0.46 * S, plowBedY + 0.008 * S, -0.15 * S);
+  group.add(plowBed);
+
+  for (let r = 0; r < 6; r++) {
+    const fx = (0.22 + r * 0.095) * S;
+    const fBaseY = yAt(fx, -0.15 * S);
     const fCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(fx, yAt(fx, -0.52 * S) + 0.012 * S, -0.52 * S),
-      new THREE.Vector3(fx + 0.015 * S, yAt(fx, -0.14 * S) + 0.014 * S, -0.14 * S),
-      new THREE.Vector3(fx, yAt(fx, 0.22 * S) + 0.012 * S, 0.22 * S),
+      new THREE.Vector3(fx, 0, -0.52 * S),
+      new THREE.Vector3(fx + 0.012 * S, 0, -0.15 * S),
+      new THREE.Vector3(fx, 0, 0.22 * S),
     ]);
     const furrow = shadowMesh(
-      tracker.trackGeo(new THREE.TubeGeometry(fCurve, 8, 0.022 * S, 5, false)),
+      tracker.trackGeo(new THREE.TubeGeometry(fCurve, 10, 0.026 * S, 6, false)),
       acc.tilledLoam,
       false,
       true
     );
-    furrow.scale.y = 0.52;
+    furrow.scale.y = 0.45;
+    furrow.position.y = fBaseY + 0.015 * S;
     group.add(furrow);
   }
 
-  // --- Sculpted Rounded Yoked Pair of Horned Draught Oxen Pulling a Wooden Plow ---
-  const oxY = yAt(0.46 * S, -0.12 * S) + 0.018 * S;
+  // --- Anatomically Sculpted Yoked Pair of Horned Draught Oxen Pulling a Wooden Plow ---
+  const oxY = yAt(0.46 * S, -0.12 * S) + 0.008 * S;
   const oxTeam = markAnimated(new THREE.Group());
   oxTeam.position.set(0.46 * S, oxY, -0.12 * S);
   group.add(oxTeam);
 
   const oxShadow = new THREE.Mesh(
-    tracker.trackGeo(new THREE.CircleGeometry(0.19 * S, 12)),
+    tracker.trackGeo(new THREE.CircleGeometry(0.2 * S, 14)),
     getSharedContactShadowMaterial()
   );
   oxShadow.rotation.x = -Math.PI / 2;
-  oxShadow.position.set(0, -0.01 * S, 0);
+  oxShadow.position.set(0, -0.004 * S, 0);
   oxTeam.add(oxShadow);
 
-  const oxTorsoGeo = tracker.trackGeo(
-    new THREE.CapsuleGeometry(0.048 * S, 0.095 * S, 5, 8)
-  );
-  const oxHeadGeo = tracker.trackGeo(new THREE.SphereGeometry(0.036 * S, 8, 6));
-  const hornGeo = tracker.trackGeo(new THREE.ConeGeometry(0.009 * S, 0.045 * S, 5));
-  const legGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.01 * S, 0.008 * S, 0.075 * S, 5)
-  );
-
-  for (const oxX of [-0.075, 0.075]) {
-    const ox = new THREE.Group();
+  for (const [idx, oxX] of ([-0.078, 0.078] as const).entries()) {
+    const ox = createSculptedOx(
+      tracker,
+      acc.oxHide,
+      mats.birchWeirwood,
+      acc.horseManeDark,
+      S,
+      idx === 0 ? 1 : -1
+    );
     ox.position.x = oxX * S;
     oxTeam.add(ox);
-
-    const torso = shadowMesh(oxTorsoGeo, acc.oxHide);
-    torso.rotation.x = Math.PI / 2;
-    torso.position.y = 0.095 * S;
-    ox.add(torso);
-
-    const head = shadowMesh(oxHeadGeo, acc.oxHide);
-    head.scale.set(0.95, 0.9, 1.25);
-    head.position.set(0, 0.105 * S, 0.095 * S);
-    ox.add(head);
-
-    for (const hSide of [-1, 1] as const) {
-      const horn = shadowMesh(hornGeo, mats.birchWeirwood);
-      horn.position.set(hSide * 0.034 * S, 0.13 * S, 0.1 * S);
-      horn.rotation.z = -hSide * 0.9;
-      ox.add(horn);
-    }
-
-    for (const lx of [-0.024, 0.024]) {
-      for (const lz of [-0.045, 0.045]) {
-        const leg = shadowMesh(legGeo, acc.oxHide);
-        leg.position.set(lx * S, 0.038 * S, lz * S);
-        ox.add(leg);
-      }
-    }
   }
 
+  // Carved double-arch wooden ox-bow yoke resting cleanly across both oxen's withers
+  const yokeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.118 * S, 0.132 * S, 0.056 * S),
+    new THREE.Vector3(-0.078 * S, 0.162 * S, 0.056 * S),
+    new THREE.Vector3(0, 0.148 * S, 0.056 * S),
+    new THREE.Vector3(0.078 * S, 0.162 * S, 0.056 * S),
+    new THREE.Vector3(0.118 * S, 0.132 * S, 0.056 * S),
+  ]);
   const yoke = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.012 * S, 0.012 * S, 0.21 * S, 6)),
+    tracker.trackGeo(new THREE.TubeGeometry(yokeCurve, 14, 0.011 * S, 8, false)),
     mats.oakTimber
   );
-  yoke.rotation.z = Math.PI / 2;
-  yoke.position.set(0, 0.135 * S, 0.06 * S);
   oxTeam.add(yoke);
 
   const plowBeam = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.01 * S, 0.012 * S, 0.24 * S, 6)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.01 * S, 0.012 * S, 0.25 * S, 8)),
     mats.oakTimber
   );
-  plowBeam.rotation.x = Math.PI / 2 + 0.22;
-  plowBeam.position.set(0, 0.075 * S, -0.1 * S);
+  plowBeam.rotation.x = Math.PI / 2 + 0.24;
+  plowBeam.position.set(0, 0.082 * S, -0.095 * S);
   oxTeam.add(plowBeam);
+
+  // Twin curved wooden plow handles behind the iron plowshare
+  for (const side of [-1, 1] as const) {
+    const hCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.012 * S, 0.05 * S, -0.18 * S),
+      new THREE.Vector3(side * 0.032 * S, 0.1 * S, -0.24 * S),
+      new THREE.Vector3(side * 0.042 * S, 0.135 * S, -0.285 * S),
+    ]);
+    oxTeam.add(
+      shadowMesh(
+        tracker.trackGeo(new THREE.TubeGeometry(hCurve, 8, 0.0065 * S, 6, false)),
+        mats.darkTimber
+      )
+    );
+  }
 
   const plowShare = shadowMesh(
     tracker.trackGeo(new THREE.ConeGeometry(0.036 * S, 0.08 * S, 4)),
     mats.weatheredIron
   );
-  plowShare.position.set(0, 0.035 * S, -0.2 * S);
+  plowShare.position.set(0, 0.034 * S, -0.2 * S);
   plowShare.rotation.x = -Math.PI * 0.75;
   oxTeam.add(plowShare);
 
@@ -4229,6 +5481,43 @@ function buildCastleDarryPlowlands(
   barn.rotation.y = -0.35;
   group.add(barn);
 
+  // Cozy Stone Farmstead Cottage with Smoking Chimney & Cobbled Courtyard Path (Concept Plate 3 #6!)
+  const cotY = yAt(-0.74 * S, -0.84 * S) - 0.01 * S;
+  addGroundedShadow(group, tracker, -0.74 * S, cotY + 0.01 * S, -0.84 * S, 0.22 * S);
+  const darryCot = createGabledHall(
+    0.26 * S,
+    0.18 * S,
+    0.14 * S,
+    0.11 * S,
+    mats.northernGranite,
+    mats.creamLimestone,
+    mats.slateShingle,
+    tracker,
+    S,
+    { chimney: true, warmWindows: 1, archedDoor: true }
+  );
+  darryCot.position.set(-0.74 * S, cotY, -0.84 * S);
+  darryCot.rotation.y = 0.42;
+  group.add(darryCot);
+  const darrySmoke = addChimneySmokePuffs(
+    group,
+    tracker,
+    -0.66 * S,
+    cotY + 0.3 * S,
+    -0.86 * S,
+    S,
+    0.85
+  );
+  addCobblePath(
+    group,
+    tracker,
+    [[-0.36 * S, -0.32 * S], [-0.04 * S, -0.42 * S], [0.44 * S, -0.46 * S], [0.8 * S, -0.44 * S]],
+    yAt,
+    0.12 * S,
+    acc.cobblePathMat,
+    S
+  );
+
   const wellY = yAt(-0.04 * S, -0.58 * S);
   addGroundedShadow(group, tracker, -0.04 * S, wellY, -0.58 * S, 0.12 * S);
   const well = new THREE.Group();
@@ -4270,6 +5559,7 @@ function buildCastleDarryPlowlands(
       oxTeam.rotation.z = Math.sin(elapsedSec * 2.6) * 0.035;
       oxTeam.position.z = (-0.12 + Math.sin(elapsedSec * 0.7) * 0.04) * S;
       darryBanner.rotation.y = Math.sin(elapsedSec * 3.0) * 0.22;
+      darrySmoke.position.y = cotY + 0.3 * S + Math.sin(elapsedSec * 1.4) * 0.015 * S;
     },
   };
 }
@@ -4304,52 +5594,41 @@ function buildPentosVelvetEstates(
 
   const villaY = baseY + 0.135 * S;
 
-  // --- Magister Illyrio's Cream-and-Terracotta Free Cities Palazzo ---
+  // --- Graceful U-Shaped White-Marble & Cream-Limestone Pentoshi Palazzo (Concept Plate 3 #7!) ---
   const mainHall = createGabledHall(
-    0.54 * S,
+    0.6 * S,
     0.26 * S,
-    0.24 * S,
+    0.25 * S,
     0.14 * S,
-    mats.goldenLimestone,
     mats.creamLimestone,
+    mats.carraraMarble,
     mats.terracottaTile,
     tracker,
     S,
     { warmWindows: 3, archedDoor: false }
   );
-  mainHall.position.set(0, villaY, -0.68 * S);
+  mainHall.position.set(0, villaY, -0.72 * S);
   group.add(mainHall);
 
-  // Twin Smooth Domed Villa Wings Cleanly Offset Outside the Main Gable Eaves
+  // Twin Projecting U-Shaped Villa Courtyard Wings Framing the Central Reflecting Pool!
   for (const side of [-1, 1] as const) {
-    const wingTower = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.125 * S, 0.14 * S, 0.26 * S, 18)
-      ),
-      mats.creamLimestone
+    const wing = createGabledHall(
+      0.22 * S,
+      0.34 * S,
+      0.2 * S,
+      0.11 * S,
+      mats.creamLimestone,
+      mats.carraraMarble,
+      mats.terracottaTile,
+      tracker,
+      S,
+      { warmWindows: 2, archedDoor: false }
     );
-    wingTower.position.set(side * 0.42 * S, villaY + 0.13 * S, -0.48 * S);
-    group.add(wingTower);
-
-    const wingDome = shadowMesh(
-      tracker.trackGeo(
-        new THREE.SphereGeometry(
-          0.13 * S,
-          20,
-          12,
-          0,
-          Math.PI * 2,
-          0,
-          Math.PI * 0.52
-        )
-      ),
-      mats.terracottaTile
-    );
-    wingDome.position.set(side * 0.42 * S, villaY + 0.255 * S, -0.48 * S);
-    group.add(wingDome);
+    wing.position.set(side * 0.42 * S, villaY, -0.46 * S);
+    group.add(wing);
   }
 
-  // --- Carrara Marble Arched Colonnade & Live Flowing Courtyard Fountain ---
+  // --- Carrara Marble Arched Courtyard Colonnade & RECTANGULAR Turquoise Reflecting Pool! ---
   const colGeo = tracker.trackGeo(
     new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.17 * S, 12)
   );
@@ -4358,46 +5637,68 @@ function buildPentosVelvetEstates(
   );
   for (let c = -2; c <= 2; c++) {
     const col = shadowMesh(colGeo, mats.carraraMarble);
-    col.position.set(c * 0.11 * S, villaY + 0.085 * S, -0.22 * S);
+    col.position.set(c * 0.11 * S, villaY + 0.085 * S, -0.18 * S);
     group.add(col);
     if (c < 2) {
       const arch = shadowMesh(archGeo, mats.carraraMarble);
-      arch.position.set((c + 0.5) * 0.11 * S, villaY + 0.165 * S, -0.22 * S);
+      arch.position.set((c + 0.5) * 0.11 * S, villaY + 0.165 * S, -0.18 * S);
       group.add(arch);
     }
   }
 
-  const fountainBasin = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.13 * S, 0.15 * S, 0.045 * S, 22)
-    ),
-    mats.carraraMarble
-  );
-  fountainBasin.position.set(0, villaY + 0.022 * S, -0.42 * S);
-  group.add(fountainBasin);
+  // Crisp Rectangular Marble-Rimmed Reflecting Pool Centered in the U-Shaped Courtyard
+  const pw = 0.36 * S;
+  const pd = 0.22 * S;
+  const curbT = 0.028 * S;
+  const curbH = 0.036 * S;
+  const nsC = tracker.trackGeo(new THREE.BoxGeometry(pw + curbT * 2, curbH, curbT));
+  const ewC = tracker.trackGeo(new THREE.BoxGeometry(curbT, curbH, pd));
+  for (const sgn of [-1, 1] as const) {
+    const ns = shadowMesh(nsC, mats.carraraMarble, false, true);
+    ns.position.set(0, villaY + curbH * 0.5, -0.42 * S + sgn * (pd * 0.5 + curbT * 0.5));
+    group.add(ns);
+    const ew = shadowMesh(ewC, mats.carraraMarble, false, true);
+    ew.position.set(sgn * (pw * 0.5 + curbT * 0.5), villaY + curbH * 0.5, -0.42 * S);
+    group.add(ew);
+  }
 
   const fountainWater = markAnimated(
     new THREE.Mesh(
-      tracker.trackGeo(new THREE.CircleGeometry(0.115 * S, 16)),
+      tracker.trackGeo(new THREE.PlaneGeometry(pw, pd)),
       createFlowingWaterMaterial('pool', {
-        deep: 0x0d687d,
-        shallow: 0x26a9c4,
-        foam: 0xe0f8ff,
+        deep: 0x288ca8,
+        shallow: 0x64c8dc,
+        foam: 0xf4faf7,
+        opacity: 0.95,
       })
     )
   );
   fountainWater.rotation.x = -Math.PI / 2;
-  fountainWater.position.set(0, villaY + 0.047 * S, -0.42 * S);
+  fountainWater.position.set(0, villaY + 0.026 * S, -0.42 * S);
   group.add(fountainWater);
 
   const fountainJet = markAnimated(
     new THREE.Mesh(
-      tracker.trackGeo(new THREE.ConeGeometry(0.03 * S, 0.12 * S, 8)),
-      mats.waterFoam
+      tracker.trackGeo(new THREE.ConeGeometry(0.026 * S, 0.105 * S, 10)),
+      acc.surfFoamMat
     )
   );
-  fountainJet.position.set(0, villaY + 0.1 * S, -0.42 * S);
+  fountainJet.position.set(0, villaY + 0.088 * S, -0.42 * S);
   group.add(fountainJet);
+
+  // Cobbled Tuscan Cypress-Lined Garden Promenade & Fragrant Lavender Beds Leading South (Plate 3 #7!)
+  addCobblePath(
+    group,
+    tracker,
+    [[0, -0.04 * S], [0, 0.22 * S], [0, 0.48 * S]],
+    yAt,
+    0.15 * S,
+    acc.cobblePathMat,
+    S
+  );
+  for (const side of [-1, 1] as const) {
+    addOrganicShrub(group, tracker, side * 0.24 * S, yAt(side * 0.24 * S, 0.24 * S), 0.24 * S, 0.94 * S, acc.heatherPlum, acc.wildflowerCream);
+  }
 
   // --- Plush Golden Wheat Carpet Plots, Walled Vineyard Courtyards & Olive/Cypress Avenues (ZERO Wall/Podium Clipping!) ---
   addGoldenWheatField(group, tracker, -0.98 * S, 0.16 * S, yAt, 3, 3, 0.1 * S, 0.1 * S, 0.06, S, { fenceEdge: true, sheaves: 2 });
@@ -4604,271 +5905,383 @@ function buildSunspearWaterGardens(
   const group = new THREE.Group();
   group.name = 'Scene_sunspear_water_gardens';
 
-  // --- Clean 2-Tier Stepped 12-Sided Sandstone Courtyard (Well North of Token Medallion!) ---
-  const baseY = yAt(0, -0.44 * S) - 0.015 * S;
-  addGroundedShadow(group, tracker, 0, baseY + 0.015 * S, -0.44 * S, 0.84 * S);
+  // --- Stepped Rectangular Golden-Sandstone Courtyard Terraces (Concept Plate 4 #4 — ZERO round googly eyes!) ---
+  const baseY = yAt(0, -0.36 * S) - 0.015 * S;
+  addGroundedShadow(group, tracker, 0, baseY + 0.015 * S, -0.36 * S, 0.92 * S);
 
-  const lowerCourt = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.74 * S, 0.82 * S, 0.09 * S, 24)
-    ),
+  // Lower rectangular stepped sandstone plaza (`1.44*S wide x 0.92*S deep`, centered at z = -0.36*S -> south edge +0.10*S)
+  const lowerPlaza = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(1.44 * S, 0.095 * S, 0.92 * S)),
     mats.goldenLimestone
   );
-  lowerCourt.scale.set(1.12, 1, 0.88);
-  lowerCourt.position.set(0, baseY + 0.045 * S, -0.44 * S);
-  group.add(lowerCourt);
+  lowerPlaza.position.set(0, baseY + 0.048 * S, -0.36 * S);
+  group.add(lowerPlaza);
 
-  const courtY = baseY + 0.09 * S;
-
-  // Grounded carved sandstone parapet piers seated solidly ON the lower terrace rim (ZERO floating tubes!)
-  const pierGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.032 * S, 0.038 * S, 0.088 * S, 8)
+  // Crisp beveled cream-sandstone coping lip rimming the lower courtyard
+  const lowerLip = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(1.48 * S, 0.02 * S, 0.96 * S)),
+    mats.creamLimestone,
+    false,
+    true
   );
-  const finialCapGeo = tracker.trackGeo(new THREE.SphereGeometry(0.024 * S, 8, 6));
-  const rimAngles = [-2.55, -0.58, 0.25, 0.86, 2.28, 2.88];
-  for (const a of rimAngles) {
-    const px = Math.cos(a) * 0.72 * 1.12 * S;
-    const pz = -0.44 * S + Math.sin(a) * 0.72 * 0.88 * S;
-    const pier = shadowMesh(pierGeo, mats.creamLimestone);
-    pier.position.set(px, courtY + 0.044 * S, pz);
-    group.add(pier);
+  lowerLip.position.set(0, baseY + 0.095 * S, -0.36 * S);
+  group.add(lowerLip);
 
-    const cap = shadowMesh(finialCapGeo, acc.dornishTerracottaDome, false, true);
-    cap.position.set(px, courtY + 0.098 * S, pz);
-    group.add(cap);
+  const courtY = baseY + 0.105 * S;
+
+  // Low carved sandstone corner piers & parapet curbs framing the courtyard
+  const cornerPierGeo = tracker.trackGeo(
+    new THREE.BoxGeometry(0.068 * S, 0.095 * S, 0.068 * S)
+  );
+  const finialGeo = tracker.trackGeo(new THREE.SphereGeometry(0.026 * S, 10, 7));
+  for (const [cx, cz] of [
+    [-0.69, 0.07],
+    [0.69, 0.07],
+    [-0.69, -0.79],
+    [0.69, -0.79],
+    [-0.14, 0.07],
+    [0.14, 0.07],
+  ] as const) {
+    const p = shadowMesh(cornerPierGeo, mats.creamLimestone);
+    p.position.set(cx * S, courtY + 0.047 * S, cz * S);
+    group.add(p);
+    const fin = shadowMesh(finialGeo, acc.sunGoldDome, false, true);
+    fin.position.set(cx * S, courtY + 0.104 * S, cz * S);
+    group.add(fin);
   }
 
-  // Solid full-depth grand marble entry stairs descending cleanly south into terrain (zero floating treads!)
+  // Grand central carved marble entry stairs descending smoothly south onto a cobbled garden walk
   for (let st = 0; st < 3; st++) {
-    const treadTopY = baseY + (0.088 - st * 0.026) * S;
-    const stepH = treadTopY - (baseY - 0.025 * S);
+    const topY = courtY - st * 0.03 * S;
+    const stepH = Math.max(0.025 * S, topY - (baseY - 0.02 * S));
     const step = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(
-          (0.16 + st * 0.03) * S,
-          (0.18 + st * 0.03) * S,
-          stepH,
-          14
-        )
+        new THREE.BoxGeometry((0.28 + st * 0.05) * S, stepH, 0.065 * S)
       ),
       mats.carraraMarble,
       false,
       true
     );
-    step.scale.set(1.4, 1, 0.45);
-    step.position.set(0, baseY - 0.025 * S + stepH * 0.5, (0.22 + st * 0.045) * S);
+    step.position.set(0, baseY - 0.02 * S + stepH * 0.5, (0.13 + st * 0.055) * S);
+    group.add(step);
+  }
+  addCobblePath(
+    group,
+    tracker,
+    [[0, 0.28 * S], [0.02 * S, 0.44 * S], [-0.04 * S, 0.58 * S]],
+    yAt,
+    0.16 * S,
+    acc.cobblePathMat,
+    S
+  );
+
+  // --- Upper Rectangular Palace Dais & Grand Arched Cream-Sandstone Dornish Palace ---
+  const upperDais = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(1.24 * S, 0.088 * S, 0.46 * S)),
+    mats.creamLimestone
+  );
+  upperDais.position.set(0, courtY + 0.044 * S, -0.68 * S);
+  group.add(upperDais);
+
+  // Short central staircase linking lower pool courtyard up to upper palace dais
+  for (let st = 0; st < 2; st++) {
+    const stH = (0.068 - st * 0.028) * S;
+    const step = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry((0.22 + st * 0.04) * S, stH, 0.055 * S)),
+      mats.carraraMarble,
+      false,
+      true
+    );
+    step.position.set(0, courtY + stH * 0.5, (-0.43 + st * 0.05) * S);
     group.add(step);
   }
 
-  // --- Upper Palace Dais & Alhambra Fluted Terracotta Pavilion ---
-  const upperDais = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.45 * S, 0.51 * S, 0.085 * S, 24)
-    ),
-    mats.creamLimestone
-  );
-  upperDais.scale.set(1.2, 1, 0.82);
-  upperDais.position.set(0, courtY + 0.042 * S, -0.68 * S);
-  group.add(upperDais);
+  const upperY = courtY + 0.088 * S;
 
-  const upperY = courtY + 0.085 * S;
-
-  // Central Water Gardens Palace Rotunda + Fluted Gilded Terracotta Dome
+  // Central Arched Sandstone Palace Wing + Soaring Shimmering Gilded Gold Central Dome!
   const palace = new THREE.Group();
-  palace.position.set(0, upperY, -0.68 * S);
+  palace.position.set(0, upperY, -0.7 * S);
   group.add(palace);
 
-  const palaceDrum = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.24 * S, 0.26 * S, 0.21 * S, 20)
-    ),
+  const mainFacade = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.56 * S, 0.26 * S, 0.3 * S)),
     mats.creamLimestone
   );
-  palaceDrum.position.y = 0.105 * S;
-  palace.add(palaceDrum);
+  mainFacade.position.y = 0.13 * S;
+  palace.add(mainFacade);
 
-  for (const ang of [-0.52, 0, 0.52]) {
+  const facadeCornice = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.6 * S, 0.032 * S, 0.34 * S)),
+    mats.goldenLimestone
+  );
+  facadeCornice.position.y = 0.272 * S;
+  palace.add(facadeCornice);
+
+  // 3 rhythmic arched sandstone palace openings along the sunlit south facade
+  for (const ax of [-0.16, 0, 0.16]) {
     addArchedWindow(
       palace,
       tracker,
-      Math.sin(ang) * 0.246 * S,
-      0.105 * S,
-      Math.cos(ang) * 0.246 * S,
-      ang,
-      0.056 * S,
+      ax * S,
       0.115 * S,
+      0.154 * S,
+      0,
+      ax === 0 ? 0.088 * S : 0.062 * S,
+      ax === 0 ? 0.165 * S : 0.13 * S,
       mats.redSandstone,
       mats.warmLantern
     );
   }
-  addFlutedDornishDome(palace, tracker, 0.23 * S, 0.21 * S, S);
 
-  // Tower of the Sun (Spear Tower) cleanly offset east with rotating Martell Sun-and-Spear finial!
-  const spearTower = new THREE.Group();
-  spearTower.position.set(0.38 * S, upperY, -0.74 * S);
-  group.add(spearTower);
-
-  const towerShaft = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.105 * S, 0.128 * S, 0.44 * S, 18)
-    ),
-    mats.goldenLimestone
-  );
-  towerShaft.position.y = 0.22 * S;
-  spearTower.add(towerShaft);
-
-  addArchedWindow(
-    spearTower,
-    tracker,
-    0,
-    0.32 * S,
-    0.112 * S,
-    0,
-    0.036 * S,
-    0.072 * S,
-    mats.redSandstone,
-    mats.warmLantern
-  );
-  addTowerCrenellations(spearTower, tracker, 0.112 * S, 0.43 * S, 10, mats.creamLimestone, S * 0.62);
-  const sunSpearFinial = addFlutedDornishDome(
-    spearTower,
-    tracker,
-    0.108 * S,
-    0.44 * S,
-    S,
-    { withRotatingSunSpear: true }
-  );
-
-  // Western Open Shadow Portico Pavillion cleanly offset west
-  const westPav = new THREE.Group();
-  westPav.position.set(-0.38 * S, upperY, -0.72 * S);
-  group.add(westPav);
-
-  const pavColGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.18 * S, 12)
-  );
-  for (let c = 0; c < 6; c++) {
-    const a = (c / 6) * Math.PI * 2;
-    const col = shadowMesh(pavColGeo, mats.carraraMarble);
-    col.position.set(Math.cos(a) * 0.105 * S, 0.09 * S, Math.sin(a) * 0.105 * S);
-    westPav.add(col);
-  }
-  const pavEntab = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.125 * S, 0.125 * S, 0.03 * S, 18)
-    ),
+  // Carved sandstone drum collar + soaring shimmering GILDED GOLDEN CENTRAL DOME!
+  const mainDrum = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.205 * S, 0.22 * S, 0.095 * S, 24)),
     mats.creamLimestone
   );
-  pavEntab.position.y = 0.185 * S;
-  westPav.add(pavEntab);
-  addFlutedDornishDome(westPav, tracker, 0.108 * S, 0.2 * S, S);
+  mainDrum.position.y = 0.328 * S;
+  palace.add(mainDrum);
 
-  // --- Twin Scalloped Carrara-Marble Flowing Reflection Pools & Lotus Fountains ---
+  const mainGoldDome = shadowMesh(
+    tracker.trackGeo(
+      new THREE.SphereGeometry(0.205 * S, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.54)
+    ),
+    acc.sunGoldDome
+  );
+  mainGoldDome.scale.y = 1.14;
+  mainGoldDome.position.y = 0.372 * S;
+  palace.add(mainGoldDome);
+
+  // Rotating Martell Sun-and-Spear finial crowning the central golden dome
+  const sunSpearFinial = markAnimated(new THREE.Group());
+  sunSpearFinial.position.y = 0.615 * S;
+  palace.add(sunSpearFinial);
+  const sunOrb = shadowMesh(
+    tracker.trackGeo(new THREE.SphereGeometry(0.026 * S, 10, 8)),
+    mats.goldLeaf
+  );
+  sunOrb.scale.set(1, 1, 0.42);
+  sunOrb.position.y = 0.036 * S;
+  sunSpearFinial.add(sunOrb);
+  const sunSpear = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.004 * S, 0.005 * S, 0.13 * S, 6)),
+    mats.goldLeaf
+  );
+  sunSpear.rotation.z = 0.52;
+  sunSpear.position.y = 0.04 * S;
+  sunSpearFinial.add(sunSpear);
+
+  // Flanking Arched Side Pavilions & Slender Dornish Gold-Domed Minarets (East & West)
+  const martellFlags: THREE.Mesh[] = [];
+  for (const side of [-1, 1] as const) {
+    // Low arched gallery wing joining the central palace cleanly to each minaret
+    const wing = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(0.24 * S, 0.18 * S, 0.22 * S)),
+      mats.goldenLimestone
+    );
+    wing.position.set(side * 0.37 * S, 0.09 * S, 0.01 * S);
+    palace.add(wing);
+
+    const wingRoof = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(0.26 * S, 0.022 * S, 0.24 * S)),
+      mats.creamLimestone
+    );
+    wingRoof.position.set(side * 0.37 * S, 0.19 * S, 0.01 * S);
+    palace.add(wingRoof);
+
+    addArchedWindow(
+      palace,
+      tracker,
+      side * 0.37 * S,
+      0.088 * S,
+      0.124 * S,
+      0,
+      0.068 * S,
+      0.125 * S,
+      mats.redSandstone,
+      mats.warmLantern
+    );
+
+    // Slender flanking Dornish minaret with balcony collar & gilded dome
+    const min = new THREE.Group();
+    min.position.set(side * 0.52 * S, 0, -0.02 * S);
+    palace.add(min);
+
+    const mShaft = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.072 * S, 0.088 * S, 0.38 * S, 18)),
+      mats.creamLimestone
+    );
+    mShaft.position.y = 0.19 * S;
+    min.add(mShaft);
+
+    const mBalc = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.092 * S, 0.082 * S, 0.032 * S, 18)),
+      mats.goldenLimestone
+    );
+    mBalc.position.y = 0.38 * S;
+    min.add(mBalc);
+
+    const mDome = shadowMesh(
+      tracker.trackGeo(
+        new THREE.SphereGeometry(0.076 * S, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55)
+      ),
+      side === 1 ? acc.sunGoldDome : acc.dornishTerracottaDome
+    );
+    mDome.scale.y = 1.18;
+    mDome.position.y = 0.396 * S;
+    min.add(mDome);
+
+    const pole = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.005 * S, 0.006 * S, 0.12 * S, 6)),
+      mats.goldLeaf
+    );
+    pole.position.y = 0.53 * S;
+    min.add(pole);
+
+    const mFlag = createBillowingBanner(0.11 * S, 0.048 * S, acc.citrusOrange, tracker);
+    mFlag.position.set(0, 0.57 * S, 0);
+    min.add(mFlag);
+    martellFlags.push(mFlag);
+  }
+
+  // --- Twin CRISP RECTANGULAR Mosaic-Rimmed Turquoise Reflecting Pools & Marble Fountains! ---
   const poolMat = createFlowingWaterMaterial('pool', {
-    deep: 0x0b6c82,
-    shallow: 0x25b0c7,
-    foam: 0xdff9ff,
-    opacity: 0.94,
+    deep: 0x268ca8,
+    shallow: 0x62c7da,
+    foam: 0xf4faf7,
+    opacity: 0.95,
   });
   const waterPlumes: THREE.Mesh[] = [];
 
   for (const side of [-1, 1] as const) {
-    const px = side * 0.34 * S;
-    const pz = -0.1 * S;
+    const px = side * 0.38 * S;
+    const pz = -0.14 * S;
+    const pw = 0.44 * S;
+    const pd = 0.32 * S;
+    const curbH = 0.032 * S;
+    const curbT = 0.034 * S;
 
-    const rim = shadowMesh(
-      tracker.trackGeo(new THREE.TorusGeometry(0.185 * S, 0.024 * S, 8, 20)),
-      mats.carraraMarble
-    );
-    rim.rotation.x = Math.PI / 2;
-    rim.scale.set(1.16, 0.8, 1);
-    rim.position.set(px, courtY + 0.02 * S, pz);
-    group.add(rim);
+    // 4 crisp rectangular marble coping curbs + glazed teal Alhambra tile inlay trim
+    const nsCurbGeo = tracker.trackGeo(new THREE.BoxGeometry(pw + curbT * 2, curbH, curbT));
+    const ewCurbGeo = tracker.trackGeo(new THREE.BoxGeometry(curbT, curbH, pd));
+    const nsTileGeo = tracker.trackGeo(new THREE.BoxGeometry(pw + curbT * 1.4, 0.008 * S, 0.014 * S));
+    const ewTileGeo = tracker.trackGeo(new THREE.BoxGeometry(0.014 * S, 0.008 * S, pd));
+    for (const sgn of [-1, 1] as const) {
+      const ns = shadowMesh(nsCurbGeo, mats.carraraMarble, false, true);
+      ns.position.set(px, courtY + curbH * 0.5, pz + sgn * (pd * 0.5 + curbT * 0.5));
+      group.add(ns);
 
+      const nsTile = shadowMesh(nsTileGeo, acc.meereenTealBrick, false, true);
+      nsTile.position.set(px, courtY + curbH + 0.003 * S, pz + sgn * (pd * 0.5 + curbT * 0.5));
+      group.add(nsTile);
+
+      const ew = shadowMesh(ewCurbGeo, mats.carraraMarble, false, true);
+      ew.position.set(px + sgn * (pw * 0.5 + curbT * 0.5), courtY + curbH * 0.5, pz);
+      group.add(ew);
+
+      const ewTile = shadowMesh(ewTileGeo, acc.meereenTealBrick, false, true);
+      ewTile.position.set(px + sgn * (pw * 0.5 + curbT * 0.5), courtY + curbH + 0.003 * S, pz);
+      group.add(ewTile);
+    }
+
+    // Rectangular shimmering cerulean-turquoise reflecting water surface
     const poolWater = markAnimated(
       new THREE.Mesh(
-        tracker.trackGeo(new THREE.CircleGeometry(0.18 * S, 20)),
+        tracker.trackGeo(new THREE.PlaneGeometry(pw, pd)),
         poolMat
       )
     );
     poolWater.rotation.x = -Math.PI / 2;
-    poolWater.scale.set(1.16, 0.8, 1);
-    poolWater.position.set(px, courtY + 0.026 * S, pz);
+    poolWater.position.set(px, courtY + 0.022 * S, pz);
     group.add(poolWater);
 
-    // Carved Carrara marble lotus fountain pedestal + animated glistening water jet
-    const lotusProfile = [
+    // Carved marble tiered fountain pedestal + glistening animated water jet & graceful spray arcs
+    const fProfile = [
       new THREE.Vector2(0.036 * S, 0),
-      new THREE.Vector2(0.02 * S, 0.03 * S),
-      new THREE.Vector2(0.052 * S, 0.068 * S),
-      new THREE.Vector2(0.016 * S, 0.075 * S),
+      new THREE.Vector2(0.018 * S, 0.028 * S),
+      new THREE.Vector2(0.052 * S, 0.062 * S),
+      new THREE.Vector2(0.014 * S, 0.07 * S),
     ];
     const fountain = shadowMesh(
-      tracker.trackGeo(new THREE.LatheGeometry(lotusProfile, 10)),
+      tracker.trackGeo(new THREE.LatheGeometry(fProfile, 14)),
       mats.carraraMarble
     );
-    fountain.position.set(px, courtY + 0.022 * S, pz);
+    fountain.position.set(px, courtY + 0.018 * S, pz);
     group.add(fountain);
 
     const plume = markAnimated(
       new THREE.Mesh(
-        tracker.trackGeo(new THREE.ConeGeometry(0.026 * S, 0.095 * S, 8)),
-        mats.waterFoam
+        tracker.trackGeo(new THREE.ConeGeometry(0.024 * S, 0.095 * S, 10)),
+        acc.surfFoamMat
       )
     );
-    plume.position.set(px, courtY + 0.125 * S, pz);
+    plume.position.set(px, courtY + 0.122 * S, pz);
     group.add(plume);
+    for (let j = 0; j < 4; j++) {
+      const a = (j / 4) * Math.PI * 2 + Math.PI * 0.25;
+      const arcCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -0.028 * S, 0),
+        new THREE.Vector3(Math.cos(a) * 0.052 * S, 0.014 * S, Math.sin(a) * 0.052 * S),
+        new THREE.Vector3(Math.cos(a) * 0.092 * S, -0.088 * S, Math.sin(a) * 0.092 * S),
+      ]);
+      const jetArc = new THREE.Mesh(
+        tracker.trackGeo(new THREE.TubeGeometry(arcCurve, 8, 0.0055 * S, 5, false)),
+        acc.surfFoamMat
+      );
+      plume.add(jetArc);
+    }
     waterPlumes.push(plume);
   }
 
-  // --- Lush Non-Intersecting Date Palms, Slender Cypresses & Dornish Blood-Orange Citrus Groves ---
+  // --- Lush Dark-Green Blood-Orange Citrus Groves & Swaying Date Palms Framing the Gardens ---
   const palmSpots = [
     [-1.08, -0.58, 1.06, -0.18],
     [1.1, -0.52, 1.02, 0.16],
     [-1.02, 0.28, 0.94, -0.14],
     [1.04, 0.24, 0.92, 0.15],
-    [-0.56, -1.12, 0.96, -0.1],
+    [-0.56, -1.14, 0.96, -0.1],
+    [0.56, -1.14, 0.94, 0.1],
   ] as const;
   for (const [px, pz, sc, lean] of palmSpots) {
     addPalmTree(group, tracker, px * S, yAt(px * S, pz * S) - 0.01 * S, pz * S, sc * S, lean);
   }
 
   for (const [cx, cz, sc] of [
-    [0.68, -1.06, 1.02],
-    [-0.86, -0.94, 0.92],
-    [0.88, -0.88, 0.9],
+    [-0.92, -0.92, 0.92],
+    [0.92, -0.88, 0.92],
   ] as const) {
     addCypressTree(group, tracker, cx * S, yAt(cx * S, cz * S) - 0.01 * S, cz * S, sc * S);
   }
 
-  // 3 Dornish blood-orange citrus trees cleanly outside the courtyard
-  const orangeGeo = tracker.trackGeo(new THREE.SphereGeometry(0.014 * S, 5, 4));
+  // 6 lush Dornish blood-orange citrus trees dotted with bright orange fruit specks (Plate 4 #4!)
+  const orangeGeo = tracker.trackGeo(new THREE.SphereGeometry(0.016 * S, 7, 5));
   for (const [ox, oz] of [
-    [-0.88, -0.14],
-    [0.88, -0.12],
-    [-0.76, 0.58],
+    [-0.94, -0.14],
+    [0.94, -0.14],
+    [-0.86, -0.58],
+    [0.86, -0.58],
+    [-0.78, 0.56],
+    [0.78, 0.54],
   ] as const) {
     const oy = yAt(ox * S, oz * S) - 0.01 * S;
-    const treeGroup = addBroadleafTree(group, tracker, ox * S, oy, oz * S, 0.68 * S, mats.vineyardGreen);
-    for (let o = 0; o < 5; o++) {
-      const a = (o / 5) * Math.PI * 2 + ox;
+    const treeGroup = addBroadleafTree(group, tracker, ox * S, oy, oz * S, 0.72 * S, mats.vineyardGreen);
+    for (let o = 0; o < 6; o++) {
+      const a = (o / 6) * Math.PI * 2 + ox;
       const fruit = new THREE.Mesh(orangeGeo, acc.citrusOrange);
       fruit.position.set(
-        Math.cos(a) * 0.095,
-        0.31 + (o % 2) * 0.055,
-        Math.sin(a) * 0.095
+        Math.cos(a) * 0.105,
+        0.3 + (o % 2) * 0.06,
+        Math.sin(a) * 0.105
       );
       treeGroup.add(fruit);
     }
   }
 
-  // Glazed Terracotta Amphorae Flanking the Grand Steps, Brick Stack & Faceted Sandstone Outcrops
-  addTerracottaAmphora(group, tracker, -0.22 * S, courtY, 0.12 * S, 0.85 * S, acc.dornishTerracottaDome);
-  addTerracottaAmphora(group, tracker, 0.22 * S, courtY, 0.12 * S, 0.85 * S, acc.dornishTerracottaDome);
-  addTerracottaAmphora(group, tracker, 0.28 * S, courtY, 0.05 * S, 0.68 * S, mats.terracottaBrick, 0.14);
+  // Glazed Terracotta Amphorae Grounded Cleanly on the Dry Central Walkway (Clear of Twin Pools & Curbs!)
+  addTerracottaAmphora(group, tracker, -0.088 * S, courtY, 0.04 * S, 0.82 * S, acc.dornishTerracottaDome);
+  addTerracottaAmphora(group, tracker, 0.088 * S, courtY, 0.04 * S, 0.82 * S, acc.dornishTerracottaDome);
+  addTerracottaAmphora(group, tracker, 0.088 * S, courtY, -0.055 * S, 0.68 * S, mats.terracottaBrick, 0.14);
 
-  addBrickStack(group, tracker, 0.84 * S, yAt(0.84 * S, 0.56 * S), 0.56 * S, -0.4, S, mats.terracottaBrick);
-  addBoulderCluster(group, tracker, -1.14 * S, yAt(-1.14 * S, 0.6 * S), 0.6 * S, mats.redSandstone, [0.1 * S, 0.068 * S, 0.052 * S]);
+  addBoulderCluster(group, tracker, -1.12 * S, yAt(-1.12 * S, 0.62 * S), 0.62 * S, mats.redSandstone, [0.1 * S, 0.068 * S, 0.052 * S]);
   addBoulderCluster(group, tracker, 0.04 * S, yAt(0.04 * S, -1.2 * S), -1.2 * S, mats.redSandstone, [0.095 * S, 0.064 * S, 0.05 * S]);
 
   addMidRingProps(group, 'sunspear_water_gardens', hexRadius, yAt, tracker);
@@ -4876,9 +6289,10 @@ function buildSunspearWaterGardens(
   return {
     group,
     animate(elapsedSec: number) {
-      if (sunSpearFinial) {
-        sunSpearFinial.rotation.y = elapsedSec * 0.55;
-      }
+      sunSpearFinial.rotation.y = elapsedSec * 0.55;
+      martellFlags.forEach((f, idx) => {
+        f.rotation.y = Math.sin(elapsedSec * 3.1 + idx * 1.4) * 0.22;
+      });
       waterPlumes.forEach((p, idx) => {
         const pulse = 0.88 + 0.18 * Math.sin(elapsedSec * 6.2 + idx * 1.4);
         p.scale.set(1, pulse, 1);
@@ -4905,12 +6319,23 @@ function buildAstaporRedPyramids(
   const baseY = yAt(0, -0.44 * S) - 0.015 * S;
   addGroundedShadow(group, tracker, 0, baseY + 0.015 * S, -0.44 * S, 0.72 * S);
 
-  // --- Stepped Octagonal Plaza of Pride Plinth ---
+  // --- Stepped Octagonal Sunlit-Sandstone Plaza of Pride Plinth (Plate 4 #5 contrast!) ---
+  const plazaApron = shadowMesh(
+    tracker.trackGeo(
+      new THREE.CylinderGeometry(0.67 * S, 0.72 * S, 0.032 * S, 8)
+    ),
+    mats.creamLimestone,
+    false,
+    true
+  );
+  plazaApron.position.set(0, baseY + 0.016 * S, -0.44 * S);
+  group.add(plazaApron);
+
   const plaza = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.62 * S, 0.68 * S, 0.08 * S, 8)
+      new THREE.CylinderGeometry(0.62 * S, 0.66 * S, 0.08 * S, 8)
     ),
-    mats.redSandstone
+    mats.goldenLimestone
   );
   plaza.position.set(0, baseY + 0.04 * S, -0.44 * S);
   group.add(plaza);
@@ -4923,76 +6348,163 @@ function buildAstaporRedPyramids(
     0.55 * S,
     tierH,
     [acc.astaporCrimsonBrick, mats.terracottaBrick, mats.ochreClay],
-    mats.redSandstone,
+    mats.goldenLimestone,
     tracker,
     S
   );
   pyramid.position.set(0, plazaY, -0.44 * S);
   group.add(pyramid);
 
-  // Solid full-height masonry axial southern stone staircase anchored down to plazaY (zero floating steps!)
+  // Solid full-height masonry axial southern sunlit-sandstone staircase with twin stepped balustrades (Plate 4 #5!)
   for (let s = 0; s < 10; s++) {
     const t = s / 9;
     const stepTop = 0.055 * S + t * (5.4 * tierH);
     const stepH = stepTop + 0.02 * S;
     const step = shadowMesh(
       tracker.trackGeo(
-        new THREE.BoxGeometry(0.13 * S, stepH, 0.068 * S)
+        new THREE.BoxGeometry(0.15 * S, stepH, 0.068 * S)
       ),
-      mats.redSandstone,
+      s % 2 === 0 ? mats.goldenLimestone : mats.creamLimestone,
       false,
       true
     );
     step.position.set(
       0,
       plazaY - 0.02 * S + stepH * 0.5,
-      -0.44 * S + (0.41 - t * 0.28) * S
+      -0.44 * S + (0.42 - t * 0.28) * S
     );
     group.add(step);
   }
+  for (const side of [-1, 1] as const) {
+    const bal = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(0.028 * S, 0.095 * S, 0.36 * S)),
+      mats.creamLimestone
+    );
+    bal.position.set(side * 0.088 * S, plazaY + 0.28 * S, -0.18 * S);
+    bal.rotation.x = 0.88;
+    group.add(bal);
+  }
+  addCobblePath(
+    group,
+    tracker,
+    [[0, 0.02 * S], [0, 0.26 * S], [0, 0.48 * S]],
+    yAt,
+    0.18 * S,
+    acc.cobblePathMat,
+    S
+  );
 
-  // --- Cast-Bronze Winged Harpy Monument Atop the Summit ---
+  // --- Monumental Cast-Bronze Winged Harpy of Ghis Atop the Summit ---
   const summitY = plazaY + 6 * tierH;
   const harpyGroup = new THREE.Group();
   harpyGroup.position.set(0, summitY, -0.44 * S);
+  harpyGroup.scale.setScalar(1.18);
   group.add(harpyGroup);
 
+  // Stepped circular carved sandstone & bronze plinth
   const harpyBase = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.085 * S, 0.105 * S, 0.055 * S, 8)
+      new THREE.CylinderGeometry(0.092 * S, 0.112 * S, 0.048 * S, 18)
     ),
     mats.redSandstone
   );
-  harpyBase.position.y = 0.028 * S;
+  harpyBase.position.y = 0.024 * S;
   harpyGroup.add(harpyBase);
 
-  const harpyProfile = [
-    new THREE.Vector2(0.035 * S, 0),
-    new THREE.Vector2(0.024 * S, 0.07 * S),
-    new THREE.Vector2(0.032 * S, 0.13 * S),
-    new THREE.Vector2(0.022 * S, 0.175 * S),
-    new THREE.Vector2(0.008 * S, 0.21 * S),
-  ];
-  const harpyBody = shadowMesh(
-    tracker.trackGeo(new THREE.LatheGeometry(harpyProfile, 8)),
+  const harpyPlinthCap = shadowMesh(
+    tracker.trackGeo(
+      new THREE.CylinderGeometry(0.074 * S, 0.086 * S, 0.024 * S, 18)
+    ),
     mats.agedBronze
   );
-  harpyBody.position.y = 0.055 * S;
+  harpyPlinthCap.position.y = 0.058 * S;
+  harpyGroup.add(harpyPlinthCap);
+
+  // Perched eagle legs & bronze talons gripping the plinth
+  for (const side of [-1, 1] as const) {
+    const legGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(side * 0.024 * S, 0.068 * S, 0.012 * S), rx: 0.011 * S, ry: 0.008 * S },
+          { p: new THREE.Vector3(side * 0.022 * S, 0.098 * S, -0.008 * S), rx: 0.008 * S, ry: 0.008 * S },
+          { p: new THREE.Vector3(side * 0.018 * S, 0.132 * S, 0.006 * S), rx: 0.013 * S, ry: 0.013 * S },
+        ],
+        8
+      )
+    );
+    harpyGroup.add(shadowMesh(legGeo, mats.agedBronze));
+  }
+
+  // Sculpted humanoid Harpy torso, arched shoulders, head & Ghiscari braided crown
+  const harpyProfile = [
+    new THREE.Vector2(0.006 * S, 0),
+    new THREE.Vector2(0.024 * S, 0.016 * S), // hips
+    new THREE.Vector2(0.016 * S, 0.048 * S), // slender waist
+    new THREE.Vector2(0.028 * S, 0.086 * S), // sculpted bust & shoulders
+    new THREE.Vector2(0.011 * S, 0.106 * S), // graceful neck
+    new THREE.Vector2(0.02 * S, 0.128 * S), // classical head
+    new THREE.Vector2(0.024 * S, 0.146 * S), // Ghiscari flaring headdress crown
+    new THREE.Vector2(0.005 * S, 0.166 * S),
+  ];
+  const harpyBody = shadowMesh(
+    tracker.trackGeo(new THREE.LatheGeometry(harpyProfile, 16)),
+    mats.agedBronze
+  );
+  harpyBody.position.set(0, 0.118 * S, 0.004 * S);
   harpyGroup.add(harpyBody);
 
+  // Sweeping sculpted multi-feathered bat/eagle wings in gilded cast bronze (positive-determinant left & right!)
   for (const side of [-1, 1] as const) {
-    const wingCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(side * 0.022 * S, 0.145 * S, 0),
-      new THREE.Vector3(side * 0.085 * S, 0.215 * S, -0.02 * S),
-      new THREE.Vector3(side * 0.135 * S, 0.175 * S, -0.035 * S),
-    ]);
-    const wing = shadowMesh(
-      tracker.trackGeo(new THREE.TubeGeometry(wingCurve, 8, 0.016 * S, 5, false)),
-      mats.goldLeaf
+    const hwShape = new THREE.Shape();
+    if (side === 1) {
+      hwShape.moveTo(0.014 * S, 0.185 * S);
+      hwShape.quadraticCurveTo(0.072 * S, 0.278 * S, 0.165 * S, 0.248 * S);
+      hwShape.lineTo(0.148 * S, 0.218 * S);
+      hwShape.lineTo(0.158 * S, 0.204 * S);
+      hwShape.lineTo(0.126 * S, 0.184 * S);
+      hwShape.lineTo(0.132 * S, 0.17 * S);
+      hwShape.quadraticCurveTo(0.078 * S, 0.152 * S, 0.018 * S, 0.144 * S);
+    } else {
+      hwShape.moveTo(-0.018 * S, 0.144 * S);
+      hwShape.quadraticCurveTo(-0.078 * S, 0.152 * S, -0.132 * S, 0.17 * S);
+      hwShape.lineTo(-0.126 * S, 0.184 * S);
+      hwShape.lineTo(-0.158 * S, 0.204 * S);
+      hwShape.lineTo(-0.148 * S, 0.218 * S);
+      hwShape.lineTo(-0.165 * S, 0.248 * S);
+      hwShape.quadraticCurveTo(-0.072 * S, 0.278 * S, -0.014 * S, 0.185 * S);
+    }
+    hwShape.closePath();
+    const hwGeo = tracker.trackGeo(
+      new THREE.ExtrudeGeometry(hwShape, {
+        depth: 0.012 * S,
+        bevelEnabled: true,
+        bevelSize: 0.003 * S,
+        bevelThickness: 0.003 * S,
+        bevelSegments: 2,
+      })
     );
-    wing.scale.z = 0.5;
+    hwGeo.translate(0, 0, -0.006 * S);
+    const wing = shadowMesh(hwGeo, mats.goldLeaf);
+    wing.rotation.y = -side * 0.28;
+    wing.position.set(0, 0, -0.012 * S);
     harpyGroup.add(wing);
   }
+
+  // Iconic Ghiscari curved barbed scorpion tail arching behind the Harpy
+  const scorpionTailGeo = tracker.trackGeo(
+    createSculptedLoft(
+      [
+        { p: new THREE.Vector3(0, 0.135 * S, -0.014 * S), rx: 0.01 * S, ry: 0.01 * S },
+        { p: new THREE.Vector3(0, 0.155 * S, -0.056 * S), rx: 0.0085 * S, ry: 0.0085 * S },
+        { p: new THREE.Vector3(0, 0.215 * S, -0.072 * S), rx: 0.007 * S, ry: 0.007 * S },
+        { p: new THREE.Vector3(0, 0.262 * S, -0.044 * S), rx: 0.006 * S, ry: 0.006 * S },
+        { p: new THREE.Vector3(0, 0.268 * S, -0.016 * S), rx: 0.002 * S, ry: 0.002 * S },
+      ],
+      8,
+      new THREE.Vector3(1, 0, 0)
+    )
+  );
+  harpyGroup.add(shadowMesh(scorpionTailGeo, mats.agedBronze));
 
   // --- Cleanly Separated Eastern 4-Tier Secondary Pyramidion ---
   const secY = yAt(0.86 * S, -0.54 * S) - 0.012 * S;
@@ -5069,9 +6581,9 @@ function buildAstaporRedPyramids(
     group.add(obTip);
   }
 
-  // --- Plaza of Pride Colonnade Arcs, Tiered Ghiscari Houses/Barracks, Garden Walls & Palm Avenues ---
-  addColonnadeArc(group, tracker, 0, -0.44 * S, 0.86 * S, Math.PI * 0.72, Math.PI * 1.18, 5, 0.19 * S, yAt, mats.redSandstone, S);
-  addColonnadeArc(group, tracker, 0, -0.44 * S, 0.88 * S, -Math.PI * 0.22, Math.PI * 0.24, 5, 0.19 * S, yAt, mats.redSandstone, S);
+  // --- Plaza of Pride Sunlit Pale-Sandstone Colonnade Arcs, Tiered Ghiscari Houses/Barracks & Palm Avenues ---
+  addColonnadeArc(group, tracker, 0, -0.44 * S, 0.86 * S, Math.PI * 0.72, Math.PI * 1.18, 5, 0.19 * S, yAt, acc.bleachedBoneStone, S);
+  addColonnadeArc(group, tracker, 0, -0.44 * S, 0.88 * S, -Math.PI * 0.22, Math.PI * 0.24, 5, 0.19 * S, yAt, acc.bleachedBoneStone, S);
 
   // 6 Tiered Flat-Roofed Ghiscari Crimson-Brick Houses & Unsullied Barracks Filling the Apron
   for (const [hx, hz, hw, hd, hh, rotY, wMat, tMat] of [
@@ -5152,6 +6664,28 @@ function buildMeereenGreatPyramid(
 
   const bluffTopY = bluffBaseY + 0.18 * S;
 
+  // Glazed turquoise-tile bluff cornice collar & twin terraced Hanging Garden planters (Plate 4 #6!)
+  const bluffTrim = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.652 * S, 0.668 * S, 0.024 * S, 18)),
+    acc.meereenTealBrick,
+    false,
+    true
+  );
+  bluffTrim.position.set(0, bluffTopY - 0.012 * S, -0.5 * S);
+  group.add(bluffTrim);
+
+  for (const side of [-1, 1] as const) {
+    const gx = side * 0.49 * S;
+    const gz = -0.22 * S;
+    const planter = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(0.16 * S, 0.056 * S, 0.16 * S)),
+      acc.meereenTealBrick
+    );
+    planter.position.set(gx, bluffTopY + 0.028 * S, gz);
+    group.add(planter);
+    addOrganicShrub(group, tracker, gx, bluffTopY + 0.052 * S, gz, 0.76 * S, acc.oliveLeaf, mats.blossomGold);
+  }
+
   // Grounded stepped sandstone buttress piers anchoring the bluff face (ZERO floating tubes!)
   for (let b = -2; b <= 2; b++) {
     const a = b * 0.42 + Math.PI * 0.5;
@@ -5186,11 +6720,49 @@ function buildMeereenGreatPyramid(
   greatPyr.position.set(0, bluffTopY, -0.5 * S);
   group.add(greatPyr);
 
+  // Monumental Ceremonial Central Stairway Ascending All 8 Polychrome Tiers (Concept Plate 4 #6!)
+  for (let s = 0; s < 12; s++) {
+    const t = s / 11;
+    const stepTop = 0.055 * S + t * (7.2 * tierH);
+    const stepH = stepTop + 0.02 * S;
+    const step = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(0.135 * S, stepH, 0.062 * S)),
+      mats.goldenLimestone,
+      false,
+      true
+    );
+    step.position.set(
+      0,
+      bluffTopY - 0.02 * S + stepH * 0.5,
+      -0.5 * S + (0.45 - t * 0.34) * S
+    );
+    group.add(step);
+  }
+  // Striped Meereenese Silk Market Awnings & Cobbled Terrace Approach
+  addStripedMarketStall(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.34 * S), 0.34 * S, 0.35, acc.meereenTealBrick, mats.sailCanvas, S * 0.92);
+  addStripedMarketStall(group, tracker, 0.36 * S, yAt(0.36 * S, 0.34 * S), 0.34 * S, -0.32, mats.crimsonCloth, mats.goldCloth, S * 0.92);
+  addCobblePath(
+    group,
+    tracker,
+    [[0, 0.06 * S], [0, 0.32 * S], [-0.04 * S, 0.52 * S]],
+    yAt,
+    0.16 * S,
+    acc.cobblePathMat,
+    S
+  );
+
   // Octagonal Summit Royal Aerie & Projecting Crimson Banners (Cleanly Clear of Pyramid Tiers!)
   const summitY = bluffTopY + 8 * tierH;
   const aerie = new THREE.Group();
   aerie.position.set(0, summitY, -0.5 * S);
   group.add(aerie);
+
+  const summitCollar = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.148 * S, 0.168 * S, 0.028 * S, 8)),
+    mats.creamLimestone
+  );
+  summitCollar.position.y = 0.014 * S;
+  aerie.add(summitCollar);
 
   const aerieBody = shadowMesh(
     tracker.trackGeo(
@@ -5369,9 +6941,9 @@ function buildRedKeepCrimsonCliffs(
     new THREE.Mesh(
       tracker.trackGeo(new THREE.ShapeGeometry(coveShape, 20)),
       createFlowingWaterMaterial('cove', {
-        deep: 0x0b3650,
-        shallow: 0x1c6b82,
-        foam: 0xdff4fa,
+        deep: 0x267591,
+        shallow: 0x5cb2c8,
+        foam: 0xf4faf7,
         opacity: 0.96,
       })
     )
@@ -5380,26 +6952,68 @@ function buildRedKeepCrimsonCliffs(
   coveWater.position.y = waterY;
   group.add(coveWater);
 
-  // Subtle foaming surf line lapping along the visible sapphire cove waterline
-  const surfCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.58 * S, waterY + 0.005 * S, -0.78 * S),
-    new THREE.Vector3(0.54 * S, waterY + 0.005 * S, -0.22 * S),
-    new THREE.Vector3(0.62 * S, waterY + 0.005 * S, 0.44 * S),
-  ]);
-  const surfFoam = markAnimated(
-    new THREE.Mesh(
-      tracker.trackGeo(new THREE.TubeGeometry(surfCurve, 16, 0.016 * S, 5, false)),
-      mats.waterFoam
-    )
+  // Crisp painted cream-white watercolor surf foam lapping along the visible Blackwater Bay shoreline
+  const surfFoam = addPaintedSurfFoam(
+    group,
+    tracker,
+    [[0.58 * S, -0.78 * S], [0.54 * S, -0.22 * S], [0.62 * S, 0.44 * S]],
+    waterY,
+    S
   );
-  surfFoam.scale.y = 0.25;
-  group.add(surfFoam);
+
+  // Grounded Timber Wharf Pier with Wooden Cargo Crates below the Cliffside Supply Crane (Concept Plate 4 #7!)
+  const rkPier = new THREE.Group();
+  rkPier.position.set(0.62 * S, waterY + 0.03 * S, -0.34 * S);
+  group.add(rkPier);
+  const rkPlankGeo = tracker.trackGeo(new THREE.BoxGeometry(0.28 * S, 0.016 * S, 0.036 * S));
+  for (let p = -2; p <= 2; p++) {
+    const pl = shadowMesh(rkPlankGeo, mats.oakTimber, false, true);
+    pl.position.set(0, 0, p * 0.042 * S);
+    rkPier.add(pl);
+  }
+  const rkPileGeo = tracker.trackGeo(new THREE.CylinderGeometry(0.013 * S, 0.015 * S, 0.16 * S, 6));
+  for (const px of [-0.11, 0.11]) {
+    for (const pz of [-0.085, 0.085]) {
+      const pile = shadowMesh(rkPileGeo, mats.darkTimber);
+      pile.position.set(px * S, -0.065 * S, pz * S);
+      rkPier.add(pile);
+    }
+  }
+  const rkCrate = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.052 * S, 0.042 * S, 0.052 * S)),
+    mats.darkTimber
+  );
+  rkCrate.position.set(-0.04 * S, 0.028 * S, -0.02 * S);
+  rkPier.add(rkCrate);
+  // Miniature wooden wharf swivel loading derrick beside the pier crate
+  const pierPost = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.009 * S, 0.012 * S, 0.16 * S, 6)),
+    mats.darkTimber
+  );
+  pierPost.position.set(0.06 * S, 0.08 * S, 0.03 * S);
+  rkPier.add(pierPost);
+  const pierBoom = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.007 * S, 0.009 * S, 0.13 * S, 6)),
+    mats.oakTimber
+  );
+  pierBoom.rotation.z = -0.92;
+  pierBoom.position.set(0.11 * S, 0.135 * S, 0.03 * S);
+  rkPier.add(pierBoom);
+  const rkSmoke = addChimneySmokePuffs(
+    group,
+    tracker,
+    -0.96 * S,
+    yAt(-0.96 * S, 0.26 * S) + 0.28 * S,
+    0.26 * S,
+    S,
+    0.85
+  );
 
   // Sculpted rust-red shoreline rocks deeply rooted along the western Blackwater Bay bank
   addBoulderCluster(group, tracker, 0.44 * S, yAt(0.44 * S, -0.72 * S) - 0.025 * S, -0.72 * S, mats.redSandstone, [0.11 * S, 0.075 * S, 0.055 * S]);
   addBoulderCluster(group, tracker, 0.44 * S, yAt(0.44 * S, 0.32 * S) - 0.025 * S, 0.32 * S, mats.redSandstone, [0.105 * S, 0.072 * S, 0.052 * S]);
 
-  // --- Sculpted Rust-Red Coastal Cliff Bluffs & Offshore Sea-Stacks ---
+  // --- Sculpted Rust-Red & Sunlit Ochre-Sandstone Stratified Coastal Cliff Bluffs ---
   const cliffBaseY = yAt(-0.34 * S, -0.44 * S) - 0.02 * S;
   const mainBluff = shadowMesh(
     tracker.trackGeo(
@@ -5409,6 +7023,20 @@ function buildRedKeepCrimsonCliffs(
   );
   mainBluff.position.set(-0.34 * S, cliffBaseY + 0.12 * S, -0.44 * S);
   group.add(mainBluff);
+
+  for (const [syOff, rTop, rBot, mat] of [
+    [0.075, 0.585, 0.612, mats.ochreClay],
+    [0.165, 0.525, 0.555, mats.goldenLimestone],
+  ] as const) {
+    const strata = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(rTop * S, rBot * S, 0.036 * S, 18)),
+      mat,
+      false,
+      true
+    );
+    strata.position.set(-0.34 * S, cliffBaseY + syOff * S, -0.44 * S);
+    group.add(strata);
+  }
 
   // Angular faceted crimson cliff buttresses & well-spaced offshore sea-stacks clear of the sailboat
   for (const [rx, rz, rr, rh] of [
@@ -5476,6 +7104,7 @@ function buildRedKeepCrimsonCliffs(
     [-0.29, 0.22, 0.36],
     [0.29, 0.22, 0.38],
   ] as const;
+  const drumPennants: THREE.Mesh[] = [];
   for (const [dx, dz, dh] of drumOffsets) {
     const drum = new THREE.Group();
     drum.position.set(dx * S, 0, dz * S);
@@ -5498,6 +7127,19 @@ function buildRedKeepCrimsonCliffs(
     drum.add(cap);
 
     addArchedWindow(drum, tracker, 0, dh * 0.68 * S, 0.086 * S, 0, 0.026 * S, 0.052 * S, mats.redSandstone, mats.warmLantern);
+
+    if (dz > 0) {
+      const pStaff = shadowMesh(
+        tracker.trackGeo(new THREE.CylinderGeometry(0.004 * S, 0.005 * S, 0.12 * S, 5)),
+        mats.goldLeaf
+      );
+      pStaff.position.y = (dh + 0.19) * S;
+      drum.add(pStaff);
+      const dFlag = createBillowingBanner(0.1 * S, 0.042 * S, mats.goldCloth, tracker);
+      dFlag.position.set(0, (dh + 0.23) * S, 0);
+      drum.add(dFlag);
+      drumPennants.push(dFlag);
+    }
   }
 
   const flagPole = shadowMesh(
@@ -5646,9 +7288,13 @@ function buildRedKeepCrimsonCliffs(
     group,
     animate(elapsedSec: number) {
       royalBanner.rotation.y = Math.sin(elapsedSec * 3.0) * 0.24;
+      drumPennants.forEach((f, idx) => {
+        f.rotation.y = Math.sin(elapsedSec * 3.4 + idx * 1.3) * 0.24;
+      });
       surfFoam.position.x = Math.sin(elapsedSec * 1.9) * 0.014 * S;
       baySailboat.rotation.z = Math.sin(elapsedSec * 2.15) * 0.065;
       baySailboat.position.y = bayBoatBaseY + Math.sin(elapsedSec * 1.8) * 0.006 * S;
+      rkSmoke.position.y = yAt(-0.96 * S, 0.26 * S) + 0.28 * S + Math.sin(elapsedSec * 1.4) * 0.015 * S;
     },
   };
 }
@@ -5669,82 +7315,127 @@ function buildTheWallCastleBlack(
   group.name = 'Scene_the_wall_castle_black';
 
   const wallBaseY = yAt(0, -0.78 * S) - 0.02 * S;
-  const wallHeight = 0.94 * S;
+  const wallHeight = 1.06 * S;
   const wallTopY = wallBaseY + wallHeight;
 
-  // --- 1. Thick Crystalline Multi-Faceted Glacier-Ice Wall (ZERO Thin Flat Ribbon!) ---
-  // 7 interlocking faceted crystalline crags along a slight northern arc (`z_front <= -0.64 * S`!)
+  // --- 1. SCULPTED, JAGGED, STRATIFIED CERULEAN GLACIER-ICE WALL (Concept Plate 5 #4 — ZERO Rectangular Cake Block!) ---
+  // Interior irregular glacier spine core (narrower than outer buttresses so ZERO flat box edges show!)
+  const wallCoreGeo = tracker.trackGeo(
+    displaceGeometry(
+      new THREE.BoxGeometry(1.74 * S, wallHeight * 0.9, 0.36 * S, 14, 6, 4),
+      0.042 * S,
+      4.2,
+      'wall_massif_core',
+      { pinBottom: true, faceted: true }
+    )
+  );
+  const wallCore = shadowMesh(wallCoreGeo, acc.glacierIceMid, true, true);
+  wallCore.position.set(0, wallBaseY + wallHeight * 0.45, -0.82 * S);
+  group.add(wallCore);
+
+  // 11 staggered-height faceted crystalline glacier cliff buttresses (south & north serrated ice faces!)
   const iceButtresses = [
-    { x: -0.82, z: -0.84, r: 0.22, h: 0.88, deep: true },
-    { x: -0.54, z: -0.8, r: 0.23, h: 0.93, deep: false },
-    { x: -0.27, z: -0.78, r: 0.23, h: 0.96, deep: true },
-    { x: 0.0, z: -0.77, r: 0.24, h: 0.97, deep: false },
-    { x: 0.27, z: -0.78, r: 0.23, h: 0.95, deep: true },
-    { x: 0.54, z: -0.8, r: 0.23, h: 0.92, deep: false },
-    { x: 0.82, z: -0.84, r: 0.22, h: 0.87, deep: true },
+    { x: -0.96, z: -0.78, r: 0.17, h: 0.88, tone: 2 },
+    { x: -0.74, z: -0.68, r: 0.2, h: 1.0, tone: 0 },
+    { x: -0.5, z: -0.65, r: 0.21, h: 1.05, tone: 1 },
+    { x: -0.26, z: -0.64, r: 0.2, h: 1.08, tone: 2 },
+    { x: 0.0, z: -0.63, r: 0.22, h: 1.09, tone: 0 },
+    { x: 0.26, z: -0.64, r: 0.2, h: 1.06, tone: 1 },
+    { x: 0.5, z: -0.65, r: 0.21, h: 1.04, tone: 2 },
+    { x: 0.74, z: -0.68, r: 0.2, h: 0.99, tone: 0 },
+    { x: 0.96, z: -0.78, r: 0.17, h: 0.86, tone: 1 },
+    // North glacier back-buttresses breaking up the overhead rectangular silhouette!
+    { x: -0.44, z: -0.96, r: 0.22, h: 1.04, tone: 2 },
+    { x: 0.44, z: -0.96, r: 0.22, h: 1.03, tone: 1 },
   ] as const;
 
   for (const ib of iceButtresses) {
-    const mat = ib.deep ? acc.glacierIceDeep : mats.glacialIce;
-    // Steep hexagonal glacier-cliff block with faceted displacement (`depth <= 0.13 * S` -> south face <= -0.64*S!)
+    const mat =
+      ib.tone === 0
+        ? mats.glacialIce
+        : ib.tone === 1
+        ? acc.glacierIceMid
+        : acc.glacierIceDeep;
     const blockGeo = tracker.trackGeo(
       displaceGeometry(
-        new THREE.CylinderGeometry(ib.r * 0.92 * S, ib.r * 1.06 * S, ib.h * S, 8, 5),
-        0.022 * S,
+        new THREE.CylinderGeometry(ib.r * 0.88 * S, ib.r * 1.1 * S, ib.h * S, 8, 6),
+        0.032 * S,
         4.6,
-        `wall_ice_${ib.x}`,
+        `wall_ice_${ib.x}_${ib.z}`,
         { pinBottom: true, faceted: true }
       )
     );
     const block = shadowMesh(blockGeo, mat, true, true);
-    block.scale.set(1.18, 1, 0.56);
+    block.scale.set(1.06, 1, 0.7); // south-most surface cleanly <= -0.49*S
     block.position.set(ib.x * S, wallBaseY + ib.h * 0.5 * S, ib.z * S);
     group.add(block);
   }
 
-  // Crisp Snow-Crested Top Walkway & Timber Night's Watch Rampart Parapet
-  const snowCrest = shadowMesh(
-    tracker.trackGeo(
-      displaceGeometry(
-        new THREE.BoxGeometry(1.66 * S, 0.055 * S, 0.22 * S, 12, 2, 3),
-        0.012 * S,
-        5.5,
-        'wall_crest',
-        { faceted: true }
-      )
-    ),
-    mats.snowPure
+  // Carved diagonal deep-cerulean glacial ice fissures veining the sheer south Wall face (z = -0.52*S, clear of hoist!)
+  for (const [fx, tilt, fh] of [
+    [-0.64, 0.16, 0.84],
+    [-0.36, -0.14, 0.9],
+    [0.08, 0.18, 0.92],
+    [0.54, -0.15, 0.86],
+    [0.78, 0.14, 0.78],
+  ] as const) {
+    const fissure = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.016 * S, 0.034 * S, fh * S, 5)),
+      acc.glacierIceDeep
+    );
+    fissure.scale.set(0.85, 1, 0.45);
+    fissure.rotation.z = tilt;
+    fissure.position.set(fx * S, wallBaseY + fh * 0.48 * S, -0.53 * S);
+    group.add(fissure);
+  }
+
+  // Sculpted organic multi-drift snow ridge crowning The Wall (tapered organic crest, ZERO flat rectangle!)
+  const snowCrestRaw = displaceGeometry(
+    new THREE.BoxGeometry(1.94 * S, 0.1 * S, 0.5 * S, 12, 1, 4),
+    0.032 * S,
+    5.2,
+    'wall_crest_organic',
+    { faceted: false }
   );
-  snowCrest.position.set(0, wallTopY - 0.01 * S, -0.79 * S);
+  const scPos = snowCrestRaw.attributes.position;
+  for (let i = 0; i < scPos.count; i++) {
+    const lx = scPos.getX(i);
+    const ly = scPos.getY(i);
+    const lz = scPos.getZ(i);
+    const xNorm = Math.min(1, Math.abs(lx) / (0.98 * S));
+    const endTaper = 1 - xNorm * xNorm * 0.42;
+    const ridgeWave = Math.sin(lx * 7.5 + 0.6) * 0.036 * S + Math.cos(lx * 13.0) * 0.018 * S;
+    const northDrift = lz < 0 && ly > 0 ? Math.max(0, -lz / (0.25 * S)) * 0.055 * S : 0;
+    scPos.setXYZ(i, lx, ly + (ly > 0 ? (ridgeWave + northDrift) * endTaper : 0) - xNorm * xNorm * 0.075 * S, lz * endTaper);
+  }
+  snowCrestRaw.computeVertexNormals();
+  const snowCrest = shadowMesh(tracker.trackGeo(snowCrestRaw), mats.snowPure);
+  snowCrest.position.set(0, wallTopY + 0.008 * S, -0.82 * S);
   group.add(snowCrest);
 
-  // Timber walkway planks + crenellated dark-timber south parapet along the ice crest
+  // Dark-timber Night's Watch rampart walkway parapet along the sheer south ice rim
   const parapetRail = shadowMesh(
-    tracker.trackGeo(
-      new THREE.BoxGeometry(1.54 * S, 0.032 * S, 0.028 * S)
-    ),
+    tracker.trackGeo(new THREE.BoxGeometry(1.78 * S, 0.032 * S, 0.028 * S)),
     mats.darkTimber
   );
-  parapetRail.position.set(0, wallTopY + 0.036 * S, -0.695 * S);
+  parapetRail.position.set(0, wallTopY + 0.056 * S, -0.56 * S);
   group.add(parapetRail);
 
   const postGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.011 * S, 0.013 * S, 0.075 * S, 5)
+    new THREE.CylinderGeometry(0.011 * S, 0.013 * S, 0.08 * S, 6)
   );
-  for (let px = -0.72; px <= 0.721; px += 0.18) {
+  for (let px = -0.84; px <= 0.841; px += 0.168) {
     const post = shadowMesh(postGeo, mats.darkTimber);
-    post.position.set(px * S, wallTopY + 0.044 * S, -0.695 * S);
+    post.position.set(px * S, wallTopY + 0.062 * S, -0.56 * S);
     group.add(post);
   }
 
-  // --- 2. Tapered Snow-Capped Frostfang Mountain Crags Wrapping BOTH Ends (ZERO Blunt Cut Ends!) ---
+  // --- 2. Tapered Snow-Capped Glacial Flank Buttresses Wrapping Both Ends (ZERO Blunt Cuts!) ---
   const mountainShoulders = [
-    { x: -1.04, z: -0.76, r: 0.3, h: 0.74, snow: true },
-    { x: -1.24, z: -0.46, r: 0.25, h: 0.44, snow: true },
-    { x: -1.16, z: -0.1, r: 0.19, h: 0.24, snow: false },
-    { x: 1.04, z: -0.76, r: 0.3, h: 0.72, snow: true },
-    { x: 1.24, z: -0.46, r: 0.25, h: 0.42, snow: true },
-    { x: 1.16, z: -0.1, r: 0.19, h: 0.23, snow: false },
+    { x: -1.16, z: -0.62, r: 0.28, h: 0.64, snow: true },
+    { x: -1.24, z: -0.28, r: 0.22, h: 0.36, snow: true },
+    { x: 1.16, z: -0.62, r: 0.28, h: 0.62, snow: true },
+    { x: 1.24, z: -0.28, r: 0.22, h: 0.34, snow: true },
   ] as const;
 
   for (const ms of mountainShoulders) {
@@ -5761,14 +7452,13 @@ function buildTheWallCastleBlack(
       `wall_mtn_${ms.x}_${ms.z}`,
       0.22
     );
-
     if (ms.snow) {
       addFacetedCrag(
         group,
         ms.x * S,
         my + ms.h * 0.62 * S,
         ms.z * S,
-        ms.r * 0.42 * S,
+        ms.r * 0.45 * S,
         ms.h * 0.36 * S,
         mats.snowPure,
         tracker,
@@ -5778,13 +7468,14 @@ function buildTheWallCastleBlack(
     }
   }
 
-  // --- 3. Visible Top Timber Hoist House, Cantilevered Crane Jib & Twin Watch-Braziers ---
-  const hoistX = -0.18 * S;
+  // --- 3. Summit Timber Winch Hoist House, Cantilevered Crane Boom & Glowing Watch-Braziers ---
+  const hoistX = -0.22 * S;
+  const gantryZ = -0.34 * S; // +0.15 * S cleanly IN FRONT of the sheer ice cliff (z <= -0.49 * S)!
   const hoistHouse = createGabledHall(
-    0.22 * S,
-    0.16 * S,
-    0.11 * S,
-    0.095 * S,
+    0.24 * S,
+    0.18 * S,
+    0.12 * S,
+    0.1 * S,
     mats.darkSlate,
     mats.darkTimber,
     mats.slateShingle,
@@ -5792,29 +7483,23 @@ function buildTheWallCastleBlack(
     S,
     { warmWindows: 1, archedDoor: false }
   );
-  hoistHouse.position.set(hoistX, wallTopY + 0.01 * S, -0.77 * S);
+  hoistHouse.position.set(hoistX, wallTopY + 0.03 * S, -0.66 * S);
   group.add(hoistHouse);
 
-  // Heavy cantilevered oak crane boom projecting cleanly SOUTH to z = -0.42 * S!
-  const gantryZ = -0.42 * S; // +0.22 * S cleanly IN FRONT of the ice face (z <= -0.64 * S)!
   const craneBoom = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.36 * S, 6)
-    ),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.36 * S, 6)),
     mats.oakTimber
   );
   craneBoom.rotation.x = Math.PI / 2;
-  craneBoom.position.set(hoistX, wallTopY + 0.115 * S, -0.58 * S);
+  craneBoom.position.set(hoistX, wallTopY + 0.135 * S, -0.48 * S);
   group.add(craneBoom);
 
   const craneStrut = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.012 * S, 0.014 * S, 0.24 * S, 6)
-    ),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.012 * S, 0.014 * S, 0.22 * S, 6)),
     mats.oakTimber
   );
   craneStrut.rotation.x = Math.PI * 0.25;
-  craneStrut.position.set(hoistX, wallTopY + 0.04 * S, -0.57 * S);
+  craneStrut.position.set(hoistX, wallTopY + 0.065 * S, -0.47 * S);
   group.add(craneStrut);
 
   const pulley = shadowMesh(
@@ -5822,19 +7507,16 @@ function buildTheWallCastleBlack(
     mats.weatheredIron
   );
   pulley.rotation.y = Math.PI / 2;
-  pulley.position.set(hoistX, wallTopY + 0.095 * S, gantryZ);
+  pulley.position.set(hoistX, wallTopY + 0.115 * S, gantryZ);
   group.add(pulley);
 
-  // Twin glowing iron Night's Watch fire-braziers on top of The Wall
   const brazierFlames: THREE.Mesh[] = [];
-  for (const bx of [-0.54, 0.34]) {
+  for (const bx of [-0.62, 0.42]) {
     const bowl = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.032 * S, 0.02 * S, 0.032 * S, 7)
-      ),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.032 * S, 0.02 * S, 0.032 * S, 8)),
       mats.weatheredIron
     );
-    bowl.position.set(bx * S, wallTopY + 0.068 * S, -0.7 * S);
+    bowl.position.set(bx * S, wallTopY + 0.082 * S, -0.56 * S);
     group.add(bowl);
 
     const flame = markAnimated(
@@ -5843,60 +7525,57 @@ function buildTheWallCastleBlack(
         mats.magmaGlow
       )
     );
-    flame.position.set(bx * S, wallTopY + 0.11 * S, -0.7 * S);
+    flame.position.set(bx * S, wallTopY + 0.124 * S, -0.56 * S);
     group.add(flame);
     brazierFlames.push(flame);
   }
 
-  // --- 4. ZERO-CLIPPING EXTERIOR TIMBER ELEVATOR GANTRY & ASCENDING WINCH-CAGE (`z = -0.42 * S`) ---
+  // --- 4. Intricate 4-Post Exterior Timber Scaffolding Elevator Tower & Winch-Cage (`z = -0.34*S`) ---
   const courtY = yAt(hoistX, gantryZ);
-  const gantryH = wallTopY + 0.095 * S - courtY;
+  const gantryH = wallTopY + 0.115 * S - courtY;
 
-  for (const side of [-1, 1] as const) {
-    const guideRail = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.011 * S, 0.013 * S, gantryH, 6)
-      ),
-      mats.darkTimber
-    );
-    guideRail.position.set(
-      hoistX + side * 0.072 * S,
-      courtY + gantryH * 0.5,
-      gantryZ
-    );
-    group.add(guideRail);
+  for (const sx of [-0.078, 0.078]) {
+    for (const sz of [-0.055, 0.055]) {
+      const rail = shadowMesh(
+        tracker.trackGeo(new THREE.CylinderGeometry(0.01 * S, 0.012 * S, gantryH, 6)),
+        mats.darkTimber
+      );
+      rail.position.set(hoistX + sx * S, courtY + gantryH * 0.5, gantryZ + sz * S);
+      group.add(rail);
+    }
   }
 
-  // Horizontal timber tie-back struts anchoring the exterior gantry cleanly back to the ice cliff
-  for (let b = 0; b < 4; b++) {
-    const by = courtY + (0.18 + b * 0.22) * S;
+  // Horizontal & diagonal timber X-bracing along all 5 stories of the scaffolding tower
+  for (let b = 0; b < 5; b++) {
+    const by = courtY + (0.16 + b * 0.2) * S;
     for (const side of [-1, 1] as const) {
       const tie = shadowMesh(
-        tracker.trackGeo(
-          new THREE.CylinderGeometry(0.009 * S, 0.009 * S, 0.24 * S, 5)
-        ),
+        tracker.trackGeo(new THREE.CylinderGeometry(0.008 * S, 0.008 * S, 0.24 * S, 5)),
         mats.darkTimber
       );
       tie.rotation.x = Math.PI / 2;
-      tie.position.set(hoistX + side * 0.072 * S, by, -0.54 * S);
+      tie.position.set(hoistX + side * 0.078 * S, by, -0.44 * S);
       group.add(tie);
     }
     const cross = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.008 * S, 0.008 * S, 0.15 * S, 5)
-      ),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.008 * S, 0.008 * S, 0.16 * S, 5)),
       mats.oakTimber
     );
     cross.rotation.z = Math.PI / 2;
-    cross.position.set(hoistX, by, gantryZ - 0.055 * S);
+    cross.position.set(hoistX, by, gantryZ + 0.055 * S);
     group.add(cross);
+
+    const diag = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.0065 * S, 0.0065 * S, 0.24 * S, 5)),
+      mats.oakTimber
+    );
+    diag.rotation.z = b % 2 === 0 ? 0.68 : -0.68;
+    diag.position.set(hoistX, by + 0.095 * S, gantryZ + 0.055 * S);
+    group.add(diag);
   }
 
-  // Vertical iron hoist cable cleanly outside the ice at `z = -0.42 * S`
   const cable = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.007 * S, 0.007 * S, gantryH, 5)
-    ),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.007 * S, 0.007 * S, gantryH, 5)),
     mats.weatheredIron,
     false,
     false
@@ -5904,7 +7583,7 @@ function buildTheWallCastleBlack(
   cable.position.set(hoistX, courtY + gantryH * 0.5, gantryZ);
   group.add(cable);
 
-  // Animated Wooden & Iron Winch-Cage with Warm Ranger Lantern (100% OUTSIDE the ice!)
+  // Animated Wooden & Iron Winch-Cage with Warm Ranger Lantern
   const cageMinY = courtY + 0.12 * S;
   const cageMaxY = wallTopY - 0.12 * S;
   const winchCage = markAnimated(new THREE.Group());
@@ -5942,30 +7621,26 @@ function buildTheWallCastleBlack(
   cageLantern.position.set(0, 0.008 * S, 0);
   winchCage.add(cageLantern);
 
-  // --- 5. ZERO-CLIPPING EXTERIOR ZIGZAG SWITCHBACK STAIRS (`x = +0.34..+0.68*S, z = -0.48*S`) ---
-  const stairZ = -0.48 * S; // +0.16 * S cleanly IN FRONT of the ice face!
-  const stairBaseY = yAt(0.5 * S, stairZ);
+  // --- 5. Exterior Timber Switchback Stairs Climbing the East Ice Face (`z = -0.38*S`) ---
+  const stairZ = -0.38 * S;
+  const stairBaseY = yAt(0.46 * S, stairZ);
   const stairH = wallTopY - stairBaseY;
 
-  for (const sx of [0.34, 0.51, 0.68]) {
+  for (const sx of [0.28, 0.45, 0.62]) {
     const trestle = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.011 * S, 0.013 * S, stairH, 5)
-      ),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.01 * S, 0.012 * S, stairH, 5)),
       mats.darkTimber
     );
     trestle.position.set(sx * S, stairBaseY + stairH * 0.5, stairZ);
     group.add(trestle);
 
-    for (const hFrac of [0.28, 0.62, 0.92]) {
+    for (const hFrac of [0.3, 0.65, 0.94]) {
       const brace = shadowMesh(
-        tracker.trackGeo(
-          new THREE.CylinderGeometry(0.008 * S, 0.008 * S, 0.2 * S, 5)
-        ),
+        tracker.trackGeo(new THREE.CylinderGeometry(0.0075 * S, 0.0075 * S, 0.18 * S, 5)),
         mats.darkTimber
       );
       brace.rotation.x = Math.PI / 2;
-      brace.position.set(sx * S, stairBaseY + stairH * hFrac, -0.58 * S);
+      brace.position.set(sx * S, stairBaseY + stairH * hFrac, -0.46 * S);
       group.add(brace);
     }
   }
@@ -5986,71 +7661,99 @@ function buildTheWallCastleBlack(
     const dir = f % 2 === 0 ? 1 : -1;
     const fy = stairBaseY + (f + 0.5) * flightRise;
     const flight = shadowMesh(flightGeo, mats.oakTimber);
-    flight.position.set(0.51 * S, fy, stairZ);
+    flight.position.set(0.45 * S, fy, stairZ);
     flight.rotation.z = dir * flightAngle;
     group.add(flight);
 
-    const landX = dir > 0 ? 0.68 * S : 0.34 * S;
+    const landX = dir > 0 ? 0.62 * S : 0.28 * S;
     const landing = shadowMesh(landingGeo, mats.darkTimber);
     landing.position.set(landX, stairBaseY + (f + 1) * flightRise, stairZ);
     group.add(landing);
   }
 
-  // --- 6. Castle Black Courtyard Cleanly South of The Wall (`z = -0.14..+0.14 * S`) ---
+  // --- 6. Palisaded Castle Black Courtyard Nestled Below the Sheer Ice Cliff (`z = -0.22..+0.34*S`) ---
+  // Continuous sharpened log palisade stockade enclosing the courtyard with south entrance gateway!
+  const stakeGeo = tracker.trackGeo(
+    new THREE.CylinderGeometry(0.011 * S, 0.016 * S, 0.15 * S, 6)
+  );
+  const palisadeSegs: ReadonlyArray<readonly [number, number, number, number]> = [
+    [-0.86, -0.26, -0.84, 0.28], // west stockade
+    [-0.84, 0.28, -0.14, 0.34], // SW stockade (stops at gate)
+    [0.14, 0.34, 0.84, 0.28], // SE stockade
+    [0.84, 0.28, 0.86, -0.26], // east stockade
+  ];
+  for (const [x0, z0, x1, z1] of palisadeSegs) {
+    const len = Math.hypot(x1 - x0, z1 - z0);
+    const count = Math.max(4, Math.round(len / 0.055));
+    for (let i = 0; i <= count; i++) {
+      const t = i / count;
+      const sx = (x0 + (x1 - x0) * t) * S;
+      const sz = (z0 + (z1 - z0) * t) * S;
+      const st = shadowMesh(stakeGeo, mats.darkTimber);
+      st.position.set(sx, yAt(sx, sz) + 0.068 * S, sz);
+      group.add(st);
+    }
+  }
+
+  // Arched timber Castle Black courtyard gate framing the south stockade entrance
+  const gateY = yAt(0, 0.34 * S);
+  const gateLintel = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.32 * S, 0.036 * S, 0.05 * S)),
+    mats.oakTimber
+  );
+  gateLintel.position.set(0, gateY + 0.165 * S, 0.34 * S);
+  group.add(gateLintel);
+
   // King's Tower (West)
-  const ktY = yAt(-0.68 * S, -0.08 * S) - 0.012 * S;
-  addGroundedShadow(group, tracker, -0.68 * S, ktY + 0.012 * S, -0.08 * S, 0.19 * S);
+  const ktY = yAt(-0.62 * S, -0.02 * S) - 0.012 * S;
+  addGroundedShadow(group, tracker, -0.62 * S, ktY + 0.012 * S, -0.02 * S, 0.18 * S);
   const kingsTower = new THREE.Group();
-  kingsTower.position.set(-0.68 * S, ktY, -0.08 * S);
+  kingsTower.position.set(-0.62 * S, ktY, -0.02 * S);
   group.add(kingsTower);
 
   const ktShaft = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.125 * S, 0.142 * S, 0.36 * S, 18)
-    ),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.115 * S, 0.132 * S, 0.36 * S, 18)),
     mats.darkSlate
   );
   ktShaft.position.y = 0.18 * S;
   kingsTower.add(ktShaft);
-  addArchedWindow(kingsTower, tracker, 0, 0.22 * S, 0.132 * S, 0, 0.032 * S, 0.062 * S, mats.northernGranite, mats.warmLantern);
+  addArchedWindow(kingsTower, tracker, 0, 0.22 * S, 0.122 * S, 0, 0.032 * S, 0.062 * S, mats.northernGranite, mats.warmLantern);
 
   const ktRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.155 * S, 0.17 * S, 18)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.145 * S, 0.16 * S, 18)),
     mats.slateShingle
   );
   ktRoof.position.y = 0.44 * S;
   kingsTower.add(ktRoof);
 
   // Lance Tower (East)
-  const ltY = yAt(0.74 * S, 0.02 * S) - 0.012 * S;
-  addGroundedShadow(group, tracker, 0.74 * S, ltY + 0.012 * S, 0.02 * S, 0.16 * S);
+  const ltY = yAt(0.64 * S, 0.02 * S) - 0.012 * S;
+  addGroundedShadow(group, tracker, 0.64 * S, ltY + 0.012 * S, 0.02 * S, 0.15 * S);
   const lanceTower = new THREE.Group();
-  lanceTower.position.set(0.74 * S, ltY, 0.02 * S);
+  lanceTower.position.set(0.64 * S, ltY, 0.02 * S);
   group.add(lanceTower);
 
   const ltShaft = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.095 * S, 0.112 * S, 0.44 * S, 18)
-    ),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.092 * S, 0.108 * S, 0.42 * S, 18)),
     mats.darkSlate
   );
-  ltShaft.position.y = 0.22 * S;
+  ltShaft.position.y = 0.21 * S;
   lanceTower.add(ltShaft);
-  addArchedWindow(lanceTower, tracker, 0, 0.28 * S, 0.102 * S, 0, 0.028 * S, 0.058 * S, mats.northernGranite, mats.warmLantern);
+  addArchedWindow(lanceTower, tracker, 0, 0.27 * S, 0.098 * S, 0, 0.028 * S, 0.058 * S, mats.northernGranite, mats.warmLantern);
 
   const ltRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.122 * S, 0.18 * S, 18)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.118 * S, 0.17 * S, 18)),
     mats.slateShingle
   );
-  ltRoof.position.y = 0.53 * S;
+  ltRoof.position.y = 0.505 * S;
   lanceTower.add(ltRoof);
 
-  // Castle Black Timber Mess Hall & Armory (Cleanly Clear of Both Elevator & Token Medallion!)
-  const hallY = yAt(-0.18 * S, 0.1 * S) - 0.012 * S;
-  addGroundedShadow(group, tracker, -0.18 * S, hallY + 0.012 * S, 0.1 * S, 0.3 * S);
+  // Castle Black Timber & Slate Mess Hall with Warm Glowing Windows & Rising Chimney Smoke!
+  const hallY = yAt(-0.14 * S, 0.08 * S) - 0.012 * S;
+  addGroundedShadow(group, tracker, -0.14 * S, hallY + 0.012 * S, 0.08 * S, 0.28 * S);
   const messHall = createGabledHall(
-    0.4 * S,
-    0.22 * S,
+    0.38 * S,
+    0.2 * S,
     0.15 * S,
     0.13 * S,
     mats.darkSlate,
@@ -6060,37 +7763,67 @@ function buildTheWallCastleBlack(
     S,
     { chimney: true, warmWindows: 2, archedDoor: true }
   );
-  messHall.position.set(-0.18 * S, hallY, 0.1 * S);
+  messHall.position.set(-0.14 * S, hallY, 0.08 * S);
   group.add(messHall);
+  const hallSmoke = addChimneySmokePuffs(
+    group,
+    tracker,
+    -0.02 * S,
+    hallY + 0.34 * S,
+    0.04 * S,
+    S,
+    0.9
+  );
 
-  // Courtyard Hearth Firepit
-  const fpY = yAt(0.32 * S, 0.08 * S);
+  // Courtyard Watchfire Hearth Brazier & Cobbled Entry Path
+  const fpY = yAt(0.28 * S, 0.08 * S);
   const hearthRing = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.068 * S, 0.022 * S, 6, 10)),
+    tracker.trackGeo(new THREE.TorusGeometry(0.064 * S, 0.02 * S, 6, 12)),
     mats.darkSlate
   );
   hearthRing.rotation.x = Math.PI / 2;
-  hearthRing.position.set(0.32 * S, fpY + 0.018 * S, 0.08 * S);
+  hearthRing.position.set(0.28 * S, fpY + 0.018 * S, 0.08 * S);
   group.add(hearthRing);
 
   const hearthFlame = markAnimated(
     new THREE.Mesh(
-      tracker.trackGeo(new THREE.ConeGeometry(0.036 * S, 0.09 * S, 6)),
+      tracker.trackGeo(new THREE.ConeGeometry(0.034 * S, 0.088 * S, 6)),
       mats.magmaGlow
     )
   );
-  hearthFlame.position.set(0.32 * S, fpY + 0.056 * S, 0.08 * S);
+  hearthFlame.position.set(0.28 * S, fpY + 0.056 * S, 0.08 * S);
   group.add(hearthFlame);
   brazierFlames.push(hearthFlame);
 
-  // Upright Dark Iron-Ore Outcrops & Snow-Dusted Sentinel Pines (ZERO White Pancake Snow Blobs!)
-  addBoulderCluster(group, tracker, -0.94 * S, yAt(-0.94 * S, 0.38 * S), 0.38 * S, mats.weatheredIron, [0.105 * S, 0.072 * S, 0.056 * S]);
-  addBoulderCluster(group, tracker, 0.96 * S, yAt(0.96 * S, 0.42 * S), 0.42 * S, mats.darkSlate, [0.1 * S, 0.068 * S, 0.052 * S]);
+  addCobblePath(
+    group,
+    tracker,
+    [[0, 0.2 * S], [0, 0.42 * S], [-0.08 * S, 0.56 * S]],
+    yAt,
+    0.13 * S,
+    mats.northernGranite,
+    S
+  );
 
-  addPineTree(group, tracker, -0.98 * S, yAt(-0.98 * S, 0.14 * S) - 0.01 * S, 0.14 * S, 0.96 * S, { snowCapped: true });
-  addPineTree(group, tracker, 1.02 * S, yAt(1.02 * S, -0.18 * S) - 0.01 * S, -0.18 * S, 0.92 * S, { snowCapped: true });
-  addPineTree(group, tracker, -0.78 * S, yAt(-0.78 * S, 0.62 * S) - 0.01 * S, 0.62 * S, 0.86 * S, { snowCapped: true });
-  addPineTree(group, tracker, 0.78 * S, yAt(0.78 * S, 0.6 * S) - 0.01 * S, 0.6 * S, 0.84 * S, { snowCapped: true });
+  // Snow-Dusted Sentinel Pines & Dark Iron-Slate Outcrops Framing Both Flanks
+  addBoulderCluster(group, tracker, -1.04 * S, yAt(-1.04 * S, 0.38 * S), 0.38 * S, mats.weatheredIron, [0.105 * S, 0.072 * S, 0.056 * S]);
+  addBoulderCluster(group, tracker, 1.04 * S, yAt(1.04 * S, 0.4 * S), 0.4 * S, mats.darkSlate, [0.1 * S, 0.068 * S, 0.052 * S]);
+
+  // Dense overlapping snow-draped Ghibli fir groves hugging both Castle Black palisade flanks (Plate 5 #4!)
+  for (const [px, pz, sc] of [
+    [-1.08, 0.06, 1.04],
+    [1.08, -0.02, 1.02],
+    [-1.22, 0.28, 0.96],
+    [1.22, 0.26, 0.96],
+    [-0.98, 0.56, 0.94],
+    [0.98, 0.54, 0.94],
+    [-0.78, 0.76, 0.9],
+    [0.78, 0.76, 0.9],
+    [-0.52, 0.72, 0.88],
+    [0.52, 0.72, 0.88],
+  ] as const) {
+    addPineTree(group, tracker, px * S, yAt(px * S, pz * S) - 0.01 * S, pz * S, sc * S, { snowCapped: true });
+  }
 
   addMidRingProps(group, 'the_wall_castle_black', hexRadius, yAt, tracker);
 
@@ -6103,6 +7836,7 @@ function buildTheWallCastleBlack(
         const s = 0.84 + 0.24 * Math.sin(elapsedSec * 7.6 + idx * 1.8);
         f.scale.set(1, s, 1);
       });
+      hallSmoke.position.y = hallY + 0.34 * S + Math.sin(elapsedSec * 1.4) * 0.016 * S;
     },
   };
 }
@@ -6165,17 +7899,51 @@ function buildGoldenToothMines(
   riveroad.position.y = passY;
   group.add(riveroad);
 
-  // Vaulted Stone Barbican Toll-Arch Bridging Directly Over the Riveroad Cleft
+  // Fortified Twin-Turret Crenellated Stone Barbican Archway Bridging the Gold-Veined Canyon (Concept Plate 5 #5!)
   addBridgeBetween(
     group,
     tracker,
     new THREE.Vector3(-0.22 * S, passY, -0.34 * S),
     new THREE.Vector3(0.28 * S, passY, -0.34 * S),
     0.16 * S,
-    0.17 * S,
+    0.2 * S,
     mats.goldenLimestone,
     S
   );
+  // Crenellated golden-limestone parapet merlons crowning the canyon bridge span
+  const brMerlonGeo = tracker.trackGeo(new THREE.BoxGeometry(0.044 * S, 0.046 * S, 0.026 * S));
+  for (const mx of [-0.1, 0.03, 0.16]) {
+    for (const mz of [-0.405, -0.275]) {
+      const m = shadowMesh(brMerlonGeo, mats.creamLimestone);
+      m.position.set(mx * S, passY + 0.24 * S, mz * S);
+      group.add(m);
+    }
+  }
+  const barbicanFlags: THREE.Mesh[] = [];
+  for (const [tx, tz] of [[-0.24, -0.34], [0.28, -0.34]] as const) {
+    const ty = yAt(tx * S, tz * S) - 0.015 * S;
+    const tur = new THREE.Group();
+    tur.position.set(tx * S, ty, tz * S);
+    group.add(tur);
+    const shaft = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(0.14 * S, 0.42 * S, 0.14 * S)),
+      mats.goldenLimestone
+    );
+    shaft.position.y = 0.21 * S;
+    tur.add(shaft);
+    addTowerCrenellations(tur, tracker, 0.082 * S, 0.42 * S, 6, mats.creamLimestone, S * 0.56);
+    addArchedWindow(tur, tracker, 0, 0.28 * S, 0.072 * S, 0, 0.026 * S, 0.052 * S, mats.creamLimestone, mats.warmLantern);
+    const pole = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.005 * S, 0.006 * S, 0.14 * S, 5)),
+      mats.goldLeaf
+    );
+    pole.position.y = 0.5 * S;
+    tur.add(pole);
+    const flag = createBillowingBanner(0.12 * S, 0.05 * S, mats.crimsonCloth, tracker);
+    flag.position.set(0, 0.54 * S, 0);
+    tur.add(flag);
+    barbicanFlags.push(flag);
+  }
 
   // --- Widened Golden-Limestone Cliff Spur Supporting the Golden Tooth Keep (Zero Tower Overhang!) ---
   const spurBaseY = yAt(-0.46 * S, -0.6 * S) - 0.02 * S;
@@ -6262,6 +8030,27 @@ function buildGoldenToothMines(
     shard.rotation.set(0.3, gx * 2, -0.25);
     group.add(shard);
     goldShards.push(shard);
+  }
+
+  // Gleaming diagonal gold-ore vein ribbons exposed along both canyon cliff slopes (Plate 5 #5!)
+  for (const [pts] of [
+    [[
+      new THREE.Vector3(0.68 * S, yAt(0.68 * S, -0.54 * S) + 0.42 * S, -0.54 * S),
+      new THREE.Vector3(0.62 * S, yAt(0.62 * S, -0.42 * S) + 0.24 * S, -0.42 * S),
+      new THREE.Vector3(0.58 * S, yAt(0.58 * S, -0.3 * S) + 0.08 * S, -0.3 * S),
+    ]],
+    [[
+      new THREE.Vector3(-0.72 * S, yAt(-0.72 * S, -0.5 * S) + 0.36 * S, -0.5 * S),
+      new THREE.Vector3(-0.66 * S, yAt(-0.66 * S, -0.36 * S) + 0.18 * S, -0.36 * S),
+      new THREE.Vector3(-0.62 * S, yAt(-0.62 * S, -0.24 * S) + 0.06 * S, -0.24 * S),
+    ]],
+  ] as const) {
+    const vCurve = new THREE.CatmullRomCurve3([...pts]);
+    const veinRibbon = shadowMesh(
+      tracker.trackGeo(new THREE.TubeGeometry(vCurve, 8, 0.02 * S, 6, false)),
+      mats.goldLeaf
+    );
+    group.add(veinRibbon);
   }
 
   // Timber-Framed Mine Adit Entrance with Warm Lantern Glow
@@ -6402,6 +8191,9 @@ function buildGoldenToothMines(
     group,
     animate(elapsedSec: number) {
       leffordBanner.rotation.y = Math.sin(elapsedSec * 3.1) * 0.24;
+      barbicanFlags.forEach((f, idx) => {
+        f.rotation.y = Math.sin(elapsedSec * 3.3 + idx * 1.2) * 0.22;
+      });
       const glowPulse = 0.88 + 0.18 * Math.sin(elapsedSec * 4.8);
       mineLantern.scale.setScalar(glowPulse);
     },
@@ -6447,9 +8239,9 @@ function buildGreatWykIronCrags(
     new THREE.Mesh(
       tracker.trackGeo(new THREE.ShapeGeometry(coveShape, 20)),
       createFlowingWaterMaterial('cove', {
-        deep: 0x0b2c44,
-        shallow: 0x1a5e7a,
-        foam: 0xd4eef5,
+        deep: 0x246782,
+        shallow: 0x549eb6,
+        foam: 0xf4faf7,
         opacity: 0.96,
       })
     )
@@ -6457,6 +8249,15 @@ function buildGreatWykIronCrags(
   coveWater.rotation.x = -Math.PI / 2;
   coveWater.position.y = seaY;
   group.add(coveWater);
+
+  // Crisp painted cream-white watercolor sea-foam surf crashing against the dark iron cliffs (Concept Plate 5 #6!)
+  const gwSurfFoam = addPaintedSurfFoam(
+    group,
+    tracker,
+    [[0.55 * S, -0.74 * S], [0.51 * S, -0.16 * S], [0.58 * S, 0.48 * S]],
+    seaY,
+    S
+  );
 
   // Jagged dark-slate coastal shoreline rocks deeply rooted along the Ironborn cove bank
   addBoulderCluster(group, tracker, 0.44 * S, yAt(0.44 * S, -0.68 * S) - 0.025 * S, -0.68 * S, mats.darkSlate, [0.115 * S, 0.078 * S, 0.056 * S]);
@@ -6486,6 +8287,19 @@ function buildGreatWykIronCrags(
       jetty.add(piling);
     }
   }
+  // Ironbound cargo crates & barrel stacked cleanly on the grounded Ironborn mooring pier
+  const pierCrate = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.056 * S, 0.044 * S, 0.052 * S)),
+    mats.oakTimber
+  );
+  pierCrate.position.set(-0.08 * S, 0.032 * S, -0.05 * S);
+  jetty.add(pierCrate);
+  const pierBarrel = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.022 * S, 0.024 * S, 0.052 * S, 10)),
+    mats.darkTimber
+  );
+  pierBarrel.position.set(-0.02 * S, 0.036 * S, 0.06 * S);
+  jetty.add(pierBarrel);
 
   // Rocking Kraken Longship cleanly at x = +1.08 * S (+0.18 * S clear of jetty edge at x = +0.80 * S!)
   const shipBaseY = seaY + 0.025 * S;
@@ -6496,13 +8310,13 @@ function buildGreatWykIronCrags(
   longship.rotation.y = 0.18;
   group.add(longship);
 
-  // --- Sculpted Dark Slate Nagga's Hill & Jagged Iron-Ore Sea-Cliff Spires ---
+  // --- Sculpted Watercolor Slate Nagga's Hill with Emerald-Moss Turf Crown & Jagged Iron Sea-Cliffs (Plate 5 #6!) ---
   const hillBaseY = yAt(-0.32 * S, -0.44 * S) - 0.02 * S;
   const naggaMound = shadowMesh(
     tracker.trackGeo(
       new THREE.CylinderGeometry(0.54 * S, 0.68 * S, 0.22 * S, 16)
     ),
-    mats.darkSlate
+    acc.smokySlateCliff
   );
   naggaMound.scale.set(0.95, 1, 1.12);
   naggaMound.position.set(-0.32 * S, hillBaseY + 0.11 * S, -0.44 * S);
@@ -6510,13 +8324,51 @@ function buildGreatWykIronCrags(
 
   const hillTopY = hillBaseY + 0.22 * S;
 
-  // Jagged iron-ore crags framing the cliff edge
+  // Emerald-moss sea-cliff turf cap crowning Nagga's Hill right beneath the gleaming ivory sea-dragon ribs!
+  const mossCap = shadowMesh(
+    tracker.trackGeo(
+      new THREE.CylinderGeometry(0.49 * S, 0.54 * S, 0.032 * S, 16)
+    ),
+    acc.isleMossCrown,
+    false,
+    true
+  );
+  mossCap.scale.set(0.95, 1, 1.12);
+  mossCap.position.set(-0.32 * S, hillTopY - 0.008 * S, -0.44 * S);
+  group.add(mossCap);
+
+  // Dark timber-framed iron-ore mine adit carved into the southern flank of Nagga's Hill
+  const gwAdit = new THREE.Group();
+  gwAdit.position.set(-0.32 * S, hillBaseY + 0.015 * S, 0.28 * S);
+  group.add(gwAdit);
+  const gwArch = shadowMesh(
+    tracker.trackGeo(new THREE.TorusGeometry(0.072 * S, 0.018 * S, 6, 12, Math.PI)),
+    mats.darkTimber
+  );
+  gwArch.position.y = 0.058 * S;
+  gwAdit.add(gwArch);
+  for (const sx of [-0.072, 0.072]) {
+    const post = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.016 * S, 0.018 * S, 0.07 * S, 6)),
+      mats.darkTimber
+    );
+    post.position.set(sx * S, 0.035 * S, 0);
+    gwAdit.add(post);
+  }
+  const gwCave = new THREE.Mesh(
+    tracker.trackGeo(new THREE.CircleGeometry(0.064 * S, 10)),
+    mats.charredBasalt
+  );
+  gwCave.position.set(0, 0.058 * S, -0.008 * S);
+  gwAdit.add(gwCave);
+
+  // Jagged iron-ore crags framing the cliff edge (lifted watercolor smoky slate + iron ore veins!)
   for (const [rx, rz, rr, rh, mat] of [
-    [-0.98, -0.62, 0.28, 0.62, mats.darkSlate],
+    [-0.98, -0.62, 0.28, 0.62, acc.smokySlateCliff],
     [-1.08, -0.06, 0.24, 0.46, mats.weatheredIron],
     [0.26, -0.78, 0.24, 0.5, mats.weatheredIron],
-    [0.24, -0.04, 0.18, 0.32, mats.darkSlate],
-    [1.04, -0.68, 0.13, 0.24, mats.darkSlate],
+    [0.24, -0.04, 0.18, 0.32, acc.smokySlateCliff],
+    [1.04, -0.68, 0.13, 0.24, acc.smokySlateCliff],
   ] as const) {
     addFacetedCrag(
       group,
@@ -6532,9 +8384,10 @@ function buildGreatWykIronCrags(
     );
   }
 
-  // --- Giant Fossilized Ivory Sea-Dragon Rib Arches of Nagga's Hill (Grey King's Hall) ---
+  // --- Giant Sculpted Fossilized Ivory Sea-Dragon Rib Arches of Nagga's Hill (Grey King's Hall) ---
   const hallCenterX = -0.32 * S;
   const ribZOffsets = [-0.78, -0.62, -0.46, -0.3, -0.14];
+  const zAxis = new THREE.Vector3(0, 0, 1);
   ribZOffsets.forEach((rz, idx) => {
     const spanScale = 1 - Math.abs(idx - 2) * 0.12;
     const ribH = (0.48 * spanScale + 0.08) * S;
@@ -6542,27 +8395,82 @@ function buildGreatWykIronCrags(
 
     for (const side of [-1, 1] as const) {
       const ribCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(hallCenterX + side * ribSpan, hillTopY - 0.03 * S, rz * S),
-        new THREE.Vector3(hallCenterX + side * (ribSpan * 1.12), hillTopY + ribH * 0.56, rz * S),
-        new THREE.Vector3(hallCenterX + side * (ribSpan * 0.36), hillTopY + ribH, rz * S),
+        new THREE.Vector3(hallCenterX + side * ribSpan, hillTopY - 0.035 * S, rz * S),
+        new THREE.Vector3(hallCenterX + side * (ribSpan * 1.12), hillTopY + ribH * 0.54, rz * S),
+        new THREE.Vector3(hallCenterX + side * (ribSpan * 0.38), hillTopY + ribH * 0.98, rz * S),
         new THREE.Vector3(hallCenterX + side * 0.012 * S, hillTopY + ribH * 1.05, rz * S),
       ]);
+      const ribSections: LoftSection[] = [];
+      const steps = 12;
+      for (let k = 0; k <= steps; k++) {
+        const t = k / steps;
+        const rThick = (0.03 * (1 - t * 0.42)) * spanScale * S;
+        ribSections.push({
+          p: ribCurve.getPoint(t),
+          rx: rThick * 0.82,
+          ry: rThick * 1.12,
+        });
+      }
       const rib = shadowMesh(
-        tracker.trackGeo(new THREE.TubeGeometry(ribCurve, 12, 0.024 * S, 7, false)),
+        tracker.trackGeo(createSculptedLoft(ribSections, 10, zAxis)),
         acc.fossilBone
       );
       group.add(rib);
     }
 
-    // Fossilized dorsal vertebra resting along the rib crown
-    const vert = shadowMesh(
-      tracker.trackGeo(new THREE.OctahedronGeometry(0.032 * spanScale * S, 0)),
+    // Carved fossilized dorsal vertebra (smooth cylindrical centrum + swept neural spine crest)
+    const vertDrum = shadowMesh(
+      tracker.trackGeo(
+        new THREE.CylinderGeometry(0.022 * spanScale * S, 0.024 * spanScale * S, 0.056 * S, 12)
+      ),
       acc.fossilBone
     );
-    vert.scale.set(0.8, 1.35, 0.9);
-    vert.position.set(hallCenterX, hillTopY + ribH * 1.05, rz * S);
-    group.add(vert);
+    vertDrum.rotation.x = Math.PI / 2;
+    vertDrum.position.set(hallCenterX, hillTopY + ribH * 1.045, rz * S);
+    group.add(vertDrum);
+
+    const neuralSpine = shadowMesh(
+      tracker.trackGeo(
+        new THREE.ConeGeometry(0.016 * spanScale * S, 0.058 * spanScale * S, 10)
+      ),
+      acc.fossilBone
+    );
+    neuralSpine.scale.set(0.62, 1, 1.25);
+    neuralSpine.rotation.x = -0.22;
+    neuralSpine.position.set(hallCenterX, hillTopY + ribH * 1.07 + 0.022 * spanScale * S, rz * S);
+    group.add(neuralSpine);
   });
+
+  // Sculpted Fossilized Horned Sea-Dragon Skull crowning the southern prow of Nagga's Rib-Cage!
+  const naggaSkull = new THREE.Group();
+  naggaSkull.position.set(hallCenterX, hillTopY + 0.012 * S, 0.02 * S);
+  group.add(naggaSkull);
+  const nsGeo = tracker.trackGeo(
+    createSculptedLoft(
+      [
+        { p: new THREE.Vector3(0, 0.048 * S, -0.05 * S), rx: 0.03 * S, ry: 0.03 * S },
+        { p: new THREE.Vector3(0, 0.062 * S, 0.0), rx: 0.056 * S, ry: 0.05 * S },
+        { p: new THREE.Vector3(0, 0.052 * S, 0.055 * S), rx: 0.042 * S, ry: 0.038 * S },
+        { p: new THREE.Vector3(0, 0.034 * S, 0.115 * S), rx: 0.022 * S, ry: 0.02 * S },
+      ],
+      12,
+      new THREE.Vector3(1, 0, 0)
+    )
+  );
+  naggaSkull.add(shadowMesh(nsGeo, acc.fossilBone));
+  for (const hSide of [-1, 1] as const) {
+    const hGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(hSide * 0.038 * S, 0.08 * S, -0.01 * S), rx: 0.013 * S, ry: 0.013 * S },
+          { p: new THREE.Vector3(hSide * 0.078 * S, 0.105 * S, -0.045 * S), rx: 0.008 * S, ry: 0.008 * S },
+          { p: new THREE.Vector3(hSide * 0.095 * S, 0.138 * S, -0.072 * S), rx: 0.0025 * S, ry: 0.0025 * S },
+        ],
+        8
+      )
+    );
+    naggaSkull.add(shadowMesh(hGeo, acc.fossilBone));
+  }
 
   // Seastone Kingsmoot Podium & Flickering Driftwood Brazier inside Nagga's Ribs
   const podium = shadowMesh(
@@ -6594,10 +8502,10 @@ function buildGreatWykIronCrags(
 
   // --- Rugged Outer Iron-Ore Crags, Ironborn Stone-and-Driftwood Longhouses & Dry-Stone Seawall ---
   for (const [rx, rz, rr, rh, mat] of [
-    [-1.18, 0.38, 0.24, 0.44, mats.darkSlate],
+    [-1.18, 0.38, 0.24, 0.44, acc.smokySlateCliff],
     [-0.84, 0.78, 0.21, 0.34, mats.weatheredIron],
-    [-0.72, 0.72, 0.18, 0.28, mats.darkSlate],
-    [-0.12, -1.16, 0.24, 0.46, mats.darkSlate],
+    [-0.72, 0.72, 0.18, 0.28, acc.smokySlateCliff],
+    [-0.12, -1.16, 0.24, 0.46, acc.smokySlateCliff],
     [0.44, -1.12, 0.22, 0.4, mats.weatheredIron],
   ] as const) {
     addFacetedCrag(group, rx * S, yAt(rx * S, rz * S) - 0.02 * S, rz * S, rr * S, rh * S, mat, tracker, `gw_out_${rx}_${rz}`, 0.24);
@@ -6667,6 +8575,7 @@ function buildGreatWykIronCrags(
     animate(elapsedSec: number) {
       longship.rotation.z = Math.sin(elapsedSec * 2.3) * 0.075;
       longship.position.y = shipBaseY + Math.sin(elapsedSec * 1.9) * 0.008 * S;
+      gwSurfFoam.position.x = Math.sin(elapsedSec * 2.0) * 0.014 * S;
       const flamePulse = 0.85 + 0.25 * Math.sin(elapsedSec * 7.4);
       kingsmootFlame.scale.set(1, flamePulse, 1);
     },
@@ -6707,9 +8616,26 @@ function buildOldValyriaVolcanoes(
         { pinBottom: true, faceted: true }
       )
     );
-    const volcano = shadowMesh(coneGeo, mats.charredBasalt);
+    const volcano = shadowMesh(coneGeo, acc.smokyBasalt);
     volcano.position.set(cal.x * S, cy + cal.h * 0.5 * S, cal.z * S);
     group.add(volcano);
+
+    // Glowing molten magma veins cascading down the caldera slopes toward the central chasm (Plate 5 #7!)
+    const dirX = cal.x < 0 ? 1 : -1;
+    for (const [zOff, radScale] of [[0.06, 1.0], [0.22, 0.85]] as const) {
+      const mCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3((cal.x + dirX * cal.r * 0.32) * S, cy + cal.h * 0.92 * S, (cal.z + zOff * 0.4) * S),
+        new THREE.Vector3((cal.x + dirX * cal.r * 0.64) * S, cy + cal.h * 0.52 * S, (cal.z + zOff) * S),
+        new THREE.Vector3((cal.x + dirX * cal.r * 0.94) * S, cy + cal.h * 0.14 * S, (cal.z + zOff * 1.4) * S),
+      ]);
+      const magmaVein = shadowMesh(
+        tracker.trackGeo(new THREE.TubeGeometry(mCurve, 8, 0.02 * radScale * S, 5, false)),
+        mats.magmaGlow,
+        false,
+        false
+      );
+      group.add(magmaVein);
+    }
 
     const craterPool = markAnimated(
       new THREE.Mesh(
@@ -6722,6 +8648,26 @@ function buildOldValyriaVolcanoes(
     group.add(craterPool);
     magmaPulses.push(craterPool);
   }
+
+  // Soft Rising Translucent Volcanic Smoke Plumes Drifting Above Both Fourteen Flames Calderas (Concept Plate 5 #7!)
+  const smokePlumeW = addChimneySmokePuffs(
+    group,
+    tracker,
+    -0.76 * S,
+    yAt(-0.76 * S, -0.56 * S) + 0.9 * S,
+    -0.56 * S,
+    S,
+    1.85
+  );
+  const smokePlumeE = addChimneySmokePuffs(
+    group,
+    tracker,
+    0.78 * S,
+    yAt(0.78 * S, -0.46 * S) + 0.84 * S,
+    -0.46 * S,
+    S,
+    1.65
+  );
 
   // --- 3 Curved Meandering Molten Lava Ribbons Flowing Through the Central Obsidian Chasm ---
   const lavaY = yAt(0, -0.32 * S) + 0.012 * S;
@@ -6778,7 +8724,7 @@ function buildOldValyriaVolcanoes(
   northLava.position.y = yAt(0, -0.86 * S) + 0.012 * S;
   group.add(northLava);
 
-  // --- Twin Doom-Shattered Vaulted Valyrian Black-Stone Viaduct Spans with Grounded Chasm Piers ---
+  // --- Twin Doom-Shattered Pale-Marble Valyrian Viaduct Spans with Grounded Chasm Piers (Plate 5 #7!) ---
   // Left intact-to-shattered span over the glowing molten chasm
   addBridgeBetween(
     group,
@@ -6787,7 +8733,7 @@ function buildOldValyriaVolcanoes(
     new THREE.Vector3(-0.08 * S, lavaY + 0.16 * S, -0.44 * S),
     0.12 * S,
     0.16 * S,
-    acc.fusedValyrianStone,
+    acc.bleachedBoneStone,
     S
   );
   // Right fractured span leaving a dramatic Doom chasm right over the center!
@@ -6798,10 +8744,10 @@ function buildOldValyriaVolcanoes(
     new THREE.Vector3(0.58 * S, yAt(0.58 * S, -0.42 * S) + 0.12 * S, -0.42 * S),
     0.12 * S,
     0.15 * S,
-    acc.fusedValyrianStone,
+    acc.bleachedBoneStone,
     S
   );
-  // Solid fused-Valyrian masonry support piers grounding all 4 viaduct span ends down into bedrock!
+  // Solid weathered pale-marble masonry support piers grounding all 4 viaduct span ends down into bedrock!
   for (const [px, pz, topY] of [
     [-0.56, -0.46, yAt(-0.56 * S, -0.46 * S) + 0.16 * S],
     [-0.1, -0.44, lavaY + 0.18 * S],
@@ -6812,7 +8758,7 @@ function buildOldValyriaVolcanoes(
     const pierH = Math.max(0.12 * S, topY - baseY);
     const pier = shadowMesh(
       tracker.trackGeo(new THREE.CylinderGeometry(0.068 * S, 0.092 * S, pierH, 6)),
-      acc.fusedValyrianStone
+      acc.bleachedBoneStone
     );
     pier.position.set(px * S, baseY + pierH * 0.5, pz * S);
     group.add(pier);
@@ -6830,13 +8776,13 @@ function buildOldValyriaVolcanoes(
     tracker.trackGeo(
       new THREE.CylinderGeometry(0.115 * S, 0.145 * S, 0.42 * S, 16)
     ),
-    acc.fusedValyrianStone
+    acc.bleachedBoneStone
   );
   dtShaft.position.y = 0.21 * S;
   dragonTower.add(dtShaft);
-  addArchedWindow(dragonTower, tracker, 0, 0.24 * S, 0.132 * S, 0, 0.036 * S, 0.078 * S, mats.charredBasalt, mats.magmaGlow);
+  addArchedWindow(dragonTower, tracker, 0, 0.24 * S, 0.132 * S, 0, 0.036 * S, 0.078 * S, acc.smokyBasalt, mats.magmaGlow);
 
-  // Shattered charred-obsidian Valyrian ruin spire & glowing volcanic vent east of the chasm
+  // Shattered weathered-marble Valyrian ruin spire & glowing volcanic vent east of the chasm
   const ruinY = yAt(0.52 * S, 0.18 * S) - 0.012 * S;
   addGroundedShadow(group, tracker, 0.52 * S, ruinY + 0.012 * S, 0.18 * S, 0.17 * S);
   const obsidianRuin = new THREE.Group();
@@ -6848,7 +8794,7 @@ function buildOldValyriaVolcanoes(
     tracker.trackGeo(
       new THREE.CylinderGeometry(0.068 * S, 0.095 * S, 0.28 * S, 6)
     ),
-    acc.fusedValyrianStone
+    acc.bleachedBoneStone
   );
   ruinCol.position.y = 0.14 * S;
   obsidianRuin.add(ruinCol);
@@ -6919,7 +8865,7 @@ function buildOldValyriaVolcanoes(
   seLava.position.y = lavaY;
   group.add(seLava);
 
-  // 6 Flanking Jagged Basalt Volcanic Ridge Crags Filling the Perimeter
+  // 7 Flanking Jagged Smoky-Basalt Volcanic Ridge Crags Filling the Perimeter (Plate 5 #7 readable silhouette!)
   for (const [rx, rz, rr, rh] of [
     [-1.18, -0.16, 0.28, 0.52],
     [-1.12, 0.48, 0.26, 0.44],
@@ -6929,7 +8875,7 @@ function buildOldValyriaVolcanoes(
     [0.74, 0.82, 0.22, 0.34],
     [0.0, -1.16, 0.26, 0.48],
   ] as const) {
-    addFacetedCrag(group, rx * S, yAt(rx * S, rz * S) - 0.02 * S, rz * S, rr * S, rh * S, mats.charredBasalt, tracker, `val_rg_${rx}_${rz}`, 0.26);
+    addFacetedCrag(group, rx * S, yAt(rx * S, rz * S) - 0.02 * S, rz * S, rr * S, rh * S, acc.smokyBasalt, tracker, `val_rg_${rx}_${rz}`, 0.26);
   }
 
   // Ruined Pale-Marble Valyrian Aqueduct Arch Fragment Cleanly North-West of Dragon Tower
@@ -7001,7 +8947,7 @@ function buildOldValyriaVolcanoes(
     [-0.56, 0.66, 0.24],
     [0.54, 0.68, 0.22],
   ] as const) {
-    const col = shadowMesh(basaltGeo, mats.charredBasalt);
+    const col = shadowMesh(basaltGeo, acc.smokyBasalt);
     col.scale.y = bh * S;
     col.position.set(bx * S, yAt(bx * S, bz * S) + bh * 0.5 * S, bz * S);
     group.add(col);
@@ -7054,6 +9000,10 @@ function buildOldValyriaVolcanoes(
         const s = 0.92 + 0.1 * Math.sin(elapsedSec * 4.4 + idx * 1.7);
         p.scale.set(s, s, 1);
       });
+      smokePlumeW.position.y =
+        yAt(-0.76 * S, -0.56 * S) + 0.9 * S + Math.sin(elapsedSec * 1.1) * 0.025 * S;
+      smokePlumeE.position.y =
+        yAt(0.78 * S, -0.46 * S) + 0.84 * S + Math.cos(elapsedSec * 1.25) * 0.022 * S;
       embers.forEach((e) => {
         const cycle = ((elapsedSec * 0.42 + e.phase) % 1 + 1) % 1;
         e.mesh.position.set(
@@ -7083,231 +9033,240 @@ function buildRedWasteVaesTolorro(
   const group = new THREE.Group();
   group.name = 'Scene_red_waste_vaes_tolorro';
 
-  // Continuous 8-ring `dune_waves` sculpted terrain carries the rolling crimson desert dunes
-  // cleanly — ZERO detached squashed pancake sand discs!
+  // --- 1. Recessed Cracked Sun-Baked Terracotta Clay Basin (Concept Plate 6 #2 — ZERO White Confetti!) ---
+  const basinY = yAt(-0.18 * S, 0.22 * S) + 0.008 * S;
+  const clayBasin = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.46 * S, 0.52 * S, 0.016 * S, 20)),
+    acc.crackedRedClay,
+    false,
+    true
+  );
+  clayBasin.scale.set(1.18, 1, 0.88);
+  clayBasin.position.set(-0.18 * S, basinY, 0.22 * S);
+  group.add(clayBasin);
 
-  // --- Stark Bone-White Ruins of Vaes Tolorro (City of Bones) ---
-  // Grand Triumphal Bone-White Ruin Arch at (-0.06 * S, -0.34 * S)
-  const archY = yAt(-0.06 * S, -0.34 * S) - 0.012 * S;
-  addGroundedShadow(group, tracker, -0.06 * S, archY + 0.012 * S, -0.34 * S, 0.42 * S);
-  const grandArch = new THREE.Group();
-  grandArch.position.set(-0.06 * S, archY, -0.34 * S);
-  grandArch.rotation.y = 0.18;
-  group.add(grandArch);
+  // --- 2. Monumental Weathered Warm-Sandstone Triple-Archway City Gate of Vaes Tolorro (NW Quadrant, 1.12x Plate 6 #2!) ---
+  const gateX = -0.48 * S;
+  const gateZ = -0.48 * S;
+  const gateY = yAt(gateX, gateZ) - 0.015 * S;
+  addGroundedShadow(group, tracker, gateX, gateY + 0.015 * S, gateZ, 0.62 * S);
 
-  for (const side of [-1, 1] as const) {
+  const tripleGate = new THREE.Group();
+  tripleGate.position.set(gateX, gateY, gateZ);
+  tripleGate.rotation.y = 0.56;
+  tripleGate.scale.setScalar(1.12);
+  group.add(tripleGate);
+
+  // 4 weathered warm-travertine sandstone piers forming a tall central arch + 2 flanking side arches
+  const pierXs = [-0.46, -0.17, 0.17, 0.46] as const;
+  const pierHeights = [0.34, 0.46, 0.46, 0.34] as const;
+  pierXs.forEach((px, idx) => {
+    const ph = pierHeights[idx] * S;
     const plinth = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.088 * S, 0.104 * S, 0.075 * S, 14)
-      ),
+      tracker.trackGeo(new THREE.BoxGeometry(0.115 * S, 0.068 * S, 0.115 * S)),
       acc.bleachedBoneStone
     );
-    plinth.position.set(side * 0.24 * S, 0.038 * S, 0);
-    grandArch.add(plinth);
+    plinth.position.set(px * S, 0.034 * S, 0);
+    tripleGate.add(plinth);
 
-    const pier = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.066 * S, 0.074 * S, 0.34 * S, 16)
-      ),
+    const shaft = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.044 * S, 0.052 * S, ph, 14)),
       acc.bleachedBoneStone
     );
-    pier.position.set(side * 0.24 * S, 0.24 * S, 0);
-    grandArch.add(pier);
+    shaft.position.set(px * S, 0.068 * S + ph * 0.5, 0);
+    tripleGate.add(shaft);
 
     const cap = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.095 * S, 0.072 * S, 0.048 * S, 14)
-      ),
+      tracker.trackGeo(new THREE.BoxGeometry(0.11 * S, 0.042 * S, 0.11 * S)),
       acc.bleachedBoneStone
     );
-    cap.position.set(side * 0.24 * S, 0.42 * S, 0);
-    grandArch.add(cap);
-  }
+    cap.position.set(px * S, 0.068 * S + ph + 0.018 * S, 0);
+    tripleGate.add(cap);
+  });
 
-  const archCurve = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.24 * S, 0.052 * S, 8, 22, Math.PI)),
+  // Grand central semicircular arch vault
+  const centerArch = shadowMesh(
+    tracker.trackGeo(new THREE.TorusGeometry(0.17 * S, 0.042 * S, 8, 20, Math.PI)),
     acc.bleachedBoneStone
   );
-  archCurve.position.y = 0.41 * S;
-  grandArch.add(archCurve);
+  centerArch.position.set(0, 0.53 * S, 0);
+  tripleGate.add(centerArch);
 
-  const weatheredCornice = shadowMesh(
-    tracker.trackGeo(new THREE.BoxGeometry(0.54 * S, 0.048 * S, 0.12 * S)),
+  // Flanking west & east side arch vaults (east one slightly weathered/broken for authentic desert ruin!)
+  const westSideArch = shadowMesh(
+    tracker.trackGeo(new THREE.TorusGeometry(0.145 * S, 0.036 * S, 8, 18, Math.PI)),
     acc.bleachedBoneStone
   );
-  weatheredCornice.position.set(-0.05 * S, 0.67 * S, 0);
-  weatheredCornice.rotation.z = 0.04;
-  grandArch.add(weatheredCornice);
+  westSideArch.position.set(-0.315 * S, 0.41 * S, 0);
+  tripleGate.add(westSideArch);
 
-  // Broken Secondary Half-Arch Framing the East Plaza
-  const eastArchY = yAt(0.56 * S, -0.02 * S) - 0.01 * S;
-  addGroundedShadow(group, tracker, 0.56 * S, eastArchY + 0.01 * S, -0.02 * S, 0.16 * S);
-  const brokenPier = shadowMesh(
-    tracker.trackGeo(
-      new THREE.CylinderGeometry(0.054 * S, 0.064 * S, 0.32 * S, 16)
-    ),
+  const eastSideArch = shadowMesh(
+    tracker.trackGeo(new THREE.TorusGeometry(0.145 * S, 0.036 * S, 8, 16, Math.PI * 0.72)),
     acc.bleachedBoneStone
   );
-  brokenPier.position.set(0.56 * S, eastArchY + 0.16 * S, -0.02 * S);
-  group.add(brokenPier);
+  eastSideArch.position.set(0.315 * S, 0.41 * S, 0);
+  eastSideArch.rotation.z = Math.PI * 0.28;
+  tripleGate.add(eastSideArch);
 
-  const halfArch = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.18 * S, 0.038 * S, 7, 16, Math.PI * 0.56)),
+  // Stepped weathered warm-sandstone entablature cornice crowning the central & west spans
+  const corniceMain = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.76 * S, 0.065 * S, 0.13 * S)),
     acc.bleachedBoneStone
   );
-  halfArch.position.set(0.38 * S, eastArchY + 0.31 * S, -0.02 * S);
-  group.add(halfArch);
+  corniceMain.position.set(-0.14 * S, 0.715 * S, 0);
+  corniceMain.rotation.z = 0.02;
+  tripleGate.add(corniceMain);
 
-  // Standing & Toppled Fluted Bone-White Columns Encircling the Ruined City
-  const standingCols = [
-    [-0.58, -0.18, 0.38],
-    [-0.44, 0.26, 0.28],
-    [-0.14, 0.54, 0.34],
-    [0.34, 0.5, 0.24],
-    [0.44, -0.58, 0.36],
-    [-0.48, -0.68, 0.3],
-  ] as const;
+  const corniceCap = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.46 * S, 0.045 * S, 0.145 * S)),
+    mats.goldenLimestone
+  );
+  corniceCap.position.set(-0.02 * S, 0.765 * S, 0);
+  tripleGate.add(corniceCap);
 
-  for (const [cx, cz, ch] of standingCols) {
-    const cy = yAt(cx * S, cz * S) - 0.01 * S;
-    addGroundedShadow(group, tracker, cx * S, cy + 0.01 * S, cz * S, 0.08 * S);
-    const col = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.044 * S, 0.052 * S, ch * S, 14)
-      ),
-      acc.bleachedBoneStone
-    );
-    col.position.set(cx * S, cy + ch * 0.5 * S, cz * S);
-    group.add(col);
-  }
+  // Broken masonry wing steps descending cleanly into the western dune sand
+  const wingRubble = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.18 * S, 0.18 * S, 0.11 * S)),
+    acc.bleachedBoneStone
+  );
+  wingRubble.position.set(-0.56 * S, 0.09 * S, 0);
+  tripleGate.add(wingRubble);
 
-  // Two Toppled Fluted Column Drums Resting Cleanly on the Sand
+  // 2 Toppled Warm-Sandstone Column Drums Half-Buried Beside the Gate Arch
   for (const [fx, fz, rotY] of [
-    [-0.22, 0.16, 0.65],
-    [0.24, -0.1, -0.82],
+    [-0.14, -0.14, 0.85],
+    [-0.78, -0.08, -0.45],
   ] as const) {
     const fy = yAt(fx * S, fz * S);
     const drum = shadowMesh(
-      tracker.trackGeo(
-        new THREE.CylinderGeometry(0.044 * S, 0.046 * S, 0.24 * S, 14)
-      ),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.044 * S, 0.046 * S, 0.22 * S, 14)),
       acc.bleachedBoneStone
     );
     drum.rotation.z = Math.PI / 2;
     drum.rotation.y = rotY;
-    drum.position.set(fx * S, fy + 0.042 * S, fz * S);
+    drum.position.set(fx * S, fy + 0.036 * S, fz * S);
     group.add(drum);
   }
 
-  // Dry Circular White-Stone Cistern Well
-  const wellY = yAt(0.14 * S, 0.22 * S);
-  addGroundedShadow(group, tracker, 0.14 * S, wellY, 0.22 * S, 0.13 * S);
-  const dryWell = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.095 * S, 0.028 * S, 8, 20)),
-    acc.bleachedBoneStone
-  );
-  dryWell.rotation.x = Math.PI / 2;
-  dryWell.position.set(0.14 * S, wellY + 0.03 * S, 0.22 * S);
-  group.add(dryWell);
+  // --- 3. MONUMENTAL SWEEPING CURVED DESERT LEVIATHAN SKELETON & HORNED SKULL (SE Quadrant!) ---
+  // Sweeping S-curved vertebral spine from north dunes (tail) down through massive arched ribs to skull!
+  const spineCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.08 * S, 0, -0.82 * S),
+    new THREE.Vector3(0.38 * S, 0, -0.48 * S),
+    new THREE.Vector3(0.46 * S, 0, -0.06 * S),
+    new THREE.Vector3(0.32 * S, 0, 0.34 * S),
+  ]);
 
-  // 3 Weathered White Obelisk Ruins
-  for (const [ox, oz, oh, tilt] of [
-    [-0.82, -0.56, 0.34, 0.08],
-    [0.8, -0.52, 0.3, -0.09],
-    [-0.64, 0.66, 0.26, 0.12],
-  ] as const) {
-    const oy = yAt(ox * S, oz * S) - 0.01 * S;
-    addGroundedShadow(group, tracker, ox * S, oy + 0.01 * S, oz * S, 0.085 * S);
-    const ob = shadowMesh(
+  const ribCount = 11;
+  for (let i = 0; i < ribCount; i++) {
+    const t = i / (ribCount - 1);
+    const pt = spineCurve.getPoint(t);
+    const tan = spineCurve.getTangent(t).normalize();
+    const perp = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+    const gy = yAt(pt.x, pt.z);
+    // Natural thoracic bell profile: slender tail ribs -> towering curved mid-thorax -> neck taper!
+    const bell = Math.sin(Math.pow(t, 0.82) * Math.PI * 0.88 + 0.16);
+    const ribSpan = (0.14 + 0.22 * bell) * S;
+    const ribHeight = (0.1 + 0.22 * bell) * S;
+    const ribRad = (0.011 + 0.013 * bell) * S;
+
+    // Carved dorsal vertebra seated along the curving spine crest
+    const vert = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.026 * S, 0.048 * S, oh * S, 4)
+        new THREE.CylinderGeometry(ribRad * 1.15, ribRad * 1.35, 0.052 * S, 10)
       ),
-      acc.bleachedBoneStone
+      acc.fossilBone
     );
-    ob.rotation.set(tilt, Math.PI / 4, -tilt * 0.6);
-    ob.position.set(ox * S, oy + oh * 0.5 * S, oz * S);
-    group.add(ob);
+    vert.position.set(pt.x, gy + ribHeight * 0.84, pt.z);
+    vert.rotation.x = Math.PI / 2;
+    vert.rotation.z = -Math.atan2(tan.x, tan.z);
+    group.add(vert);
+
+    for (const side of [-1, 1] as const) {
+      const p0 = new THREE.Vector3(
+        pt.x + perp.x * side * ribSpan * 0.92,
+        yAt(pt.x + perp.x * side * ribSpan * 0.92, pt.z + perp.z * side * ribSpan * 0.92) - 0.025 * S,
+        pt.z + perp.z * side * ribSpan * 0.92
+      );
+      const p1 = new THREE.Vector3(
+        pt.x + perp.x * side * ribSpan * 1.04,
+        gy + ribHeight * 0.58,
+        pt.z + perp.z * side * ribSpan * 1.04
+      );
+      const p2 = new THREE.Vector3(
+        pt.x + perp.x * side * ribSpan * 0.36,
+        gy + ribHeight * 0.92,
+        pt.z + perp.z * side * ribSpan * 0.36
+      );
+      const p3 = new THREE.Vector3(pt.x, gy + ribHeight * 0.85, pt.z);
+      const rc = new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
+      const secs: LoftSection[] = [];
+      for (let k = 0; k <= 7; k++) {
+        const kt = k / 7;
+        const rTaper = ribRad * (0.65 + 0.45 * Math.sin(kt * Math.PI));
+        secs.push({ p: rc.getPoint(kt), rx: rTaper * 0.82, ry: rTaper * 1.15 });
+      }
+      group.add(shadowMesh(tracker.trackGeo(createSculptedLoft(secs, 8)), acc.fossilBone));
+    }
   }
 
-  // --- Sun-Bleached Desert Beast Skull & Arched Fossil Ribs (City of Bones!) ---
-  const boneY = yAt(0.58 * S, 0.52 * S);
-  const skull = shadowMesh(
-    tracker.trackGeo(new THREE.OctahedronGeometry(0.068 * S, 1)),
-    acc.fossilBone
-  );
-  skull.scale.set(0.75, 0.72, 1.38);
-  skull.position.set(0.58 * S, boneY + 0.044 * S, 0.52 * S);
-  skull.rotation.y = -0.6;
-  group.add(skull);
+  // Heroic Sculpted Sun-Bleached Horned Desert Leviathan Skull emerging from the SE sand!
+  const skullX = 0.22 * S;
+  const skullZ = 0.56 * S;
+  const skullY = yAt(skullX, skullZ);
+  addGroundedShadow(group, tracker, skullX, skullY, skullZ, 0.28 * S);
+  const skullGroup = new THREE.Group();
+  skullGroup.position.set(skullX, skullY + 0.008 * S, skullZ);
+  skullGroup.rotation.y = -0.52;
+  skullGroup.rotation.x = 0.08;
+  group.add(skullGroup);
 
-  for (let r = 0; r < 3; r++) {
-    const ribCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3((0.46 + r * 0.06) * S, boneY, (0.64 + r * 0.05) * S),
-      new THREE.Vector3((0.5 + r * 0.06) * S, boneY + 0.12 * S, (0.68 + r * 0.05) * S),
-      new THREE.Vector3((0.58 + r * 0.06) * S, boneY + 0.09 * S, (0.72 + r * 0.05) * S),
-    ]);
-    group.add(
-      shadowMesh(
-        tracker.trackGeo(new THREE.TubeGeometry(ribCurve, 7, 0.011 * S, 5, false)),
-        acc.fossilBone
+  const skullGeo = tracker.trackGeo(
+    createSculptedLoft(
+      [
+        { p: new THREE.Vector3(0, 0.068 * S, -0.095 * S), rx: 0.042 * S, ry: 0.044 * S },
+        { p: new THREE.Vector3(0, 0.086 * S, -0.028 * S), rx: 0.082 * S, ry: 0.074 * S }, // broad cranium
+        { p: new THREE.Vector3(0, 0.078 * S, 0.045 * S), rx: 0.064 * S, ry: 0.056 * S }, // sculpted brow ridges
+        { p: new THREE.Vector3(0, 0.056 * S, 0.125 * S), rx: 0.042 * S, ry: 0.036 * S }, // elongated upper jaw
+        { p: new THREE.Vector3(0, 0.036 * S, 0.195 * S), rx: 0.024 * S, ry: 0.022 * S }, // tapered snout tip
+      ],
+      14,
+      new THREE.Vector3(1, 0, 0)
+    )
+  );
+  skullGroup.add(shadowMesh(skullGeo, acc.fossilBone));
+
+  const socketGeo = tracker.trackGeo(new THREE.SphereGeometry(0.021 * S, 9, 7));
+  for (const hSide of [-1, 1] as const) {
+    const fossilHornGeo = tracker.trackGeo(
+      createSculptedLoft(
+        [
+          { p: new THREE.Vector3(hSide * 0.052 * S, 0.115 * S, -0.032 * S), rx: 0.019 * S, ry: 0.019 * S },
+          { p: new THREE.Vector3(hSide * 0.112 * S, 0.145 * S, -0.072 * S), rx: 0.014 * S, ry: 0.014 * S },
+          { p: new THREE.Vector3(hSide * 0.148 * S, 0.192 * S, -0.038 * S), rx: 0.009 * S, ry: 0.009 * S },
+          { p: new THREE.Vector3(hSide * 0.132 * S, 0.232 * S, 0.016 * S), rx: 0.003 * S, ry: 0.003 * S },
+        ],
+        9
       )
     );
+    skullGroup.add(shadowMesh(fossilHornGeo, acc.fossilBone));
+
+    const socket = shadowMesh(socketGeo, acc.horseManeDark, false, true);
+    socket.position.set(hSide * 0.058 * S, 0.084 * S, 0.04 * S);
+    skullGroup.add(socket);
   }
 
-  // --- Sprawling Bone-White Ruined Amphitheater Colonnades, Canyon Mesas & Desert Relics ---
-  addColonnadeArc(group, tracker, -0.04 * S, -0.06 * S, 0.82 * S, Math.PI * 0.12, Math.PI * 0.88, 8, 0.26 * S, yAt, acc.bleachedBoneStone, S, { ruined: true });
-  addColonnadeArc(group, tracker, -0.04 * S, -0.14 * S, 0.88 * S, Math.PI * 1.15, Math.PI * 1.85, 6, 0.24 * S, yAt, acc.bleachedBoneStone, S, { ruined: true });
-
-  // Secondary Weathered Bone-White Archway Gate on the Southwest Avenue
-  addBridgeBetween(
-    group,
-    tracker,
-    new THREE.Vector3(-0.88 * S, yAt(-0.88 * S, 0.12 * S), 0.12 * S),
-    new THREE.Vector3(-0.56 * S, yAt(-0.56 * S, 0.36 * S), 0.36 * S),
-    0.11 * S,
-    0.22 * S,
-    acc.bleachedBoneStone,
-    S
-  );
-
-  // Second Sun-Bleached Desert Leviathan Ribcage in the Northwest Dunes
-  const bone2Y = yAt(-0.62 * S, -0.44 * S);
-  for (let r = 0; r < 4; r++) {
-    const rib2 = new THREE.CatmullRomCurve3([
-      new THREE.Vector3((-0.74 + r * 0.06) * S, bone2Y, (-0.36 - r * 0.05) * S),
-      new THREE.Vector3((-0.68 + r * 0.06) * S, bone2Y + 0.14 * S, (-0.42 - r * 0.05) * S),
-      new THREE.Vector3((-0.58 + r * 0.06) * S, bone2Y + 0.09 * S, (-0.46 - r * 0.05) * S),
-    ]);
-    group.add(
-      shadowMesh(
-        tracker.trackGeo(new THREE.TubeGeometry(rib2, 7, 0.012 * S, 5, false)),
-        acc.fossilBone
-      )
-    );
-  }
-
-  // Ruined Terracotta Amphorae Half-Embedded in the Red Sand
-  addTerracottaAmphora(group, tracker, -0.34 * S, yAt(-0.34 * S, 0.02 * S) - 0.01 * S, 0.02 * S, 0.86 * S, mats.terracottaBrick, 0.42);
-  addTerracottaAmphora(group, tracker, 0.36 * S, yAt(0.36 * S, 0.18 * S) - 0.01 * S, 0.18 * S, 0.78 * S, acc.dornishTerracottaDome, -0.28);
-  addTerracottaAmphora(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.62 * S) - 0.01 * S, 0.62 * S, 0.82 * S, mats.terracottaBrick, -0.35);
-
-  // --- Stratified Faceted Red-Sandstone Desert Mesas & Canyon Walls (Upright Crags, ZERO Pancakes!) ---
-  const desertSpires = [
-    [-1.12, -0.14, 0.28, 0.52],
-    [-1.08, -0.64, 0.24, 0.44],
-    [-1.06, 0.42, 0.25, 0.46],
-    [-0.78, 0.9, 0.23, 0.38],
-    [1.12, -0.12, 0.27, 0.5],
-    [1.06, -0.62, 0.24, 0.44],
-    [1.04, 0.44, 0.25, 0.42],
-    [0.72, 0.92, 0.22, 0.36],
-    [0.06, -1.12, 0.3, 0.54],
-    [-0.56, -1.04, 0.24, 0.42],
-    [0.6, -1.02, 0.24, 0.42],
-    [-0.14, 1.08, 0.24, 0.38],
+  // --- 4. Stratified Burnt-Sienna Sandstone Mesa Outcrops & Sparse Gnarled Desert Scrub ---
+  const desertMesas = [
+    [-0.98, 0.28, 0.34, 0.36],
+    [-0.84, 0.64, 0.26, 0.24],
+    [0.98, -0.34, 0.36, 0.44],
+    [0.82, -0.78, 0.28, 0.34],
+    [1.08, 0.14, 0.24, 0.26],
+    [-0.98, -0.86, 0.24, 0.28],
   ] as const;
 
-  for (const [sx, sz, sr, sh] of desertSpires) {
+  for (const [sx, sz, sr, sh] of desertMesas) {
     const sy = yAt(sx * S, sz * S) - 0.02 * S;
     addFacetedCrag(
       group,
@@ -7318,37 +9277,53 @@ function buildRedWasteVaesTolorro(
       sh * S,
       mats.redSandstone,
       tracker,
-      `rw_spire_${sx}_${sz}`,
-      0.24
+      `rw_mesa_${sx}_${sz}`,
+      0.22
     );
   }
 
-  // Upright Arid Desert Scrub Tufts & Sandstone Boulders Filling the Canyon Floor
+  // Subtle half-buried terracotta amphorae & sparse desert scrub tufts
+  addTerracottaAmphora(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.24 * S) - 0.01 * S, 0.24 * S, 0.84 * S, mats.terracottaBrick, 0.46);
+  addTerracottaAmphora(group, tracker, -0.26 * S, yAt(-0.26 * S, 0.72 * S) - 0.01 * S, 0.72 * S, 0.76 * S, acc.dornishTerracottaDome, -0.34);
+
   for (const [bx, bz, sc] of [
-    [-0.86, 0.34, 0.84],
-    [0.84, -0.82, 0.78],
-    [0.06, 0.78, 0.82],
-    [-0.76, -0.92, 0.76],
-    [0.82, 0.16, 0.8],
-    [-0.88, -0.34, 0.82],
-    [0.44, 0.88, 0.78],
-    [-0.44, 0.92, 0.78],
+    [-0.78, 0.14, 0.82],
+    [0.74, -0.96, 0.78],
+    [-0.08, 0.84, 0.8],
+    [0.88, 0.48, 0.78],
+    [-0.64, -0.96, 0.76],
   ] as const) {
     addOrganicShrub(group, tracker, bx * S, yAt(bx * S, bz * S), bz * S, sc * S, acc.aridScrub);
   }
-  addBoulderCluster(group, tracker, 0.36 * S, yAt(0.36 * S, 1.06 * S), 1.06 * S, mats.redSandstone, [0.12 * S, 0.08 * S, 0.06 * S]);
-  addBoulderCluster(group, tracker, -0.58 * S, yAt(-0.58 * S, 0.06 * S), 0.06 * S, mats.ochreClay, [0.11 * S, 0.072 * S]);
+  addBoulderCluster(group, tracker, -0.58 * S, yAt(-0.58 * S, 0.56 * S), 0.56 * S, mats.redSandstone, [0.11 * S, 0.072 * S, 0.052 * S]);
+  addBoulderCluster(group, tracker, 0.76 * S, yAt(0.76 * S, 0.78 * S), 0.78 * S, mats.ochreClay, [0.1 * S, 0.068 * S]);
+
+  // Twin sculpted wind-swept ochre sandstone desert dune crests framing the outer Red Waste (Plate 6 #2!)
+  for (const [dPts, dMat] of [
+    [[[-0.26, -1.08], [0.12, -1.16], [0.48, -1.04]], mats.ochreClay],
+    [[[-0.64, 0.86], [-0.42, 0.94], [-0.22, 0.88]], mats.redSandstone],
+  ] as const) {
+    const duneSecs: LoftSection[] = dPts.map(([dx, dz], idx) => {
+      const mid = idx === 1 ? 1 : 0.42;
+      return {
+        p: new THREE.Vector3(dx * S, yAt(dx * S, dz * S) + 0.012 * mid * S, dz * S),
+        rx: 0.095 * mid * S,
+        ry: 0.068 * mid * S,
+      };
+    });
+    group.add(shadowMesh(tracker.trackGeo(createSculptedLoft(duneSecs, 8)), dMat, true, true));
+  }
 
   // Subtle Drifting Windblown Red-Sand Mote Halo
   const dustHalo = markAnimated(new THREE.Group());
   dustHalo.position.set(0, yAt(0, 0) + 0.18 * S, 0);
   group.add(dustHalo);
 
-  const moteGeo = tracker.trackGeo(new THREE.OctahedronGeometry(0.014 * S, 0));
-  for (let m = 0; m < 10; m++) {
-    const a = (m / 10) * Math.PI * 2;
-    const mr = (0.38 + (m % 3) * 0.22) * S;
-    const mote = new THREE.Mesh(moteGeo, mats.redSandstone);
+  const moteGeo = tracker.trackGeo(new THREE.OctahedronGeometry(0.012 * S, 0));
+  for (let m = 0; m < 8; m++) {
+    const a = (m / 8) * Math.PI * 2;
+    const mr = (0.42 + (m % 3) * 0.22) * S;
+    const mote = new THREE.Mesh(moteGeo, mats.ochreClay);
     mote.position.set(Math.cos(a) * mr, (m % 3) * 0.07 * S, Math.sin(a) * mr);
     dustHalo.add(mote);
   }

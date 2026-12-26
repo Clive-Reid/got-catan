@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyPainterlyPieceShader } from './housePieces';
 
 export interface NightKingHandle {
   group: THREE.Group;
@@ -394,6 +395,15 @@ export function createNightKingStatue(): NightKingHandle {
       clearcoatRoughness: 0.06,
     })
   );
+
+  // Cohesive Tiny Glade gouache miniature shading — reuses exact 3 cached piece shader keys (0 extra compiles, 0 transmission!)
+  applyPainterlyPieceShader(pedestalBasaltMat, 'stone');
+  applyPainterlyPieceShader(frostRimMat, 'metal');
+  applyPainterlyPieceShader(weatheredSilverMat, 'metal');
+  applyPainterlyPieceShader(obsidianArmorMat, 'enamel');
+  applyPainterlyPieceShader(darkTunicMat, 'enamel');
+  applyPainterlyPieceShader(glacialSkinMat, 'enamel');
+  applyPainterlyPieceShader(trueIceCrystalMat, 'enamel');
 
   // Soft internal glacial-jade subsurface core glow (gives authentic translucent depth with 0 transmission pass!)
   const innerFrostCoreMat = trackMat(

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Sparkles } from 'lucide-react';
 import type { DevCardType, VpCardId } from '../../shared/types';
+import { getDevCardVariant } from './cardArtwork';
 import { IronThroneEmblem } from './IronThroneEmblem';
 
 export interface TarotCardPalette {
@@ -391,7 +392,9 @@ export const DevCardEngravingSvg: React.FC<{
 export interface TarotDevCardProps {
   type: DevCardType;
   vpCardId?: VpCardId;
+  variantIndex?: number;
   title: string;
+  flavorTitle?: string;
   subtitle: string;
   description: string;
   badgeText?: string;
@@ -402,18 +405,24 @@ export interface TarotDevCardProps {
   fanAngle?: number;
   fanLiftY?: number;
   isNewFlip?: boolean;
+  customArtUrl?: string;
+  onCardClick?: () => void;
   onAction?: () => void;
 }
 
 /**
- * Physical Collector Westeros Tarot Card (164px × 236px)
- * - Live 3D perspective tilt on hover + holographic metallic foil sweep sheen
- * - 3D Card-Flip Reveal (rotateY 180deg -> 0deg) showing Liquid-Glass Iron Throne back
+ * Physical Sunlit Ivory-Vellum Collector Tarot Card (matching Plate 3!)
+ * - Hand-painted non-repeating Westeros watercolor illustration framed inside an arched bronze window
+ * - Bespoke localized Westeros flavor title directly beneath the watercolor illustration
+ * - Live 3D perspective tilt on hover + soft parchment-gold foil sweep
+ * - 3D Card-Flip Reveal (rotateY 180deg -> 0deg) showing embossed Iron Throne card back
  */
 export const TarotDevCard: React.FC<TarotDevCardProps> = ({
   type,
   vpCardId,
+  variantIndex = 0,
   title,
+  flavorTitle,
   subtitle,
   description,
   badgeText,
@@ -424,22 +433,26 @@ export const TarotDevCard: React.FC<TarotDevCardProps> = ({
   fanAngle = 0,
   fanLiftY = 0,
   isNewFlip = false,
+  customArtUrl,
+  onCardClick,
   onAction,
 }) => {
-  const pal = CARD_PALETTES[type];
   const [tilt, setTilt] = useState<{ rx: number; ry: number; hovering: boolean }>({
     rx: 0,
     ry: 0,
     hovering: false,
   });
 
+  const artSrc =
+    customArtUrl ?? getDevCardVariant(type, variantIndex, vpCardId).src;
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      rx: -ny * 14,
-      ry: nx * 16,
+      rx: -ny * 13,
+      ry: nx * 15,
       hovering: true,
     });
   };
@@ -449,80 +462,72 @@ export const TarotDevCard: React.FC<TarotDevCardProps> = ({
   };
 
   const transformStyle = tilt.hovering
-    ? `translateY(-20px) rotate(0deg) scale(1.09) perspective(720px) rotateX(${tilt.rx.toFixed(
+    ? `translateY(-22px) rotate(0deg) scale(1.09) perspective(760px) rotateX(${tilt.rx.toFixed(
         1
       )}deg) rotateY(${tilt.ry.toFixed(1)}deg)`
     : `translateY(${fanLiftY}px) rotate(${fanAngle}deg) scale(1)`;
 
   return (
     <div
-      className={`wc-tarot-slot ${tilt.hovering ? 'is-raised' : ''}`}
+      className={`wc-tarot-slot ${tilt.hovering ? 'is-raised' : ''} ${
+        onCardClick ? 'is-clickable' : ''
+      }`}
       style={{ transform: transformStyle }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      onClick={onCardClick}
     >
       <div className={`wc-tarot-flipper ${isNewFlip ? 'is-flipping' : ''}`}>
-        {/* FRONT FACE — Engraved Collector Tarot Foil */}
-        <div
-          className="wc-tarot-card wc-tarot-front"
-          style={{
-            background: `linear-gradient(155deg, ${pal.bgStart} 0%, ${pal.bgMid} 54%, ${pal.bgEnd} 100%)`,
-            borderColor: `${pal.foil}88`,
-          }}
-        >
-          {/* Inner Engraved Double Filigree Frame */}
-          <div
-            className="wc-tarot-filigree"
-            style={{ borderColor: `${pal.foil}44` }}
-            aria-hidden="true"
-          />
+        {/* FRONT FACE — Sunlit Ivory-Vellum Double-Bronze Tarot Card (Plate 3) */}
+        <div className="wc-tarot-card wc-tarot-front">
+          {/* Inner Engraved Double Antique-Bronze Filigree Frame */}
+          <div className="wc-tarot-filigree" aria-hidden="true" />
 
-          {/* Holographic Metallic Foil Sheen Sweep */}
+          {/* Subtle Warm Foil Sheen Sweep */}
           <div className="wc-tarot-foil-sheen" aria-hidden="true" />
 
-          {/* Top Status / Wax Seal Header */}
-          <div className="wc-tarot-top">
-            <span
-              className="wc-tarot-cat"
-              style={{ color: pal.foil }}
-            >
-              {subtitle}
-            </span>
-
+          {/* Top Header: Centered Engraved Serif Title + Optional Status Seal */}
+          <div className="wc-tarot-header-bar">
+            <div className="wc-serif wc-tarot-title" title={title}>
+              {title}
+            </div>
             {badgeText && (
-              <span
-                className={`wc-tarot-seal is-${badgeVariant}`}
-                style={
-                  badgeVariant === 'vp'
-                    ? { background: pal.sealBg, borderColor: pal.foilLight }
-                    : undefined
-                }
-              >
-                {badgeVariant === 'locked' && <Lock size={8.5} />}
-                {badgeVariant === 'playable' && <Sparkles size={8.5} />}
+              <span className={`wc-tarot-seal is-${badgeVariant}`}>
+                {badgeVariant === 'locked' && <Lock size={8} />}
+                {badgeVariant === 'playable' && <Sparkles size={8} />}
                 <span>{badgeText}</span>
               </span>
             )}
           </div>
 
-          {/* Centerpiece Engraved SVG Foil Artwork */}
-          <div className="wc-tarot-art-stage">
-            <DevCardEngravingSvg type={type} vpCardId={vpCardId} size={86} />
+          {/* Arched Watercolor Painting Window (Plate 3 Signature Craft!) */}
+          <div className="wc-tarot-art-arch">
+            {artSrc ? (
+              <img
+                src={artSrc}
+                alt={flavorTitle ?? title}
+                className="wc-tarot-art-img"
+                draggable={false}
+              />
+            ) : (
+              <DevCardEngravingSvg type={type} vpCardId={vpCardId} size={86} />
+            )}
           </div>
 
-          {/* Card Title & Concise Flavor / Rules */}
+          {/* Bespoke Westeros Flavor Title + Concise Rule Copy */}
           <div className="wc-tarot-copy">
-            <div
-              className="wc-serif wc-tarot-title"
-              style={{ color: pal.foilLight }}
-              title={title}
-            >
-              {title}
+            {flavorTitle ? (
+              <div className="wc-serif wc-tarot-flavor" title={flavorTitle}>
+                {flavorTitle}
+              </div>
+            ) : (
+              <div className="wc-tarot-cat">{subtitle}</div>
+            )}
+            <div className="wc-tarot-desc" title={description}>
+              {description}
             </div>
-            <div className="wc-tarot-desc">{description}</div>
           </div>
 
-          {/* Action CTA Footer (when interactive in player's hand) */}
           {actionLabel && onAction && (
             <button
               type="button"
@@ -531,23 +536,26 @@ export const TarotDevCard: React.FC<TarotDevCardProps> = ({
               }
               disabled={actionDisabled}
               title={actionTooltip}
-              onClick={onAction}
+              onClick={(e) => {
+                e.stopPropagation();
+                onAction();
+              }}
             >
               {actionLabel}
             </button>
           )}
         </div>
 
-        {/* BACK FACE — Embossed Liquid-Glass Iron Throne Card Back (seen during 3D Flip Reveal!) */}
+        {/* BACK FACE — Embossed Vellum & Bronze Iron Throne Card Back */}
         <div className="wc-tarot-card wc-tarot-back" aria-hidden="true">
-          <div className="wc-tarot-filigree" style={{ borderColor: 'rgba(224, 196, 132, 0.36)' }} />
-          <IronThroneEmblem size={68} />
+          <div className="wc-tarot-filigree" />
+          <IronThroneEmblem size={64} />
           <div
             className="wc-serif"
             style={{
               fontSize: 9.5,
               letterSpacing: '0.24em',
-              color: 'rgba(232, 212, 168, 0.72)',
+              color: 'var(--wc-gold)',
               marginTop: 8,
             }}
           >

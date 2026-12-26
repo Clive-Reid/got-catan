@@ -11,18 +11,231 @@ interface HouseMaterialSet {
   glow: THREE.MeshStandardMaterial;
   specialGlass?: THREE.MeshPhysicalMaterial;
   specialAccent?: THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial;
+  roadDecalTex: THREE.CanvasTexture;
+  roadDecalMat: THREE.MeshStandardMaterial;
+  settleClearingTex: THREE.CanvasTexture;
+  settleClearingMat: THREE.MeshStandardMaterial;
+  cityClearingTex: THREE.CanvasTexture;
+  cityClearingMat: THREE.MeshStandardMaterial;
 }
 
 const materialCache = new Map<HouseId, HouseMaterialSet>();
 let activeTheme: 'citadel-day' | 'obsidian-night' = 'citadel-day';
 
-// Cached Procedural Micro-Bump/Roughness PBR Textures & Ground Contact-AO Shadow for all 8 Houses!
+// ============================================================================
+// HAND-INKED WATERCOLOR / GOUACHE MINIATURE SHADER (Zero extra passes / 0 textures)
+// Shared deterministic 3-key program cache across all 8 Houses, Night King & Harbors!
+// ============================================================================
+export type PiecePainterlyPreset = 'enamel' | 'stone' | 'metal';
+
+const sharedPainterlyThemeUniforms = {
+  uPaintSunDir: { value: new THREE.Vector3(22, 18.5, 13.5).normalize() },
+  uPaintWarmTint: { value: new THREE.Vector3(1.08, 1.03, 0.93) },
+  uPaintCoolShadow: { value: new THREE.Vector3(0.72, 0.84, 1.12) },
+  uPaintRimColor: { value: new THREE.Vector3(1.0, 0.95, 0.82) },
+  uPaintFootTint: { value: new THREE.Vector3(0.76, 0.71, 0.65) },
+  // True linear warm-sepia ink (#271D15 display tone under AgX) — never harsh black, never chalky on dark stone!
+  uPaintInkColor: { value: new THREE.Vector3(0.034, 0.022, 0.014) },
+};
+
+const PAINTERLY_PRESET_UNIFORMS: Record<
+  PiecePainterlyPreset,
+  {
+    uPaintHueShift: { value: number };
+    uPaintRimStrength: { value: number };
+    uPaintGrainStrength: { value: number };
+    uPaintAoStrength: { value: number };
+    uInkStrength: { value: number };
+    uSilStrength: { value: number };
+  }
+> = {
+  enamel: {
+    uPaintHueShift: { value: 0.66 },
+    uPaintRimStrength: { value: 0.14 },
+    uPaintGrainStrength: { value: 0.052 },
+    uPaintAoStrength: { value: 0.68 },
+    uInkStrength: { value: 0.74 },
+    uSilStrength: { value: 0.58 },
+  },
+  stone: {
+    uPaintHueShift: { value: 0.82 },
+    uPaintRimStrength: { value: 0.12 },
+    uPaintGrainStrength: { value: 0.072 },
+    uPaintAoStrength: { value: 0.94 },
+    uInkStrength: { value: 0.82 },
+    uSilStrength: { value: 0.62 },
+  },
+  metal: {
+    uPaintHueShift: { value: 0.4 },
+    uPaintRimStrength: { value: 0.1 },
+    uPaintGrainStrength: { value: 0.034 },
+    uPaintAoStrength: { value: 0.5 },
+    uInkStrength: { value: 0.62 },
+    uSilStrength: { value: 0.48 },
+  },
+};
+
+function syncPainterlyPieceUniforms(theme: 'citadel-day' | 'obsidian-night'): void {
+  if (theme === 'obsidian-night') {
+    // Moonlit sapphire watercolor dusk + cozy warm amber rim + midnight-sepia ink contours
+    sharedPainterlyThemeUniforms.uPaintSunDir.value.set(18, 20, 14).normalize();
+    sharedPainterlyThemeUniforms.uPaintWarmTint.value.set(0.92, 0.98, 1.12);
+    sharedPainterlyThemeUniforms.uPaintCoolShadow.value.set(0.62, 0.76, 1.16);
+    sharedPainterlyThemeUniforms.uPaintRimColor.value.set(1.0, 0.84, 0.56);
+    sharedPainterlyThemeUniforms.uPaintFootTint.value.set(0.68, 0.74, 0.88);
+    sharedPainterlyThemeUniforms.uPaintInkColor.value.set(0.018, 0.024, 0.042);
+  } else {
+    // Sunlit illustrated watercolor daylight — airy slate-periwinkle shadows + warm sepia pen-and-ink (#271D15)
+    sharedPainterlyThemeUniforms.uPaintSunDir.value.set(22, 18.5, 13.5).normalize();
+    sharedPainterlyThemeUniforms.uPaintWarmTint.value.set(1.08, 1.03, 0.93);
+    sharedPainterlyThemeUniforms.uPaintCoolShadow.value.set(0.72, 0.84, 1.12);
+    sharedPainterlyThemeUniforms.uPaintRimColor.value.set(1.0, 0.95, 0.82);
+    sharedPainterlyThemeUniforms.uPaintFootTint.value.set(0.76, 0.71, 0.65);
+    sharedPainterlyThemeUniforms.uPaintInkColor.value.set(0.034, 0.022, 0.014);
+  }
+}
+
+export function applyPainterlyPieceShader(
+  mat: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial,
+  preset: PiecePainterlyPreset
+): void {
+  const presetUniforms = PAINTERLY_PRESET_UNIFORMS[preset];
+  mat.customProgramCacheKey = () => `wc_piece_gouache_v1_${preset}`;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uPaintSunDir = sharedPainterlyThemeUniforms.uPaintSunDir;
+    shader.uniforms.uPaintWarmTint = sharedPainterlyThemeUniforms.uPaintWarmTint;
+    shader.uniforms.uPaintCoolShadow = sharedPainterlyThemeUniforms.uPaintCoolShadow;
+    shader.uniforms.uPaintRimColor = sharedPainterlyThemeUniforms.uPaintRimColor;
+    shader.uniforms.uPaintFootTint = sharedPainterlyThemeUniforms.uPaintFootTint;
+    shader.uniforms.uPaintInkColor = sharedPainterlyThemeUniforms.uPaintInkColor;
+    shader.uniforms.uPaintHueShift = presetUniforms.uPaintHueShift;
+    shader.uniforms.uPaintRimStrength = presetUniforms.uPaintRimStrength;
+    shader.uniforms.uPaintGrainStrength = presetUniforms.uPaintGrainStrength;
+    shader.uniforms.uPaintAoStrength = presetUniforms.uPaintAoStrength;
+    shader.uniforms.uInkStrength = presetUniforms.uInkStrength;
+    shader.uniforms.uSilStrength = presetUniforms.uSilStrength;
+
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vPieceWorldPos;
+        varying vec3 vPieceWorldNormal;
+        varying vec3 vWcViewNormal;`
+      )
+      .replace(
+        '#include <defaultnormal_vertex>',
+        `#include <defaultnormal_vertex>
+        vWcViewNormal = normalize( transformedNormal );`
+      )
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 wcPieceWorldPos = vec4( transformed, 1.0 );
+        vec3 wcPieceWorldNorm = objectNormal;
+        #ifdef USE_INSTANCING
+          wcPieceWorldPos = instanceMatrix * wcPieceWorldPos;
+          wcPieceWorldNorm = mat3( instanceMatrix ) * wcPieceWorldNorm;
+        #endif
+        wcPieceWorldPos = modelMatrix * wcPieceWorldPos;
+        vPieceWorldPos = wcPieceWorldPos.xyz;
+        vPieceWorldNormal = normalize( mat3( modelMatrix ) * wcPieceWorldNorm );`
+      );
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        uniform vec3 uPaintSunDir;
+        uniform vec3 uPaintWarmTint;
+        uniform vec3 uPaintCoolShadow;
+        uniform vec3 uPaintRimColor;
+        uniform vec3 uPaintFootTint;
+        uniform vec3 uPaintInkColor;
+        uniform float uPaintHueShift;
+        uniform float uPaintRimStrength;
+        uniform float uPaintGrainStrength;
+        uniform float uPaintAoStrength;
+        uniform float uInkStrength;
+        uniform float uSilStrength;
+        varying vec3 vPieceWorldPos;
+        varying vec3 vPieceWorldNormal;
+        varying vec3 vWcViewNormal;`
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `{
+          vec3 wcN = normalize( vPieceWorldNormal );
+          vec3 wcNV = normalize( vWcViewNormal );
+          #ifdef DOUBLE_SIDED
+            float wcFaceSign = float( gl_FrontFacing ) * 2.0 - 1.0;
+            wcN *= wcFaceSign;
+            wcNV *= wcFaceSign;
+          #endif
+          vec3 wcV = normalize( cameraPosition - vPieceWorldPos );
+          float wcSunWrap = clamp( dot( wcN, uPaintSunDir ) * 0.5 + 0.5, 0.0, 1.0 );
+
+          // 1. Soft airy 3-band watercolor/gouache tonal shaping (~35% blend)
+          float wcGouacheBand = mix(
+            0.32,
+            mix( 0.69, 1.0, smoothstep( 0.54, 0.74, wcSunWrap ) ),
+            smoothstep( 0.22, 0.42, wcSunWrap )
+          );
+          float wcLitMask = mix( smoothstep( 0.15, 0.85, wcSunWrap ), wcGouacheBand, 0.35 );
+          float wcBandLift = mix( 1.0, 0.92 + 0.13 * wcGouacheBand, uPaintHueShift * 0.6 );
+
+          // 2. Airy sunlit watercolor warm-sun / soft slate-periwinkle shadow wash (lifts dark shadows!)
+          vec3 wcHueGrade = mix( uPaintCoolShadow, uPaintWarmTint, wcLitMask );
+          gl_FragColor.rgb *= mix( vec3( 1.0 ), wcHueGrade, uPaintHueShift ) * wcBandLift;
+          float wcShadowMask = 1.0 - wcLitMask;
+          float wcLuma = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+          gl_FragColor.rgb += uPaintCoolShadow * ( 0.028 * wcShadowMask * uPaintHueShift * smoothstep( 0.008, 0.24, wcLuma + 0.035 ) );
+
+          // 3. Grounded warm-sepia base contact-AO footing near board terrain surface
+          float wcBaseAo = smoothstep( 0.0, 0.16, vPieceWorldPos.y );
+          vec3 wcFootGrade = mix( uPaintFootTint, vec3( 1.0 ), wcBaseAo );
+          gl_FragColor.rgb *= mix( vec3( 1.0 ), wcFootGrade, uPaintAoStrength );
+
+          // 4. Subtle backlit Fresnel rim glow (warm sunlit cream in Day / cozy candlelight in Night)
+          float wcNdVWorld = clamp( abs( dot( wcN, wcV ) ), 0.0, 1.0 );
+          float wcFresnel = pow( max( 0.0001, 1.0 - wcNdVWorld ), 2.9 );
+          gl_FragColor.rgb += uPaintRimColor * ( wcFresnel * mix( 0.35, 1.0, wcLitMask ) * uPaintRimStrength );
+
+          // 5. Cold-pressed watercolor paper tooth & organic brushwork pigment variation (0 texture fetches)
+          vec3 wcP = vPieceWorldPos * 16.0;
+          float wcBrushA = sin( wcP.x * 1.13 + cos( wcP.z * 1.37 + wcP.y * 0.91 ) );
+          float wcBrushB = cos( wcP.y * 1.71 - sin( wcP.x * 1.49 - wcP.z * 1.23 ) );
+          float wcTooth = sin( wcP.x * 4.7 + wcP.z * 5.3 ) * cos( wcP.y * 5.1 - wcP.x * 3.9 );
+          gl_FragColor.rgb *= ( 1.0 + ( wcBrushA * 0.45 + wcBrushB * 0.35 + wcTooth * 0.2 ) * uPaintGrainStrength );
+
+          // 6. Real-time Warm-Sepia Pen-and-Ink Linework (architectural creases + organic grazing silhouette!)
+          float nGrad = length( fwidth( wcNV ) );
+          float creaseInk = smoothstep( 0.26, 0.72, nGrad ) * uInkStrength;
+          float ndotv = clamp( abs( dot( wcNV, normalize( vViewPosition ) ) ), 0.0, 1.0 );
+          float silInk = smoothstep( 0.68, 0.87, 1.0 - ndotv ) * uSilStrength;
+          float inkFade = clamp( 1.25 - length( vViewPosition ) * 0.011, 0.64, 1.0 );
+          float inkAmt = clamp( max( creaseInk, silInk ) * inkFade, 0.0, 0.74 );
+          vec3 wcInkCol = min( gl_FragColor.rgb * 0.45, uPaintInkColor );
+          gl_FragColor.rgb = mix( gl_FragColor.rgb, wcInkCol, inkAmt );
+        }
+        #include <tonemapping_fragment>`
+      );
+  };
+}
+
+// Cached Procedural Micro-Bump/Roughness PBR Textures & Organic Courtyard / Kingsroad Materials!
+// Strictly shares the exact 3 wc_piece_gouache_v1_{enamel,stone,metal} shader keys (0 extra compiles!)
 interface SharedPieceTextures {
   stoneBump: THREE.CanvasTexture;
   jadeVein: THREE.CanvasTexture;
   brushedMetal: THREE.CanvasTexture;
   contactAo: THREE.CanvasTexture;
   contactAoMat: THREE.MeshBasicMaterial;
+  earthVergeMat: THREE.MeshStandardMaterial;
+  courtyardStoneMat: THREE.MeshStandardMaterial;
+  cobbleDarkMat: THREE.MeshStandardMaterial;
+  mossTuftMat: THREE.MeshStandardMaterial;
+  weatheredOakMat: THREE.MeshStandardMaterial;
 }
 
 let sharedTextures: SharedPieceTextures | null = null;
@@ -166,10 +379,61 @@ function getSharedPieceTextures(): SharedPieceTextures {
   const contactAoMat = new THREE.MeshBasicMaterial({
     map: contactAo,
     transparent: true,
-    opacity: 0.68,
+    opacity: 0.56,
     depthWrite: false,
   });
-  sharedTextures = { stoneBump, jadeVein, brushedMetal, contactAo, contactAoMat };
+
+  // Organic Dorfromantik meadow-earth verge, weathered limestone courtyard cobbles, moss tufts & timber
+  const earthVergeMat = new THREE.MeshStandardMaterial({
+    color: 0x7a885e,
+    roughness: 0.9,
+    metalness: 0.0,
+    bumpMap: stoneBump,
+    bumpScale: 0.005,
+  });
+  const courtyardStoneMat = new THREE.MeshStandardMaterial({
+    color: 0xb5aa96,
+    roughness: 0.82,
+    metalness: 0.04,
+    bumpMap: stoneBump,
+    bumpScale: 0.0085,
+  });
+  const cobbleDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x877d6d,
+    roughness: 0.86,
+    metalness: 0.04,
+    bumpMap: stoneBump,
+    bumpScale: 0.008,
+  });
+  const mossTuftMat = new THREE.MeshStandardMaterial({
+    color: 0x5c8549,
+    roughness: 0.86,
+    metalness: 0.0,
+  });
+  const weatheredOakMat = new THREE.MeshStandardMaterial({
+    color: 0x5e432c,
+    roughness: 0.78,
+    metalness: 0.04,
+  });
+
+  applyPainterlyPieceShader(earthVergeMat, 'stone');
+  applyPainterlyPieceShader(courtyardStoneMat, 'stone');
+  applyPainterlyPieceShader(cobbleDarkMat, 'stone');
+  applyPainterlyPieceShader(mossTuftMat, 'stone');
+  applyPainterlyPieceShader(weatheredOakMat, 'stone');
+
+  sharedTextures = {
+    stoneBump,
+    jadeVein,
+    brushedMetal,
+    contactAo,
+    contactAoMat,
+    earthVergeMat,
+    courtyardStoneMat,
+    cobbleDarkMat,
+    mossTuftMat,
+    weatheredOakMat,
+  };
   return sharedTextures;
 }
 
@@ -223,9 +487,279 @@ function applyThemeToMaterialSet(house: HouseId, set: HouseMaterialSet, theme: '
   }
 }
 
+const HOUSE_GROUND_PALETTE: Record<
+  HouseId,
+  {
+    earth: [number, number, number];
+    cobble: [number, number, number];
+    accent: [number, number, number];
+    trim: [number, number, number];
+  }
+> = {
+  stark: {
+    earth: [188, 178, 152],
+    cobble: [146, 156, 168],
+    accent: [236, 241, 248],
+    trim: [96, 110, 126],
+  },
+  lannister: {
+    earth: [204, 176, 126],
+    cobble: [218, 198, 164],
+    accent: [184, 42, 42],
+    trim: [214, 166, 62],
+  },
+  targaryen: {
+    earth: [122, 112, 108],
+    cobble: [78, 70, 82],
+    accent: [192, 46, 40],
+    trim: [216, 108, 48],
+  },
+  baratheon: {
+    earth: [164, 150, 126],
+    cobble: [108, 114, 122],
+    accent: [216, 164, 34],
+    trim: [74, 80, 88],
+  },
+  tyrell: {
+    earth: [182, 178, 134],
+    cobble: [228, 224, 210],
+    accent: [38, 148, 104],
+    trim: [218, 188, 74],
+  },
+  greyjoy: {
+    earth: [148, 148, 138],
+    cobble: [104, 118, 130],
+    accent: [26, 142, 188],
+    trim: [176, 126, 68],
+  },
+  martell: {
+    earth: [212, 174, 124],
+    cobble: [226, 198, 156],
+    accent: [214, 92, 30],
+    trim: [222, 178, 56],
+  },
+  arryn: {
+    earth: [192, 188, 170],
+    cobble: [228, 232, 238],
+    accent: [48, 102, 206],
+    trim: [186, 196, 210],
+  },
+};
+
+function smoothstepJS(e0: number, e1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Hand-painted alpha-feathered Concept-Sheet-09 natural country road texture (`256×96`):
+ * Warm sunlit dusty-ochre earthen dirt & irregular pale-sandstone cobble clusters melting
+ * 100% invisibly into grass/snow/sand — ZERO bright painted color stripes, ZERO parallel railway tracks!
+ */
+function createFeatheredRoadTexture(house: HouseId): THREE.CanvasTexture {
+  const w = 256;
+  const h = 96;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const pal = HOUSE_GROUND_PALETTE[house];
+  // Warm natural country-lane earth & weathered pale-sandstone cobbles (subtly harmonized per region, NEVER neon!)
+  const earthR = pal.earth[0] * 0.42 + 206 * 0.58;
+  const earthG = pal.earth[1] * 0.42 + 186 * 0.58;
+  const earthB = pal.earth[2] * 0.42 + 144 * 0.58;
+  const stoneR = pal.cobble[0] * 0.35 + 214 * 0.65;
+  const stoneG = pal.cobble[1] * 0.35 + 201 * 0.65;
+  const stoneB = pal.cobble[2] * 0.35 + 174 * 0.65;
+
+  if (ctx) {
+    const img = ctx.createImageData(w, h);
+    const d = img.data;
+    for (let y = 0; y < h; y++) {
+      const v = y / (h - 1);
+      const dv = Math.abs(v - 0.5) * 2;
+      for (let x = 0; x < w; x++) {
+        const u = x / (w - 1);
+        // Organic irregular grassy/earthy verge wave (breaks up any straight parallel look!)
+        const edgeNoise =
+          0.12 * Math.sin(u * 19.0 + (v > 0.5 ? 2.1 : 0.4)) +
+          0.08 * Math.cos(u * 39.0 - v * 6.5) +
+          0.045 * Math.sin(u * 77.0 + v * 13.0);
+        const endFade = smoothstepJS(0.0, 0.11, u) * smoothstepJS(0.0, 0.11, 1.0 - u);
+        const sideAlpha = 1.0 - smoothstepJS(0.42 + edgeNoise, 0.9 + edgeNoise, dv);
+        const alpha = Math.max(0, Math.min(1, sideAlpha * endFade));
+
+        // Soft watercolor soil grain + patchy mossy verge warmth
+        const grain =
+          0.055 * Math.sin(u * 53.0 + v * 31.0) +
+          0.04 * Math.cos(u * 107.0 - v * 41.0);
+        const patchWave = 0.5 + 0.5 * Math.sin(u * 15.0 + Math.cos(v * 9.0) * 1.4);
+
+        // Irregular organic cobblestone patches nestled inside warm country dirt (NO straight parallel strips!)
+        const warpU = u * 13.5 + 0.28 * Math.sin(v * 14.0 + u * 7.0);
+        const warpV = v * 4.6 + 0.24 * Math.cos(u * 17.0);
+        const row = Math.floor(warpV);
+        const colCoord = warpU + (row % 2) * 0.47;
+        const fx = (colCoord - Math.floor(colCoord)) - 0.5;
+        const fy = (warpV - Math.floor(warpV)) - 0.5;
+        const cellDist = Math.hypot(fx * 1.12, fy * 1.24);
+        const cobbleMask =
+          (1.0 - smoothstepJS(0.34, 0.49, cellDist)) *
+          (1.0 - smoothstepJS(0.24 + edgeNoise * 0.4, 0.64, dv)) *
+          (0.55 + 0.45 * patchWave);
+        const stoneTint = 0.94 + 0.12 * Math.sin(Math.floor(colCoord) * 9.7 + row * 17.3);
+        const mortarAo =
+          smoothstepJS(0.36, 0.48, cellDist) *
+          (1.0 - smoothstepJS(0.48, 0.56, cellDist)) *
+          0.11 *
+          (1.0 - smoothstepJS(0.35, 0.66, dv));
+
+        const r = earthR * (1 - cobbleMask) + stoneR * cobbleMask * stoneTint;
+        const g = earthG * (1 - cobbleMask) + stoneG * cobbleMask * stoneTint;
+        const b = earthB * (1 - cobbleMask) + stoneB * cobbleMask * stoneTint;
+
+        const shade = 1.0 + grain - mortarAo;
+        const idx = (y * w + x) * 4;
+        d[idx] = Math.max(0, Math.min(255, Math.round(r * shade)));
+        d[idx + 1] = Math.max(0, Math.min(255, Math.round(g * shade)));
+        d[idx + 2] = Math.max(0, Math.min(255, Math.round(b * shade)));
+        d[idx + 3] = Math.round(alpha * 238);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Hand-painted alpha-feathered Concept-Sheet-09 natural village clearing & cobbled yard decal (`256×256`):
+ * Warm worn country earth + irregular weathered flagstones fading cleanly to alpha=0 (ZERO neon ring decal!).
+ */
+function createFeatheredClearingTexture(
+  house: HouseId,
+  isCity: boolean
+): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const pal = HOUSE_GROUND_PALETTE[house];
+  const earthR = pal.earth[0] * 0.4 + 206 * 0.6;
+  const earthG = pal.earth[1] * 0.4 + 188 * 0.6;
+  const earthB = pal.earth[2] * 0.4 + 148 * 0.6;
+  const stoneR = pal.cobble[0] * 0.35 + 216 * 0.65;
+  const stoneG = pal.cobble[1] * 0.35 + 204 * 0.65;
+  const stoneB = pal.cobble[2] * 0.35 + 178 * 0.65;
+
+  if (ctx) {
+    const img = ctx.createImageData(size, size);
+    const d = img.data;
+    const half = size * 0.5;
+    const seed = isCity ? 1.9 : 0.7;
+
+    for (let y = 0; y < size; y++) {
+      const ny = (y - half) / half;
+      for (let x = 0; x < size; x++) {
+        const nx = (x - half) / half;
+        const rad = Math.hypot(nx, ny);
+        const ang = Math.atan2(ny, nx);
+
+        // Organic scalloped village clearing edge (melts cleanly into grass/snow/sand!)
+        const edgeWave =
+          0.082 * Math.sin(ang * 3 + seed) +
+          0.052 * Math.cos(ang * 5 - seed * 1.3) +
+          0.03 * Math.sin(ang * 8 + seed * 0.6);
+        const effR = rad - edgeWave;
+
+        const alpha = 1.0 - smoothstepJS(0.54, 0.94, effR);
+        if (alpha <= 0.002) continue;
+
+        const grain =
+          0.05 * Math.sin(nx * 24 + ny * 19) + 0.035 * Math.cos(nx * 41 - ny * 33);
+
+        // Inner irregular cobbled farmyard -> worn golden-ochre dirt -> feathered meadow verge
+        const centerAo = 1.0 - 0.22 * (1.0 - smoothstepJS(0.18, 0.56, rad));
+        const ringIdx = Math.floor(rad * 8.5);
+        const segCount = Math.max(6, ringIdx * 5);
+        const segCoord = ((ang + Math.PI) / (Math.PI * 2)) * segCount + (ringIdx % 2) * 0.5;
+        const fx = (segCoord - Math.floor(segCoord)) - 0.5;
+        const fy = (rad * 8.5 - Math.floor(rad * 8.5)) - 0.5;
+        const cDist = Math.hypot(fx * 1.1, fy * 1.15);
+        const cobbleMask =
+          (1.0 - smoothstepJS(0.32, 0.48, cDist)) *
+          (1.0 - smoothstepJS(0.42, 0.72, effR));
+        const stoneTint = 0.94 + 0.12 * Math.sin(Math.floor(segCoord) * 11.3 + ringIdx * 7.1);
+
+        const r = earthR * (1 - cobbleMask) + stoneR * cobbleMask * stoneTint;
+        const g = earthG * (1 - cobbleMask) + stoneG * cobbleMask * stoneTint;
+        const b = earthB * (1 - cobbleMask) + stoneB * cobbleMask * stoneTint;
+
+        const shade = (1.0 + grain) * centerAo;
+        const idx = (y * size + x) * 4;
+        d[idx] = Math.max(0, Math.min(255, Math.round(r * shade)));
+        d[idx + 1] = Math.max(0, Math.min(255, Math.round(g * shade)));
+        d[idx + 2] = Math.max(0, Math.min(255, Math.round(b * shade)));
+        d[idx + 3] = Math.round(alpha * 234);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function getHouseMaterials(house: HouseId): HouseMaterialSet {
   const existing = materialCache.get(house);
   if (existing) return existing;
+
+  const roadDecalTex = createFeatheredRoadTexture(house);
+  const roadDecalMat = new THREE.MeshStandardMaterial({
+    map: roadDecalTex,
+    roughness: 0.94,
+    metalness: 0.0,
+    envMapIntensity: 0.16,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+
+  const settleClearingTex = createFeatheredClearingTexture(house, false);
+  const settleClearingMat = new THREE.MeshStandardMaterial({
+    map: settleClearingTex,
+    roughness: 0.94,
+    metalness: 0.0,
+    envMapIntensity: 0.16,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
+
+  const cityClearingTex = createFeatheredClearingTexture(house, true);
+  const cityClearingMat = new THREE.MeshStandardMaterial({
+    map: cityClearingTex,
+    roughness: 0.94,
+    metalness: 0.0,
+    envMapIntensity: 0.16,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+  });
 
   let set: HouseMaterialSet;
 
@@ -308,6 +842,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           clearcoat: 0.94,
           clearcoatRoughness: 0.1,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -361,6 +901,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           emissiveIntensity: 0.9,
           roughness: 0.18,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -415,6 +961,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           emissiveIntensity: 1.45,
           roughness: 0.15,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -471,6 +1023,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           metalness: 0.82,
           roughness: 0.32,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -534,6 +1092,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           roughness: 0.24,
           clearcoat: 0.82,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -598,6 +1162,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           metalness: 0.78,
           roughness: 0.34,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -658,6 +1228,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           clearcoat: 1.0,
           clearcoatRoughness: 0.06,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -709,6 +1285,12 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
           emissiveIntensity: 0.95,
           roughness: 0.18,
         }),
+        roadDecalTex,
+        roadDecalMat,
+        settleClearingTex,
+        settleClearingMat,
+        cityClearingTex,
+        cityClearingMat,
       };
       break;
     }
@@ -719,13 +1301,42 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
   set.primary.bumpMap = tex.jadeVein;
   set.primary.bumpScale = 0.003;
   set.secondary.bumpMap = tex.stoneBump;
-  set.secondary.bumpScale = 0.008;
+  set.secondary.bumpScale = 0.0065;
   set.stone.bumpMap = tex.stoneBump;
-  set.stone.bumpScale = 0.011;
+  set.stone.bumpScale = 0.009;
   set.metal.bumpMap = tex.brushedMetal;
   set.metal.bumpScale = 0.0025;
   set.metal.roughnessMap = tex.brushedMetal;
 
+  // Harmonize material micro-roughness/clearcoat into hand-painted satin porcelain, matte-satin dressed stone & burnished metal
+  set.primary.roughness = Math.max(set.primary.roughness, 0.24);
+  set.primary.clearcoat = Math.min(set.primary.clearcoat, 0.62);
+  set.primary.clearcoatRoughness = Math.max(set.primary.clearcoatRoughness, 0.22);
+  set.secondary.roughness = Math.max(set.secondary.roughness, 0.56);
+  set.secondary.clearcoat = Math.min(set.secondary.clearcoat, 0.16);
+  set.secondary.clearcoatRoughness = Math.max(set.secondary.clearcoatRoughness, 0.34);
+  set.stone.roughness = Math.max(set.stone.roughness, 0.68);
+  set.stone.clearcoat = Math.min(set.stone.clearcoat, 0.08);
+  set.metal.roughness = Math.max(set.metal.roughness, 0.22);
+  set.metal.clearcoat = Math.min(set.metal.clearcoat, 0.42);
+  set.timber.roughness = Math.max(set.timber.roughness, 0.74);
+  set.banner.roughness = Math.max(set.banner.roughness, 0.68);
+
+  // Inject shared deterministic painterly gouache shader across all architectural & faction materials (excluding glow/glass)
+  applyPainterlyPieceShader(set.primary, 'enamel');
+  applyPainterlyPieceShader(set.secondary, 'stone');
+  applyPainterlyPieceShader(set.stone, 'stone');
+  applyPainterlyPieceShader(set.metal, 'metal');
+  applyPainterlyPieceShader(set.timber, 'stone');
+  applyPainterlyPieceShader(set.banner, 'stone');
+  if (set.specialAccent) {
+    applyPainterlyPieceShader(
+      set.specialAccent,
+      house === 'baratheon' || house === 'greyjoy' ? 'metal' : 'enamel'
+    );
+  }
+
+  syncPainterlyPieceUniforms(activeTheme);
   applyThemeToMaterialSet(house, set, activeTheme);
   materialCache.set(house, set);
   return set;
@@ -733,6 +1344,7 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
 
 export function setHousePiecesTheme(theme: 'citadel-day' | 'obsidian-night'): void {
   activeTheme = theme;
+  syncPainterlyPieceUniforms(theme);
   for (const [house, set] of materialCache.entries()) {
     applyThemeToMaterialSet(house, set, theme);
   }
@@ -757,6 +1369,12 @@ export function disposeHousePieceMaterials(): void {
     set.glow.dispose();
     set.specialGlass?.dispose();
     set.specialAccent?.dispose();
+    set.roadDecalTex.dispose();
+    set.roadDecalMat.dispose();
+    set.settleClearingTex.dispose();
+    set.settleClearingMat.dispose();
+    set.cityClearingTex.dispose();
+    set.cityClearingMat.dispose();
   }
   materialCache.clear();
   if (sharedTextures) {
@@ -765,6 +1383,11 @@ export function disposeHousePieceMaterials(): void {
     sharedTextures.brushedMetal.dispose();
     sharedTextures.contactAo.dispose();
     sharedTextures.contactAoMat.dispose();
+    sharedTextures.earthVergeMat.dispose();
+    sharedTextures.courtyardStoneMat.dispose();
+    sharedTextures.cobbleDarkMat.dispose();
+    sharedTextures.mossTuftMat.dispose();
+    sharedTextures.weatheredOakMat.dispose();
     sharedTextures = null;
   }
 }
@@ -782,69 +1405,93 @@ function shadowMesh(
 }
 
 /**
- * Shared helper: builds a crisp faction-identifiable beveled plinth with foundation skirt
- * so Catan veterans can read ownership & piece tier (Settlement vs City) instantaneously.
+ * Shared helper: builds a TRUE GROUND-FLUSH alpha-feathered earthen & flagstone Village Clearing (#347)
+ * (ZERO thick green/grey raised mounds, ZERO poker-chip rings!).
+ * Buildings grow directly out of the natural terrain at y = 0.047 while a compact buried stone
+ * retaining footing underneath keeps coastal cliff settlements watertight!
  */
 function addVertexPlinth(
   group: THREE.Group,
   mats: HouseMaterialSet,
   radius: number,
-  height: number,
+  _height: number,
   isCity: boolean
 ): void {
-  // Grounded contact ambient occlusion shadow beneath Settlement / City plinth
-  addContactAoBase(group, radius * 2.55, radius * 2.55, 0.004);
+  const shared = getSharedPieceTextures();
+  const groundY = 0.047;
 
-  // Foundation skirt below y=0 prevents any gap on beveled hex corners
-  const skirt = shadowMesh(
-    new THREE.CylinderGeometry(radius * 1.02, radius * 1.05, 0.08, 16),
-    mats.secondary,
+  // 1. Paper-thin alpha-feathered earthen & flagstone village clearing decal melting 100% into terrain!
+  const decalSize = radius * (isCity ? 2.48 : 2.55);
+  const clearingDecal = new THREE.Mesh(
+    new THREE.PlaneGeometry(decalSize, decalSize),
+    isCity ? mats.cityClearingMat : mats.settleClearingMat
+  );
+  clearingDecal.rotation.x = -Math.PI / 2;
+  clearingDecal.position.y = groundY + 0.0025;
+  clearingDecal.receiveShadow = true;
+  clearingDecal.renderOrder = 2;
+  group.add(clearingDecal);
+
+  // 2. Compact stone retaining footing strictly UNDER building footprint (invisible on inland grass; prevents coastal cliff hover!)
+  const footing = shadowMesh(
+    new THREE.CylinderGeometry(radius * 0.66, radius * 0.72, 0.145, 16),
+    shared.courtyardStoneMat,
     false,
     true
   );
-  skirt.position.y = -0.04;
-  group.add(skirt);
+  footing.position.y = groundY - 0.074;
+  group.add(footing);
 
-  // Main faction-colored beveled base (20-seg smooth cylinder matching metallic bezel rings)
-  const base = shadowMesh(
-    new THREE.CylinderGeometry(radius * 0.94, radius * 1.04, height, 20),
-    mats.primary
-  );
-  base.position.y = height * 0.5;
-  group.add(base);
-
-  // Metallic outer bezel ring
-  const metalRing = shadowMesh(
-    new THREE.TorusGeometry(radius * 0.95, isCity ? 0.018 : 0.014, 10, 28),
-    mats.metal,
-    false,
-    true
-  );
-  metalRing.rotation.x = Math.PI / 2;
-  metalRing.position.y = height;
-  group.add(metalRing);
-
-  // Inner courtyard terrace top
-  const courtyard = shadowMesh(
-    new THREE.CylinderGeometry(radius * 0.87, radius * 0.91, 0.024, 20),
-    mats.stone,
-    false,
-    true
-  );
-  courtyard.position.y = height + 0.01;
-  group.add(courtyard);
-
-  if (isCity) {
-    // Second lower metallic tier ring to visually signify 2-VP City grandeur
-    const lowerRing = shadowMesh(
-      new THREE.TorusGeometry(radius * 1.03, 0.013, 10, 28),
-      mats.metal,
+  // 3. Ultra-low flush doorstep flagstones pressed directly into the dirt clearing (height = 0.009..0.011!)
+  const stoneCount = isCity ? 7 : 5;
+  for (let i = 0; i < stoneCount; i++) {
+    const a = (i / stoneCount) * Math.PI * 2 + (isCity ? 0.35 : 0.6);
+    const dist = radius * (isCity ? 0.8 : 0.76);
+    const slab = shadowMesh(
+      new THREE.CylinderGeometry(
+        isCity ? 0.044 : 0.036,
+        isCity ? 0.05 : 0.042,
+        0.01,
+        6
+      ),
+      i % 2 === 0 ? shared.courtyardStoneMat : shared.cobbleDarkMat,
       false,
       true
     );
-    lowerRing.rotation.x = Math.PI / 2;
-    lowerRing.position.y = 0.016;
-    group.add(lowerRing);
+    slab.scale.set(1.22, 1, 0.88);
+    slab.rotation.y = a + 0.4;
+    slab.position.set(Math.cos(a) * dist, groundY + 0.004, Math.sin(a) * dist);
+    group.add(slab);
+  }
+
+  // 4. Tiny natural weathered boulders & low moss tufts tucked gently beside the walls
+  const tuftCount = isCity ? 4 : 3;
+  for (let i = 0; i < tuftCount; i++) {
+    const a = (i / tuftCount) * Math.PI * 2 + 1.05;
+    const dist = radius * (isCity ? 0.86 : 0.82);
+    const detail = shadowMesh(
+      new THREE.DodecahedronGeometry(isCity ? 0.028 : 0.022, 0),
+      i % 2 === 0 ? shared.mossTuftMat : shared.cobbleDarkMat,
+      true,
+      true
+    );
+    detail.scale.set(1.25, 0.56, 1.0);
+    detail.position.set(Math.cos(a) * dist, groundY + 0.008, Math.sin(a) * dist);
+    group.add(detail);
+  }
+
+  // 5. Crisp grounded House Gate Banner Standard (planted cleanly into the village clearing for instant 8P read!)
+  if (!isCity) {
+    addBannerStandard(
+      group,
+      mats,
+      -radius * 0.72,
+      groundY,
+      radius * 0.56,
+      0.27,
+      0.088,
+      0.105
+    );
   }
 }
 
@@ -931,453 +1578,278 @@ function createBeveledBlockGeo(
 }
 
 // ============================================================================
-// STEP 3A: 6 BESPOKE GREAT HOUSE ROADS (Local X = length 1.22, Local Z = width)
+// STEP 3A: CONCEPT SHEET 09 ORGANIC MEDIEVAL COUNTRY ROADS (#364)
+// Natural warm sunlit ochre dirt & irregular pale-sandstone cobbles (ZERO
+// painted stripes, ZERO railway tracks!) + ONE upright House banner standard
+// + asymmetric Concept-Sheet-09 roadside storytelling (fence / stone wall /
+// glowing street lanterns / flowering hedgerow)!
 // ============================================================================
+function roadSCurveZ(x: number, halfLen = 0.83): number {
+  const t = Math.max(-1, Math.min(1, x / halfLen));
+  return Math.sin(t * Math.PI) * 0.062;
+}
+
+function createGroundFlushSCurvedRoadGeo(
+  length = 1.66,
+  width = 0.44,
+  segs = 18
+): THREE.BufferGeometry {
+  const halfLen = length * 0.5;
+  const halfW = width * 0.5;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const x = -halfLen + u * length;
+    const zc = roadSCurveZ(x, halfLen);
+    const dzdx = (Math.cos((x / halfLen) * Math.PI) * Math.PI * 0.062) / halfLen;
+    const invLen = 1 / Math.hypot(1, dzdx);
+    const nx = -dzdx * invLen;
+    const nz = 1 * invLen;
+
+    positions.push(x - nx * halfW, 0, zc - nz * halfW);
+    normals.push(0, 1, 0);
+    uvs.push(u, 0);
+
+    positions.push(x + nx * halfW, 0, zc + nz * halfW);
+    normals.push(0, 1, 0);
+    uvs.push(u, 1);
+
+    if (i < segs) {
+      const a = i * 2;
+      const b = a + 1;
+      const c = a + 2;
+      const d = a + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  return geo;
+}
+
+function addGroundFlushCountryRoadBase(
+  group: THREE.Group,
+  mats: HouseMaterialSet
+): number {
+  const shared = getSharedPieceTextures();
+  const groundY = 0.047;
+
+  // 1. Paper-thin alpha-feathered gently S-curved natural dirt & pale-cobble ribbon (ZERO stripes!)
+  const ribbon = new THREE.Mesh(
+    createGroundFlushSCurvedRoadGeo(1.66, 0.44, 18),
+    mats.roadDecalMat
+  );
+  ribbon.position.y = groundY + 0.0025;
+  ribbon.receiveShadow = true;
+  ribbon.renderOrder = 2;
+  group.add(ribbon);
+
+  // 2. 6 Asymmetric ultra-low flush flat stepping flagstones (h = 0.008!) catching soft sunlight
+  const stoneSpecs: Array<[number, number, number, number]> = [
+    [-0.54, 0.022, 0.042, 0.3],
+    [-0.28, -0.024, 0.048, -0.5],
+    [-0.04, 0.018, 0.04, 0.8],
+    [0.19, -0.02, 0.046, -0.2],
+    [0.42, 0.024, 0.044, 0.6],
+    [0.58, -0.014, 0.038, -0.7],
+  ];
+  for (let i = 0; i < stoneSpecs.length; i++) {
+    const [sx, dz, r, ry] = stoneSpecs[i];
+    const slab = shadowMesh(
+      new THREE.CylinderGeometry(r, r * 1.12, 0.008, 6),
+      i % 2 === 0 ? shared.courtyardStoneMat : shared.cobbleDarkMat,
+      false,
+      true
+    );
+    slab.scale.set(1.24, 1.0, 0.86);
+    slab.rotation.y = ry;
+    slab.position.set(sx, groundY + 0.0035, roadSCurveZ(sx) + dz);
+    group.add(slab);
+  }
+
+  return groundY;
+}
+
 export function createHouseRoad(house: HouseId): THREE.Group {
   const group = new THREE.Group();
   group.name = `Road_${house}`;
   const mats = getHouseMaterials(house);
+  const shared = getSharedPieceTextures();
 
-  // Grounded contact ambient occlusion shadow beneath Road causeway
-  addContactAoBase(group, 1.38, 0.42, 0.004);
+  const groundY = addGroundFlushCountryRoadBase(group, mats);
 
-  // Common sub-grade skirt below y=0 so road hugs hex edge seam cleanly
-  const subSkirt = shadowMesh(
-    new THREE.BoxGeometry(1.18, 0.07, 0.24),
-    mats.secondary,
-    false,
-    true
+  // ONE graceful upright medieval heraldic House Banner Standard beside the bend (crisp 8P House ownership!)
+  const bX = 0.04;
+  const bZ = roadSCurveZ(bX) - 0.145;
+  const postBase = shadowMesh(
+    new THREE.CylinderGeometry(0.024, 0.036, 0.034, 7),
+    shared.courtyardStoneMat
   );
-  subSkirt.position.y = -0.035;
-  group.add(subSkirt);
+  postBase.position.set(bX, groundY + 0.015, bZ);
+  group.add(postBase);
+  const mainStd = addBannerStandard(group, mats, bX, groundY + 0.024, bZ, 0.25, 0.092, 0.115);
 
+  // Asymmetric Concept-Sheet-09 roadside storytelling (flanks ONE side of the S-curve, never double rails!)
   switch (house) {
-    case 'stark': {
-      // Paved northern granite causeway edged with timber palisade stakes & Stark direwolf banner post
-      const bed = shadowMesh(new THREE.BoxGeometry(1.22, 0.065, 0.26), mats.secondary);
-      bed.position.y = 0.032;
-      group.add(bed);
-
-      // Crisp bone-white snow-frosted curbs along flanks for unmistakable Stark readability
-      for (const side of [-1, 1] as const) {
-        const curb = shadowMesh(new THREE.BoxGeometry(1.22, 0.078, 0.036), mats.primary);
-        curb.position.set(0, 0.04, side * 0.115);
-        group.add(curb);
-      }
-
-      // 6 sculpted northern granite ashlar paving stones
-      for (let i = 0; i < 6; i++) {
-        const x = -0.475 + i * 0.19;
-        const paver = shadowMesh(
-          new THREE.BoxGeometry(0.165, 0.022, 0.165),
-          i % 2 === 0 ? mats.primary : mats.stone
+    case 'stark':
+    case 'greyjoy': {
+      // Weathered split-rail timber fence section + mossy roadside boulders!
+      const fenceXs = [-0.46, -0.26, -0.06];
+      for (const fx of fenceXs) {
+        const fz = roadSCurveZ(fx) + 0.148;
+        const post = shadowMesh(
+          new THREE.CylinderGeometry(0.01, 0.013, 0.088, 6),
+          shared.weatheredOakMat
         );
-        paver.position.set(x, 0.072, 0);
-        group.add(paver);
+        post.position.set(fx, groundY + 0.042, fz);
+        post.rotation.z = (fx + 0.26) * 0.15;
+        group.add(post);
       }
-
-      // Sharpened dark-timber palisade stakes tilted outward along both flanks
-      for (const side of [-1, 1] as const) {
-        for (let i = 0; i < 5; i++) {
-          const x = -0.44 + i * 0.22;
-          const stake = shadowMesh(
-            new THREE.CylinderGeometry(0.006, 0.017, 0.145, 10),
-            mats.timber
-          );
-          stake.position.set(x, 0.115, side * 0.122);
-          stake.rotation.x = side * 0.22;
-          group.add(stake);
-        }
-      }
-
-      // Miniature Stark Direwolf Banner Post at center flank
-      const banner = addBannerStandard(group, mats, 0.05, 0.075, -0.11, 0.23, 0.085, 0.1);
-      const wolfSigil = shadowMesh(
-        new THREE.OctahedronGeometry(0.016, 0),
-        mats.secondary
-      );
-      wolfSigil.scale.set(1.2, 0.8, 0.4);
-      wolfSigil.position.set(0.048, 0.175, 0.007);
-      banner.add(wolfSigil);
-      break;
-    }
-
-    case 'lannister': {
-      // Imperial red-sandstone Goldroad lined with gilded lion-topped bollards & crimson pennants
-      const bed = shadowMesh(new THREE.BoxGeometry(1.22, 0.068, 0.265), mats.primary);
-      bed.position.y = 0.034;
-      group.add(bed);
-
-      // Warm Goldroad sandstone roadway crown
-      const roadway = shadowMesh(new THREE.BoxGeometry(1.18, 0.022, 0.175), mats.secondary);
-      roadway.position.y = 0.076;
-      group.add(roadway);
-
-      // Twin burnished gold imperial wheel inlays
-      for (const side of [-1, 1] as const) {
-        const goldTrack = shadowMesh(new THREE.BoxGeometry(1.2, 0.012, 0.02), mats.metal);
-        goldTrack.position.set(0, 0.086, side * 0.098);
-        group.add(goldTrack);
-      }
-
-      // 6 gilded lion-topped bollards
-      for (const side of [-1, 1] as const) {
-        for (const x of [-0.42, 0, 0.42]) {
-          const post = shadowMesh(
-            new THREE.CylinderGeometry(0.016, 0.021, 0.105, 14),
-            mats.metal
-          );
-          post.position.set(x, 0.115, side * 0.112);
-          group.add(post);
-
-          const lionCrest = shadowMesh(
-            new THREE.DodecahedronGeometry(0.023, 0),
-            mats.metal
-          );
-          lionCrest.scale.set(1.15, 1.0, 0.85);
-          lionCrest.position.set(x, 0.18, side * 0.112);
-          group.add(lionCrest);
-        }
-      }
-
-      // Twin fluttering crimson & gold pennants
-      addBannerStandard(group, mats, -0.21, 0.075, -0.11, 0.24, 0.08, 0.095);
-      addBannerStandard(group, mats, 0.21, 0.075, 0.11, 0.24, 0.08, 0.095);
-      break;
-    }
-
-    case 'targaryen': {
-      // Seamless fused-black Valyrian stone dragonroad with glowing ember veins & winged dragon-head obelisks
-      const fusedRoad = shadowMesh(new THREE.BoxGeometry(1.22, 0.074, 0.255), mats.primary);
-      fusedRoad.position.y = 0.037;
-      group.add(fusedRoad);
-
-      // Crimson obsidian flank bevels
-      for (const side of [-1, 1] as const) {
-        const bevel = shadowMesh(new THREE.BoxGeometry(1.22, 0.042, 0.028), mats.secondary);
-        bevel.position.set(0, 0.056, side * 0.122);
-        group.add(bevel);
-      }
-
-      // Glowing molten dragonfire spine vein + transverse Valyrian runes
-      const spineVein = shadowMesh(
-        new THREE.BoxGeometry(1.14, 0.012, 0.026),
-        mats.glow,
-        false,
-        false
-      );
-      spineVein.position.y = 0.076;
-      group.add(spineVein);
-
-      for (let i = 0; i < 5; i++) {
-        const x = -0.42 + i * 0.21;
-        const runeCross = shadowMesh(
-          new THREE.BoxGeometry(0.024, 0.011, 0.15),
-          mats.glow,
-          false,
-          false
+      for (const ry of [0.034, 0.066]) {
+        const rail = shadowMesh(
+          new THREE.BoxGeometry(0.42, 0.012, 0.014),
+          shared.weatheredOakMat
         );
-        runeCross.position.set(x, 0.076, 0);
-        runeCross.rotation.y = 0.35 * (i % 2 === 0 ? 1 : -1);
-        group.add(runeCross);
+        rail.position.set(-0.26, groundY + ry, roadSCurveZ(-0.26) + 0.148);
+        rail.rotation.y = 0.16;
+        group.add(rail);
       }
-
-      // 4 sculpted winged dragon-head obelisks
-      for (const side of [-1, 1] as const) {
-        for (const x of [-0.32, 0.32]) {
-          const obelisk = shadowMesh(
-            new THREE.ConeGeometry(0.026, 0.19, 4),
-            mats.primary
-          );
-          obelisk.position.set(x, 0.16, side * 0.112);
-          obelisk.rotation.y = Math.PI / 4;
-          group.add(obelisk);
-
-          // Swept dragon wings on obelisk
-          for (const wSide of [-1, 1] as const) {
-            const wing = shadowMesh(
-              new THREE.ConeGeometry(0.014, 0.085, 3),
-              mats.secondary
-            );
-            wing.position.set(x + wSide * 0.026, 0.18, side * 0.112);
-            wing.rotation.z = -wSide * 0.72;
-            group.add(wing);
-          }
-
-          const emberEye = shadowMesh(
-            new THREE.OctahedronGeometry(0.012, 0),
-            mats.glow,
-            false,
-            false
-          );
-          emberEye.position.set(x, 0.21, side * 0.112);
-          group.add(emberEye);
-        }
+      for (const [rx, side, s] of [
+        [0.34, 1, 0.034],
+        [0.44, 1, 0.022],
+        [-0.36, -1, 0.026],
+      ] as const) {
+        const rock = shadowMesh(
+          new THREE.DodecahedronGeometry(s, 0),
+          shared.courtyardStoneMat
+        );
+        rock.scale.set(1.3, 0.65, 1.0);
+        rock.position.set(rx, groundY + s * 0.45, roadSCurveZ(rx) + side * 0.15);
+        group.add(rock);
+      }
+      if (house === 'stark') {
+        const wolfSigil = shadowMesh(new THREE.OctahedronGeometry(0.015, 0), mats.secondary);
+        wolfSigil.scale.set(1.2, 0.8, 0.4);
+        wolfSigil.position.set(0.048, 0.185, 0.007);
+        mainStd.add(wolfSigil);
       }
       break;
     }
 
-    case 'baratheon': {
-      // Heavy cyclopean stormland masonry causeway with wrought-iron torches & crowned-stag standards
-      const masonry = shadowMesh(new THREE.BoxGeometry(1.22, 0.082, 0.27), mats.secondary);
-      masonry.position.y = 0.041;
-      group.add(masonry);
-
-      // Bold storm-gold curb bands
-      for (const side of [-1, 1] as const) {
-        const goldCurb = shadowMesh(new THREE.BoxGeometry(1.22, 0.032, 0.034), mats.primary);
-        goldCurb.position.set(0, 0.072, side * 0.12);
-        group.add(goldCurb);
-      }
-
-      // Interlocking cyclopean stone blocks
-      for (let i = 0; i < 5; i++) {
+    case 'lannister':
+    case 'arryn': {
+      // Low mossy dry-stone verge wall segment + tiny roadside wildflowers!
+      for (let i = 0; i < 4; i++) {
+        const wx = -0.44 + i * 0.12;
+        const wz = roadSCurveZ(wx) + 0.148;
         const block = shadowMesh(
-          new THREE.BoxGeometry(0.21, 0.02, 0.168),
-          mats.stone
+          createBeveledBlockGeo(0.115, 0.056 + (i % 2) * 0.01, 0.048, 0.008),
+          i % 2 === 0 ? shared.courtyardStoneMat : mats.secondary
         );
-        block.position.set(-0.44 + i * 0.22, 0.086, (i % 2 === 0 ? 1 : -1) * 0.008);
+        block.position.set(wx, groundY + 0.028, wz);
+        block.rotation.y = 0.12 - i * 0.05;
         group.add(block);
       }
-
-      // 4 Wrought-iron torches with blazing flames
-      const ironMat = mats.specialAccent ?? mats.secondary;
-      for (const side of [-1, 1] as const) {
-        for (const x of [-0.38, 0.38]) {
-          const sconce = shadowMesh(
-            new THREE.CylinderGeometry(0.016, 0.01, 0.135, 12),
-            ironMat
-          );
-          sconce.position.set(x, 0.145, side * 0.116);
-          group.add(sconce);
-
-          const flame = shadowMesh(
-            new THREE.ConeGeometry(0.018, 0.052, 12),
-            mats.glow,
-            false,
-            false
-          );
-          flame.position.set(x, 0.23, side * 0.116);
-          group.add(flame);
-        }
-      }
-
-      // Central Crowned-Stag Standard with V-antler finial
-      const stagStd = addBannerStandard(group, mats, 0, 0.082, -0.114, 0.25, 0.085, 0.105);
-      for (const aSide of [-1, 1] as const) {
-        const antler = shadowMesh(
-          new THREE.ConeGeometry(0.007, 0.065, 4),
-          mats.metal
+      for (const [tx, side] of [
+        [0.32, 1],
+        [0.44, -1],
+        [-0.32, -1],
+      ] as const) {
+        const tuft = shadowMesh(new THREE.DodecahedronGeometry(0.024, 0), shared.mossTuftMat);
+        tuft.scale.set(1.2, 0.65, 1.1);
+        tuft.position.set(tx, groundY + 0.014, roadSCurveZ(tx) + side * 0.152);
+        group.add(tuft);
+        const blossom = shadowMesh(
+          new THREE.DodecahedronGeometry(0.011, 0),
+          house === 'lannister' ? mats.metal : mats.primary
         );
-        antler.position.set(aSide * 0.022, 0.285, 0);
-        antler.rotation.z = -aSide * 0.58;
-        stagStd.add(antler);
+        blossom.position.set(tx + 0.008, groundY + 0.028, roadSCurveZ(tx) + side * 0.152);
+        group.add(blossom);
       }
       break;
     }
 
-    case 'tyrell': {
-      // White-marble garden causeway with golden rose-trellis arches & manicured hedges
-      const marbleWalk = shadowMesh(new THREE.BoxGeometry(1.22, 0.066, 0.255), mats.secondary);
-      marbleWalk.position.y = 0.033;
-      group.add(marbleWalk);
-
-      // Ivory-gold center promenade inlay
-      const goldRunner = shadowMesh(new THREE.BoxGeometry(1.18, 0.012, 0.048), mats.metal);
-      goldRunner.position.y = 0.068;
-      group.add(goldRunner);
-
-      // Manicured emerald boxwood hedges along both flanks
-      for (const side of [-1, 1] as const) {
-        const hedge = shadowMesh(new THREE.BoxGeometry(1.18, 0.068, 0.046), mats.primary);
-        hedge.position.set(0, 0.088, side * 0.108);
-        group.add(hedge);
-      }
-
-      // 3 Golden rose-trellis arches spanning across the white-marble walk
-      for (const x of [-0.38, 0, 0.38]) {
-        const arch = shadowMesh(
-          new THREE.TorusGeometry(0.112, 0.011, 8, 20, Math.PI),
-          mats.metal
-        );
-        arch.rotation.y = Math.PI / 2;
-        arch.position.set(x, 0.115, 0);
-        group.add(arch);
-
-        // Golden & emerald rose clusters blooming atop each trellis arch
-        const roseTop = shadowMesh(new THREE.DodecahedronGeometry(0.021, 0), mats.metal);
-        roseTop.position.set(x, 0.232, 0);
-        group.add(roseTop);
-
-        for (const side of [-1, 1] as const) {
-          const leafCluster = shadowMesh(
-            new THREE.DodecahedronGeometry(0.018, 0),
-            mats.primary
-          );
-          leafCluster.position.set(x, 0.185, side * 0.095);
-          group.add(leafCluster);
-        }
-      }
-      break;
-    }
-
-    case 'greyjoy': {
-      // Sea-cliff stone-and-chain bridge causeway with iron kraken braziers
-      for (const x of [-0.46, -0.15, 0.15, 0.46]) {
-        const pier = shadowMesh(new THREE.BoxGeometry(0.15, 0.08, 0.24), mats.stone);
-        pier.position.set(x, 0.04, 0);
-        group.add(pier);
-      }
-
-      // Weathered stone & dark-plank causeway deck with Kraken-teal side trim
-      const deck = shadowMesh(new THREE.BoxGeometry(1.22, 0.036, 0.22), mats.secondary);
-      deck.position.y = 0.084;
-      group.add(deck);
-
-      for (const side of [-1, 1] as const) {
-        const tealTrim = shadowMesh(new THREE.BoxGeometry(1.22, 0.026, 0.026), mats.primary);
-        tealTrim.position.set(0, 0.094, side * 0.115);
-        group.add(tealTrim);
-
-        // Iron stanchions & draped catenary bronze chains
-        const stanchionXs = [-0.48, -0.16, 0.16, 0.48];
-        for (const sx of stanchionXs) {
-          const post = shadowMesh(
-            new THREE.CylinderGeometry(0.011, 0.014, 0.1, 12),
-            mats.metal
-          );
-          post.position.set(sx, 0.145, side * 0.106);
-          group.add(post);
-        }
-
-        for (let seg = 0; seg < 3; seg++) {
-          const x0 = stanchionXs[seg];
-          const x1 = stanchionXs[seg + 1];
-          const xm = (x0 + x1) * 0.5;
-          const chainCurve = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(x0, 0.185, side * 0.106),
-            new THREE.Vector3(xm, 0.138, side * 0.106),
-            new THREE.Vector3(x1, 0.185, side * 0.106),
-          ]);
-          const chain = shadowMesh(
-            new THREE.TubeGeometry(chainCurve, 12, 0.0065, 8, false),
-            mats.metal
-          );
-          group.add(chain);
-        }
-      }
-
-      // Twin iron kraken braziers glowing with cold sea-fire
+    case 'targaryen':
+    case 'baratheon': {
+      // Twin cozy wrought-iron miniature glowing street lanterns + mossy roadside fieldstones!
       const ironMat = mats.specialAccent ?? mats.timber;
-      for (const side of [-1, 1] as const) {
-        const x = side * 0.22;
-        const bowl = shadowMesh(
-          new THREE.CylinderGeometry(0.032, 0.016, 0.055, 14),
-          ironMat
-        );
-        bowl.position.set(x, 0.13, -side * 0.108);
-        group.add(bowl);
-
-        const seaFire = shadowMesh(
-          new THREE.OctahedronGeometry(0.02, 0),
+      for (const [lx, side] of [
+        [-0.38, 1],
+        [0.38, -1],
+      ] as const) {
+        const lz = roadSCurveZ(lx) + side * 0.145;
+        const post = shadowMesh(new THREE.CylinderGeometry(0.009, 0.013, 0.13, 8), ironMat);
+        post.position.set(lx, groundY + 0.065, lz);
+        group.add(post);
+        const lamp = shadowMesh(
+          new THREE.OctahedronGeometry(0.022, 0),
           mats.glow,
           false,
           false
         );
-        seaFire.position.set(x, 0.172, -side * 0.108);
-        group.add(seaFire);
+        lamp.position.set(lx, groundY + 0.138, lz);
+        group.add(lamp);
+        const cap = shadowMesh(new THREE.ConeGeometry(0.024, 0.022, 6), ironMat);
+        cap.position.set(lx, groundY + 0.158, lz);
+        group.add(cap);
+        const rock = shadowMesh(new THREE.DodecahedronGeometry(0.026, 0), shared.cobbleDarkMat);
+        rock.scale.set(1.25, 0.6, 1.0);
+        rock.position.set(lx + 0.05, groundY + 0.014, lz + side * 0.018);
+        group.add(rock);
+      }
+      if (house === 'baratheon') {
+        for (const aSide of [-1, 1] as const) {
+          const antler = shadowMesh(new THREE.ConeGeometry(0.006, 0.052, 4), mats.metal);
+          antler.position.set(aSide * 0.019, 0.28, 0);
+          antler.rotation.z = -aSide * 0.56;
+          mainStd.add(antler);
+        }
       }
       break;
     }
 
+    case 'tyrell':
     case 'martell': {
-      // Dornish Sun-Road & Water-Garden Arcade with sunstone terracotta mosaic, turquoise rill & Sun-Spear standards
-      const bed = shadowMesh(new THREE.BoxGeometry(1.22, 0.068, 0.26), mats.primary);
-      bed.position.y = 0.034;
-      group.add(bed);
-
-      // Warm sandstone promenade + central turquoise Water-Garden rill channel
-      const sandWalk = shadowMesh(new THREE.BoxGeometry(1.18, 0.018, 0.18), mats.secondary);
-      sandWalk.position.y = 0.074;
-      group.add(sandWalk);
-
-      const waterRill = shadowMesh(
-        new THREE.BoxGeometry(1.14, 0.014, 0.042),
-        mats.specialGlass ?? mats.glow
+      // Flowering golden-rose / sunlit garden hedgerow + tiny slender cypress/olive shrub!
+      for (let i = 0; i < 4; i++) {
+        const hx = -0.44 + i * 0.12;
+        const hz = roadSCurveZ(hx) + 0.148;
+        const bush = shadowMesh(new THREE.DodecahedronGeometry(0.044, 0), shared.mossTuftMat);
+        bush.scale.set(1.25, 0.78, 0.95);
+        bush.position.set(hx, groundY + 0.028, hz);
+        group.add(bush);
+        const bloom = shadowMesh(
+          new THREE.DodecahedronGeometry(0.013, 0),
+          house === 'tyrell' ? mats.metal : mats.primary
+        );
+        bloom.position.set(hx + 0.01, groundY + 0.056, hz);
+        group.add(bloom);
+      }
+      // Tiny slender garden cypress / olive sapling on opposite verge
+      const sx = 0.38;
+      const sz = roadSCurveZ(sx) - 0.155;
+      const trunk = shadowMesh(
+        new THREE.CylinderGeometry(0.008, 0.012, 0.055, 6),
+        shared.weatheredOakMat
       );
-      waterRill.position.y = 0.084;
-      group.add(waterRill);
-
-      // 4 Rhoynish horseshoe-arched golden colonnade portals along flanks
-      for (const side of [-1, 1] as const) {
-        for (const x of [-0.3, 0.3]) {
-          const arch = shadowMesh(
-            new THREE.TorusGeometry(0.065, 0.01, 8, 16, Math.PI * 1.15),
-            mats.metal
-          );
-          arch.position.set(x, 0.125, side * 0.11);
-          arch.rotation.z = -0.22;
-          group.add(arch);
-
-          const miniDome = shadowMesh(
-            new THREE.SphereGeometry(0.022, 14, 10),
-            mats.metal
-          );
-          miniDome.position.set(x, 0.205, side * 0.11);
-          group.add(miniDome);
-        }
-      }
-
-      // Central Golden Sun-Pierced-By-Spear Standard
-      const sunStd = addBannerStandard(group, mats, 0, 0.078, -0.112, 0.25, 0.085, 0.1);
-      const sunRing = shadowMesh(new THREE.TorusGeometry(0.022, 0.006, 8, 16), mats.metal);
-      sunRing.position.set(0, 0.28, 0);
-      sunStd.add(sunRing);
-      break;
-    }
-
-    case 'arryn': {
-      // Vale Marble Sky-Viaduct: elevated arched white-marble causeway with lapis-sapphire parapet & falcon standards
-      // 4 marble viaduct piers framing 3 graceful open mountain arches
-      const pierXs = [-0.52, -0.175, 0.175, 0.52];
-      for (const px of pierXs) {
-        const pier = shadowMesh(new THREE.BoxGeometry(0.11, 0.095, 0.24), mats.secondary);
-        pier.position.set(px, 0.048, 0);
-        group.add(pier);
-      }
-
-      for (let i = 0; i < 3; i++) {
-        const ax = (pierXs[i] + pierXs[i + 1]) * 0.5;
-        for (const side of [-1, 1] as const) {
-          const arch = shadowMesh(
-            new THREE.TorusGeometry(0.115, 0.014, 10, 18, Math.PI),
-            mats.secondary
-          );
-          arch.position.set(ax, 0.012, side * 0.105);
-          group.add(arch);
-        }
-      }
-
-      // Pure white-marble upper viaduct roadway + celestial lapis-sapphire balustrades
-      const upperDeck = shadowMesh(new THREE.BoxGeometry(1.22, 0.03, 0.245), mats.secondary);
-      upperDeck.position.y = 0.106;
-      group.add(upperDeck);
-
-      for (const side of [-1, 1] as const) {
-        const lapisRail = shadowMesh(new THREE.BoxGeometry(1.22, 0.032, 0.03), mats.primary);
-        lapisRail.position.set(0, 0.128, side * 0.112);
-        group.add(lapisRail);
-      }
-
-      // Silver Moon-and-Falcon standard
-      const arrynStd = addBannerStandard(group, mats, 0, 0.115, -0.11, 0.23, 0.082, 0.095);
-      const crescent = shadowMesh(
-        new THREE.TorusGeometry(0.022, 0.0055, 8, 16, Math.PI * 1.35),
-        mats.metal
+      trunk.position.set(sx, groundY + 0.026, sz);
+      group.add(trunk);
+      const crown = shadowMesh(
+        house === 'tyrell'
+          ? new THREE.ConeGeometry(0.036, 0.14, 10)
+          : new THREE.DodecahedronGeometry(0.045, 0),
+        shared.mossTuftMat
       );
-      crescent.position.set(0, 0.262, 0);
-      crescent.rotation.z = 0.45;
-      arrynStd.add(crescent);
+      crown.position.set(sx, groundY + (house === 'tyrell' ? 0.1 : 0.072), sz);
+      group.add(crown);
       break;
     }
   }
@@ -1386,602 +1858,627 @@ export function createHouseRoad(house: HouseId): THREE.Group {
 }
 
 // ============================================================================
-// STEP 3B: 6 BESPOKE GREAT HOUSE SETTLEMENTS (1 VP Holdfasts / Manors)
+// STEP 3B: CONCEPT SHEET 09 COZY 2-COTTAGE STORYBOOK SETTLEMENT HAMLETS (#364)
+// Warm lived-in Main Cottage + Flanking Annex Cottage angled organically around
+// a cobbled farmyard with mossy stone/fence/hedge wall, warm glowing mullioned
+// windows, stone chimney w/ tiny curling smoke puff & crisp House banner!
 // ============================================================================
+interface StorybookCottageOpts {
+  w: number;
+  h: number;
+  d: number;
+  x: number;
+  z: number;
+  rotY: number;
+  wallMat: THREE.Material;
+  roofMat: THREE.Material;
+  trimMat: THREE.Material;
+  glowMat: THREE.Material;
+  chimney?: boolean;
+  smoke?: boolean;
+  hipRoof?: boolean;
+  eavesStripeMat?: THREE.Material;
+}
+
+function addStorybookCottage(
+  parent: THREE.Group,
+  y0: number,
+  opts: StorybookCottageOpts
+): THREE.Group {
+  const shared = getSharedPieceTextures();
+  const c = new THREE.Group();
+  c.position.set(opts.x, y0, opts.z);
+  c.rotation.y = opts.rotY;
+  parent.add(c);
+
+  // Subtle dressed-stone foundation sill hugging the dirt yard cleanly
+  const sill = shadowMesh(
+    createBeveledBlockGeo(opts.w + 0.014, 0.024, opts.d + 0.014, 0.004),
+    shared.cobbleDarkMat
+  );
+  sill.position.y = 0.01;
+  c.add(sill);
+
+  // Beveled warm masonry / plaster walls
+  const walls = shadowMesh(
+    createBeveledBlockGeo(opts.w, opts.h, opts.d, 0.01),
+    opts.wallMat
+  );
+  walls.position.y = opts.h * 0.5 + 0.012;
+  c.add(walls);
+
+  // Timber eaves beam / decorative trim band
+  const beam = shadowMesh(
+    createBeveledBlockGeo(opts.w + 0.012, 0.016, opts.d + 0.012, 0.003),
+    opts.eavesStripeMat ?? opts.trimMat
+  );
+  beam.position.y = opts.h + 0.004;
+  c.add(beam);
+
+  // Steep overhanging pitched storybook gable roof (or warm tiled hipped roof)
+  const roofH = opts.d * 0.72;
+  if (opts.hipRoof) {
+    const hipGeo = new THREE.ConeGeometry(Math.max(opts.w, opts.d) * 0.78, roofH, 4);
+    hipGeo.rotateY(Math.PI / 4);
+    const hip = shadowMesh(hipGeo, opts.roofMat);
+    hip.scale.set(opts.w / Math.max(opts.w, opts.d), 1.0, opts.d / Math.max(opts.w, opts.d));
+    hip.position.y = opts.h + 0.012 + roofH * 0.5;
+    c.add(hip);
+  } else {
+    const gable = shadowMesh(
+      new THREE.CylinderGeometry(opts.d * 0.64, opts.d * 0.64, opts.w + 0.036, 3),
+      opts.roofMat
+    );
+    gable.rotation.z = Math.PI / 2;
+    gable.rotation.x = Math.PI / 2;
+    gable.scale.set(1.0, 1.0, 0.92);
+    gable.position.y = opts.h + 0.01 + opts.d * 0.34;
+    c.add(gable);
+  }
+
+  // Warm glowing amber mullioned windows on front & back + recessed dark-timber doorway
+  const winCount = opts.w > 0.16 ? 2 : 1;
+  for (const side of [-1, 1] as const) {
+    for (let i = 0; i < winCount; i++) {
+      const wx = winCount === 2 ? (i === 0 ? -opts.w * 0.24 : opts.w * 0.24) : 0;
+      const win = shadowMesh(
+        new THREE.BoxGeometry(0.026, 0.034, 0.008),
+        opts.glowMat,
+        false,
+        false
+      );
+      win.position.set(wx, opts.h * 0.54 + 0.01, side * (opts.d * 0.5 + 0.002));
+      c.add(win);
+    }
+  }
+  const door = shadowMesh(
+    new THREE.BoxGeometry(0.032, 0.052, 0.01),
+    opts.trimMat
+  );
+  door.position.set(0, 0.034, opts.d * 0.5 + 0.002);
+  c.add(door);
+
+  // Stone hearth chimney + tiny curling warm-ivory smoke puffs!
+  if (opts.chimney) {
+    const chimH = opts.h + roofH * 0.88 + 0.045;
+    const chim = shadowMesh(
+      new THREE.BoxGeometry(0.032, chimH, 0.032),
+      shared.courtyardStoneMat
+    );
+    chim.position.set(-opts.w * 0.32, chimH * 0.5 + 0.01, -opts.d * 0.22);
+    c.add(chim);
+
+    if (opts.smoke) {
+      for (const [ox, oy, oz, r] of [
+        [0.01, chimH + 0.036, -0.005, 0.018],
+        [0.034, chimH + 0.068, -0.014, 0.024],
+      ] as const) {
+        const puff = shadowMesh(
+          new THREE.DodecahedronGeometry(r, 0),
+          shared.courtyardStoneMat,
+          false,
+          false
+        );
+        puff.position.set(-opts.w * 0.32 + ox, oy, -opts.d * 0.22 + oz);
+        c.add(puff);
+      }
+    }
+  }
+
+  return c;
+}
+
+function addHamletYardEnclosure(
+  parent: THREE.Group,
+  y0: number,
+  radius: number,
+  kind: 'fence' | 'stone' | 'hedge',
+  wallMat: THREE.Material
+): void {
+  const shared = getSharedPieceTextures();
+  // Partial cozy courtyard wall/fence/hedge around the back-to-front arc (leaving an open front gate!)
+  const angles = [-2.4, -1.75, -1.1, 1.15, 1.85, 2.5];
+  for (const a of angles) {
+    const x = Math.cos(a) * radius;
+    const z = Math.sin(a) * radius;
+    if (kind === 'fence') {
+      const post = shadowMesh(
+        new THREE.CylinderGeometry(0.009, 0.011, 0.068, 6),
+        shared.weatheredOakMat
+      );
+      post.position.set(x, y0 + 0.032, z);
+      parent.add(post);
+      const rail = shadowMesh(
+        new THREE.BoxGeometry(0.11, 0.011, 0.012),
+        shared.weatheredOakMat
+      );
+      rail.position.set(x, y0 + 0.042, z);
+      rail.rotation.y = -a + Math.PI / 2;
+      parent.add(rail);
+    } else if (kind === 'hedge') {
+      const bush = shadowMesh(new THREE.DodecahedronGeometry(0.038, 0), shared.mossTuftMat);
+      bush.scale.set(1.4, 0.8, 0.9);
+      bush.position.set(x, y0 + 0.024, z);
+      bush.rotation.y = -a;
+      parent.add(bush);
+    } else {
+      const wallSeg = shadowMesh(
+        createBeveledBlockGeo(0.115, 0.048, 0.034, 0.006),
+        wallMat
+      );
+      wallSeg.position.set(x, y0 + 0.024, z);
+      wallSeg.rotation.y = -a + Math.PI / 2;
+      parent.add(wallSeg);
+    }
+  }
+}
+
 export function createHouseSettlement(house: HouseId): THREE.Group {
   const group = new THREE.Group();
   group.name = `Settlement_${house}`;
   const mats = getHouseMaterials(house);
+  const shared = getSharedPieceTextures();
 
-  const plinthH = 0.065;
-  addVertexPlinth(group, mats, 0.29, plinthH, false);
-  const y0 = plinthH + 0.018;
+  // Buildings rise DIRECTLY out of the ground-flush alpha-feathered village clearing (y0 = 0.047)!
+  addVertexPlinth(group, mats, 0.31, 0, false);
+  const y0 = 0.047;
+
+  // Stacked miniature firewood / supply barrel nestled cleanly by the hamlet yard
+  for (let k = 0; k < 2; k++) {
+    const log = shadowMesh(
+      new THREE.CylinderGeometry(0.011, 0.011, 0.068, 6),
+      shared.weatheredOakMat
+    );
+    log.rotation.z = Math.PI / 2;
+    log.rotation.y = 0.6;
+    log.position.set(-0.04, y0 + 0.012 + k * 0.015, 0.165);
+    group.add(log);
+  }
 
   switch (house) {
     case 'stark': {
-      // Steep-gabled northern stone-and-timber hall with beveled stonework, stone chimney, warm arched windows, round watch-turret & crimson Weirwood tree
-      const hallWalls = shadowMesh(createBeveledBlockGeo(0.24, 0.165, 0.185, 0.014), mats.secondary);
-      hallWalls.position.set(-0.02, y0 + 0.082, 0.01);
-      group.add(hallWalls);
-
-      // Stone hearth chimney rising beside the gable
-      const chimney = shadowMesh(
-        new THREE.CylinderGeometry(0.022, 0.028, 0.28, 14),
-        mats.stone
-      );
-      chimney.position.set(-0.125, y0 + 0.16, -0.055);
-      group.add(chimney);
-
-      // Timber framing bands
-      const beam = shadowMesh(createBeveledBlockGeo(0.252, 0.022, 0.194, 0.005), mats.timber);
-      beam.position.set(-0.02, y0 + 0.145, 0.01);
-      group.add(beam);
-
-      // Steep bone-white snow-frosted gable roof (overhanging eaves)
-      const roof = shadowMesh(
-        new THREE.CylinderGeometry(0.142, 0.142, 0.285, 3),
-        mats.primary
-      );
-      roof.rotation.z = Math.PI / 2;
-      roof.rotation.x = Math.PI / 2;
-      roof.scale.set(1.0, 1.0, 0.94);
-      roof.position.set(-0.02, y0 + 0.218, 0.01);
-      group.add(roof);
-
-      // Warm amber glowing arched hall windows
-      for (const side of [-1, 1] as const) {
-        for (const wx of [-0.07, 0.03]) {
-          const win = shadowMesh(
-            new THREE.CapsuleGeometry(0.016, 0.024, 4, 8),
-            mats.glow,
-            false,
-            false
-          );
-          win.scale.set(1.0, 1.0, 0.4);
-          win.position.set(wx, y0 + 0.088, 0.01 + side * 0.092);
-          group.add(win);
-        }
-      }
-
-      // Attached round northern watch-turret
-      const turret = shadowMesh(
-        new THREE.CylinderGeometry(0.064, 0.072, 0.28, 16),
-        mats.stone
-      );
-      turret.position.set(0.115, y0 + 0.14, -0.065);
-      group.add(turret);
-
-      const turretRoof = shadowMesh(
-        new THREE.ConeGeometry(0.082, 0.14, 16),
-        mats.primary
-      );
-      turretRoof.position.set(0.115, y0 + 0.345, -0.065);
-      group.add(turretRoof);
-
-      const finial = shadowMesh(new THREE.OctahedronGeometry(0.016, 0), mats.metal);
-      finial.position.set(0.115, y0 + 0.422, -0.065);
-      group.add(finial);
-
-      // Miniature bone-white Weirwood tree with vivid crimson foliage
-      const trunk = shadowMesh(
-        new THREE.CylinderGeometry(0.014, 0.024, 0.11, 12),
-        mats.primary
-      );
-      trunk.position.set(0.125, y0 + 0.055, 0.105);
+      // Northern 2-Cottage Timber & Snow-Slate Hamlet + split-rail fence + crimson Weirwood sapling!
+      addStorybookCottage(group, y0, {
+        w: 0.2,
+        h: 0.135,
+        d: 0.145,
+        x: -0.075,
+        z: -0.055,
+        rotY: -0.18,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.timber,
+        glowMat: mats.glow,
+        chimney: true,
+        smoke: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.145,
+        h: 0.105,
+        d: 0.118,
+        x: 0.105,
+        z: 0.03,
+        rotY: 0.68,
+        wallMat: mats.stone,
+        roofMat: mats.primary,
+        trimMat: mats.timber,
+        glowMat: mats.glow,
+        chimney: true,
+      });
+      addHamletYardEnclosure(group, y0, 0.255, 'fence', shared.courtyardStoneMat);
+      // Tiny bone-white Weirwood sapling with crimson foliage
+      const trunk = shadowMesh(new THREE.CylinderGeometry(0.012, 0.019, 0.095, 8), mats.primary);
+      trunk.position.set(0.09, y0 + 0.048, -0.145);
       group.add(trunk);
-
-      const weirwoodMat = mats.specialAccent ?? mats.banner;
-      const crownOffsets = [
-        [0, 0.13, 0, 0.055],
-        [-0.03, 0.115, 0.025, 0.04],
-        [0.028, 0.118, -0.02, 0.042],
-      ];
-      for (const [ox, oy, oz, r] of crownOffsets) {
-        const canopy = shadowMesh(new THREE.DodecahedronGeometry(r, 0), weirwoodMat);
-        canopy.scale.set(1.15, 0.82, 1.15);
-        canopy.position.set(0.125 + ox, y0 + oy, 0.105 + oz);
-        group.add(canopy);
-      }
+      const canopy = shadowMesh(
+        new THREE.DodecahedronGeometry(0.052, 0),
+        mats.specialAccent ?? mats.banner
+      );
+      canopy.scale.set(1.18, 0.82, 1.18);
+      canopy.position.set(0.09, y0 + 0.115, -0.145);
+      group.add(canopy);
       break;
     }
 
     case 'lannister': {
-      // Rich Lannisport colonnaded villa with beveled masonry, crimson hipped roof, gold cornice & lantern cupola
-      const villaBody = shadowMesh(createBeveledBlockGeo(0.27, 0.168, 0.22, 0.014), mats.secondary);
-      villaBody.position.set(0, y0 + 0.084, -0.015);
-      group.add(villaBody);
-
-      // Burnished gold cornice band under the eaves
-      const cornice = shadowMesh(createBeveledBlockGeo(0.296, 0.024, 0.246, 0.006), mats.metal);
-      cornice.position.set(0, y0 + 0.172, -0.015);
-      group.add(cornice);
-
-      // Gilded classical colonnade portico along front veranda
-      const porchFloor = shadowMesh(createBeveledBlockGeo(0.25, 0.024, 0.078, 0.005), mats.stone);
-      porchFloor.position.set(0, y0 + 0.012, 0.125);
-      group.add(porchFloor);
-
-      for (const cx of [-0.095, -0.032, 0.032, 0.095]) {
-        const col = shadowMesh(
-          new THREE.CylinderGeometry(0.012, 0.014, 0.14, 14),
-          mats.metal
-        );
-        col.position.set(cx, y0 + 0.088, 0.145);
-        group.add(col);
-      }
-
-      const porticoRoof = shadowMesh(createBeveledBlockGeo(0.264, 0.024, 0.084, 0.006), mats.primary);
-      porticoRoof.position.set(0, y0 + 0.164, 0.13);
-      group.add(porticoRoof);
-
-      // Crimson hipped roof (bake 45 deg rotation before non-uniform XZ scale to avoid rhombus shear!)
-      const hipRoofGeo = new THREE.ConeGeometry(0.215, 0.14, 4);
-      hipRoofGeo.rotateY(Math.PI / 4);
-      const hipRoof = shadowMesh(hipRoofGeo, mats.primary);
-      hipRoof.scale.set(1.06, 1.0, 0.88);
-      hipRoof.position.set(0, y0 + 0.252, -0.015);
-      group.add(hipRoof);
-
-      // Glowing arched villa windows
-      for (const side of [-1, 1] as const) {
-        const win = shadowMesh(
-          new THREE.BoxGeometry(0.01, 0.062, 0.042),
-          mats.glow,
-          false,
-          false
-        );
-        win.position.set(side * 0.138, y0 + 0.09, -0.015);
-        group.add(win);
-      }
-
-      // Smooth golden lantern cupola crowning the crimson roof
-      const cupolaGlow = shadowMesh(
-        new THREE.CylinderGeometry(0.036, 0.038, 0.065, 16),
-        mats.glow
-      );
-      cupolaGlow.position.set(0, y0 + 0.325, -0.015);
-      group.add(cupolaGlow);
-
-      const cupolaDome = shadowMesh(new THREE.ConeGeometry(0.052, 0.075, 16), mats.metal);
-      cupolaDome.position.set(0, y0 + 0.39, -0.015);
-      group.add(cupolaDome);
+      // Sunlit Westerlands Golden-Travertine & Crimson-Tiled 2-Cottage Hamlet + sandstone garden wall!
+      addStorybookCottage(group, y0, {
+        w: 0.205,
+        h: 0.142,
+        d: 0.15,
+        x: -0.075,
+        z: -0.05,
+        rotY: -0.15,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+        chimney: true,
+        smoke: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.148,
+        h: 0.11,
+        d: 0.122,
+        x: 0.105,
+        z: 0.035,
+        rotY: 0.62,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+        hipRoof: true,
+      });
+      addHamletYardEnclosure(group, y0, 0.258, 'stone', mats.secondary);
+      const finial = shadowMesh(new THREE.DodecahedronGeometry(0.022, 0), mats.metal);
+      finial.position.set(-0.075, y0 + 0.275, -0.05);
+      group.add(finial);
       break;
     }
 
     case 'targaryen': {
-      // Gothic black-basalt Dragonstone spire-tower with flying dragon-wing buttresses & glowing brazier
-      const baseOct = shadowMesh(
-        new THREE.CylinderGeometry(0.115, 0.145, 0.15, 16),
-        mats.primary
-      );
-      baseOct.position.set(-0.015, y0 + 0.075, -0.01);
-      group.add(baseOct);
-
-      const spireBody = shadowMesh(
-        new THREE.CylinderGeometry(0.058, 0.112, 0.27, 16),
-        mats.primary
-      );
-      spireBody.position.set(-0.015, y0 + 0.275, -0.01);
-      group.add(spireBody);
-
-      const spirePeak = shadowMesh(new THREE.ConeGeometry(0.066, 0.17, 16), mats.secondary);
-      spirePeak.position.set(-0.015, y0 + 0.485, -0.01);
-      group.add(spirePeak);
-
-      // 3 Swept flying dragon-wing buttresses at 120-degree intervals
-      for (let i = 0; i < 3; i++) {
-        const angle = (i / 3) * Math.PI * 2 + 0.4;
-        const buttressGroup = new THREE.Group();
-        buttressGroup.position.set(-0.015, y0, -0.01);
-        buttressGroup.rotation.y = angle;
-        group.add(buttressGroup);
-
-        const outerWing = shadowMesh(
-          new THREE.BoxGeometry(0.024, 0.29, 0.11),
-          mats.primary
-        );
-        outerWing.position.set(0, 0.16, 0.13);
-        outerWing.rotation.x = -0.34;
-        buttressGroup.add(outerWing);
-
-        const crimsonSpine = shadowMesh(
-          new THREE.ConeGeometry(0.018, 0.18, 4),
-          mats.secondary
-        );
-        crimsonSpine.position.set(0, 0.27, 0.145);
-        crimsonSpine.rotation.x = 0.28;
-        buttressGroup.add(crimsonSpine);
-      }
-
-      // Glowing dragonfire slit windows
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2;
-        const slit = shadowMesh(
-          new THREE.BoxGeometry(0.014, 0.085, 0.014),
-          mats.glow,
-          false,
-          false
-        );
-        slit.position.set(
-          -0.015 + Math.cos(a) * 0.088,
-          y0 + 0.26,
-          -0.01 + Math.sin(a) * 0.088
-        );
-        group.add(slit);
-      }
-
-      // Forecourt blazing dragonfire brazier
-      const brazierPedestal = shadowMesh(
-        new THREE.CylinderGeometry(0.042, 0.026, 0.075, 14),
-        mats.stone
-      );
-      brazierPedestal.position.set(0.125, y0 + 0.038, 0.115);
-      group.add(brazierPedestal);
-
-      const emberFlame = shadowMesh(
-        new THREE.OctahedronGeometry(0.032, 0),
-        mats.glow,
-        false,
-        false
-      );
-      emberFlame.scale.set(1.0, 1.45, 1.0);
-      emberFlame.position.set(0.125, y0 + 0.098, 0.115);
-      group.add(emberFlame);
+      // Crownlands Dark-Slate & Half-Timbered 2-Cottage Hamlet w/ ruby roof trim & glowing iron yard lantern!
+      addStorybookCottage(group, y0, {
+        w: 0.2,
+        h: 0.145,
+        d: 0.145,
+        x: -0.075,
+        z: -0.055,
+        rotY: -0.2,
+        wallMat: mats.stone,
+        roofMat: mats.primary,
+        trimMat: mats.timber,
+        eavesStripeMat: mats.secondary,
+        glowMat: mats.glow,
+        chimney: true,
+        smoke: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.145,
+        h: 0.11,
+        d: 0.118,
+        x: 0.105,
+        z: 0.035,
+        rotY: 0.64,
+        wallMat: mats.stone,
+        roofMat: mats.secondary,
+        trimMat: mats.primary,
+        glowMat: mats.glow,
+        chimney: true,
+      });
+      addHamletYardEnclosure(group, y0, 0.255, 'stone', mats.stone);
+      // Glowing forecourt dragonfire brazier lantern
+      const lanternPost = shadowMesh(new THREE.CylinderGeometry(0.012, 0.018, 0.095, 8), mats.primary);
+      lanternPost.position.set(0.09, y0 + 0.048, -0.145);
+      group.add(lanternPost);
+      const ember = shadowMesh(new THREE.OctahedronGeometry(0.024, 0), mats.glow, false, false);
+      ember.position.set(0.09, y0 + 0.108, -0.145);
+      group.add(ember);
       break;
     }
 
     case 'baratheon': {
-      // Squat fortified stone drum-holdfast with timber hoardings & storm-gold conical roof
-      const batteredDrum = shadowMesh(
-        new THREE.CylinderGeometry(0.135, 0.172, 0.22, 18),
-        mats.secondary
-      );
-      batteredDrum.position.set(0, y0 + 0.11, 0);
-      group.add(batteredDrum);
-
-      // Storm-gold masonry band
-      const goldBand = shadowMesh(
-        new THREE.CylinderGeometry(0.155, 0.162, 0.028, 18),
-        mats.primary
-      );
-      goldBand.position.set(0, y0 + 0.095, 0);
-      group.add(goldBand);
-
-      // Cantilevered dark-timber hoardings ringing upper wall + support corbels
-      const hoarding = shadowMesh(
-        new THREE.CylinderGeometry(0.166, 0.162, 0.058, 16),
-        mats.timber
-      );
-      hoarding.position.set(0, y0 + 0.23, 0);
-      group.add(hoarding);
-
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        const corbel = shadowMesh(
-          new THREE.BoxGeometry(0.018, 0.042, 0.038),
-          mats.timber
-        );
-        corbel.position.set(Math.cos(a) * 0.148, y0 + 0.19, Math.sin(a) * 0.148);
-        corbel.rotation.y = -a;
-        group.add(corbel);
-      }
-
-      // Warm lit arrow-slit windows
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + 0.4;
-        const slit = shadowMesh(
-          new THREE.BoxGeometry(0.018, 0.055, 0.018),
-          mats.glow,
-          false,
-          false
-        );
-        slit.position.set(Math.cos(a) * 0.152, y0 + 0.145, Math.sin(a) * 0.152);
-        group.add(slit);
-      }
-
-      // Bold Storm-Gold conical roof + golden stag-antler finial
-      const coneRoof = shadowMesh(
-        new THREE.ConeGeometry(0.182, 0.175, 18),
-        mats.primary
-      );
-      coneRoof.position.set(0, y0 + 0.345, 0);
-      group.add(coneRoof);
-
-      for (const side of [-1, 1] as const) {
-        const antler = shadowMesh(new THREE.ConeGeometry(0.01, 0.085, 4), mats.metal);
-        antler.position.set(side * 0.025, y0 + 0.455, 0);
-        antler.rotation.z = -side * 0.55;
-        group.add(antler);
-      }
+      // Stormlands Heavy Timbered Stone 2-Cottage Hamlet w/ warm honey-gold pitched roofs & mossy hedgerow!
+      addStorybookCottage(group, y0, {
+        w: 0.205,
+        h: 0.14,
+        d: 0.15,
+        x: -0.075,
+        z: -0.05,
+        rotY: -0.16,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.timber,
+        glowMat: mats.glow,
+        chimney: true,
+        smoke: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.148,
+        h: 0.108,
+        d: 0.122,
+        x: 0.105,
+        z: 0.035,
+        rotY: 0.6,
+        wallMat: mats.stone,
+        roofMat: mats.primary,
+        trimMat: mats.timber,
+        glowMat: mats.glow,
+        chimney: true,
+      });
+      addHamletYardEnclosure(group, y0, 0.258, 'hedge', mats.stone);
+      const sconce = shadowMesh(new THREE.CylinderGeometry(0.011, 0.015, 0.1, 8), mats.timber);
+      sconce.position.set(0.09, y0 + 0.05, -0.145);
+      group.add(sconce);
+      const flame = shadowMesh(new THREE.ConeGeometry(0.018, 0.042, 8), mats.glow, false, false);
+      flame.position.set(0.09, y0 + 0.115, -0.145);
+      group.add(flame);
       break;
     }
 
     case 'tyrell': {
-      // Elegant Highgarden white-marble pavilion manor with emerald tiled dome & golden rose finial
-      const marbleManor = shadowMesh(
-        new THREE.CylinderGeometry(0.148, 0.158, 0.185, 16),
-        mats.secondary
+      // Reach Sunlit Cream-Limestone 2-Cottage Villa Hamlet w/ emerald tiled roofs, vine pergola & cypress!
+      addStorybookCottage(group, y0, {
+        w: 0.2,
+        h: 0.142,
+        d: 0.145,
+        x: -0.075,
+        z: -0.055,
+        rotY: -0.18,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+        chimney: true,
+        smoke: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.145,
+        h: 0.11,
+        d: 0.118,
+        x: 0.105,
+        z: 0.035,
+        rotY: 0.65,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+        hipRoof: true,
+      });
+      addHamletYardEnclosure(group, y0, 0.258, 'hedge', mats.secondary);
+      // Slender emerald cypress + golden rose trellis finial
+      const cypress = shadowMesh(
+        new THREE.ConeGeometry(0.032, 0.145, 10),
+        mats.specialAccent ?? mats.primary
       );
-      marbleManor.position.set(0, y0 + 0.092, 0);
-      group.add(marbleManor);
-
-      // Gold pilaster columns at the 8 bays + arched golden windows
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-        const pilaster = shadowMesh(
-          new THREE.CylinderGeometry(0.011, 0.012, 0.188, 14),
-          mats.metal
-        );
-        pilaster.position.set(Math.cos(a) * 0.152, y0 + 0.094, Math.sin(a) * 0.152);
-        group.add(pilaster);
-
-        if (i % 2 === 0) {
-          const winAngle = (i / 8) * Math.PI * 2;
-          const win = shadowMesh(
-            new THREE.BoxGeometry(0.036, 0.072, 0.012),
-            mats.glow,
-            false,
-            false
-          );
-          win.position.set(
-            Math.cos(winAngle) * 0.146,
-            y0 + 0.095,
-            Math.sin(winAngle) * 0.146
-          );
-          win.rotation.y = -winAngle + Math.PI / 2;
-          group.add(win);
-        }
-      }
-
-      // Ivory-gold cornice collar
-      const collar = shadowMesh(
-        new THREE.CylinderGeometry(0.164, 0.16, 0.024, 16),
-        mats.metal
-      );
-      collar.position.set(0, y0 + 0.194, 0);
-      group.add(collar);
-
-      // Ribbed Emerald-Tiled Dome
-      const dome = shadowMesh(
-        new THREE.SphereGeometry(0.142, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.54),
-        mats.primary
-      );
-      dome.position.set(0, y0 + 0.198, 0);
-      group.add(dome);
-
-      // Sculpted Golden Rose Finial
-      const roseStem = shadowMesh(
-        new THREE.CylinderGeometry(0.01, 0.016, 0.055, 14),
-        mats.metal
-      );
-      roseStem.position.set(0, y0 + 0.355, 0);
-      group.add(roseStem);
-
-      const goldenRose = shadowMesh(
-        new THREE.DodecahedronGeometry(0.032, 0),
-        mats.metal
-      );
-      goldenRose.scale.set(1.15, 0.85, 1.15);
-      goldenRose.position.set(0, y0 + 0.392, 0);
-      group.add(goldenRose);
-
-      // 3 manicured emerald cypress shrubs at base
-      const cypressMat = mats.specialAccent ?? mats.primary;
-      for (const a of [0.6, 2.7, 4.7]) {
-        const cypress = shadowMesh(
-          new THREE.ConeGeometry(0.028, 0.125, 14),
-          cypressMat
-        );
-        cypress.position.set(Math.cos(a) * 0.205, y0 + 0.062, Math.sin(a) * 0.205);
-        group.add(cypress);
-      }
+      cypress.position.set(0.095, y0 + 0.072, -0.145);
+      group.add(cypress);
+      const roseFinial = shadowMesh(new THREE.DodecahedronGeometry(0.022, 0), mats.metal);
+      roseFinial.position.set(-0.075, y0 + 0.275, -0.055);
+      group.add(roseFinial);
       break;
     }
 
     case 'greyjoy': {
-      // Inverted-longship-roofed Ironborn stone hall with beveled flared hull-walls & bronze shield-wall trim
-      const stoneHall = shadowMesh(createBeveledBlockGeo(0.28, 0.148, 0.184, 0.016), mats.secondary);
-      stoneHall.position.set(0, y0 + 0.074, 0);
-      group.add(stoneHall);
-
-      // Kraken-teal painted hull gunwale stripe under eaves
-      const tealBand = shadowMesh(createBeveledBlockGeo(0.294, 0.026, 0.194, 0.006), mats.primary);
-      tealBand.position.set(0, y0 + 0.142, 0);
-      group.add(tealBand);
-
-      // Inverted clinker longship hull roof (curved arched hull + raised spine keel)
-      const hullRoof = shadowMesh(
-        new THREE.CylinderGeometry(0.105, 0.105, 0.32, 16, 1, false, 0, Math.PI),
-        mats.timber
-      );
-      hullRoof.rotation.z = Math.PI / 2;
-      hullRoof.rotation.y = Math.PI / 2;
-      hullRoof.scale.set(1.0, 1.25, 1.0);
-      hullRoof.position.set(0, y0 + 0.148, 0);
-      group.add(hullRoof);
-
-      // Upturned longship keel spine & carved dragon/kraken prows at both gable peaks!
-      const keel = shadowMesh(new THREE.BoxGeometry(0.33, 0.022, 0.018), mats.metal);
-      keel.position.set(0, y0 + 0.282, 0);
-      group.add(keel);
-
-      for (const side of [-1, 1] as const) {
-        const prow = shadowMesh(new THREE.ConeGeometry(0.02, 0.12, 4), mats.metal);
-        prow.position.set(side * 0.175, y0 + 0.32, 0);
-        prow.rotation.z = -side * 0.42;
-        group.add(prow);
+      // Iron Islands Weathered Sea-Stone & Driftwood 2-Hall Hamlet w/ kraken-teal trim & bronze shields!
+      addStorybookCottage(group, y0, {
+        w: 0.205,
+        h: 0.135,
+        d: 0.145,
+        x: -0.075,
+        z: -0.05,
+        rotY: -0.16,
+        wallMat: mats.secondary,
+        roofMat: mats.timber,
+        trimMat: mats.metal,
+        eavesStripeMat: mats.primary,
+        glowMat: mats.glow,
+        chimney: true,
+        smoke: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.145,
+        h: 0.105,
+        d: 0.118,
+        x: 0.105,
+        z: 0.035,
+        rotY: 0.62,
+        wallMat: mats.stone,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+      });
+      addHamletYardEnclosure(group, y0, 0.255, 'fence', mats.stone);
+      for (const sx of [-0.11, -0.04]) {
+        const shield = shadowMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.008, 12), mats.metal);
+        shield.rotation.x = Math.PI / 2;
+        shield.position.set(sx, y0 + 0.12, 0.032);
+        group.add(shield);
       }
-
-      // Bronze Shield-Wall Trim: 4 round bronze shields mounted along each flank eave!
-      for (const side of [-1, 1] as const) {
-        for (const sx of [-0.095, -0.032, 0.032, 0.095]) {
-          const shield = shadowMesh(
-            new THREE.CylinderGeometry(0.024, 0.024, 0.01, 16),
-            mats.metal
-          );
-          shield.rotation.x = Math.PI / 2;
-          shield.position.set(sx, y0 + 0.14, side * 0.098);
-          group.add(shield);
-        }
-      }
-
-      // Glowing sea-lantern doorway
-      const doorGlow = shadowMesh(
-        new THREE.BoxGeometry(0.012, 0.068, 0.042),
-        mats.glow,
-        false,
-        false
-      );
-      doorGlow.position.set(0.142, y0 + 0.055, 0);
-      group.add(doorGlow);
       break;
     }
 
     case 'martell': {
-      // Water Gardens Dornish Pavilion with sunstone terracotta arcade, gleaming golden onion dome, turquoise pool & spear spire
-      const pavilion = shadowMesh(
-        new THREE.CylinderGeometry(0.145, 0.155, 0.17, 16),
-        mats.secondary
-      );
-      pavilion.position.set(-0.02, y0 + 0.085, -0.02);
-      group.add(pavilion);
-
-      const sunstoneBelt = shadowMesh(
-        new THREE.CylinderGeometry(0.158, 0.158, 0.03, 16),
-        mats.primary
-      );
-      sunstoneBelt.position.set(-0.02, y0 + 0.165, -0.02);
-      group.add(sunstoneBelt);
-
-      // Gleaming Rhoynish Golden Onion Dome + Slender Sun-Spear Finial
-      const onionLower = shadowMesh(
-        new THREE.SphereGeometry(0.132, 16, 12),
-        mats.metal
-      );
-      onionLower.scale.set(1.0, 0.78, 1.0);
-      onionLower.position.set(-0.02, y0 + 0.24, -0.02);
-      group.add(onionLower);
-
-      const spearTip = shadowMesh(new THREE.ConeGeometry(0.035, 0.16, 16), mats.metal);
-      spearTip.position.set(-0.02, y0 + 0.39, -0.02);
-      group.add(spearTip);
-
-      // 4 Dornish horseshoe golden arches & glowing amber windows framing the pavilion
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2 + 0.35;
-        const arch = shadowMesh(
-          new THREE.TorusGeometry(0.036, 0.008, 8, 16, Math.PI),
-          mats.metal
-        );
-        arch.position.set(
-          -0.02 + Math.cos(a) * 0.148,
-          y0 + 0.085,
-          -0.02 + Math.sin(a) * 0.148
-        );
-        arch.rotation.y = -a + Math.PI / 2;
-        group.add(arch);
-
-        const win = shadowMesh(
-          new THREE.BoxGeometry(0.032, 0.06, 0.012),
-          mats.glow,
-          false,
-          false
-        );
-        win.position.set(
-          -0.02 + Math.cos(a) * 0.144,
-          y0 + 0.075,
-          -0.02 + Math.sin(a) * 0.144
-        );
-        win.rotation.y = -a + Math.PI / 2;
-        group.add(win);
-      }
-
-      // Miniature Smooth Turquoise Water-Garden Fountain Basin
-      const poolRim = shadowMesh(
-        new THREE.CylinderGeometry(0.078, 0.086, 0.032, 16),
-        mats.primary
-      );
-      poolRim.position.set(0.095, y0 + 0.016, 0.125);
+      // Sun-Baked Dornish Cream-Stucco 2-Cottage Terrace Hamlet w/ terracotta roofs, golden sun-dome & turquoise fountain!
+      addStorybookCottage(group, y0, {
+        w: 0.195,
+        h: 0.138,
+        d: 0.142,
+        x: -0.075,
+        z: -0.055,
+        rotY: -0.18,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+        hipRoof: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.142,
+        h: 0.108,
+        d: 0.118,
+        x: 0.105,
+        z: 0.03,
+        rotY: 0.6,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+        hipRoof: true,
+      });
+      addHamletYardEnclosure(group, y0, 0.255, 'stone', mats.secondary);
+      // Gleaming miniature Rhoynish golden sun-dome + turquoise fountain basin in the courtyard!
+      const sunDome = shadowMesh(new THREE.SphereGeometry(0.048, 14, 10), mats.metal);
+      sunDome.position.set(-0.075, y0 + 0.255, -0.055);
+      group.add(sunDome);
+      const poolRim = shadowMesh(new THREE.CylinderGeometry(0.052, 0.058, 0.024, 14), mats.primary);
+      poolRim.position.set(0.085, y0 + 0.012, -0.14);
       group.add(poolRim);
-
       const poolWater = shadowMesh(
-        new THREE.CylinderGeometry(0.064, 0.064, 0.018, 16),
+        new THREE.CylinderGeometry(0.04, 0.04, 0.014, 14),
         mats.specialGlass ?? mats.glow
       );
-      poolWater.position.set(0.095, y0 + 0.029, 0.125);
+      poolWater.position.set(0.085, y0 + 0.024, -0.14);
       group.add(poolWater);
       break;
     }
 
     case 'arryn': {
-      // Bloody Gate / Moon-Gate Twin Marble Watchtowers joined by an arched lapis-sapphire sky-bridge
-      for (const side of [-1, 1] as const) {
-        const tx = side * 0.105;
-        const tower = shadowMesh(
-          new THREE.CylinderGeometry(0.056, 0.068, 0.29, 16),
-          mats.secondary
-        );
-        tower.position.set(tx, y0 + 0.145, 0);
-        group.add(tower);
-
-        const silverCollar = shadowMesh(
-          new THREE.CylinderGeometry(0.064, 0.064, 0.022, 16),
-          mats.metal
-        );
-        silverCollar.position.set(tx, y0 + 0.285, 0);
-        group.add(silverCollar);
-
-        const lapisSpire = shadowMesh(
-          new THREE.ConeGeometry(0.068, 0.165, 16),
-          mats.primary
-        );
-        lapisSpire.position.set(tx, y0 + 0.375, 0);
-        group.add(lapisSpire);
-      }
-
-      // Elevated arched white-marble sky-bridge spanning between the twin towers
-      const bridgeArch = shadowMesh(
-        new THREE.TorusGeometry(0.095, 0.022, 10, 18, Math.PI),
-        mats.secondary
-      );
-      bridgeArch.position.set(0, y0 + 0.12, 0);
-      group.add(bridgeArch);
-
-      const bridgeGallery = shadowMesh(
-        new THREE.BoxGeometry(0.18, 0.048, 0.065),
-        mats.primary
-      );
-      bridgeGallery.position.set(0, y0 + 0.225, 0);
-      group.add(bridgeGallery);
-
-      // Glowing Moon-Gate archway window
-      const moonWin = shadowMesh(
-        new THREE.CylinderGeometry(0.022, 0.022, 0.07, 16),
-        mats.glow,
-        false,
-        false
-      );
-      moonWin.rotation.x = Math.PI / 2;
-      moonWin.position.set(0, y0 + 0.225, 0);
-      group.add(moonWin);
+      // Vale White-Marble & Cobalt-Slate 2-Cottage Hamlet + slender annex watch-turret!
+      addStorybookCottage(group, y0, {
+        w: 0.195,
+        h: 0.14,
+        d: 0.142,
+        x: -0.075,
+        z: -0.05,
+        rotY: -0.18,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+        chimney: true,
+        smoke: true,
+      });
+      addStorybookCottage(group, y0, {
+        w: 0.142,
+        h: 0.108,
+        d: 0.118,
+        x: 0.105,
+        z: 0.035,
+        rotY: 0.62,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.metal,
+        glowMat: mats.glow,
+      });
+      addHamletYardEnclosure(group, y0, 0.255, 'stone', mats.secondary);
+      // Slender Vale marble watch-turret beside the courtyard
+      const turret = shadowMesh(new THREE.CylinderGeometry(0.044, 0.052, 0.21, 14), mats.secondary);
+      turret.position.set(0.085, y0 + 0.105, -0.14);
+      group.add(turret);
+      const spire = shadowMesh(new THREE.ConeGeometry(0.056, 0.115, 14), mats.primary);
+      spire.position.set(0.085, y0 + 0.265, -0.14);
+      group.add(spire);
       break;
     }
   }
 
   return group;
+}
+
+/**
+ * Concept Sheet 09 Fortified Westeros Castle-Town Ring (#364):
+ * Surrounds every Great House's iconic central Citadel with 3 snug regional town-house cottages,
+ * low crenellated town curtain walls, warm courtyard torches & fluttering House standard
+ * (strictly within r <= 0.435 so Harbor minVDist = 0.506 stays collision-free!).
+ */
+function addCityTownhouseRing(
+  parent: THREE.Group,
+  mats: HouseMaterialSet,
+  house: HouseId,
+  y0: number
+): void {
+  const wallMat =
+    house === 'stark' || house === 'baratheon' || house === 'greyjoy' || house === 'targaryen'
+      ? mats.stone
+      : mats.secondary;
+  const roofMat = house === 'targaryen' ? mats.secondary : mats.primary;
+  const trimMat =
+    house === 'lannister' || house === 'tyrell' || house === 'martell' || house === 'arryn'
+      ? mats.metal
+      : mats.timber;
+  const hipRoof = house === 'martell' || house === 'lannister';
+
+  // 3 snug town-house cottages hugging the citadel's outer skirt (r = 0.30, well inside maxCityR <= 0.44!)
+  const cottageSpecs: Array<[number, number, number]> = [
+    [0.245, 0.175, -0.58],
+    [-0.255, 0.165, 0.62],
+    [0.02, 0.295, 0.08],
+  ];
+  for (let i = 0; i < cottageSpecs.length; i++) {
+    const [cx, cz, ry] = cottageSpecs[i];
+    addStorybookCottage(parent, y0, {
+      w: i === 2 ? 0.135 : 0.125,
+      h: i === 2 ? 0.102 : 0.095,
+      d: 0.098,
+      x: cx,
+      z: cz,
+      rotY: ry,
+      wallMat,
+      roofMat,
+      trimMat,
+      glowMat: mats.glow,
+      chimney: i === 0,
+      hipRoof,
+    });
+  }
+
+  // Low crenellated medieval town curtain wall segments bridging around the flanks!
+  for (const a of [-2.45, -1.55, -0.7, 2.55, 3.05]) {
+    const wx = Math.cos(a) * 0.345;
+    const wz = Math.sin(a) * 0.345;
+    const seg = shadowMesh(createBeveledBlockGeo(0.14, 0.072, 0.036, 0.005), wallMat);
+    seg.position.set(wx, y0 + 0.036, wz);
+    seg.rotation.y = -a + Math.PI / 2;
+    parent.add(seg);
+    for (const mo of [-0.042, 0, 0.042]) {
+      const mx = wx - Math.sin(a) * mo;
+      const mz = wz + Math.cos(a) * mo;
+      const merlon = shadowMesh(new THREE.BoxGeometry(0.026, 0.024, 0.038), wallMat);
+      merlon.position.set(mx, y0 + 0.084, mz);
+      merlon.rotation.y = -a + Math.PI / 2;
+      parent.add(merlon);
+    }
+  }
+
+  // Twin warm glowing castle-town courtyard torch sconces flanking the front entrance
+  for (const side of [-1, 1] as const) {
+    const torch = shadowMesh(new THREE.CylinderGeometry(0.008, 0.011, 0.085, 6), mats.timber);
+    torch.position.set(side * 0.145, y0 + 0.042, 0.295);
+    parent.add(torch);
+    const flame = shadowMesh(new THREE.OctahedronGeometry(0.018, 0), mats.glow, false, false);
+    flame.position.set(side * 0.145, y0 + 0.095, 0.295);
+    parent.add(flame);
+  }
 }
 
 // ============================================================================
 // STEP 3C: 6 BESPOKE GREAT HOUSE CITIES (2 VP Monumental Fortresses & Citadels)
 // ============================================================================
 export function createHouseCity(house: HouseId): THREE.Group {
-  const group = new THREE.Group();
-  group.name = `City_${house}`;
+  const root = new THREE.Group();
+  root.name = `City_${house}`;
   const mats = getHouseMaterials(house);
 
-  const plinthH = 0.092;
-  addVertexPlinth(group, mats, 0.42, plinthH, true);
-  const y0 = plinthH + 0.02;
+  // Citadels & surrounding Castle-Town Cottages rise DIRECTLY out of the ground-flush clearing (y0 = 0.050)!
+  addVertexPlinth(root, mats, 0.4, 0, true);
+  const y0 = 0.05;
+
+  // Nestle the iconic Great House Citadel slightly compactly (0.76x) behind 3 snug Concept-Sheet-09 Townhouses!
+  const group = new THREE.Group();
+  group.position.set(0, 0.006, -0.055);
+  group.scale.set(0.76, 0.88, 0.76);
+  root.add(group);
 
   switch (house) {
     case 'stark': {
@@ -2782,5 +3279,8 @@ export function createHouseCity(house: HouseId): THREE.Group {
     }
   }
 
-  return group;
+  // Surround every Great House's iconic Citadel with 3 snug storybook town-houses & low crenellated town walls!
+  addCityTownhouseRing(root, mats, house, y0);
+
+  return root;
 }

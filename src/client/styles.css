@@ -12,205 +12,229 @@
   --wc-bg: #0e1a2d;
   --wc-bg-accent: radial-gradient(circle at 50% 20%, rgba(125, 178, 232, 0.14), transparent 60%),
     linear-gradient(180deg, #152742 0%, #0d182b 100%);
-  /* TRUE Crystal-Clear visionOS Polarized Liquid Glass — Royal Midnight-Sapphire (#128) */
-  --wc-glass: rgba(14, 22, 38, 0.24);
-  --wc-glass-elevated: rgba(18, 28, 48, 0.32);
-  --wc-glass-drawer: rgba(14, 22, 38, 0.28);
-  --wc-glass-liquid: rgba(16, 26, 44, 0.26);
+  /* Moonlit Smoked-Sapphire Liquid Glass (Night Counterpart to Sunlit Alabaster-Vellum) */
+  --wc-glass: rgba(16, 27, 44, 0.76);
+  --wc-glass-elevated: rgba(22, 36, 58, 0.84);
+  --wc-glass-drawer: rgba(16, 27, 44, 0.8);
+  --wc-glass-liquid: rgba(16, 27, 44, 0.78);
   --wc-glass-bg: linear-gradient(
-    155deg,
-    rgba(20, 32, 54, 0.28) 0%,
-    rgba(10, 16, 30, 0.18) 55%,
-    rgba(16, 28, 48, 0.24) 100%
+    160deg,
+    rgba(22, 36, 58, 0.8) 0%,
+    rgba(13, 22, 38, 0.72) 100%
   );
   --wc-glass-bg-elevated: linear-gradient(
-    155deg,
-    rgba(26, 42, 68, 0.38) 0%,
-    rgba(14, 22, 38, 0.24) 55%,
-    rgba(22, 36, 58, 0.32) 100%
+    160deg,
+    rgba(28, 46, 74, 0.88) 0%,
+    rgba(18, 30, 50, 0.8) 100%
   );
   --wc-glass-bg-drawer: linear-gradient(
-    155deg,
-    rgba(18, 30, 50, 0.32) 0%,
-    rgba(10, 16, 30, 0.22) 55%,
-    rgba(16, 26, 44, 0.28) 100%
+    160deg,
+    rgba(20, 34, 56, 0.84) 0%,
+    rgba(13, 22, 38, 0.78) 100%
   );
-  --wc-liquid-filter: blur(11px) saturate(210%) brightness(0.88) contrast(1.06);
-  --wc-liquid-filter-deep: blur(12px) saturate(215%) brightness(0.86) contrast(1.06);
+  --wc-liquid-filter: blur(24px) saturate(1.42);
+  --wc-liquid-filter-deep: blur(26px) saturate(1.48);
   --wc-glass-edge-ring: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.44) 0%,
-    rgba(186, 230, 253, 0.12) 26%,
-    rgba(255, 255, 255, 0) 54%,
-    rgba(255, 255, 255, 0.02) 76%,
-    rgba(240, 212, 152, 0.22) 100%
+    145deg,
+    rgba(244, 232, 204, 0.36) 0%,
+    rgba(186, 224, 255, 0.1) 32%,
+    rgba(255, 255, 255, 0) 58%,
+    rgba(221, 169, 88, 0.28) 100%
   );
   --wc-glass-edge-ring-gold: linear-gradient(
     135deg,
-    rgba(253, 230, 138, 0.78) 0%,
-    rgba(229, 198, 130, 0.26) 28%,
-    rgba(255, 255, 255, 0.02) 55%,
-    rgba(253, 230, 138, 0.38) 100%
+    rgba(242, 203, 130, 0.92) 0%,
+    rgba(221, 169, 88, 0.42) 38%,
+    rgba(255, 240, 200, 0.18) 64%,
+    rgba(242, 203, 130, 0.78) 100%
   );
-  --wc-liquid-rim: inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.22);
+  --wc-liquid-rim: inset 0 1px 0 rgba(255, 248, 232, 0.2),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.28);
   --wc-liquid-lens-sheen: none;
-  --wc-text-halo: 0 1px 2px rgba(4, 10, 20, 0.85), 0 0 9px rgba(4, 10, 20, 0.5);
+  --wc-text-halo: 0 1px 2px rgba(4, 10, 20, 0.65);
 
-  --wc-surface: rgba(255, 255, 255, 0.1);
-  --wc-surface-hover: rgba(255, 255, 255, 0.18);
-  --wc-surface-active: rgba(255, 255, 255, 0.24);
-  --wc-border: rgba(255, 255, 255, 0.16);
-  --wc-border-quiet: rgba(255, 255, 255, 0.14);
-  --wc-border-subtle: rgba(255, 255, 255, 0.1);
-  --wc-border-gold: rgba(253, 230, 138, 0.58);
-  --wc-inner-specular: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+  --wc-surface: rgba(244, 236, 216, 0.08);
+  --wc-surface-hover: rgba(244, 236, 216, 0.15);
+  --wc-surface-active: rgba(244, 236, 216, 0.22);
+  --wc-card-ivory: rgba(24, 38, 60, 0.86);
+  --wc-card-ivory-hover: rgba(30, 48, 74, 0.94);
+  --wc-card-ivory-border: rgba(221, 169, 88, 0.3);
+  --wc-segmented-track: rgba(8, 14, 24, 0.46);
+  --wc-segment-active-bg: rgba(221, 169, 88, 0.26);
+  --wc-segment-active-text: #fff7e6;
+
+  --wc-border: rgba(221, 169, 88, 0.28);
+  --wc-border-quiet: rgba(221, 169, 88, 0.2);
+  --wc-border-subtle: rgba(255, 240, 210, 0.12);
+  --wc-border-gold: rgba(235, 189, 110, 0.72);
+  --wc-inner-specular: inset 0 0.5px 0 rgba(255, 244, 222, 0.18);
   --wc-satin-sheen: none;
-  --wc-shadow-lg: 0 24px 62px rgba(5, 11, 22, 0.44), 0 6px 18px rgba(5, 11, 22, 0.22);
-  --wc-shadow-md: 0 12px 30px rgba(5, 11, 22, 0.34), 0 2px 8px rgba(5, 11, 22, 0.16);
-  --wc-shadow-sm: 0 4px 14px rgba(5, 11, 22, 0.22);
+  --wc-shadow-lg: 0 22px 54px rgba(4, 10, 22, 0.46), 0 6px 18px rgba(4, 10, 22, 0.26);
+  --wc-shadow-md: 0 12px 28px rgba(4, 10, 22, 0.36), 0 2px 8px rgba(4, 10, 22, 0.2);
+  --wc-shadow-sm: 0 4px 12px rgba(4, 10, 22, 0.24);
 
-  --wc-text: #ffffff;
-  --wc-text-secondary: rgba(244, 247, 252, 0.9);
-  --wc-text-tertiary: rgba(214, 224, 238, 0.78);
-  --wc-gold: #fcd977;
-  --wc-gold-bright: #fde68a;
-  --wc-gold-muted: rgba(253, 230, 138, 0.22);
+  --wc-text: #f4ecd8;
+  --wc-text-secondary: rgba(244, 236, 216, 0.8);
+  --wc-text-tertiary: rgba(221, 206, 178, 0.58);
+  --wc-gold: #dda958;
+  --wc-gold-bright: #f2cb82;
+  --wc-gold-muted: rgba(221, 169, 88, 0.2);
 
-  /* Quiet-Luxury Carved Brushed-Obsidian Satin Dice (Night) */
-  --wc-die-tray-bg: rgba(14, 24, 42, 0.3);
-  --wc-die-bg: radial-gradient(circle at 30% 24%, #313a4d 0%, #202838 62%, #151b28 100%);
-  --wc-die-border: rgba(253, 230, 138, 0.46);
-  --wc-die-inlay: rgba(253, 230, 138, 0.26);
-  --wc-die-pip: #fde68a;
-  --wc-die-pip-garnet: #f0807d;
+  /* Dice Dish & Bone-Ivory Dice (Night) */
+  --wc-dish-bg: radial-gradient(circle at 34% 28%, #2a3b56 0%, #1a283f 64%, #101a2c 100%);
+  --wc-dish-rim: rgba(221, 169, 88, 0.46);
+  --wc-dish-well: radial-gradient(circle at 50% 44%, rgba(8, 15, 26, 0.42), rgba(20, 32, 52, 0.18));
+  --wc-die-tray-bg: rgba(14, 24, 42, 0.34);
+  --wc-die-bg: radial-gradient(circle at 30% 24%, #f4ead6 0%, #e1d2b6 62%, #ccb996 100%);
+  --wc-die-border: rgba(154, 120, 66, 0.55);
+  --wc-die-inlay: rgba(154, 120, 66, 0.28);
+  --wc-die-pip: #2b2118;
+  --wc-die-pip-garnet: #a62626;
   --wc-die-pip-rim: rgba(255, 245, 224, 0.28);
-  --wc-die-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2),
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.52),
-    0 4px 10px rgba(5, 11, 22, 0.38);
+  --wc-die-shadow: inset 0 1px 1.5px rgba(255, 252, 242, 0.85),
+    inset 0 -1.5px 2px rgba(90, 68, 36, 0.28),
+    0 4px 10px rgba(4, 10, 22, 0.44);
 
-  /* Luminous Apple Frosted Pearl Primary CTA */
-  --wc-primary-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 242, 248, 0.88) 100%);
-  --wc-primary-text: #0b1220;
-  --wc-primary-border: rgba(255, 255, 255, 0.6);
-  --wc-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px rgba(5, 11, 22, 0.3);
+  /* Burnished Candle-Gold Primary CTA (Night) */
+  --wc-primary-bg: linear-gradient(180deg, #d7ae68 0%, #b5873e 100%);
+  --wc-primary-text: #1b1207;
+  --wc-primary-border: rgba(248, 224, 168, 0.45);
+  --wc-primary-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.52), 0 8px 22px rgba(4, 10, 22, 0.36);
 
-  --wc-danger: #fca5a5;
-  --wc-danger-bg: rgba(239, 68, 68, 0.24);
-  --wc-ice: #bae6fd;
-  --wc-ice-bg: rgba(56, 189, 248, 0.22);
-  --wc-success: #86efac;
-  --wc-success-bg: rgba(16, 185, 129, 0.22);
-  --wc-overlay-scrim: rgba(10, 20, 38, 0.36);
-  --wc-lobby-vignette: radial-gradient(
-      circle at 50% 48%,
-      rgba(14, 26, 45, 0.24) 0%,
-      rgba(14, 26, 45, 0.08) 54%,
-      rgba(10, 20, 36, 0.38) 100%
-    );
+  /* Tarot Card Paper (Night) */
+  --wc-tarot-paper: linear-gradient(162deg, #253349 0%, #192436 58%, #131c2c 100%);
+  --wc-tarot-border: rgba(221, 169, 88, 0.55);
+  --wc-tarot-filigree: rgba(221, 169, 88, 0.38);
+  --wc-tarot-ink: #f4ecd8;
+  --wc-tarot-subink: rgba(244, 236, 216, 0.76);
+
+  --wc-danger: #f59595;
+  --wc-danger-bg: rgba(220, 58, 58, 0.22);
+  --wc-ice: #9ad8f8;
+  --wc-ice-bg: rgba(56, 189, 248, 0.2);
+  --wc-success: #7ee2a8;
+  --wc-success-bg: rgba(16, 185, 129, 0.2);
+  --wc-overlay-scrim: rgba(8, 16, 30, 0.52);
+  --wc-lobby-vignette: linear-gradient(
+    90deg,
+    rgba(10, 18, 32, 0.46) 0%,
+    rgba(10, 18, 32, 0.14) 44%,
+    rgba(10, 18, 32, 0.04) 100%
+  );
 }
 
 [data-theme='citadel-day'] {
   --wc-bg: #1e364a;
   --wc-bg-accent: radial-gradient(circle at 50% 24%, rgba(74, 133, 156, 0.24), transparent 62%),
     linear-gradient(180deg, #172b3d 0%, #1e364a 52%, #294961 100%);
-  /* Apple visionOS Polarized Smoked-Crystal Glass + Luminous White Ink (#128)
-     Preserves crystal transparency over Aegean waves while guaranteeing >= 8:1 legibility! */
-  --wc-glass: rgba(14, 26, 44, 0.28);
-  --wc-glass-elevated: rgba(18, 34, 56, 0.36);
-  --wc-glass-drawer: rgba(14, 26, 44, 0.32);
-  --wc-glass-liquid: rgba(14, 26, 44, 0.3);
+  /* Sunlit Frosted Alabaster-Vellum Liquid Glass — Plates 1–3 Exact Design System (#259) */
+  --wc-glass: rgba(249, 245, 237, 0.78);
+  --wc-glass-elevated: rgba(252, 249, 242, 0.88);
+  --wc-glass-drawer: rgba(249, 245, 237, 0.84);
+  --wc-glass-liquid: rgba(249, 245, 237, 0.82);
   --wc-glass-bg: linear-gradient(
-    155deg,
-    rgba(16, 30, 48, 0.34) 0%,
-    rgba(12, 24, 40, 0.24) 55%,
-    rgba(20, 36, 56, 0.3) 100%
+    160deg,
+    rgba(252, 249, 242, 0.86) 0%,
+    rgba(244, 239, 229, 0.76) 100%
   );
   --wc-glass-bg-elevated: linear-gradient(
-    155deg,
-    rgba(22, 40, 64, 0.42) 0%,
-    rgba(15, 29, 48, 0.3) 55%,
-    rgba(24, 44, 68, 0.38) 100%
+    160deg,
+    rgba(255, 253, 248, 0.94) 0%,
+    rgba(247, 242, 233, 0.86) 100%
   );
   --wc-glass-bg-drawer: linear-gradient(
-    155deg,
-    rgba(16, 30, 48, 0.36) 0%,
-    rgba(12, 24, 40, 0.26) 55%,
-    rgba(20, 36, 56, 0.32) 100%
+    160deg,
+    rgba(252, 249, 242, 0.88) 0%,
+    rgba(244, 239, 229, 0.8) 100%
   );
-  --wc-liquid-filter: blur(11px) saturate(200%) brightness(0.84) contrast(1.06);
-  --wc-liquid-filter-deep: blur(12px) saturate(205%) brightness(0.82) contrast(1.06);
+  --wc-liquid-filter: blur(26px) saturate(1.38);
+  --wc-liquid-filter-deep: blur(28px) saturate(1.42);
   --wc-glass-edge-ring: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.48) 0%,
-    rgba(216, 240, 255, 0.14) 26%,
-    rgba(255, 255, 255, 0) 54%,
-    rgba(255, 255, 255, 0.03) 76%,
-    rgba(253, 230, 138, 0.22) 100%
+    145deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.25) 38%,
+    rgba(166, 137, 92, 0.38) 100%
   );
   --wc-glass-edge-ring-gold: linear-gradient(
     135deg,
-    rgba(253, 230, 138, 0.8) 0%,
-    rgba(255, 244, 218, 0.26) 28%,
-    rgba(255, 255, 255, 0.02) 55%,
-    rgba(253, 230, 138, 0.38) 100%
+    rgba(218, 177, 102, 0.98) 0%,
+    rgba(255, 244, 208, 0.9) 45%,
+    rgba(176, 132, 62, 0.95) 100%
   );
-  --wc-liquid-rim: inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 1px rgba(4, 12, 24, 0.22);
+  --wc-liquid-rim: inset 0 1px 0 rgba(255, 255, 255, 0.74),
+    inset 0 -1px 0 rgba(166, 137, 92, 0.16);
   --wc-liquid-lens-sheen: none;
-  --wc-text-halo: 0 1px 2px rgba(4, 10, 20, 0.78), 0 0 8px rgba(4, 10, 20, 0.42);
+  --wc-text-halo: none;
 
-  --wc-surface: rgba(255, 255, 255, 0.11);
-  --wc-surface-hover: rgba(255, 255, 255, 0.2);
-  --wc-surface-active: rgba(255, 255, 255, 0.26);
-  --wc-border: rgba(255, 255, 255, 0.18);
-  --wc-border-quiet: rgba(255, 255, 255, 0.15);
-  --wc-border-subtle: rgba(255, 255, 255, 0.11);
-  --wc-border-gold: rgba(253, 230, 138, 0.62);
-  --wc-inner-specular: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+  --wc-surface: rgba(139, 103, 52, 0.09);
+  --wc-surface-hover: rgba(139, 103, 52, 0.15);
+  --wc-surface-active: rgba(255, 252, 246, 0.96);
+  --wc-card-ivory: rgba(255, 252, 246, 0.9);
+  --wc-card-ivory-hover: rgba(255, 253, 249, 0.98);
+  --wc-card-ivory-border: rgba(166, 137, 92, 0.34);
+  --wc-segmented-track: rgba(116, 98, 76, 0.14);
+  --wc-segment-active-bg: #fffdf8;
+  --wc-segment-active-text: #2b2118;
+
+  --wc-border: rgba(166, 137, 92, 0.36);
+  --wc-border-quiet: rgba(166, 137, 92, 0.24);
+  --wc-border-subtle: rgba(139, 103, 52, 0.16);
+  --wc-border-gold: rgba(186, 144, 74, 0.85);
+  --wc-inner-specular: inset 0 1px 0 rgba(255, 255, 255, 0.76);
   --wc-satin-sheen: none;
-  --wc-shadow-lg: 0 22px 54px rgba(8, 20, 34, 0.28), 0 6px 16px rgba(8, 20, 34, 0.16);
-  --wc-shadow-md: 0 10px 26px rgba(8, 20, 34, 0.22), 0 2px 8px rgba(8, 20, 34, 0.12);
-  --wc-shadow-sm: 0 3px 10px rgba(8, 20, 34, 0.16);
+  --wc-shadow-lg: 0 16px 38px rgba(24, 34, 46, 0.19), 0 4px 12px rgba(24, 34, 46, 0.08);
+  --wc-shadow-md: 0 10px 26px rgba(24, 34, 46, 0.15), 0 2px 8px rgba(24, 34, 46, 0.07);
+  --wc-shadow-sm: 0 3px 10px rgba(24, 34, 46, 0.1);
 
-  --wc-text: #ffffff;
-  --wc-text-secondary: rgba(248, 250, 252, 0.9);
-  --wc-text-tertiary: rgba(226, 232, 240, 0.78);
-  --wc-gold: #fcd977;
-  --wc-gold-bright: #fde68a;
-  --wc-gold-muted: rgba(253, 230, 138, 0.22);
+  /* Razor-Crisp Espresso-Sepia Ink (Zero Washed-Out Pale Text!) */
+  --wc-text: #2b2118;
+  --wc-text-secondary: #645340;
+  --wc-text-tertiary: #84715c;
+  --wc-gold: #8b6734;
+  --wc-gold-bright: #755322;
+  --wc-gold-muted: rgba(199, 161, 98, 0.18);
 
-  /* Quiet-Luxury Carved Warm Bone-Ivory Satin Dice (Day) */
-  --wc-die-tray-bg: rgba(12, 24, 40, 0.28);
-  --wc-die-bg: radial-gradient(circle at 30% 24%, #faf6ee 0%, #ece4d5 62%, #dcd0bc 100%);
-  --wc-die-border: rgba(253, 230, 138, 0.45);
-  --wc-die-inlay: rgba(146, 120, 74, 0.26);
-  --wc-die-pip: #1e293b;
-  --wc-die-pip-garnet: #993c39;
+  /* Sculpted Ivory-Ceramic Dice Dish & Bone-Ivory Dice (Plate 2) */
+  --wc-dish-bg: radial-gradient(circle at 34% 28%, #f8f3e6 0%, #e9dec8 64%, #d7c7a9 100%);
+  --wc-dish-rim: rgba(154, 125, 82, 0.56);
+  --wc-dish-well: radial-gradient(circle at 50% 45%, rgba(166, 137, 92, 0.16), rgba(255, 252, 244, 0.3));
+  --wc-die-tray-bg: rgba(249, 245, 237, 0.76);
+  --wc-die-bg: radial-gradient(circle at 30% 24%, #fcf8ee 0%, #efe5cf 62%, #ded0b2 100%);
+  --wc-die-border: rgba(140, 110, 68, 0.52);
+  --wc-die-inlay: rgba(146, 120, 74, 0.28);
+  --wc-die-pip: #3b2d1f;
+  --wc-die-pip-garnet: #9e1b1b;
   --wc-die-pip-rim: rgba(196, 166, 108, 0.45);
-  --wc-die-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.92),
-    inset 0 -1.5px 2px rgba(120, 98, 62, 0.18),
-    0 3px 8px rgba(10, 22, 36, 0.22);
+  --wc-die-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 2px rgba(112, 86, 48, 0.24),
+    0 4px 10px rgba(36, 28, 18, 0.22);
 
-  /* Luminous Apple Frosted Pearl Primary CTA in visionOS Polarized Day */
-  --wc-primary-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.88) 100%);
-  --wc-primary-text: #0b1220;
-  --wc-primary-border: rgba(255, 255, 255, 0.66);
-  --wc-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 8px 22px rgba(8, 20, 34, 0.24);
+  /* Warm Burnished Antique-Gold Primary CTA (Plates 1–3) */
+  --wc-primary-bg: linear-gradient(180deg, #c7a162 0%, #a98143 100%);
+  --wc-primary-text: #fffbf2;
+  --wc-primary-border: rgba(140, 102, 46, 0.42);
+  --wc-primary-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.52), 0 6px 18px rgba(126, 90, 38, 0.28);
 
-  --wc-danger: #fca5a5;
-  --wc-danger-bg: rgba(239, 68, 68, 0.24);
-  --wc-ice: #bae6fd;
-  --wc-ice-bg: rgba(56, 189, 248, 0.22);
-  --wc-success: #86efac;
-  --wc-success-bg: rgba(16, 185, 129, 0.22);
-  --wc-overlay-scrim: rgba(10, 22, 38, 0.28);
-  --wc-lobby-vignette: radial-gradient(
-      circle at 50% 48%,
-      rgba(12, 24, 42, 0.16) 0%,
-      rgba(12, 24, 42, 0.04) 54%,
-      rgba(10, 22, 38, 0.24) 100%
-    );
+  /* Sunlit Ivory-Vellum Collector Tarot Paper (Plate 3) */
+  --wc-tarot-paper: linear-gradient(162deg, #fcf8ee 0%, #f5edda 58%, #ece0c6 100%);
+  --wc-tarot-border: rgba(166, 134, 84, 0.62);
+  --wc-tarot-filigree: rgba(154, 120, 68, 0.48);
+  --wc-tarot-ink: #2b2118;
+  --wc-tarot-subink: #645340;
+
+  --wc-danger: #9e1b1b;
+  --wc-danger-bg: rgba(158, 27, 27, 0.12);
+  --wc-ice: #1d6b8f;
+  --wc-ice-bg: rgba(29, 107, 143, 0.14);
+  --wc-success: #256f46;
+  --wc-success-bg: rgba(37, 111, 70, 0.14);
+  --wc-overlay-scrim: rgba(24, 34, 46, 0.34);
+  --wc-lobby-vignette: linear-gradient(
+    90deg,
+    rgba(246, 240, 228, 0.28) 0%,
+    rgba(246, 240, 228, 0.06) 44%,
+    rgba(246, 240, 228, 0) 100%
+  );
 }
 
 /* 5-Language Authentic Westeros Typography Stacks */
@@ -415,12 +439,12 @@ button:disabled {
 }
 
 .wc-primary-btn:disabled {
-  background: rgba(255, 255, 255, 0.13);
-  color: rgba(255, 255, 255, 0.58);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--wc-surface);
+  color: var(--wc-text-tertiary);
+  border-color: var(--wc-border-subtle);
   box-shadow: none;
-  text-shadow: var(--wc-text-halo);
-  opacity: 1;
+  text-shadow: none;
+  opacity: 0.72;
 }
 
 /* Native macOS Window Titlebar Drag Strip (hidden inside WKWebView which uses a real AppKit titlebar #148) */
@@ -439,14 +463,14 @@ html.is-macos-app .wc-macos-drag-strip {
   display: none;
 }
 
-/* Apple Segmented Control */
+/* Apple Segmented Control (Plate 1 Recessed Track + Elevated Ivory Active Pill) */
 .wc-segmented {
   display: inline-flex;
   align-items: center;
   padding: 3px;
   gap: 2px;
   border-radius: 11px;
-  background: var(--wc-surface);
+  background: var(--wc-segmented-track);
   border: 0.5px solid var(--wc-border-subtle);
 }
 
@@ -455,7 +479,7 @@ html.is-macos-app .wc-macos-drag-strip {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 11px;
+  padding: 6px 10px;
   border-radius: 8.5px;
   font-size: 12px;
   font-weight: 560;
@@ -469,12 +493,12 @@ html.is-macos-app .wc-macos-drag-strip {
 }
 
 .wc-segment-item.is-selected {
-  background: rgba(255, 255, 255, 0.92);
-  color: #0b1220;
+  background: var(--wc-segment-active-bg);
+  color: var(--wc-segment-active-text);
   font-weight: 660;
   text-shadow: none;
-  border: 0.5px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 2px 8px rgba(4, 12, 24, 0.24);
+  border: 0.5px solid var(--wc-border);
+  box-shadow: 0 2px 7px rgba(24, 34, 46, 0.12);
 }
 
 /* ==========================================================================
@@ -525,7 +549,7 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
   align-items: center;
   gap: 7px;
   height: 36px;
-  max-width: min(640px, calc(100vw - 260px));
+  max-width: min(740px, 58vw);
   padding: 0 15px 0 8px;
   border-radius: 999px;
   background: var(--wc-glass-bg);
@@ -715,115 +739,141 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
   color: var(--wc-text-secondary);
 }
 
-/* Left Edge Ultra-Slim 56px Floating House Medallion Ribbon (fits 4 to 8 Houses effortlessly!) */
-.wc-medallion-ribbon {
+/* Plate 2 — Left-Edge Sunlit Frosted-Vellum House VP Stack (scales cleanly 4..8P!) */
+.wc-player-stack {
   position: fixed;
   left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 56px;
+  top: calc(var(--macos-titlebar-inset, 0px) + 56px);
   z-index: 26;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
 }
 
-.wc-medallion-slot {
+.wc-player-stack.is-dense {
+  gap: 5px;
+}
+
+.wc-player-pill-slot {
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
 }
 
-/* Sleek Borderless Crystal Lens Drop for Left House Medallions — ZERO White Donut Ring (#118) */
-.wc-house-medallion-btn {
+.wc-house-vp-pill {
   position: relative;
-  border-radius: 50%;
+  min-width: 196px;
+  max-width: 244px;
+  height: 40px;
+  padding: 0 10px 0 8px;
+  border-radius: 13px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(8px) saturate(190%);
-  -webkit-backdrop-filter: blur(8px) saturate(190%);
+  gap: 7px;
+  color: var(--wc-text);
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
   border: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 6px 18px rgba(4, 10, 22, 0.34);
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-md);
+  text-shadow: var(--wc-text-halo);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.18s ease, background 0.18s ease;
+    background 0.18s ease, box-shadow 0.2s ease;
 }
 
-.wc-house-medallion-btn:hover,
-.wc-house-medallion-btn.is-open {
-  transform: scale(1.08);
-  background: rgba(255, 255, 255, 0.14);
+.wc-player-stack.is-dense .wc-house-vp-pill {
+  min-width: 178px;
+  height: 33px;
+  padding: 0 8px 0 6px;
+  border-radius: 10px;
+  gap: 6px;
 }
 
-.wc-house-medallion-btn.is-acting {
-  box-shadow: 0 0 0 1.5px rgba(235, 206, 146, 0.62),
-    0 0 18px rgba(235, 206, 146, 0.44),
-    0 6px 18px rgba(4, 10, 22, 0.36);
+.wc-house-vp-pill:hover,
+.wc-house-vp-pill.is-open {
+  background: var(--wc-glass-bg-elevated);
+  transform: translateX(2px);
 }
 
-.wc-medallion-vp {
-  position: absolute;
-  right: -4px;
-  bottom: -3px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: 999px;
+.wc-house-vp-pill.is-acting {
+  background: var(--wc-glass-bg-elevated);
+  box-shadow: 0 0 0 1.5px rgba(206, 162, 86, 0.88),
+    0 0 22px rgba(214, 170, 92, 0.42),
+    var(--wc-shadow-md);
+}
+
+.wc-house-vp-pill.is-acting::before {
+  background: var(--wc-glass-edge-ring-gold);
+}
+
+.wc-vp-pill-name {
+  font-size: 12.5px;
+  font-weight: 660;
+  color: var(--wc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-player-stack.is-dense .wc-vp-pill-name {
+  font-size: 11.5px;
+}
+
+.wc-vp-pill-dot {
+  color: var(--wc-text-tertiary);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+.wc-vp-pill-score {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--wc-gold-bright);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wc-vp-pill-awards {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 2px;
+  color: var(--wc-gold);
+  flex-shrink: 0;
+}
+
+.wc-vp-pill-chevron {
+  margin-left: auto;
+  color: var(--wc-text-tertiary);
+  flex-shrink: 0;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.wc-house-vp-pill.is-acting .wc-vp-pill-chevron,
+.wc-house-vp-pill:hover .wc-vp-pill-chevron {
+  color: var(--wc-gold-bright);
+  transform: translateX(1.5px);
+}
+
+.wc-award-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
   font-size: 10px;
-  font-weight: 740;
-  color: #f8fafc;
-  background: rgba(12, 20, 34, 0.78);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: none;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3),
-    0 2px 6px rgba(0, 0, 0, 0.36);
-  text-shadow: none;
+  font-weight: 660;
+  background: var(--wc-gold-muted);
+  border: 0.5px solid var(--wc-border-gold);
+  color: var(--wc-gold-bright);
 }
 
-.wc-medallion-self-dot {
-  position: absolute;
-  left: -1px;
-  bottom: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #f4dca6;
-  box-shadow: 0 0 6px rgba(244, 220, 166, 0.75);
-}
-
-.wc-medallion-awards {
-  position: absolute;
-  top: -4px;
-  right: -5px;
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  padding: 2px 4px;
-  border-radius: 999px;
-  background: rgba(12, 20, 34, 0.78);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: none;
-  box-shadow: inset 0 0.5px 0 rgba(248, 226, 176, 0.45),
-    0 2px 6px rgba(0, 0, 0, 0.32);
-  color: #f4dca6;
-}
-
-/* Floating Crystal Liquid-Glass Popover Beside Hovered / Clicked House Medallion */
+/* Floating Frosted-Vellum Popover Beside Hovered / Clicked House Pill */
 .wc-medallion-popover {
   position: absolute;
-  left: 56px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 276px;
+  left: calc(100% + 10px);
+  top: 0;
+  width: 278px;
   z-index: 62;
   padding: 11px 12px 11px 15px;
   border-radius: 18px;
@@ -967,14 +1017,14 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
   animation: wcSlideInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Compact Bottom-Right Floating Museum Placard (DioramaInspector / Harbor Charter #118) */
+/* Compact Bottom-Right Floating Museum Placard (Plate 3 HEX INSPECTOR — sits cleanly above Action Capsule) */
 .wc-museum-placard {
   position: fixed;
   right: 18px;
-  bottom: 18px;
-  width: 288px;
+  bottom: 72px;
+  width: 300px;
   max-width: calc(100vw - 36px);
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - 156px);
   z-index: 24;
   background: var(--wc-glass-bg-drawer);
   backdrop-filter: var(--wc-liquid-filter-deep);
@@ -982,11 +1032,33 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
   border: none;
   box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
   text-shadow: var(--wc-text-halo);
-  border-radius: 22px;
+  border-radius: 20px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   animation: wcSlideInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-inspector-eyebrow {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wc-gold);
+}
+
+.wc-inspector-resource-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  background: var(--wc-card-ivory);
+  border: 0.5px solid var(--wc-card-ivory-border);
+  font-size: 11px;
+  font-weight: 620;
+  color: var(--wc-text);
+  box-shadow: var(--wc-shadow-sm);
 }
 
 .wc-placard-header {
@@ -1045,123 +1117,420 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
   animation: wcSheetUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Context-Aware Slim 54px Floating macOS Pill Dock (#118 True Optical Crystal Glass) */
-.wc-bottom-dock-wrap {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+/* ==========================================================================
+   Plate 2 — Three-Zone Bottom Spatial HUD:
+   Left: Ceramic Dice Dish | Center: Fanned Watercolor Hand | Right: Action Capsule
+   ========================================================================== */
+.wc-bottom-hud-grid {
   width: 100%;
-  flex-shrink: 0;
-}
-
-.wc-slim-dock {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
   gap: 12px;
-  height: 54px;
-  padding: 0 10px 0 14px;
-  border-radius: 999px;
-  background: var(--wc-glass-bg);
-  backdrop-filter: var(--wc-liquid-filter);
-  -webkit-backdrop-filter: var(--wc-liquid-filter);
-  border: none;
-  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
-  text-shadow: var(--wc-text-halo);
-  color: var(--wc-text);
-  max-width: calc(100vw - 32px);
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
-.wc-inline-hand {
+/* Zone 1: Sculpted Ivory-Ceramic Dice Dish & Bronze Sum Coin */
+.wc-dice-dish-zone {
+  position: relative;
+  justify-self: start;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 10px;
 }
 
-.wc-inline-res {
-  display: inline-flex;
+.wc-ceramic-dice-dish {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  padding: 6px;
+  background: var(--wc-dish-bg);
+  border: 1px solid var(--wc-dish-rim);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.72),
+    inset 0 -3px 6px rgba(102, 78, 44, 0.24),
+    0 12px 26px rgba(18, 28, 38, 0.3);
+  display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--wc-text);
-  transition: opacity 0.18s ease, transform 0.16s ease;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
 }
 
-.wc-inline-res:hover:not(.is-zero) {
-  transform: translateY(-1px);
+.wc-ceramic-dice-dish:hover {
+  transform: translateY(-2px) scale(1.03);
 }
 
-.wc-inline-res.is-zero {
-  opacity: 0.52;
+.wc-ceramic-dice-dish.is-roll-ready {
+  box-shadow: 0 0 0 2.5px rgba(206, 162, 86, 0.85),
+    0 0 24px rgba(214, 170, 92, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.75),
+    0 12px 26px rgba(18, 28, 38, 0.32);
 }
 
-.wc-slim-divider {
-  width: 1px;
-  height: 26px;
-  background: var(--wc-border-subtle);
-  flex-shrink: 0;
-}
-
-.wc-dock-actions {
-  display: inline-flex;
+.wc-dish-inner-well {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--wc-dish-well);
+  box-shadow: inset 0 2px 6px rgba(96, 74, 42, 0.24);
+  display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 3px;
 }
 
-.wc-dice-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 34px;
-  padding: 0 9px 0 5px;
-  border-radius: 999px;
-  background: var(--wc-die-tray-bg);
-  border: 0.5px solid var(--wc-border-quiet);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.wc-dice-chip:hover,
-.wc-dice-chip.is-active {
-  border-color: var(--wc-border-gold);
-}
-
-.wc-mini-die {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+.wc-dish-die {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   background: var(--wc-die-bg);
-  border: 0.65px solid var(--wc-die-border);
+  border: 0.75px solid var(--wc-die-border);
   box-shadow: var(--wc-die-shadow);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.wc-mini-die.is-rolling {
-  animation: wcDiceTumble 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+.wc-dish-die.is-rolling {
+  animation: wcDiceTumble 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
-/* Floating Popover Directly Above Slim Dock (Build Palette & Roll Histogram) */
-.wc-dock-popover {
+.wc-bronze-sum-coin {
+  position: relative;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--wc-font-serif);
+  font-size: 14px;
+  font-weight: 800;
+  color: #fffaf0;
+  background: radial-gradient(circle at 34% 28%, #cfa662 0%, #9b7338 68%, #775524 100%);
+  border: 1px solid rgba(255, 240, 204, 0.52);
+  box-shadow: inset 0 1px 1px rgba(255, 248, 230, 0.6),
+    0 6px 16px rgba(18, 24, 34, 0.32);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease;
+}
+
+.wc-bronze-sum-coin:hover {
+  transform: translateY(-1.5px) scale(1.05);
+  filter: brightness(1.06);
+}
+
+.wc-bronze-sum-coin.is-roll-cta {
+  font-family: var(--wc-font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 13px;
+  height: 34px;
+}
+
+.wc-bronze-sum-coin.is-hot {
+  background: radial-gradient(circle at 34% 28%, #be4340 0%, #8f2321 72%, #681414 100%);
+}
+
+.wc-bronze-sum-coin.is-seven {
+  background: radial-gradient(circle at 34% 28%, #3c8fb4 0%, #236180 72%, #17445c 100%);
+}
+
+.wc-dish-popover {
   position: absolute;
-  bottom: 64px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 96px;
+  left: 0;
+  width: 268px;
   z-index: 60;
   padding: 12px 13px;
-  border-radius: 22px;
+  border-radius: 20px;
   background: var(--wc-glass-bg-drawer);
   backdrop-filter: var(--wc-liquid-filter-deep);
   -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
   border: none;
   box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
-  text-shadow: var(--wc-text-halo);
-  animation: wcSheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: wcPopoverUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.wc-build-palette {
-  width: 300px;
+/* Zone 2: Bottom-Center Overlapping Fanned Layered Watercolor Resource Stacks (15 Non-Repeating Cards!) */
+.wc-resource-fan {
+  justify-self: center;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -6px;
+  padding: 10px 18px 0;
+}
+
+.wc-hand-stack {
+  position: relative;
+  width: 90px;
+  height: 126px;
+  margin: 0 -4px;
+  transform-origin: center bottom;
+  transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease, filter 0.2s ease;
+  cursor: default;
+}
+
+.wc-hand-stack:hover {
+  transform: translateY(-20px) rotate(0deg) scale(1.06);
+  z-index: 42 !important;
+}
+
+.wc-hand-stack.is-empty {
+  opacity: 0.6;
+  filter: saturate(0.5);
+  transform: translateY(calc(var(--fan-y, 0px) + 12px)) rotate(var(--fan-rot, 0deg));
+}
+
+.wc-hand-stack.is-empty:hover {
+  opacity: 0.9;
+  filter: saturate(0.8);
+  transform: translateY(-6px) rotate(0deg) scale(1.03);
+}
+
+.wc-hand-card {
+  position: absolute;
+  inset: 0;
+  padding: 3.5px;
+  border-radius: 10px 10px 6px 6px;
+  background: var(--wc-tarot-paper);
+  border: 1px solid var(--wc-tarot-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 7px 18px rgba(18, 28, 38, 0.26);
+  transform-origin: center bottom;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease, filter 0.22s ease;
+}
+
+.wc-hand-card-front {
+  z-index: 3;
+}
+
+/* Layered Peek Behind Front Card when count >= 2 or >= 3 */
+.wc-hand-card-back-right {
+  z-index: 2;
+  filter: brightness(0.95);
+  transform: translate(5px, -3px) rotate(5.2deg) scale(0.96);
+}
+
+.wc-hand-stack.has-stack-2 .wc-hand-card-back-right {
+  transform: translate(-5px, -3.5px) rotate(-5.2deg) scale(0.965);
+}
+
+.wc-hand-card-back-left {
+  z-index: 1;
+  filter: brightness(0.91);
+  transform: translate(-6px, -3px) rotate(-5.8deg) scale(0.94);
+}
+
+/* Smooth Tactile Card-Stack Fan-Out on Hover so Every Regional Painting Shines! */
+.wc-hand-stack:hover .wc-hand-card-front {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 16px 32px rgba(18, 28, 38, 0.36);
+}
+
+.wc-hand-stack.has-stack-2:hover .wc-hand-card-back-right {
+  filter: brightness(1);
+  transform: translate(-24px, -6px) rotate(-13deg) scale(0.99);
+  box-shadow: 0 12px 24px rgba(18, 28, 38, 0.3);
+}
+
+.wc-hand-stack.has-stack-3:hover .wc-hand-card-back-right {
+  filter: brightness(1);
+  transform: translate(26px, -6px) rotate(13.5deg) scale(0.99);
+  box-shadow: 0 12px 24px rgba(18, 28, 38, 0.3);
+}
+
+.wc-hand-stack.has-stack-3:hover .wc-hand-card-back-left {
+  filter: brightness(1);
+  transform: translate(-26px, -6px) rotate(-13.5deg) scale(0.99);
+  box-shadow: 0 12px 24px rgba(18, 28, 38, 0.3);
+}
+
+.wc-hand-card-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px 7px 4px 4px;
+  border: 0.75px solid var(--wc-tarot-filigree);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--wc-tarot-paper);
+}
+
+.wc-hand-card-label {
+  font-size: 9.5px;
+  font-weight: 740;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--wc-tarot-ink);
+  padding: 2.5px 4px 2px;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-hand-card-art {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 0.5px solid var(--wc-tarot-filigree);
+  border-bottom: 0.5px solid var(--wc-tarot-filigree);
+}
+
+.wc-hand-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+  display: block;
+}
+
+.wc-hand-card-region {
+  font-size: 8.5px;
+  font-weight: 660;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--wc-tarot-subink);
+  padding: 2.5px 3px 2px;
+  line-height: 1.12;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-hand-card-count {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #2b2118;
+  background: #fffdf8;
+  border: 1px solid rgba(166, 134, 84, 0.72);
+  box-shadow: 0 3px 8px rgba(18, 28, 38, 0.24);
+  z-index: 6;
+}
+
+.wc-hand-card-count.is-zero {
+  background: #ebe4d6;
+  color: #7c6b56;
+  border-color: rgba(139, 103, 52, 0.32);
+}
+
+/* Zone 3: Bottom-Right Frosted-Vellum Action Capsule & Plate 3 Build Popover */
+.wc-action-capsule-zone {
+  position: relative;
+  justify-self: end;
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+.wc-action-capsule {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 7px;
+  border-radius: 16px;
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+}
+
+.wc-capsule-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 620;
+  color: var(--wc-text);
+  background: var(--wc-card-ivory);
+  border: 0.5px solid var(--wc-card-ivory-border);
+  box-shadow: 0 2px 6px rgba(24, 34, 46, 0.08);
+  white-space: nowrap;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.15s ease, border-color 0.15s ease;
+}
+
+.wc-capsule-btn:hover {
+  background: var(--wc-card-ivory-hover);
+  border-color: var(--wc-border-gold);
+  transform: translateY(-1px);
+}
+
+.wc-capsule-btn:active {
+  transform: scale(0.95);
+}
+
+.wc-capsule-btn.is-active {
+  background: var(--wc-gold-muted);
+  border-color: var(--wc-border-gold);
+  color: var(--wc-gold-bright);
+}
+
+.wc-capsule-badge {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 760;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wc-gold-muted);
+  color: var(--wc-gold-bright);
+}
+
+/* Plate 3 Frosted-Vellum Build Popover */
+.wc-build-popover {
+  position: absolute;
+  bottom: 56px;
+  right: 0;
+  width: 286px;
+  z-index: 60;
+  padding: 13px 13px 12px;
+  border-radius: 20px;
+  background: var(--wc-glass-bg-drawer);
+  backdrop-filter: var(--wc-liquid-filter-deep);
+  -webkit-backdrop-filter: var(--wc-liquid-filter-deep);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
+  animation: wcPopoverUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-build-popover-head {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wc-text);
+  padding: 0 2px 8px;
+  border-bottom: 0.5px solid var(--wc-border-subtle);
+  margin-bottom: 8px;
 }
 
 .wc-build-palette-grid {
@@ -1177,32 +1546,104 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 11px;
+  padding: 8px 11px;
   border-radius: 13px;
+  color: var(--wc-text);
   background: var(--wc-surface);
-  border: 0.5px solid var(--wc-border-subtle);
+  border: 0.75px solid transparent;
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
-    background-color 0.15s ease, border-color 0.15s ease;
-  animation: wcPaletteStagger 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  animation: wcPaletteStagger 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .wc-palette-item:nth-child(1) { animation-delay: 0ms; }
-.wc-palette-item:nth-child(2) { animation-delay: 35ms; }
-.wc-palette-item:nth-child(3) { animation-delay: 70ms; }
-.wc-palette-item:nth-child(4) { animation-delay: 105ms; }
+.wc-palette-item:nth-child(2) { animation-delay: 30ms; }
+.wc-palette-item:nth-child(3) { animation-delay: 60ms; }
+.wc-palette-item:nth-child(4) { animation-delay: 90ms; }
 
-.wc-palette-item:hover:not(:disabled) {
-  background: var(--wc-surface-hover);
+.wc-palette-item:hover:not(:disabled),
+.wc-palette-item.is-selected {
+  background: var(--wc-card-ivory);
   border-color: var(--wc-border-gold);
-  transform: translateX(2px);
+  box-shadow: 0 4px 12px rgba(24, 34, 46, 0.1);
+  transform: translateX(1px);
 }
 
 .wc-palette-item:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .wc-palette-item:disabled {
-  opacity: 0.36;
+  opacity: 0.42;
+}
+
+.wc-palette-cost-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.wc-palette-cost-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.wc-palette-cost-qty {
+  margin-left: -4px;
+  margin-top: 6px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 760;
+  color: var(--wc-text);
+  background: var(--wc-card-ivory);
+  border: 0.5px solid var(--wc-border);
+}
+
+.wc-palette-radio {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.4px solid var(--wc-border);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wc-palette-radio.is-on {
+  border-color: var(--wc-gold);
+}
+
+.wc-palette-radio.is-on::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wc-gold);
+}
+
+@media (max-width: 1080px) {
+  .wc-hand-stack {
+    width: 76px;
+    height: 108px;
+    margin: 0 -6px;
+  }
+  .wc-ceramic-dice-dish {
+    width: 72px;
+    height: 72px;
+  }
+  .wc-dish-die {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 .wc-die-face.is-rolling {
@@ -1242,7 +1683,7 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
 }
 
 /* ==========================================================================
-   Minimalist Apple Liquid-Glass Entry Screen (Floating Over Live 3D Board!)
+   Plate 1 — Sunlit Frosted Alabaster-Vellum Left Lobby Panel Beside Live 3D Board
    ========================================================================== */
 .wc-lobby-overlay {
   position: absolute;
@@ -1252,6 +1693,7 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-hud-layer {
   flex-direction: column;
   background: var(--wc-lobby-vignette);
   overflow-y: auto;
+  pointer-events: none;
 }
 
 .wc-lobby-topbar {
@@ -1270,229 +1712,232 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   padding: calc(var(--macos-titlebar-inset, 32px) + 8px) 18px 6px 18px;
 }
 
-.wc-lobby-stage {
+.wc-lobby-split-stage {
   flex: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 12px 24px 38px;
+  justify-content: flex-start;
+  padding: 6px 24px 26px 24px;
   min-height: 0;
 }
 
-/* Landing Step: Airy Museum Composition */
-.wc-landing-hero {
-  position: relative;
-  z-index: 1;
+.wc-lobby-panel {
+  width: min(378px, calc(100vw - 36px));
+  max-height: calc(100vh - var(--macos-titlebar-inset, 0px) - 86px);
+  overflow-y: auto;
+  padding: 22px 22px 20px;
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 14px;
+  animation: wcModalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wc-lobby-brand-head {
   text-align: center;
-  max-width: 520px;
-  width: 100%;
-  padding: 28px 36px;
-  animation: wcModalPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-theme='citadel-day'] .wc-landing-hero::before {
-  content: '';
-  position: absolute;
-  inset: -20px -44px;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 46%,
-    rgba(8, 20, 36, 0.34) 0%,
-    rgba(8, 20, 36, 0.14) 46%,
-    rgba(8, 20, 36, 0) 74%
-  );
-  filter: blur(20px);
-}
-
-.wc-throne-medallion {
-  position: relative;
-  width: 82px;
-  height: 82px;
-  border-radius: 24px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  background: var(--wc-glass-bg);
-  backdrop-filter: var(--wc-liquid-filter);
-  -webkit-backdrop-filter: var(--wc-liquid-filter);
-  border: none;
-  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-lg);
-  margin-bottom: 22px;
 }
 
-.wc-landing-title {
+.wc-lobby-brand-title {
   margin: 0;
-  font-size: clamp(28px, 3.6vw, 40px);
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: 0.09em;
-  line-height: 1.18;
-  color: #ffffff;
-  text-shadow: 0 2px 18px rgba(8, 18, 34, 0.68), 0 1px 3px rgba(8, 18, 34, 0.85);
+  letter-spacing: 0.08em;
+  line-height: 1.16;
+  color: var(--wc-gold-bright);
 }
 
-.wc-landing-subtitle {
-  margin-top: 8px;
-  font-size: 13.5px;
-  font-weight: 520;
-  color: rgba(248, 250, 252, 0.94);
-  letter-spacing: 0.03em;
-  text-shadow: 0 2px 14px rgba(8, 18, 34, 0.72), 0 1px 2px rgba(8, 18, 34, 0.85);
-}
-
-.wc-landing-actions {
-  margin-top: 32px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  width: 268px;
-}
-
-.wc-landing-btn-primary {
-  height: 48px;
-  border-radius: 15px;
-  font-size: 14.5px;
-  font-weight: 660;
-  letter-spacing: 0.02em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  color: var(--wc-primary-text);
-  background: var(--wc-primary-bg);
-  border: 0.5px solid var(--wc-primary-border);
-  box-shadow: var(--wc-primary-shadow);
-  text-shadow: none;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.18s ease, box-shadow 0.2s ease;
-}
-
-.wc-landing-btn-primary:hover {
-  transform: translateY(-1.5px);
-  filter: brightness(1.03);
-}
-
-.wc-landing-btn-primary:active {
-  transform: scale(0.985);
-}
-
-.wc-landing-btn-glass {
-  height: 46px;
-  border-radius: 15px;
-  font-size: 14px;
+.wc-lobby-brand-sub {
+  margin-top: 3px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.015em;
-  display: inline-flex;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--wc-gold);
+}
+
+.wc-lobby-crest-rule {
+  width: 82%;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  color: var(--wc-text);
-  background: var(--wc-glass-bg);
-  backdrop-filter: var(--wc-liquid-filter);
-  -webkit-backdrop-filter: var(--wc-liquid-filter);
-  border: none;
-  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-md);
-  text-shadow: var(--wc-text-halo);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.18s ease, box-shadow 0.18s ease;
+  gap: 10px;
+  margin-top: 8px;
 }
 
-.wc-landing-btn-glass:hover {
-  transform: translateY(-1px);
-  background: var(--wc-glass-bg-elevated);
+.wc-lobby-rule-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--wc-border), transparent);
 }
 
-.wc-landing-btn-glass:active {
-  transform: scale(0.985);
-}
-
-/* Step 2: Compact Apple-Settings Liquid-Glass Sheet (max-width 436px) */
-.wc-setup-sheet {
-  width: 100%;
-  max-width: 436px;
-  padding: 22px 24px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  animation: wcModalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+.wc-lobby-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--wc-text-secondary);
 }
 
 .wc-sheet-field-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
-  font-weight: 580;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--wc-text-secondary);
   margin-bottom: 6px;
 }
 
 .wc-clean-input {
   width: 100%;
-  height: 40px;
-  padding: 0 13px;
-  border-radius: 12px;
-  border: 0.5px solid var(--wc-border);
-  background: var(--wc-surface);
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 0.75px solid var(--wc-border);
+  background: var(--wc-card-ivory);
   color: var(--wc-text);
-  font-size: 14px;
+  font-size: 13.5px;
   outline: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .wc-clean-input:focus {
   border-color: var(--wc-border-gold);
-  background: var(--wc-surface-hover);
+  box-shadow: 0 0 0 2px var(--wc-gold-muted);
 }
 
-/* Single Sleek Row of 8 Circular House Crests */
-.wc-crest-row {
+/* Plate 1 Signature 4 × 2 Sunlit Ivory House Selection Grid */
+.wc-house-card-grid {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
 
-.wc-crest-dot {
+.wc-house-tile {
   position: relative;
+  overflow: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  padding: 2px;
-  border: 1.5px solid transparent;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+  gap: 4px;
+  padding: 9px 4px 7px;
+  border-radius: 12px;
+  background: var(--wc-card-ivory);
+  border: 1px solid var(--wc-card-ivory-border);
+  box-shadow: 0 3px 10px rgba(24, 34, 46, 0.08);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.16s ease, box-shadow 0.18s ease, background 0.16s ease;
 }
 
-.wc-crest-dot:hover:not(:disabled) {
-  transform: scale(1.09);
+.wc-house-tile:hover:not(:disabled) {
+  background: var(--wc-card-ivory-hover);
+  border-color: var(--wc-border-gold);
+  transform: translateY(-2px);
 }
 
-.wc-crest-dot.is-selected {
-  border-color: var(--wc-gold-bright);
-  box-shadow: 0 0 0 2px rgba(214, 182, 118, 0.22), 0 6px 14px rgba(0, 0, 0, 0.28);
-  transform: scale(1.08);
+.wc-house-tile.is-selected {
+  background: var(--wc-card-ivory-hover);
+  border: 1.5px solid var(--wc-gold);
+  box-shadow: 0 0 0 2.5px var(--wc-gold-muted),
+    0 6px 16px rgba(139, 103, 52, 0.22);
 }
 
-.wc-crest-dot:disabled {
-  opacity: 0.28;
+.wc-house-tile:disabled {
+  opacity: 0.34;
   filter: grayscale(0.75);
 }
 
-/* Minimal Top-Right Utility Capsule */
+.wc-house-tile-name {
+  font-size: 11px;
+  font-weight: 620;
+  color: var(--wc-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.wc-lobby-seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 11px;
+  background: var(--wc-card-ivory);
+  border: 0.5px solid var(--wc-card-ivory-border);
+}
+
+.wc-lobby-advanced-box {
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: var(--wc-surface);
+  border: 0.5px solid var(--wc-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.wc-lobby-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.wc-lobby-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wc-text-secondary);
+  white-space: nowrap;
+  transition: color 0.14s ease, background 0.14s ease;
+}
+
+.wc-lobby-secondary-link:hover {
+  color: var(--wc-text);
+  background: var(--wc-surface);
+}
+
+/* Top-Right Frosted Utility Capsule & Rules Pill */
+.wc-utility-pill-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 620;
+  color: var(--wc-text);
+  background: var(--wc-glass-bg);
+  backdrop-filter: var(--wc-liquid-filter);
+  -webkit-backdrop-filter: var(--wc-liquid-filter);
+  border: none;
+  box-shadow: var(--wc-liquid-rim), var(--wc-shadow-sm);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.wc-utility-pill-btn:hover,
+.wc-utility-pill-btn.is-active {
+  background: var(--wc-glass-bg-elevated);
+  color: var(--wc-gold-bright);
+}
+
 .wc-utility-capsule {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 3px 5px;
   border-radius: 999px;
   background: var(--wc-glass-bg);
@@ -1500,14 +1945,29 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   -webkit-backdrop-filter: var(--wc-liquid-filter);
   border: none;
   box-shadow: var(--wc-liquid-rim), var(--wc-shadow-sm);
-  text-shadow: var(--wc-text-halo);
+}
+
+.wc-util-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--wc-border);
+  margin: 0 3px;
+}
+
+.wc-util-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0 !important;
 }
 
 .wc-lang-btn {
   padding: 4px 8px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 580;
+  font-weight: 600;
   color: var(--wc-text-secondary);
   transition: all 0.14s ease;
   white-space: nowrap;
@@ -1519,11 +1979,11 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 }
 
 .wc-lang-btn.is-active {
-  background: rgba(255, 255, 255, 0.92);
-  color: #0b1220;
-  font-weight: 680;
+  background: var(--wc-segment-active-bg);
+  color: var(--wc-segment-active-text);
+  font-weight: 700;
   text-shadow: none;
-  box-shadow: 0 2px 6px rgba(4, 12, 24, 0.24);
+  box-shadow: 0 2px 6px rgba(24, 34, 46, 0.14);
 }
 
 /* Subtle Scrollbars */
@@ -1583,6 +2043,17 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   }
 }
 
+@keyframes wcPopoverUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes wcDiceTumble {
   0% {
     transform: rotate(0deg) scale(0.92);
@@ -1612,10 +2083,11 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
    ========================================================================== */
 .wc-pill-btn,
 .wc-primary-btn,
-.wc-landing-btn-primary,
-.wc-landing-btn-glass,
+.wc-capsule-btn,
+.wc-house-tile,
+.wc-utility-pill-btn,
+.wc-bronze-sum-coin,
 .wc-cc-tile,
-.wc-dice-chip,
 .wc-segment-item {
   position: relative;
   overflow: hidden;
@@ -1626,15 +2098,12 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 
 .wc-pill-btn:active:not(:disabled),
 .wc-primary-btn:active:not(:disabled),
-.wc-landing-btn-primary:active,
-.wc-landing-btn-glass:active,
-.wc-cc-tile:active,
-.wc-dice-chip:active {
-  transform: scale(0.935);
-}
-
-.wc-house-medallion-btn:active {
-  transform: scale(0.88);
+.wc-capsule-btn:active:not(:disabled),
+.wc-house-tile:active:not(:disabled),
+.wc-utility-pill-btn:active,
+.wc-bronze-sum-coin:active,
+.wc-cc-tile:active {
+  transform: scale(0.945);
 }
 
 .wc-spring-pop {
@@ -1661,11 +2130,11 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 [data-theme='citadel-day'] [data-liquid-hover='1']::after {
   background: radial-gradient(
     circle 90px at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.26) 0%,
-    rgba(186, 230, 253, 0.1) 44%,
+    rgba(255, 253, 245, 0.42) 0%,
+    rgba(214, 186, 134, 0.14) 44%,
     rgba(255, 255, 255, 0) 78%
   );
-  mix-blend-mode: screen;
+  mix-blend-mode: soft-light;
 }
 
 /* Traveling Pearlescent Highlight Wave on Primary Liquid-Glass CTAs */
@@ -1782,7 +2251,7 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 
 .wc-tarot-showcase-shell {
   position: relative;
-  width: min(980px, 95vw);
+  width: min(1040px, 95vw);
   max-height: calc(100vh - 56px);
   overflow-x: visible;
   overflow-y: auto;
@@ -1796,7 +2265,7 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   text-shadow: var(--wc-text-halo);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   animation: wcModalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1804,7 +2273,7 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
@@ -1821,8 +2290,8 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: 36px 42px 32px;
-  min-height: 312px;
+  padding: 34px 36px 28px;
+  min-height: 346px;
   flex-wrap: nowrap;
   overflow-x: auto;
   perspective: 1100px;
@@ -1833,31 +2302,37 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   overflow: visible;
 }
 
+/* Plate 3 — Sunlit Ivory-Vellum Collector Tarot Card with Arched Watercolor Window */
 .wc-tarot-slot {
   position: relative;
   flex-shrink: 0;
-  width: 164px;
-  height: 236px;
-  margin: 0 -10px;
+  width: 186px;
+  height: 294px;
+  margin: 0 -8px;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
   transform-origin: center bottom;
   z-index: 1;
 }
 
-@media (max-width: 920px) {
+@media (max-width: 980px) {
   .wc-tarot-fan-stage {
-    padding: 30px 24px 26px;
+    padding: 28px 20px 24px;
+    min-height: 300px;
   }
 
   .wc-tarot-slot {
-    width: 146px;
-    height: 214px;
-    margin: 0 -14px;
+    width: 162px;
+    height: 262px;
+    margin: 0 -12px;
   }
 }
 
 .wc-tarot-slot.is-raised {
   z-index: 25;
+}
+
+.wc-tarot-slot.is-clickable {
+  cursor: pointer;
 }
 
 .wc-tarot-flipper {
@@ -1874,33 +2349,34 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 .wc-tarot-card {
   position: absolute;
   inset: 0;
-  border-radius: 16px;
-  border: 1px solid rgba(224, 196, 132, 0.56);
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    0 18px 36px rgba(0, 0, 0, 0.48);
+  border-radius: 14px;
+  background: var(--wc-tarot-paper);
+  border: 1px solid var(--wc-tarot-border);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(126, 92, 42, 0.22),
+    0 16px 34px rgba(18, 28, 38, 0.3);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 11px 11px 10px;
+  padding: 11px 13px 13px;
+  gap: 5px;
 }
 
 .wc-tarot-back {
   transform: rotateY(180deg);
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 42%, #222938 0%, #0d111a 78%);
-  color: #e8d8b0;
+  color: var(--wc-gold);
 }
 
 .wc-tarot-filigree {
   position: absolute;
   inset: 5px;
-  border-radius: 12px;
-  border: 0.75px solid rgba(224, 196, 132, 0.35);
+  border-radius: 10px;
+  border: 0.9px solid var(--wc-tarot-filigree);
+  box-shadow: inset 0 0 0 2px transparent, inset 0 0 0 2.6px rgba(166, 134, 84, 0.24);
   pointer-events: none;
 }
 
@@ -1911,35 +2387,41 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   background: linear-gradient(
     118deg,
     transparent 34%,
-    rgba(255, 255, 255, 0.22) 47%,
-    rgba(244, 220, 166, 0.16) 52%,
+    rgba(255, 255, 255, 0.32) 47%,
+    rgba(235, 206, 146, 0.18) 52%,
     transparent 64%
   );
   transform: translateX(-65%) rotate(12deg);
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 3;
 }
 
 .wc-tarot-slot.is-raised .wc-tarot-foil-sheen {
   transform: translateX(65%) rotate(12deg);
 }
 
-.wc-tarot-top {
+.wc-tarot-header-bar {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  gap: 2px;
+  padding: 1px 2px 0;
 }
 
-.wc-tarot-cat {
-  font-size: 9px;
-  font-weight: 680;
+.wc-tarot-title {
+  font-size: 11.5px;
+  font-weight: 760;
   letter-spacing: 0.05em;
-  text-transform: uppercase;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--wc-tarot-ink);
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  text-shadow: none;
 }
 
 .wc-tarot-seal {
@@ -1947,82 +2429,103 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 2px 6px;
+  padding: 1.5px 7px;
   border-radius: 999px;
   font-size: 8.5px;
-  font-weight: 700;
-  color: #f8fafc;
-  background: rgba(255, 255, 255, 0.14);
-  border: 0.5px solid rgba(255, 255, 255, 0.28);
+  font-weight: 720;
+  color: var(--wc-gold-bright);
+  background: var(--wc-gold-muted);
+  border: 0.5px solid var(--wc-border-gold);
 }
 
 .wc-tarot-seal.is-playable {
-  background: rgba(16, 185, 129, 0.28);
-  border-color: rgba(110, 231, 168, 0.65);
-  color: #d1fae5;
+  background: var(--wc-success-bg);
+  border-color: var(--wc-success);
+  color: var(--wc-success);
 }
 
 .wc-tarot-seal.is-locked {
-  background: rgba(127, 29, 29, 0.52);
-  border-color: rgba(252, 165, 165, 0.45);
-  color: #fecaca;
+  background: var(--wc-danger-bg);
+  border-color: rgba(158, 27, 27, 0.42);
+  color: var(--wc-danger);
 }
 
 .wc-tarot-seal.is-vp {
-  color: #fef3c7;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(180deg, #b83632, #8c1f1c);
+  border-color: rgba(255, 240, 200, 0.5);
+  color: #fffaf0;
 }
 
-.wc-tarot-art-stage {
+/* Signature Plate 3 Arched Watercolor Illustration Window */
+.wc-tarot-art-arch {
   position: relative;
   z-index: 2;
+  flex: 1;
+  min-height: 0;
+  margin: 2px 3px;
+  border-radius: 74px 74px 6px 6px;
+  border: 1.15px solid var(--wc-tarot-filigree);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 1;
-  margin: 2px 0;
+  background: #ede5d2;
+  box-shadow: inset 0 2px 6px rgba(42, 30, 16, 0.16);
+}
+
+.wc-tarot-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .wc-tarot-copy {
   position: relative;
   z-index: 2;
   text-align: center;
+  padding: 1px 2px 0;
 }
 
-.wc-tarot-title {
-  font-size: 12px;
+.wc-tarot-flavor {
+  font-size: 9.8px;
+  font-weight: 740;
+  letter-spacing: 0.025em;
+  line-height: 1.18;
+  color: var(--wc-gold-bright);
+  text-shadow: none;
+  text-wrap: balance;
+}
+
+.wc-tarot-cat {
+  font-size: 8.5px;
   font-weight: 700;
-  line-height: 1.22;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--wc-gold);
 }
 
 .wc-tarot-desc {
-  margin-top: 3px;
-  font-size: 9.5px;
-  line-height: 1.32;
-  color: rgba(241, 245, 249, 0.78);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  margin-top: 2.5px;
+  font-size: 8.9px;
+  line-height: 1.3;
+  color: var(--wc-tarot-subink);
+  text-shadow: none;
 }
 
 .wc-tarot-btn {
   position: relative;
   z-index: 3;
-  margin-top: 6px;
+  margin-top: 2px;
   width: 100%;
-  height: 26px;
+  height: 25px;
   border-radius: 999px;
   font-size: 10.5px;
-  font-weight: 680;
-  color: #11151d;
-  background: linear-gradient(180deg, rgba(250, 242, 224, 0.96), rgba(226, 206, 164, 0.9));
-  border: 0.5px solid rgba(255, 255, 255, 0.7);
+  font-weight: 700;
+  color: var(--wc-primary-text);
+  background: var(--wc-primary-bg);
+  border: 0.5px solid var(--wc-primary-border);
+  box-shadow: var(--wc-primary-shadow);
   transition: transform 0.16s ease, filter 0.16s ease;
 }
 
@@ -2032,9 +2535,17 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 }
 
 .wc-tarot-btn.is-disabled {
-  color: rgba(241, 245, 249, 0.56);
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--wc-text-tertiary);
+  background: var(--wc-surface);
+  border-color: var(--wc-border-subtle);
+  box-shadow: none;
+}
+
+.wc-gallery-switcher-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
 }
 
 .wc-relic-switcher {
@@ -2234,15 +2745,15 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 }
 
 .wc-res-delta.is-gain {
-  background: rgba(16, 185, 129, 0.32);
-  border: 0.5px solid rgba(110, 231, 168, 0.72);
-  color: #ecfdf5;
+  background: rgba(21, 128, 61, 0.94);
+  border: 0.75px solid rgba(187, 247, 208, 0.85);
+  color: #fffdf8;
 }
 
 .wc-res-delta.is-loss {
-  background: rgba(185, 28, 28, 0.34);
-  border: 0.5px solid rgba(252, 165, 165, 0.62);
-  color: #fef2f2;
+  background: rgba(158, 27, 27, 0.94);
+  border: 0.75px solid rgba(254, 202, 202, 0.82);
+  color: #fffdf8;
 }
 
 /* Rolling 7 / Night King Glacier-Cyan Frost Vignette */
@@ -2290,16 +2801,17 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 .wc-circle-glass-btn::before,
 .wc-control-popover::before,
 .wc-medallion-popover::before,
+.wc-house-vp-pill::before,
 .wc-side-drawer::before,
 .wc-museum-placard::before,
 .wc-bottom-sheet::before,
-.wc-slim-dock::before,
-.wc-dock-popover::before,
+.wc-action-capsule::before,
+.wc-build-popover::before,
+.wc-dish-popover::before,
 .wc-modal-sheet::before,
 .wc-tarot-showcase-shell::before,
-.wc-throne-medallion::before,
-.wc-landing-btn-glass::before,
 .wc-utility-capsule::before,
+.wc-utility-pill-btn::before,
 .wc-decree-banner::before {
   content: '';
   position: absolute;
@@ -2317,6 +2829,7 @@ html.is-macos-app:not(.is-macos-fullscreen) .wc-lobby-topbar {
 
 .wc-whisper-pill.is-my-turn::before,
 .wc-circle-glass-btn.is-active::before,
+.wc-house-vp-pill.is-acting::before,
 .wc-decree-banner::before {
   background: var(--wc-glass-edge-ring-gold);
 }

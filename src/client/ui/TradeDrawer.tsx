@@ -356,8 +356,10 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
                       borderRadius: 12,
                       background: selected
                         ? RESOURCE_VISUALS[res].softTint
-                        : 'var(--wc-surface)',
-                      borderColor: selected ? 'var(--wc-border-gold)' : 'transparent',
+                        : 'var(--wc-card-ivory)',
+                      borderColor: selected
+                        ? 'var(--wc-border-gold)'
+                        : 'var(--wc-card-ivory-border)',
                       opacity: affordable ? 1 : 0.48,
                     }}
                     onClick={() => {
@@ -412,8 +414,10 @@ export const TradeDrawer: React.FC<TradeDrawerProps> = ({
                       borderRadius: 12,
                       background: selected
                         ? RESOURCE_VISUALS[res].softTint
-                        : 'var(--wc-surface)',
-                      borderColor: selected ? 'var(--wc-border-gold)' : 'transparent',
+                        : 'var(--wc-card-ivory)',
+                      borderColor: selected
+                        ? 'var(--wc-border-gold)'
+                        : 'var(--wc-card-ivory-border)',
                       opacity: res === giveRes || bankLeft <= 0 ? 0.34 : 1,
                     }}
                     onClick={() => {

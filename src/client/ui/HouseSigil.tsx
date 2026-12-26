@@ -6,7 +6,7 @@ export type AnyHouseId = HouseId | 'martell' | 'arryn';
 export interface HouseSigilProps {
   house: AnyHouseId;
   size?: number;
-  variant?: 'medallion' | 'glyph';
+  variant?: 'medallion' | 'shield' | 'watercolor' | 'glyph';
   className?: string;
 }
 
@@ -17,73 +17,91 @@ export interface HousePalette {
   crest: string;
   accent: string;
   accentBar: string;
+  watercolorCrest: string;
+  watercolorAccent: string;
 }
 
-/** Fine-jewelry muted heritage enamel & brushed-metal palettes (Quiet Luxury) */
+/** Fine-jewelry heritage enamel & sunlit hand-inked watercolor palettes (Plates 1–2) */
 export const HOUSE_SIGIL_PALETTES: Record<AnyHouseId, HousePalette> = {
   stark: {
-    bgStart: '#303844',
-    bgEnd: '#151921',
-    rim: '#aeb8c6',
-    crest: '#e6eaef',
-    accent: '#91b2c9',
-    accentBar: '#8fa0b5',
+    bgStart: '#e5e9ee',
+    bgEnd: '#cbd2dc',
+    rim: '#7c8a9a',
+    crest: '#465260',
+    accent: '#2c3642',
+    accentBar: '#758599',
+    watercolorCrest: '#6e7c8c',
+    watercolorAccent: '#394654',
   },
   lannister: {
-    bgStart: '#5a2529',
-    bgEnd: '#261012',
-    rim: '#c6a76d',
-    crest: '#dcc188',
-    accent: '#ede0be',
-    accentBar: '#9f4f4b',
+    bgStart: '#8c282b',
+    bgEnd: '#5c1719',
+    rim: '#c7a162',
+    crest: '#e7c676',
+    accent: '#f5e1a8',
+    accentBar: '#9f3b38',
+    watercolorCrest: '#c69a46',
+    watercolorAccent: '#8e2c2b',
   },
   targaryen: {
-    bgStart: '#221e28',
-    bgEnd: '#0e0c12',
-    rim: '#9c4c4e',
-    crest: '#ba5a5a',
-    accent: '#d99590',
-    accentBar: '#8e4547',
+    bgStart: '#2d242a',
+    bgEnd: '#171115',
+    rim: '#b04848',
+    crest: '#c64b4b',
+    accent: '#e28880',
+    accentBar: '#9e3537',
+    watercolorCrest: '#9e2e2f',
+    watercolorAccent: '#5a1a1d',
   },
   baratheon: {
-    bgStart: '#63502b',
-    bgEnd: '#2b2212',
-    rim: '#c7ae78',
-    crest: '#141311',
-    accent: '#dfd0a4',
-    accentBar: '#b69758',
+    bgStart: '#d8b76c',
+    bgEnd: '#b38d42',
+    rim: '#7a5c28',
+    crest: '#292117',
+    accent: '#f2dfb0',
+    accentBar: '#b68d40',
+    watercolorCrest: '#b68c44',
+    watercolorAccent: '#5e431a',
   },
   tyrell: {
-    bgStart: '#254337',
-    bgEnd: '#10211a',
-    rim: '#bfa972',
-    crest: '#d3be82',
-    accent: '#e5d9b2',
-    accentBar: '#537a67',
+    bgStart: '#497351',
+    bgEnd: '#2e5136',
+    rim: '#c5ab68',
+    crest: '#e2c572',
+    accent: '#f2e0a8',
+    accentBar: '#4c7c56',
+    watercolorCrest: '#769a5c',
+    watercolorAccent: '#c4a652',
   },
   greyjoy: {
-    bgStart: '#1d323e',
-    bgEnd: '#0d171e',
-    rim: '#7c9eb0',
-    crest: '#c6a870',
-    accent: '#9bb8c7',
-    accentBar: '#5f8498',
+    bgStart: '#2c4a5c',
+    bgEnd: '#192f3d',
+    rim: '#87a6b6',
+    crest: '#d6b672',
+    accent: '#a9c5d4',
+    accentBar: '#4b738a',
+    watercolorCrest: '#547387',
+    watercolorAccent: '#2f4959',
   },
   martell: {
-    bgStart: '#643626',
-    bgEnd: '#2a160f',
-    rim: '#c7a269',
-    crest: '#d9b87c',
-    accent: '#e6cfa7',
-    accentBar: '#a56244',
+    bgStart: '#b85c34',
+    bgEnd: '#7d381c',
+    rim: '#d4ab66',
+    crest: '#ebb968',
+    accent: '#f7d99c',
+    accentBar: '#b95b34',
+    watercolorCrest: '#c86a3a',
+    watercolorAccent: '#d9a44a',
   },
   arryn: {
-    bgStart: '#243957',
-    bgEnd: '#101a2c',
-    rim: '#b6c3d4',
-    crest: '#e8edf4',
-    accent: '#8da9ca',
-    accentBar: '#627fa5',
+    bgStart: '#3d638a',
+    bgEnd: '#244161',
+    rim: '#a9bed6',
+    crest: '#f3f7fb',
+    accent: '#b4cbe2',
+    accentBar: '#4d77a3',
+    watercolorCrest: '#4f769c',
+    watercolorAccent: '#2e4e6e',
   },
 };
 
@@ -332,6 +350,60 @@ export const HouseSigil: React.FC<HouseSigilProps> = ({
         aria-hidden="true"
       >
         {renderCrestGlyph(house, palette.crest, palette.accent)}
+      </svg>
+    );
+  }
+
+  if (variant === 'watercolor') {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 64 64"
+        fill="none"
+        className={`wc-house-sigil is-watercolor ${className}`}
+        aria-label={house}
+      >
+        <g stroke="#3d2f20" strokeOpacity="0.46" strokeWidth="0.65">
+          {renderCrestGlyph(house, palette.watercolorCrest, palette.watercolorAccent)}
+        </g>
+      </svg>
+    );
+  }
+
+  if (variant === 'shield') {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 64 64"
+        fill="none"
+        className={`wc-house-sigil is-shield ${className}`}
+        aria-label={house}
+      >
+        <defs>
+          <linearGradient id={gradId} x1="18%" y1="6%" x2="84%" y2="96%">
+            <stop offset="0%" stopColor={palette.bgStart} />
+            <stop offset="100%" stopColor={palette.bgEnd} />
+          </linearGradient>
+        </defs>
+        <path
+          d="M11 8 H53 V30 C53 45, 42 54, 32 59 C22 54, 11 45, 11 30 Z"
+          fill={`url(#${gradId})`}
+          stroke={palette.rim}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M14.5 11.5 H49.5 V29.5 C49.5 42, 40 50, 32 54.6 C24 50, 14.5 42, 14.5 29.5 Z"
+          fill="none"
+          stroke="#fffbf2"
+          strokeOpacity="0.34"
+          strokeWidth="0.9"
+        />
+        <g transform="translate(32, 32) scale(0.76) translate(-32, -32)">
+          {renderCrestGlyph(house, palette.crest, palette.accent)}
+        </g>
       </svg>
     );
   }

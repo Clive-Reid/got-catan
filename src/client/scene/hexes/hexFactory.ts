@@ -34,17 +34,31 @@ import {
   addFullCircleRimLandscaping,
   buildHexMuseumBase,
   DisposableTracker,
+  HEX_EDGE_AXIAL_OFFSETS,
+  HEX_EDGE_OUTWARD_ANGLES,
+  HexNeighborEdgeInfo,
   mergeStaticMeshesInHex,
   pruneUnusedTrackedGeometries,
-  setHexDioramaTheme,
+  setHexDioramaTheme as setMaterialsHexTheme,
   updateFlowingWaterUniforms,
 } from './materials';
+import {
+  createHexWeather,
+  setHexWeatherTheme,
+  updateHexWeatherUniforms,
+} from './hexWeather';
+import { setWorldConnectionsTheme } from './worldConnections';
 import { buildMountainsScene } from './mountainScenes';
 import { buildPastureScene } from './pastureScenes';
 import { createTokenMedallion } from './tokenMedallion';
 
-export { setHexDioramaTheme };
-export type { LightingTheme, TerrainHeightSampler };
+export function setHexDioramaTheme(theme: LightingTheme): void {
+  setMaterialsHexTheme(theme);
+  setHexWeatherTheme(theme);
+  setWorldConnectionsTheme(theme);
+}
+export { HEX_EDGE_AXIAL_OFFSETS, HEX_EDGE_OUTWARD_ANGLES };
+export type { HexNeighborEdgeInfo, LightingTheme, TerrainHeightSampler };
 
 export type ExpansionSceneBuilderFn = (
   sceneId: ExpansionSceneId,
@@ -165,7 +179,8 @@ function buildSceneContent(
 export function createHexDiorama(
   tile: HexTile,
   worldPos: { x: number; z: number },
-  hexRadius: number = HEX_RADIUS
+  hexRadius: number = HEX_RADIUS,
+  neighbors?: HexNeighborEdgeInfo
 ): HexDioramaHandle<THREE.Group> {
   const tracker = new DisposableTracker();
   const rootGroup = new THREE.Group();
@@ -179,13 +194,21 @@ export function createHexDiorama(
     numberToken: tile.numberToken,
   };
 
-  // 1. Museum Walnut & Brushed-Brass Plinth + Sculpted Subdivided 3D Terrain + Overlays
+  const resolvedNeighbors: HexNeighborEdgeInfo | undefined = neighbors
+    ? {
+        edgeNeighborSceneIds: neighbors.edgeNeighborSceneIds,
+        worldPos: neighbors.worldPos ?? worldPos,
+      }
+    : undefined;
+
+  // 1. Seamless Neighbor-Blended Continent Terrain + Natural Coastal Headland Skirts + Overlays
   const baseRig = buildHexMuseumBase(
     tile.id,
     tile.terrain,
     tile.sceneId,
     hexRadius,
-    tracker
+    tracker,
+    resolvedNeighbors
   );
   rootGroup.add(baseRig.baseGroup);
 
@@ -197,14 +220,15 @@ export function createHexDiorama(
     tracker,
     baseRig.sampleTerrainY
   );
-  // Fill the entire circular dish out to r = 1.76 with lush biome-tailored micro-landscaping (#60)
+  // Fill the circular apron + organic edge-knitting micro-foliage along matching Forest/Pasture seams (#60/#332)
   addFullCircleRimLandscaping(
     sceneResult.group,
     tracker,
     tile.terrain,
     tile.sceneId,
     hexRadius,
-    baseRig.sampleTerrainY
+    baseRig.sampleTerrainY,
+    resolvedNeighbors
   );
   rootGroup.add(sceneResult.group);
 
@@ -226,8 +250,7 @@ export function createHexDiorama(
     true
   );
 
-  // 4. Tactile Anti-Glare Ivory-and-Gold Number Token Medallion seated on terrain pocket
-  const tokenGroundY = baseRig.sampleTerrainY(0, hexRadius * 0.485);
+  // 4. Engraved Antique-Bronze Front-Rim Number Plaque seated along south inner limestone rim ledge
   const medallion = createTokenMedallion(
     tile.id,
     tile.numberToken,
@@ -235,12 +258,23 @@ export function createHexDiorama(
     tile.resource,
     tile.tokenLetter,
     hexRadius,
-    tokenGroundY,
-    tracker
+    baseRig.terrainTopY,
+    tracker,
+    baseRig.sampleTerrainY
   );
   if (medallion) {
     rootGroup.add(medallion.group);
   }
+
+  // 5. Localized GPU-Driven Per-Hex Micro-Weather (fog/rain/snow/leaves/embers/spray/pollen/sand)
+  const weatherGroup = createHexWeather(
+    tile.id,
+    tile.sceneId,
+    hexRadius,
+    baseRig.terrainTopY,
+    tracker
+  );
+  rootGroup.add(weatherGroup);
 
   // Sweep any remaining replaced sub-assembly geometries (e.g. windmill sails / waterwheels) so 0 dead geos linger (#148)
   pruneUnusedTrackedGeometries(rootGroup, tracker);
@@ -252,6 +286,7 @@ export function createHexDiorama(
   let robbedProgress = tile.hasRobber ? 1 : 0;
   let selectedProgress = 0;
   let producingProgress = 0;
+  let tokenOpacityProgress = 1;
   let lastElapsedSec: number | null = null;
 
   return {
@@ -271,8 +306,21 @@ export function createHexDiorama(
       producingProgress +=
         ((state.isProducing ? 1 : 0) - producingProgress) * lerpRate;
 
-      // Advance shared GPU flowing water shader time across all rivers, waterfalls, pools & coves
+      const targetTokenOpacity =
+        state.tokenOpacity === undefined
+          ? 1
+          : THREE.MathUtils.clamp(state.tokenOpacity, 0, 1);
+      tokenOpacityProgress +=
+        (targetTokenOpacity - tokenOpacityProgress) * lerpRate;
+      if (targetTokenOpacity <= 0.001 && tokenOpacityProgress < 0.015) {
+        tokenOpacityProgress = 0;
+      } else if (targetTokenOpacity >= 0.999 && tokenOpacityProgress > 0.985) {
+        tokenOpacityProgress = 1;
+      }
+
+      // Advance shared GPU flowing water & per-hex micro-weather shader uniforms
       updateFlowingWaterUniforms(elapsedSec);
+      updateHexWeatherUniforms(elapsedSec);
 
       // Update scene-specific landmark animations (windmills, waterwheels, magma, embers, leaves, falcons)
       sceneResult.animate?.(elapsedSec);
@@ -285,8 +333,13 @@ export function createHexDiorama(
         producingProgress
       );
 
-      // Update tactile number medallion bounce/glow & robbed frost dimming
-      medallion?.update(elapsedSec, robbedProgress, producingProgress);
+      // Update front-rim antique-bronze number plaque bounce/glow, robbed frost & auto-fade
+      medallion?.update(
+        elapsedSec,
+        robbedProgress,
+        producingProgress,
+        tokenOpacityProgress
+      );
     },
 
     dispose(): void {

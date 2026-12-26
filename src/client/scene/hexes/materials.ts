@@ -395,107 +395,107 @@ export interface TerrainVisualPalette {
 
 export const TERRAIN_PALETTES: Record<TerrainType, TerrainVisualPalette> = {
   forest: {
-    inlayHex: 0x2a543b,
-    inlayEmissiveHex: 0x0e2416,
-    baseGroundHex: 0x2b4130,
-    subGroundHex: 0x1c2b20,
-    slopeRockHex: 0x454d48,
-    ridgeHighlightHex: 0x3b583d,
+    inlayHex: 0x457448,
+    inlayEmissiveHex: 0x162f1a,
+    baseGroundHex: 0x5c7c49,
+    subGroundHex: 0x3b5438,
+    slopeRockHex: 0x6c7566,
+    ridgeHighlightHex: 0x829f5e,
   },
   pasture: {
-    inlayHex: 0x587a36,
-    inlayEmissiveHex: 0x1f3010,
-    baseGroundHex: 0x4d6c41,
-    subGroundHex: 0x364d2d,
-    slopeRockHex: 0x626658,
-    ridgeHighlightHex: 0x688853,
+    inlayHex: 0x7ea252,
+    inlayEmissiveHex: 0x263b18,
+    baseGroundHex: 0x8ea95e,
+    subGroundHex: 0x5f7a46,
+    slopeRockHex: 0x859076,
+    ridgeHighlightHex: 0xb2c87a,
   },
   fields: {
-    inlayHex: 0xb8862d,
-    inlayEmissiveHex: 0x452d08,
-    baseGroundHex: 0x9f7e3c,
-    subGroundHex: 0x6c5328,
-    slopeRockHex: 0x7b6540,
-    ridgeHighlightHex: 0xc29e52,
+    inlayHex: 0xd8a846,
+    inlayEmissiveHex: 0x4e340a,
+    baseGroundHex: 0xd8b66c,
+    subGroundHex: 0xa27e42,
+    slopeRockHex: 0xa6895a,
+    ridgeHighlightHex: 0xf0d684,
   },
   hills: {
-    inlayHex: 0xa1492c,
-    inlayEmissiveHex: 0x3d170b,
-    baseGroundHex: 0x8f4e34,
-    subGroundHex: 0x5f3120,
-    slopeRockHex: 0x6e3a28,
-    ridgeHighlightHex: 0xb26a48,
+    inlayHex: 0xc96e4a,
+    inlayEmissiveHex: 0x481e10,
+    baseGroundHex: 0xc97b52,
+    subGroundHex: 0x8e4c36,
+    slopeRockHex: 0x9c5c44,
+    ridgeHighlightHex: 0xe6a272,
   },
   mountains: {
-    inlayHex: 0x4c5a6e,
-    inlayEmissiveHex: 0x17202c,
-    baseGroundHex: 0x495463,
-    subGroundHex: 0x2d3540,
-    slopeRockHex: 0x5d6774,
-    ridgeHighlightHex: 0x778394,
+    inlayHex: 0x6e849e,
+    inlayEmissiveHex: 0x1c2c40,
+    baseGroundHex: 0x7a8ea4,
+    subGroundHex: 0x4d6078,
+    slopeRockHex: 0x8a9cae,
+    ridgeHighlightHex: 0xc2d2e2,
   },
   desert: {
-    inlayHex: 0x4b87a8,
-    inlayEmissiveHex: 0x10354a,
-    baseGroundHex: 0x89aac2,
-    subGroundHex: 0x354d63,
-    slopeRockHex: 0x46637a,
-    ridgeHighlightHex: 0xbfd5e4,
+    inlayHex: 0x6aa8c8,
+    inlayEmissiveHex: 0x18425c,
+    baseGroundHex: 0xbad6e8,
+    subGroundHex: 0x5e829e,
+    slopeRockHex: 0x7ca4be,
+    ridgeHighlightHex: 0xe2f0f8,
   },
 };
 
 /**
- * Cohesive HBO Westeros regional surface palette per scene (all 37 non-repeating scenes).
+ * Curated Sunlit Storybook Hand-Inked Watercolor Palette Matching Concept Sheets 01–06 (all 37 scenes).
  */
 export const SCENE_GROUND_HEX: Record<
   SceneId,
   { upper: number; lower: number }
 > = {
   // Core Forest (4)
-  wolfswood_godswood: { upper: 0x293e2e, lower: 0x1a291f },
-  haunted_forest: { upper: 0xc4d3df, lower: 0x6e8296 },
-  kingswood_hunt: { upper: 0x4f5c31, lower: 0x383f22 },
-  deepwood_motte: { upper: 0x2b4a33, lower: 0x1d3323 },
+  wolfswood_godswood: { upper: 0x768552, lower: 0x4d5d3e },
+  haunted_forest: { upper: 0xdde8f0, lower: 0x8ea6ba },
+  kingswood_hunt: { upper: 0x98964e, lower: 0x686e3b },
+  deepwood_motte: { upper: 0x6d8b4b, lower: 0x435e3a },
   // Core Pasture (4)
-  dothraki_sea: { upper: 0x857f43, lower: 0x615b2f },
-  highgarden_meadows: { upper: 0x47733d, lower: 0x31542b },
-  vale_alyssas_tears: { upper: 0x4a6c44, lower: 0x374c39 },
-  tarth_sapphire_downs: { upper: 0x4e7442, lower: 0xc2cbd4 },
+  dothraki_sea: { upper: 0xc8b26a, lower: 0x988248 },
+  highgarden_meadows: { upper: 0x8ea95c, lower: 0x5c7d46 },
+  vale_alyssas_tears: { upper: 0x88a45c, lower: 0x5c7352 },
+  tarth_sapphire_downs: { upper: 0x92ad60, lower: 0xd6dfe4 },
   // Core Fields (4)
-  reach_goldengrove: { upper: 0xb08a3d, lower: 0x7b5d27 },
-  riverrun_watermills: { upper: 0x8d7b3a, lower: 0x5f5327 },
-  arbor_terraces: { upper: 0xb19252, lower: 0x826939 },
-  blackwater_granaries: { upper: 0x91783c, lower: 0x655228 },
+  reach_goldengrove: { upper: 0xd8b870, lower: 0xa48244 },
+  riverrun_watermills: { upper: 0x8fa65a, lower: 0x5c7344 },
+  arbor_terraces: { upper: 0xdcc27c, lower: 0xa88a50 },
+  blackwater_granaries: { upper: 0xcab06c, lower: 0x927844 },
   // Core Hills (3)
-  dorne_princes_pass: { upper: 0xb66c42, lower: 0x854627 },
-  lannisport_kilns: { upper: 0x954c2e, lower: 0x68321d },
-  harrenhal_godseye: { upper: 0x743e2d, lower: 0x46281f },
+  dorne_princes_pass: { upper: 0xdca068, lower: 0xa8643c },
+  lannisport_kilns: { upper: 0xcc8052, lower: 0x924f34 },
+  harrenhal_godseye: { upper: 0xc27658, lower: 0x844e44 },
   // Core Mountains (3)
-  casterly_rock_mines: { upper: 0x6f6350, lower: 0x4a4134 },
-  dragonstone_obsidian: { upper: 0x2a2c36, lower: 0x1a1b23 },
-  eyrie_giants_lance: { upper: 0x4b5869, lower: 0x323d4b },
+  casterly_rock_mines: { upper: 0xbea476, lower: 0x7e6d54 },
+  dragonstone_obsidian: { upper: 0x6c6e7e, lower: 0x4a4d5c },
+  eyrie_giants_lance: { upper: 0xb4c6d6, lower: 0x687e96 },
   // Core Desert (1)
-  lands_of_always_winter: { upper: 0x8faec4, lower: 0x354d63 },
+  lands_of_always_winter: { upper: 0xc4ddeb, lower: 0x668ca8 },
 
   // --- Expansion 18 Scenes (30-Hex & 37-Hex Grand Westeros/Essos Maps) ---
-  rainwood_stormlands: { upper: 0x264435, lower: 0x182e24 },
-  whispering_wood: { upper: 0x304b37, lower: 0x1f3325 },
-  isle_of_faces: { upper: 0x2a4838, lower: 0x153642 },
-  bear_island_moors: { upper: 0x475e3c, lower: 0x304229 },
-  horn_hill_downs: { upper: 0x4c713c, lower: 0x35532a },
-  lhazar_lamb_valleys: { upper: 0x7f8541, lower: 0x5e622f },
-  tumbleton_market: { upper: 0xa8863d, lower: 0x775d28 },
-  castle_darry_plowlands: { upper: 0x937133, lower: 0x5c4420 },
-  pentos_velvet_estates: { upper: 0xb29454, lower: 0x836b3b },
-  sunspear_water_gardens: { upper: 0xb97546, lower: 0x87502c },
-  astapor_red_pyramids: { upper: 0x9b432b, lower: 0x6d2c1b },
-  meereen_great_pyramid: { upper: 0xaa6033, lower: 0x794121 },
-  red_keep_crimson_cliffs: { upper: 0x914530, lower: 0x622c1f },
-  the_wall_castle_black: { upper: 0x587188, lower: 0x2f3e4d },
-  golden_tooth_mines: { upper: 0x7c6f58, lower: 0x504738 },
-  great_wyk_iron_crags: { upper: 0x3e4954, lower: 0x262f38 },
-  old_valyria_volcanoes: { upper: 0x2c272f, lower: 0x1a161c },
-  red_waste_vaes_tolorro: { upper: 0xb4653d, lower: 0x824426 },
+  rainwood_stormlands: { upper: 0x6f9660, lower: 0x486e52 },
+  whispering_wood: { upper: 0x84a45e, lower: 0x56784e },
+  isle_of_faces: { upper: 0x689056, lower: 0x3b7688 },
+  bear_island_moors: { upper: 0x7e965e, lower: 0x54684a },
+  horn_hill_downs: { upper: 0x90ab5e, lower: 0x5d7d48 },
+  lhazar_lamb_valleys: { upper: 0xc6b66c, lower: 0x928a4a },
+  tumbleton_market: { upper: 0xd4b672, lower: 0x9c7e46 },
+  castle_darry_plowlands: { upper: 0xc4a25e, lower: 0x8a6a3c },
+  pentos_velvet_estates: { upper: 0xdcc480, lower: 0xa48c56 },
+  sunspear_water_gardens: { upper: 0xdec088, lower: 0xa68052 },
+  astapor_red_pyramids: { upper: 0xd09264, lower: 0x98563a },
+  meereen_great_pyramid: { upper: 0xd8a068, lower: 0x9e643e },
+  red_keep_crimson_cliffs: { upper: 0xc67652, lower: 0x8a4c38 },
+  the_wall_castle_black: { upper: 0xc4d8e6, lower: 0x6c8aa4 },
+  golden_tooth_mines: { upper: 0xb6a47e, lower: 0x786c58 },
+  great_wyk_iron_crags: { upper: 0x788870, lower: 0x4a5a68 },
+  old_valyria_volcanoes: { upper: 0x645b68, lower: 0x443f4d },
+  red_waste_vaes_tolorro: { upper: 0xdc9460, lower: 0xa45e3a },
 };
 
 // ============================================================================
@@ -651,14 +651,14 @@ function buildStoneMasonryPair(): PbrTexturePair | null {
   if (!col || !bmp) return null;
   const size = 512;
 
-  // Warm soft lime-mortar base (eliminates dark horizontal 3D-printer FDM layer lines!)
-  col.ctx.fillStyle = '#c8c0b4';
+  // Hand-inked warm sepia mortar base (matching concept sheets 01-06 inked storybook masonry!)
+  col.ctx.fillStyle = '#7c6b58';
   col.ctx.fillRect(0, 0, size, size);
-  bmp.ctx.fillStyle = '#5a5a5a';
+  bmp.ctx.fillStyle = '#3c3c3c';
   bmp.ctx.fillRect(0, 0, size, size);
 
-  const rng = createSeededRng('pbr_ashlar_painterly_512');
-  // Chunky handcrafted storybook dressed ashlar blocks (6x4 instead of thin 12-row stripes!)
+  const rng = createSeededRng('pbr_ashlar_inked_512');
+  // Chunky handcrafted storybook dressed ashlar blocks with fine sepia pen-and-ink joints!
   const rows = 6;
   const cols = 4;
   const rowH = size / rows;
@@ -667,56 +667,54 @@ function buildStoneMasonryPair(): PbrTexturePair | null {
   for (let r = 0; r < rows; r++) {
     const stagger = (r % 2) * (colW * 0.5);
     for (let c = -1; c <= cols; c++) {
-      const bx = c * colW + stagger + 4;
-      const by = r * rowH + 4;
-      const bw = colW - 8;
-      const bh = rowH - 8;
+      const bx = c * colW + stagger + 3.5;
+      const by = r * rowH + 3.5;
+      const bw = colW - 7;
+      const bh = rowH - 7;
 
-      const shade = Math.round(220 + (rng() - 0.5) * 32);
-      const warm = Math.round(shade - 3 + (rng() - 0.5) * 8);
-      const cool = Math.round(shade - 9 + (rng() - 0.5) * 8);
+      const shade = Math.round(224 + (rng() - 0.5) * 34);
+      const warm = Math.round(shade - 4 + (rng() - 0.5) * 14);
+      const cool = Math.round(shade - 12 + (rng() - 0.5) * 16);
       col.ctx.fillStyle = `rgb(${shade}, ${warm}, ${cool})`;
       col.ctx.beginPath();
-      col.ctx.roundRect(bx, by, bw, bh, 7);
+      col.ctx.roundRect(bx, by, bw, bh, 6);
       col.ctx.fill();
 
-      // Gentle painterly gouache sunlit top edge & warm-cool shaded underside
-      col.ctx.fillStyle = 'rgba(255, 250, 238, 0.16)';
+      // Delicate sepia ink outline around each hand-laid stone block
+      col.ctx.strokeStyle = 'rgba(56, 42, 30, 0.42)';
+      col.ctx.lineWidth = 2.2;
+      col.ctx.stroke();
+
+      // Sunlit watercolor highlight along upper lip & warm-slate underside wash
+      col.ctx.fillStyle = 'rgba(255, 250, 236, 0.22)';
       col.ctx.beginPath();
       col.ctx.roundRect(bx + 3, by + 2, bw - 6, 9, 4);
       col.ctx.fill();
-      col.ctx.fillStyle = 'rgba(42, 46, 58, 0.11)';
+      col.ctx.fillStyle = 'rgba(54, 52, 64, 0.14)';
       col.ctx.beginPath();
       col.ctx.roundRect(bx + 3, by + bh - 10, bw - 6, 8, 4);
       col.ctx.fill();
 
-      const bVal = Math.round(168 + (rng() - 0.5) * 42);
+      const bVal = Math.round(174 + (rng() - 0.5) * 44);
       bmp.ctx.fillStyle = `rgb(${bVal}, ${bVal}, ${bVal})`;
       bmp.ctx.beginPath();
-      bmp.ctx.roundRect(bx, by, bw, bh, 7);
+      bmp.ctx.roundRect(bx, by, bw, bh, 6);
       bmp.ctx.fill();
     }
   }
 
-  // Soft hand-painted mineral washes across blocks so stone feels organic and unified
-  for (let i = 0; i < 110; i++) {
+  // Soft watercolor washes & paper speckles across masonry
+  for (let i = 0; i < 120; i++) {
     const px = rng() * size;
     const py = rng() * size;
-    const rad = 14 + rng() * 34;
+    const rad = 12 + rng() * 32;
     const warm = rng() > 0.45;
     col.ctx.fillStyle = warm
-      ? 'rgba(250, 244, 230, 0.09)'
-      : 'rgba(68, 74, 86, 0.08)';
+      ? 'rgba(252, 245, 228, 0.11)'
+      : 'rgba(66, 62, 74, 0.09)';
     col.ctx.beginPath();
     col.ctx.arc(px, py, rad, 0, Math.PI * 2);
     col.ctx.fill();
-
-    bmp.ctx.fillStyle = warm
-      ? 'rgba(182, 182, 182, 0.12)'
-      : 'rgba(102, 102, 102, 0.12)';
-    bmp.ctx.beginPath();
-    bmp.ctx.arc(px, py, rad, 0, Math.PI * 2);
-    bmp.ctx.fill();
   }
 
   return {
@@ -799,55 +797,55 @@ function buildPainterlyFoliagePair(): PbrTexturePair | null {
   if (!col || !bmp) return null;
   const size = 512;
 
-  // Neutral warm-ivory gouache base tinted cleanly by each tree's material.color + vertex gradient!
-  col.ctx.fillStyle = '#d4d8ce';
+  // Crisp sunlit ivory-sage gouache base (keeps Dorfromantik tree crowns vibrant & airy — never dull grey-olive!)
+  col.ctx.fillStyle = '#dfe5d4';
   col.ctx.fillRect(0, 0, size, size);
-  bmp.ctx.fillStyle = '#7a7a7a';
+  bmp.ctx.fillStyle = '#808080';
   bmp.ctx.fillRect(0, 0, size, size);
 
   const rng = createSeededRng('pbr_painterly_foliage_512');
 
-  // Layer 1: Broad organic gouache canopy shadow/highlight clouds
+  // Layer 1: Broad clean gouache canopy highlight/cool-teal shadow clouds
   for (let i = 0; i < 95; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    const r = 24 + rng() * 52;
-    const isLight = rng() > 0.45;
+    const r = 26 + rng() * 54;
+    const isLight = rng() > 0.42;
     col.ctx.fillStyle = isLight
-      ? 'rgba(246, 248, 236, 0.24)'
-      : 'rgba(116, 130, 144, 0.22)';
+      ? 'rgba(250, 252, 234, 0.24)'
+      : 'rgba(134, 160, 162, 0.16)';
     col.ctx.beginPath();
     col.ctx.arc(x, y, r, 0, Math.PI * 2);
     col.ctx.fill();
 
     bmp.ctx.fillStyle = isLight
-      ? 'rgba(176, 176, 176, 0.24)'
-      : 'rgba(84, 84, 84, 0.24)';
+      ? 'rgba(176, 176, 176, 0.22)'
+      : 'rgba(92, 92, 92, 0.20)';
     bmp.ctx.beginPath();
     bmp.ctx.arc(x, y, r, 0, Math.PI * 2);
     bmp.ctx.fill();
   }
 
-  // Layer 2: ~620 hand-painted oval leaf-cluster gouache brushstrokes (Tiny Glade / Studio Ghibli feel!)
-  for (let i = 0; i < 620; i++) {
+  // Layer 2: ~520 clean sunlit oval leaf-cluster gouache brushstrokes (Dorfromantik / Ghibli clarity!)
+  for (let i = 0; i < 520; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    const rx = 6 + rng() * 14;
-    const ry = 3.5 + rng() * 7.5;
+    const rx = 7 + rng() * 14;
+    const ry = 4 + rng() * 7.5;
     const angle = rng() * Math.PI;
     const band = i % 3;
     const colFill =
       band === 0
-        ? 'rgba(252, 252, 240, 0.34)'
+        ? 'rgba(254, 254, 238, 0.30)'
         : band === 1
-        ? 'rgba(206, 214, 198, 0.28)'
-        : 'rgba(102, 118, 132, 0.26)';
+        ? 'rgba(218, 228, 206, 0.24)'
+        : 'rgba(124, 152, 156, 0.17)';
     const bmpFill =
       band === 0
-        ? 'rgba(218, 218, 218, 0.34)'
+        ? 'rgba(212, 212, 212, 0.28)'
         : band === 1
-        ? 'rgba(148, 148, 148, 0.28)'
-        : 'rgba(66, 66, 66, 0.28)';
+        ? 'rgba(148, 148, 148, 0.22)'
+        : 'rgba(78, 78, 78, 0.22)';
 
     // Wrap across canvas edges so texture tiles 100% seamlessly
     for (const ox of [0, x < 24 ? size : x > size - 24 ? -size : 0]) {
@@ -1151,49 +1149,58 @@ function buildForestFloorPair(): PbrTexturePair | null {
   if (!col || !bmp) return null;
   const size = 512;
 
-  col.ctx.fillStyle = '#bcc4b6';
+  // Clean, airy Dorfromantik woodland sage-moss watercolor wash (zero dark muddy speckles!)
+  col.ctx.fillStyle = '#d8e2cc';
   col.ctx.fillRect(0, 0, size, size);
-  bmp.ctx.fillStyle = '#7c7c7c';
+  bmp.ctx.fillStyle = '#808080';
   bmp.ctx.fillRect(0, 0, size, size);
 
   const rng = createSeededRng('pbr_forest_512');
-  // Mossy earth patches
-  for (let m = 0; m < 120; m++) {
+  // Broad velvety sunlit moss & cool woodland-sage watercolor clouds (lets cast sun shadows pop!)
+  for (let m = 0; m < 135; m++) {
     const x = rng() * size;
     const y = rng() * size;
-    const r = 14 + rng() * 44;
-    const isMoss = rng() > 0.35;
-    col.ctx.fillStyle = isMoss
-      ? 'rgba(130, 170, 118, 0.26)'
-      : 'rgba(72, 54, 38, 0.26)';
+    const rx = 22 + rng() * 52;
+    const ry = 14 + rng() * 34;
+    const ang = rng() * Math.PI;
+    const tone = m % 3;
+    col.ctx.save();
+    col.ctx.translate(x, y);
+    col.ctx.rotate(ang);
+    col.ctx.fillStyle =
+      tone === 0
+        ? 'rgba(232, 242, 194, 0.24)'
+        : tone === 1
+        ? 'rgba(154, 194, 140, 0.20)'
+        : 'rgba(116, 152, 128, 0.14)';
     col.ctx.beginPath();
-    col.ctx.arc(x, y, r, 0, Math.PI * 2);
+    col.ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     col.ctx.fill();
+    col.ctx.restore();
 
-    bmp.ctx.fillStyle = isMoss
-      ? 'rgba(195, 195, 195, 0.28)'
-      : 'rgba(55, 55, 55, 0.28)';
+    bmp.ctx.fillStyle =
+      tone === 0 ? 'rgba(168, 168, 168, 0.16)' : 'rgba(104, 104, 104, 0.14)';
     bmp.ctx.beginPath();
-    bmp.ctx.arc(x, y, r, 0, Math.PI * 2);
+    bmp.ctx.arc(x, y, rx * 0.72, 0, Math.PI * 2);
     bmp.ctx.fill();
   }
 
-  // Fine fallen pine needles & twigs
-  for (let n = 0; n < 1800; n++) {
+  // Delicate, sparse hand-painted woodland moss & clover strokes (zero busy dark twig noise!)
+  for (let n = 0; n < 340; n++) {
     const x = rng() * size;
     const y = rng() * size;
     const a = rng() * Math.PI * 2;
-    const len = 4 + rng() * 9;
+    const len = 4 + rng() * 7;
     col.ctx.strokeStyle =
-      n % 3 === 0 ? 'rgba(42, 62, 34, 0.38)' : 'rgba(104, 78, 48, 0.32)';
-    col.ctx.lineWidth = 1.4;
+      n % 3 === 0 ? 'rgba(244, 248, 212, 0.26)' : 'rgba(98, 134, 92, 0.18)';
+    col.ctx.lineWidth = 1.3;
     col.ctx.beginPath();
     col.ctx.moveTo(x, y);
     col.ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
     col.ctx.stroke();
 
-    bmp.ctx.strokeStyle = 'rgba(220, 220, 220, 0.32)';
-    bmp.ctx.lineWidth = 1.2;
+    bmp.ctx.strokeStyle = 'rgba(176, 176, 176, 0.18)';
+    bmp.ctx.lineWidth = 1.1;
     bmp.ctx.beginPath();
     bmp.ctx.moveTo(x, y);
     bmp.ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
@@ -1212,54 +1219,70 @@ function buildMeadowGrassPair(): PbrTexturePair | null {
   if (!col || !bmp) return null;
   const size = 512;
 
-  col.ctx.fillStyle = '#c8d2bc';
+  // Luminous sunlit Dorfromantik chartreuse-sage meadow wash (clean & shadow-receptive!)
+  col.ctx.fillStyle = '#e0e8c6';
   col.ctx.fillRect(0, 0, size, size);
   bmp.ctx.fillStyle = '#808080';
   bmp.ctx.fillRect(0, 0, size, size);
 
-  const rng = createSeededRng('pbr_meadow_512');
-  // Soft dappled turf & clover mottling
-  for (let i = 0; i < 110; i++) {
+  const rng = createSeededRng('pbr_meadow_gouache_512');
+  // Broad velvety chartreuse / sunlit-sage / emerald gouache brush dabs
+  for (let i = 0; i < 165; i++) {
     const x = rng() * size;
     const y = rng() * size;
-    const r = 18 + rng() * 52;
-    const warm = rng() > 0.5;
-    col.ctx.fillStyle = warm
-      ? 'rgba(218, 226, 175, 0.24)'
-      : 'rgba(106, 146, 98, 0.24)';
+    const rx = 20 + rng() * 52;
+    const ry = 12 + rng() * 32;
+    const ang = rng() * Math.PI;
+    const tone = i % 3;
+    col.ctx.save();
+    col.ctx.translate(x, y);
+    col.ctx.rotate(ang);
+    col.ctx.fillStyle =
+      tone === 0
+        ? 'rgba(240, 246, 186, 0.26)'
+        : tone === 1
+        ? 'rgba(154, 192, 120, 0.20)'
+        : 'rgba(116, 158, 114, 0.14)';
     col.ctx.beginPath();
-    col.ctx.arc(x, y, r, 0, Math.PI * 2);
+    col.ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     col.ctx.fill();
+    col.ctx.restore();
   }
 
-  // Painterly grass blades & delicate wildflower flecks
-  for (let b = 0; b < 2200; b++) {
+  // Soft, light storybook grass blade flicks (cleanly reduced from noisy 2000 -> airy 420!)
+  for (let b = 0; b < 420; b++) {
     const x = rng() * size;
     const y = rng() * size;
-    const len = 5 + rng() * 9;
-    const lean = (rng() - 0.5) * 4;
+    const len = 4.5 + rng() * 7.5;
+    const lean = (rng() - 0.5) * 3.5;
     col.ctx.strokeStyle =
-      b % 4 === 0 ? 'rgba(235, 240, 200, 0.32)' : 'rgba(72, 108, 62, 0.34)';
-    col.ctx.lineWidth = 1.4;
+      b % 2 === 0 ? 'rgba(248, 250, 210, 0.28)' : 'rgba(104, 142, 88, 0.18)';
+    col.ctx.lineWidth = 1.3;
     col.ctx.beginPath();
     col.ctx.moveTo(x, y);
     col.ctx.lineTo(x + lean, y - len);
     col.ctx.stroke();
 
     bmp.ctx.strokeStyle =
-      b % 2 === 0 ? 'rgba(215, 215, 215, 0.34)' : 'rgba(65, 65, 65, 0.32)';
-    bmp.ctx.lineWidth = 1.4;
+      b % 2 === 0 ? 'rgba(176, 176, 176, 0.18)' : 'rgba(102, 102, 102, 0.16)';
+    bmp.ctx.lineWidth = 1.2;
     bmp.ctx.beginPath();
     bmp.ctx.moveTo(x, y);
     bmp.ctx.lineTo(x + lean, y - len);
     bmp.ctx.stroke();
   }
 
-  for (let f = 0; f < 85; f++) {
-    col.ctx.fillStyle =
-      f % 3 === 0 ? 'rgba(252, 238, 172, 0.65)' : 'rgba(255, 252, 240, 0.55)';
+  // Cheerful storybook micro wildflower dots (buttercup gold, daisy ivory, rose blush, periwinkle)
+  const flowerCols = [
+    'rgba(255, 232, 138, 0.78)',
+    'rgba(255, 252, 240, 0.74)',
+    'rgba(242, 170, 152, 0.62)',
+    'rgba(182, 202, 246, 0.58)',
+  ];
+  for (let f = 0; f < 130; f++) {
+    col.ctx.fillStyle = flowerCols[f % flowerCols.length];
     col.ctx.beginPath();
-    col.ctx.arc(rng() * size, rng() * size, 1.8 + rng() * 1.4, 0, Math.PI * 2);
+    col.ctx.arc(rng() * size, rng() * size, 1.8 + rng() * 1.6, 0, Math.PI * 2);
     col.ctx.fill();
   }
 
@@ -1519,10 +1542,13 @@ export function updateFlowingWaterUniforms(elapsedSec: number): void {
 }
 
 const FLOWING_WATER_VERT = /* glsl */ `
+  attribute float aIsRibbon;
   varying vec2 vUv;
   varying vec3 vWorldPos;
+  varying float vIsRibbon;
   void main() {
     vUv = uv;
+    vIsRibbon = aIsRibbon;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     gl_Position = projectionMatrix * viewMatrix * wp;
@@ -1539,6 +1565,7 @@ const FLOWING_WATER_FRAG = /* glsl */ `
   uniform float uOpacity;
   varying vec2 vUv;
   varying vec3 vWorldPos;
+  varying float vIsRibbon;
 
   float hash21(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -1566,62 +1593,86 @@ const FLOWING_WATER_FRAG = /* glsl */ `
   }
 
   void main() {
-    vec3 col = mix(uDeepColor, uShallowColor, 0.45);
+    // Calm Dorfromantik watercolor slate-cerulean calibration (kills neon-cyan plastic tape saturation!)
+    vec3 deepWc = pow(max(uDeepColor, vec3(0.0001)), vec3(0.58)) * 0.78;
+    vec3 shallowWc = pow(max(uShallowColor, vec3(0.0001)), vec3(0.58)) * 0.80;
+    vec3 foamWc = pow(max(uFoamColor, vec3(0.0001)), vec3(0.55)) * 0.90;
+
+    vec3 col = mix(deepWc, shallowWc, 0.45);
     float sparkle = 0.0;
     float foam = 0.0;
+    float alpha = uOpacity;
 
     if (uMode == 0) {
-      // RIVER: continuous downstream current along vUv.x, edge banks at vUv.y = 0 / 1
-      float edgeDist = min(vUv.y, 1.0 - vUv.y) * 2.0;
-      float flow1 = fbmWater(vec2(vUv.x * 7.5 - uTime * 1.45, vUv.y * 4.2 + sin(vUv.x * 6.0 - uTime) * 0.22));
-      float flow2 = fbmWater(vec2(vUv.x * 13.0 - uTime * 2.15, vUv.y * 7.5 - uTime * 0.25));
-      float caustics = smoothstep(0.56, 0.86, flow1 * 0.65 + flow2 * 0.45);
-      col = mix(uDeepColor, uShallowColor, clamp(edgeDist * 0.6 + flow1 * 0.48, 0.0, 1.0));
-      foam = smoothstep(0.32, 0.04, edgeDist) * (0.45 + 0.55 * flow2);
-      foam += smoothstep(0.72, 0.92, flow2) * 0.42;
-      sparkle = caustics * 0.55;
+      // RIVER / BROOK: soft recessed watercolor slate-cerulean stream with feathered mossy banks!
+      if (vIsRibbon > 0.5) {
+        float edgeDist = min(vUv.y, 1.0 - vUv.y) * 2.0;
+        float endDist = min(vUv.x, 1.0 - vUv.x);
+        float edgeFeather = smoothstep(0.0, 0.22, edgeDist) * smoothstep(0.0, 0.07, endDist);
+        float flow1 = fbmWater(vec2(vUv.x * 6.2 - uTime * 1.15, vUv.y * 3.6 + sin(vUv.x * 5.0 - uTime * 0.85) * 0.18));
+        float flow2 = fbmWater(vec2(vUv.x * 11.5 - uTime * 1.65, vUv.y * 6.5 - uTime * 0.2));
+        float caustics = smoothstep(0.62, 0.88, flow1 * 0.65 + flow2 * 0.45);
+        col = mix(deepWc, shallowWc, clamp(0.18 + edgeDist * 0.46 + flow1 * 0.34, 0.0, 1.0));
+        // Subtle wet-bank shadow darkening so stream sits recessed inside its earthen bed
+        col = mix(deepWc * 0.66, col, smoothstep(0.0, 0.34, edgeDist));
+        // Delicate subtle watercolor foam curls (no thick white plastic stripes!)
+        float bankWisp = smoothstep(0.24, 0.08, edgeDist) * smoothstep(0.02, 0.14, edgeDist) * (0.16 + 0.16 * flow2);
+        float midCurl = smoothstep(0.75, 0.93, flow2) * 0.22 * edgeFeather;
+        foam = bankWisp + midCurl;
+        sparkle = caustics * 0.18 * edgeFeather;
+        alpha *= edgeFeather;
+      } else {
+        // Planar ShapeGeometry rivers (e.g. Riverrun Y-fork): seamless world-space watercolor current
+        float flow1 = fbmWater(vWorldPos.xz * 2.4 + vec2(-uTime * 0.32, uTime * 0.48));
+        float flow2 = fbmWater(vWorldPos.xz * 4.8 + vec2(uTime * 0.24, uTime * 0.72));
+        float caustics = smoothstep(0.62, 0.88, flow1 * 0.6 + flow2 * 0.45);
+        col = mix(deepWc, shallowWc, clamp(0.26 + flow1 * 0.48, 0.0, 1.0));
+        foam = smoothstep(0.74, 0.93, flow2) * 0.22;
+        sparkle = caustics * 0.18;
+      }
     } else if (uMode == 1) {
-      // WATERFALL: rapid foaming silver-cyan cascade scrolling downward along vUv.y
+      // WATERFALL: foaming cream-white cascade scrolling downward along vUv.y
       float w1 = fbmWater(vec2(vUv.x * 5.5, vUv.y * 6.5 + uTime * 2.9));
       float w2 = fbmWater(vec2(vUv.x * 11.0 + 2.1, vUv.y * 12.0 + uTime * 4.1));
-      float streak = smoothstep(0.42, 0.82, w1 * 0.58 + w2 * 0.52);
-      float baseSplash = smoothstep(0.24, 0.0, vUv.y) * 0.85;
-      col = mix(uDeepColor, uShallowColor, 0.55 + w1 * 0.35);
-      foam = clamp(streak * 0.78 + baseSplash, 0.0, 1.0);
-      sparkle = smoothstep(0.7, 0.95, w2) * 0.45;
+      float streak = smoothstep(0.40, 0.80, w1 * 0.58 + w2 * 0.52);
+      float baseSplash = smoothstep(0.28, 0.0, vUv.y) * 0.88;
+      col = mix(deepWc, shallowWc, 0.58 + w1 * 0.32);
+      foam = clamp(streak * 0.76 + baseSplash, 0.0, 1.0);
+      sparkle = smoothstep(0.72, 0.95, w2) * 0.26;
     } else if (uMode == 2) {
-      // POOL / LAKE: gentle concentric ripples + organic caustic drift
+      // POOL / LAKE: gentle concentric watercolor ripples + soft shoreline foam collar
       vec2 centered = (vUv - 0.5) * 2.0;
       float dist = length(centered);
-      float ring = sin(dist * 18.0 - uTime * 2.6) * 0.5 + 0.5;
-      float n1 = fbmWater(vWorldPos.xz * 2.2 + vec2(uTime * 0.28, -uTime * 0.22));
-      float n2 = fbmWater(vWorldPos.xz * 4.4 - vec2(uTime * 0.34, uTime * 0.19));
-      col = mix(uDeepColor, uShallowColor, clamp(0.25 + n1 * 0.55 + ring * 0.12 * (1.0 - dist), 0.0, 1.0));
-      foam = smoothstep(0.76, 0.98, dist) * 0.22 * n2;
-      sparkle = smoothstep(0.64, 0.92, n1 * 0.55 + n2 * 0.55) * 0.48;
+      float ring = sin(dist * 14.0 - uTime * 2.0) * 0.5 + 0.5;
+      float n1 = fbmWater(vWorldPos.xz * 2.2 + vec2(uTime * 0.22, -uTime * 0.18));
+      float n2 = fbmWater(vWorldPos.xz * 4.2 - vec2(uTime * 0.26, uTime * 0.16));
+      col = mix(deepWc, shallowWc, clamp(0.28 + n1 * 0.44 + ring * 0.10 * max(0.0, 1.0 - dist), 0.0, 1.0));
+      foam = smoothstep(0.76, 0.98, dist) * (0.24 + 0.22 * n2) * step(dist, 1.05);
+      sparkle = smoothstep(0.66, 0.92, n1 * 0.55 + n2 * 0.55) * 0.20;
     } else {
-      // COVE / COASTAL BAY: multi-directional wave swells + rhythmic shoreline surf
-      float waveA = fbmWater(vWorldPos.xz * 2.4 + vec2(-uTime * 0.48, uTime * 0.26));
-      float waveB = fbmWater(vWorldPos.xz * 4.8 + vec2(uTime * 0.35, uTime * 0.42));
-      float swell = sin(vWorldPos.x * 7.5 + vWorldPos.z * 3.5 - uTime * 2.2) * 0.5 + 0.5;
-      col = mix(uDeepColor, uShallowColor, clamp(0.32 + waveA * 0.48 + swell * 0.2, 0.0, 1.0));
-      foam = smoothstep(0.68, 0.92, waveB * 0.7 + swell * 0.35) * 0.52;
-      sparkle = smoothstep(0.66, 0.92, waveA * 0.5 + waveB * 0.6) * 0.55;
+      // COVE / COASTAL BAY: calm watercolor slate-turquoise swells + delicate cream lapping surf
+      float waveA = fbmWater(vWorldPos.xz * 2.2 + vec2(-uTime * 0.38, uTime * 0.22));
+      float waveB = fbmWater(vWorldPos.xz * 4.4 + vec2(uTime * 0.28, uTime * 0.32));
+      float swell = sin(vWorldPos.x * 6.8 + vWorldPos.z * 3.2 - uTime * 1.8) * 0.5 + 0.5;
+      col = mix(deepWc, shallowWc, clamp(0.30 + waveA * 0.44 + swell * 0.16, 0.0, 1.0));
+      foam = smoothstep(0.68, 0.92, waveB * 0.68 + swell * 0.34) * 0.34;
+      sparkle = smoothstep(0.68, 0.93, waveA * 0.5 + waveB * 0.55) * 0.20;
     }
 
-    vec3 finalColor = mix(col, uFoamColor, clamp(foam, 0.0, 0.92));
-    finalColor += vec3(0.78, 0.92, 1.0) * sparkle * mix(0.46, 0.32, uNight);
-    // Warm/cool ambient balance so water looks crisp in both Day & Obsidian Night
-    finalColor *= mix(1.06, 0.9, uNight);
+    vec3 finalColor = mix(col, foamWc, clamp(foam, 0.0, 0.84));
+    finalColor += vec3(0.86, 0.92, 0.95) * sparkle * mix(0.28, 0.20, uNight);
+    // Subtle cold-pressed watercolor paper grain unifying streams with terrain & Narrow Sea
+    float paperGrain = (vnoise(vWorldPos.xz * 7.5) - 0.5) * 0.055;
+    finalColor *= (1.0 + paperGrain) * mix(1.0, 0.80, uNight);
 
-    gl_FragColor = vec4(finalColor, uOpacity);
+    if (alpha < 0.015) discard;
+    gl_FragColor = vec4(finalColor, alpha);
   }
 `;
 
 /**
  * Returns a cached GPU-animated flowing water ShaderMaterial (`river`, `waterfall`, `pool`, or `cove`).
- * All water materials share `sharedWaterTimeUniform` so calling `updateFlowingWaterUniforms(t)` animates
- * every river, waterfall, mirror pool, and cove across all 37 hexes smoothly at 60 FPS.
+ * Tuned to calm Dorfromantik watercolor slate-cerulean & soft edge blending (no neon plastic tape!).
  */
 export function createFlowingWaterMaterial(
   kind: FlowingWaterKind,
@@ -1645,28 +1696,28 @@ export function createFlowingWaterMaterial(
     { deep: number; shallow: number; foam: number; opacity: number }
   > = {
     river: {
-      deep: 0x0e4d7a,
-      shallow: 0x2a8db8,
-      foam: 0xe6f6ff,
-      opacity: 0.94,
+      deep: 0x326880,
+      shallow: 0x4f8ea6,
+      foam: 0xebe6d6,
+      opacity: 0.9,
     },
     waterfall: {
-      deep: 0x3b96c4,
-      shallow: 0x99dcfa,
-      foam: 0xf4fbff,
+      deep: 0x4d8ea8,
+      shallow: 0xa4d6e8,
+      foam: 0xf7f4eb,
       opacity: 0.9,
     },
     pool: {
-      deep: 0x0b2236,
-      shallow: 0x1d5e7a,
-      foam: 0xbde6fa,
-      opacity: 0.95,
+      deep: 0x2a5a70,
+      shallow: 0x4b879e,
+      foam: 0xe6efe8,
+      opacity: 0.92,
     },
     cove: {
-      deep: 0x0d597a,
-      shallow: 0x2299b4,
-      foam: 0xedf9ff,
-      opacity: 0.94,
+      deep: 0x326880,
+      shallow: 0x5292aa,
+      foam: 0xefeadd,
+      opacity: 0.92,
     },
   };
 
@@ -1745,6 +1796,8 @@ export function createFlowingRiverRibbon(
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  const isRibbon = new Float32Array((segments + 1) * 2).fill(1.0);
+  geo.setAttribute('aIsRibbon', new THREE.BufferAttribute(isRibbon, 1));
   geo.setIndex(indices);
 
   const mesh = new THREE.Mesh(geo, mat);
@@ -1752,6 +1805,360 @@ export function createFlowingRiverRibbon(
   mesh.castShadow = false;
   mesh.userData.animated = true;
   return mesh;
+}
+
+// ============================================================================
+// 4C. Custom Painterly *Tiny Glade* / Studio Ghibli Gouache Shader (`applyPainterlyStyle`)
+// ============================================================================
+
+export type PainterlyPreset = 'foliage' | 'stone' | 'wood' | 'terrain';
+
+const sharedPainterlyNightUniform = { value: 0 };
+
+interface PainterlyPresetConfig {
+  rimStrength: number;
+  grainAmp: number;
+  shadowLift: number;
+  groundAO: number;
+  vibrance: number;
+  sunWarmth: number;
+  inkStrength: number;
+  silStrength: number;
+  crownWarmth: number;
+  coolTintRgb: readonly [number, number, number];
+  warmTintRgb: readonly [number, number, number];
+  shadowFillRgb: readonly [number, number, number];
+}
+
+const PAINTERLY_PRESET_CONFIG: Record<PainterlyPreset, PainterlyPresetConfig> = {
+  foliage: {
+    rimStrength: 0.24,
+    grainAmp: 0.092,
+    shadowLift: 1.05,
+    groundAO: 0.2,
+    vibrance: 0.22,
+    sunWarmth: 1.0,
+    inkStrength: 0.74,
+    silStrength: 0.76,
+    crownWarmth: 0.075,
+    // Dorfromantik split: rich cool pine-teal (#294E52) shadows vs sunlit golden-chartreuse (#E8F2A0) crowns!
+    coolTintRgb: [0.5, 0.79, 0.88],
+    warmTintRgb: [1.24, 1.22, 0.84],
+    shadowFillRgb: [0.016, 0.056, 0.064],
+  },
+  stone: {
+    rimStrength: 0.14,
+    grainAmp: 0.114,
+    shadowLift: 0.9,
+    groundAO: 0.24,
+    vibrance: 0.08,
+    sunWarmth: 0.96,
+    inkStrength: 0.84,
+    silStrength: 0.72,
+    crownWarmth: 0.0,
+    coolTintRgb: [0.64, 0.75, 1.15],
+    warmTintRgb: [1.17, 1.09, 0.9],
+    shadowFillRgb: [0.026, 0.04, 0.068],
+  },
+  wood: {
+    rimStrength: 0.14,
+    grainAmp: 0.108,
+    shadowLift: 0.86,
+    groundAO: 0.23,
+    vibrance: 0.09,
+    sunWarmth: 0.98,
+    inkStrength: 0.82,
+    silStrength: 0.74,
+    crownWarmth: 0.0,
+    coolTintRgb: [0.64, 0.75, 1.15],
+    warmTintRgb: [1.17, 1.09, 0.9],
+    shadowFillRgb: [0.026, 0.04, 0.068],
+  },
+  terrain: {
+    rimStrength: 0.055,
+    grainAmp: 0.086,
+    shadowLift: 0.86,
+    groundAO: 0.0,
+    vibrance: 0.15,
+    sunWarmth: 0.92,
+    inkStrength: 0.44,
+    silStrength: 0.0,
+    crownWarmth: 0.0,
+    coolTintRgb: [0.64, 0.77, 1.12],
+    warmTintRgb: [1.18, 1.12, 0.88],
+    shadowFillRgb: [0.024, 0.044, 0.068],
+  },
+};
+
+interface TerrainBiomeContourData {
+  hexCenter: THREE.Vector2;
+  hexApothem: number;
+  hexRadius: number;
+  selfBiomeCol: THREE.Color;
+  neighborCols: THREE.Color[];
+  neighborMask: number[];
+}
+
+const DEFAULT_NEIGHBOR_COLS: THREE.Color[] = Array.from(
+  { length: 6 },
+  () => new THREE.Color(0x888888)
+);
+const DEFAULT_NEIGHBOR_MASK: number[] = [0, 0, 0, 0, 0, 0];
+
+/**
+ * Injects our unmistakable Hand-Inked Watercolor / Gouache Maquette shader (matching Concept Sheets 01–06)
+ * onto any MeshStandardMaterial / MeshPhysicalMaterial via `onBeforeCompile` with deterministic
+ * `customProgramCacheKey` (strictly 4 compiled WebGL shader programs shared across all 37 hexes!):
+ *
+ * 1. Real-time Warm-Sepia Pen-and-Ink Crease & Ridge Linework (`fwidth(nV)`) + Organic Silhouette Contour (`1 - |N·V|`)
+ *    with distance-adaptive ink weight (0 silhouette darkening on `terrain`!)
+ * 2. Luminous Sunlit Watercolor / 3-Band Velvety Gouache Wash (honey-cream `#FFF2D0` sun -> airy slate-periwinkle `#3D4E70` shadows)
+ * 3. Analytical Cold-Pressed Watercolor Paper Tooth & Gouache Brush-Grain (`±9–11%`, zero extra texture fetches!)
+ * 4. Warm-Sepia Grounding Base Contact-AO Footing (`smoothstep(0.0, 0.15, vPaintWorldPos.y)`)
+ * 5. Delicate Backlit Velvet Rim & AgX-tuned Storybook Vibrance
+ * 6. On `'terrain'`: Crisp Per-Pixel *Dorfromantik* Scalloped Organic Biome Contours (ZERO muddy Gaussian vertex blur!)
+ */
+export function applyPainterlyStyle<T extends THREE.Material>(
+  mat: T,
+  preset: PainterlyPreset
+): T {
+  if (mat.userData?.painterlyPreset) return mat;
+  const cfg = PAINTERLY_PRESET_CONFIG[preset];
+  mat.userData = { ...mat.userData, painterlyPreset: preset };
+  mat.customProgramCacheKey = () => `wc_gouache_v1_${preset}`;
+
+  const prevOnBeforeCompile = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader, renderer) => {
+    if (prevOnBeforeCompile) {
+      prevOnBeforeCompile(shader, renderer);
+    }
+    shader.uniforms.uPaintNight = sharedPainterlyNightUniform;
+    if (preset === 'terrain') {
+      const tc = mat.userData?.terrainContour as TerrainBiomeContourData | undefined;
+      shader.uniforms.uHexCenter = {
+        value: tc ? tc.hexCenter : new THREE.Vector2(0, 0),
+      };
+      shader.uniforms.uHexApothem = {
+        value: tc ? tc.hexApothem : 2.2 * Math.sqrt(3) * 0.5,
+      };
+      shader.uniforms.uHexRadius = {
+        value: tc ? tc.hexRadius : 2.2,
+      };
+      shader.uniforms.uSelfBiomeCol = {
+        value: tc ? tc.selfBiomeCol : new THREE.Color(0x88aa66),
+      };
+      shader.uniforms.uNeighborCols = {
+        value: tc ? tc.neighborCols : DEFAULT_NEIGHBOR_COLS,
+      };
+      shader.uniforms.uNeighborMask = {
+        value: tc ? tc.neighborMask : DEFAULT_NEIGHBOR_MASK,
+      };
+    }
+
+    // 1. Vertex shader: pass world position, world normal & view-space normal (`transformedNormal`) cleanly
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        'void main() {',
+        /* glsl */ `
+        varying vec3 vPaintWorldPos;
+        varying vec3 vPaintWorldNormal;
+        varying vec3 vWcViewNormal;
+        void main() {
+        `
+      )
+      .replace(
+        '#include <defaultnormal_vertex>',
+        /* glsl */ `
+        #include <defaultnormal_vertex>
+        vWcViewNormal = normalize( transformedNormal );
+        `
+      )
+      .replace(
+        '#include <project_vertex>',
+        /* glsl */ `
+        #include <project_vertex>
+        vec4 wcPaintWp = vec4( transformed, 1.0 );
+        #ifdef USE_INSTANCING
+          wcPaintWp = instanceMatrix * wcPaintWp;
+        #endif
+        wcPaintWp = modelMatrix * wcPaintWp;
+        vPaintWorldPos = wcPaintWp.xyz;
+        vPaintWorldNormal = normalize( mat3( modelMatrix ) * objectNormal );
+        `
+      );
+
+    // 2. Fragment shader: hand-inked sepia linework + airy 3-band watercolor/gouache wash + cold-pressed paper tooth
+    const rimStr = cfg.rimStrength.toFixed(4);
+    const grainStr = cfg.grainAmp.toFixed(4);
+    const liftStr = cfg.shadowLift.toFixed(4);
+    const aoStr = cfg.groundAO.toFixed(4);
+    const vibStr = cfg.vibrance.toFixed(4);
+    const warmStr = cfg.sunWarmth.toFixed(4);
+    const inkStr = cfg.inkStrength.toFixed(4);
+    const silStr = cfg.silStrength.toFixed(4);
+    const crownStr = cfg.crownWarmth.toFixed(4);
+    const coolTint = cfg.coolTintRgb.map((v) => v.toFixed(3)).join(', ');
+    const warmTint = cfg.warmTintRgb.map((v) => v.toFixed(3)).join(', ');
+    const shadowFill = cfg.shadowFillRgb.map((v) => v.toFixed(4)).join(', ');
+
+    const terrainContourUniformsDecl =
+      preset === 'terrain'
+        ? /* glsl */ `
+        uniform vec2 uHexCenter;
+        uniform float uHexApothem;
+        uniform float uHexRadius;
+        uniform vec3 uSelfBiomeCol;
+        uniform vec3 uNeighborCols[6];
+        uniform float uNeighborMask[6];
+        `
+        : '';
+
+    const terrainContourBlock =
+      preset === 'terrain'
+        ? /* glsl */ `
+          // 0. Crisp Per-Pixel Dorfromantik Organic Meandering Biome Contours (#346 — ZERO muddy Gaussian vertex blur!)
+          float wcContourInk = 0.0;
+          {
+            vec2 wcLp = vPaintWorldPos.xz - uHexCenter;
+            float wcSelfLuma = max( dot( uSelfBiomeCol, vec3( 0.299, 0.587, 0.114 ) ), 0.08 );
+            float wcPixelLight = dot( gl_FragColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) / wcSelfLuma;
+            float wcBaseWave = ( wcPaintNoise( vec3( vPaintWorldPos.xz * 1.25, 3.7 ) ) - 0.5 ) * 0.26
+                             + ( wcPaintNoise( vec3( vPaintWorldPos.xz * 2.85, 9.1 ) ) - 0.5 ) * 0.10;
+            for ( int e = 0; e < 6; e++ ) {
+              float mVal = uNeighborMask[e];
+              if ( abs( mVal ) < 0.5 ) continue;
+              float aMid = 1.04719755 + float( e ) * 1.04719755;
+              vec2 nE = vec2( cos( aMid ), sin( aMid ) );
+              float distToEdge = uHexApothem - dot( wcLp, nE );
+              if ( distToEdge > 0.28 ) continue;
+              vec2 tE = vec2( -nE.y, nE.x );
+              float alongE = abs( dot( wcLp, tE ) );
+              float edgePin = smoothstep( uHexRadius * 0.49, uHexRadius * 0.33, alongE );
+              float signLex = mVal > 0.0 ? 1.0 : -1.0;
+              float signedD = distToEdge + signLex * wcBaseWave * edgePin;
+              bool isHarmonious = abs( mVal ) > 1.5;
+              float halfW = isHarmonious ? 0.072 : 0.024;
+              float spill = 1.0 - smoothstep( -halfW, halfW, signedD );
+              if ( spill > 0.001 ) {
+                vec3 neighborLit = uNeighborCols[e] * wcPixelLight;
+                gl_FragColor.rgb = mix( gl_FragColor.rgb, neighborLit, spill );
+              }
+              if ( !isHarmonious ) {
+                float stroke = exp( -( signedD * signedD ) / ( 0.020 * 0.020 ) ) * 0.25 * ( 0.45 + 0.55 * edgePin );
+                wcContourInk = max( wcContourInk, stroke );
+              }
+            }
+          }
+        `
+        : 'float wcContourInk = 0.0;';
+
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        'void main() {',
+        /* glsl */ `
+        uniform float uPaintNight;
+        ${terrainContourUniformsDecl}
+        varying vec3 vPaintWorldPos;
+        varying vec3 vPaintWorldNormal;
+        varying vec3 vWcViewNormal;
+
+        float wcPaintHash( vec3 p ) {
+          p = fract( p * 0.3183099 + 0.1 );
+          p *= 17.0;
+          return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) );
+        }
+
+        float wcPaintNoise( vec3 x ) {
+          vec3 i = floor( x );
+          vec3 f = fract( x );
+          f = f * f * ( 3.0 - 2.0 * f );
+          return mix(
+            mix(
+              mix( wcPaintHash( i + vec3( 0.0, 0.0, 0.0 ) ), wcPaintHash( i + vec3( 1.0, 0.0, 0.0 ) ), f.x ),
+              mix( wcPaintHash( i + vec3( 0.0, 1.0, 0.0 ) ), wcPaintHash( i + vec3( 1.0, 1.0, 0.0 ) ), f.x ),
+              f.y
+            ),
+            mix(
+              mix( wcPaintHash( i + vec3( 0.0, 0.0, 1.0 ) ), wcPaintHash( i + vec3( 1.0, 0.0, 1.0 ) ), f.x ),
+              mix( wcPaintHash( i + vec3( 0.0, 1.0, 1.0 ) ), wcPaintHash( i + vec3( 1.0, 1.0, 1.0 ) ), f.x ),
+              f.y
+            ),
+            f.z
+          );
+        }
+
+        void main() {
+        `
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        /* glsl */ `
+        {
+          ${terrainContourBlock}
+          vec3 wcN = normalize( vPaintWorldNormal );
+          vec3 wcV = normalize( cameraPosition - vPaintWorldPos );
+          vec3 wcNV = normalize( vWcViewNormal );
+          vec3 wcViewDir = normalize( vViewPosition );
+          vec3 wcSun = normalize( mix( vec3( 0.56, 0.78, 0.42 ), vec3( -0.36, 0.74, 0.56 ), uPaintNight ) );
+          float wcSunWrap = clamp( dot( wcN, wcSun ) * 0.5 + 0.5, 0.0, 1.0 );
+
+          // 1. Soft 3-Band Velvety Gouache Tonal Quantization (~42% blend) + Dorfromantik Warm Crown / Cool Shadow Split
+          float wcGouacheStep = smoothstep( 0.16, 0.30, wcSunWrap ) * 0.46 + smoothstep( 0.54, 0.70, wcSunWrap ) * 0.54;
+          float wcBand = mix( smoothstep( 0.14, 0.86, wcSunWrap ), wcGouacheStep, 0.42 );
+
+          vec3 wcCoolTint = mix( vec3( ${coolTint} ), vec3( 0.60, 0.72, 1.18 ), uPaintNight );
+          vec3 wcWarmTint = mix( vec3( ${warmTint} ), vec3( 0.96, 1.06, 1.16 ), uPaintNight );
+          vec3 wcTint = mix( wcCoolTint, wcWarmTint, wcBand );
+          gl_FragColor.rgb *= mix( vec3( 1.0 ), wcTint, ${warmStr} );
+
+          // Dorfromantik sunlit golden-chartreuse crown warmth (#E8F2A0) on sunlit foliage crowns (NaN-safe for Metal!)
+          float wcDirectSun = clamp( dot( wcN, wcSun ), 0.0, 1.0 );
+          gl_FragColor.rgb += vec3( 0.91, 0.95, 0.63 ) * pow( max( 0.0001, wcDirectSun ), 1.7 ) * ${crownStr} * ( 1.0 - uPaintNight );
+
+          // Airy watercolor cool-teal / slate-periwinkle shadow bounce so shaded undersides stay luminous!
+          vec3 wcShadowFill = mix( vec3( ${shadowFill} ), vec3( 0.012, 0.022, 0.048 ), uPaintNight );
+          gl_FragColor.rgb += wcShadowFill * ( 1.0 - wcBand ) * ${liftStr};
+
+          // 2. Cold-Pressed Watercolor Paper Tooth & Tri-Octave Gouache Wash Grain (visible at both overview & close-up!)
+          float wcN0 = wcPaintNoise( vPaintWorldPos * 2.4 );
+          float wcN1 = wcPaintNoise( vPaintWorldPos * 6.8 );
+          float wcN2 = wcPaintNoise( vPaintWorldPos * 21.5 );
+          float wcBrush = ( wcN0 * 0.34 + wcN1 * 0.40 + wcN2 * 0.26 ) - 0.5;
+          gl_FragColor.rgb *= ( 1.0 + wcBrush * ( ${grainStr} * 2.0 ) );
+          vec3 wcPigmentSplit = mix( vec3( 0.948, 0.985, 1.046 ), vec3( 1.048, 1.012, 0.944 ), clamp( wcBrush + 0.5, 0.0, 1.0 ) );
+          gl_FragColor.rgb *= wcPigmentSplit;
+
+          // 3. Delicate Backlit Velvet Rim (NaN-safe for Metal/WebGL2)
+          float wcFres = pow( max( 0.0001, 1.0 - max( dot( wcN, wcV ), 0.0 ) ), 2.7 );
+          vec3 wcRimCol = mix( vec3( 1.0, 0.94, 0.78 ), vec3( 0.68, 0.86, 1.0 ), uPaintNight );
+          gl_FragColor.rgb += wcRimCol * wcFres * ( 0.25 + 0.75 * wcSunWrap ) * ${rimStr};
+
+          // 4. Warm-Sepia Grounded Base Contact-AO Footing (kills CGI "plopped-on-slab" look!)
+          float wcFootT = smoothstep( 0.01, 0.15, vPaintWorldPos.y );
+          vec3 wcBaseTint = mix( vec3( 1.0 - ${aoStr}, 1.0 - ${aoStr} * 1.12, 1.0 - ${aoStr} * 1.24 ), vec3( 1.0 ), wcFootT );
+          gl_FragColor.rgb *= wcBaseTint;
+
+          // 5. Gentle Storybook Watercolor Vibrance Lift
+          float wcLuma = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+          gl_FragColor.rgb = max( vec3( 0.0 ), mix( vec3( wcLuma ), gl_FragColor.rgb, 1.0 + ${vibStr} ) );
+
+          // 6. Real-Time Warm-Sepia Pen-and-Ink Crease & Silhouette Linework (crisp even at full-board 4P/8P zoom!)
+          float wcNGrad = length( fwidth( wcNV ) );
+          float wcCreaseInk = smoothstep( 0.21, 0.62, wcNGrad ) * ${inkStr};
+          float wcNdotV = clamp( abs( dot( wcNV, wcViewDir ) ), 0.0, 1.0 );
+          float wcSilInk = smoothstep( 0.62, 0.84, 1.0 - wcNdotV ) * ${silStr};
+          float wcInkFade = clamp( 1.25 - length( vViewPosition ) * 0.011, 0.68, 1.0 );
+          float wcInkAmt = clamp( max( max( wcCreaseInk, wcSilInk ) * wcInkFade, wcContourInk ), 0.0, 0.82 );
+          vec3 wcSepiaInk = mix( vec3( 0.048, 0.028, 0.017 ), vec3( 0.022, 0.022, 0.038 ), uPaintNight );
+          vec3 wcFinalInk = min( gl_FragColor.rgb * 0.44, wcSepiaInk );
+          gl_FragColor.rgb = mix( gl_FragColor.rgb, wcFinalInk, wcInkAmt );
+        }
+        #include <tonemapping_fragment>
+        `
+      );
+  };
+  mat.needsUpdate = true;
+  return mat;
 }
 
 // ============================================================================
@@ -1776,6 +2183,7 @@ export interface SharedHexMaterialLibrary {
   creamLimestone: THREE.MeshStandardMaterial;
   roadCauseway: THREE.MeshStandardMaterial;
   causewayFillet: THREE.MeshPhysicalMaterial;
+  rimInkHairline: THREE.MeshStandardMaterial;
   goldenLimestone: THREE.MeshStandardMaterial;
   redSandstone: THREE.MeshStandardMaterial;
   terracottaBrick: THREE.MeshPhysicalMaterial;
@@ -1845,14 +2253,16 @@ function applyThemeToSharedLibrary(
 ): void {
   const isNight = theme === 'obsidian-night';
   sharedWaterThemeUniform.value = isNight ? 1 : 0;
+  sharedPainterlyNightUniform.value = isNight ? 1 : 0;
   lib.emberFire.emissiveIntensity = isNight ? 2.6 : 1.35;
   lib.magmaGlow.emissiveIntensity = isNight ? 2.9 : 1.55;
   lib.warmLantern.emissiveIntensity = isNight ? 2.4 : 1.05;
   lib.iceRuneGlow.emissiveIntensity = isNight ? 1.85 : 0.85;
   lib.glacialIce.emissiveIntensity = isNight ? 0.48 : 0.2;
-  // Deeper velvety honed Italian sandstone-travertine road-corridor eliminates glare in Day (#A89B84) & Night (#696154) (#167)
-  lib.roadCauseway.color.setHex(isNight ? 0x696154 : 0xa89b84);
-  lib.causewayFillet.color.setHex(isNight ? 0x85704c : 0x968058);
+  // Warm carved parchment-limestone road-corridor matching Concept Sheets 01-06 (#243)
+  lib.roadCauseway.color.setHex(isNight ? 0x766e60 : 0xd4c8b2);
+  lib.causewayFillet.color.setHex(isNight ? 0x85704c : 0xa68e62);
+  lib.rimInkHairline.color.setHex(isNight ? 0x252c3d : 0x523d2c);
 }
 
 export function setHexDioramaTheme(theme: LightingTheme): void {
@@ -1903,13 +2313,13 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       clearcoatRoughness: 0.22,
     }),
     roadCauseway: new THREE.MeshStandardMaterial({
-      color: 0xa89b84,
-      map: pbr?.veinedMarble.map ?? null,
-      bumpMap: pbr?.veinedMarble.bumpMap ?? null,
+      color: 0xd4c8b2,
+      map: pbr?.stoneMasonry.map ?? null,
+      bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
       bumpScale: 0.008,
       roughness: 0.88,
       metalness: 0.02,
-      envMapIntensity: 0.25,
+      envMapIntensity: 0.24,
     }),
     causewayFillet: new THREE.MeshPhysicalMaterial({
       color: 0x968058,
@@ -1921,6 +2331,12 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       clearcoat: 0.08,
       clearcoatRoughness: 0.4,
       envMapIntensity: 0.45,
+    }),
+    rimInkHairline: new THREE.MeshStandardMaterial({
+      color: 0x523d2c,
+      roughness: 0.86,
+      metalness: 0.04,
+      envMapIntensity: 0.22,
     }),
     agedBronze: new THREE.MeshPhysicalMaterial({
       color: 0x9b723d,
@@ -1970,7 +2386,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.3,
     }),
     darkSlate: new THREE.MeshStandardMaterial({
-      color: 0x4c586b,
+      color: 0x5d6a7e,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
       bumpScale: 0.026,
@@ -1989,18 +2405,18 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.32,
     }),
     terracottaTile: new THREE.MeshPhysicalMaterial({
-      color: 0xb45233,
+      color: 0xc96c4a,
       map: pbr?.roofShingles.map ?? null,
       bumpMap: pbr?.roofShingles.bumpMap ?? null,
       bumpScale: 0.022,
-      roughness: 0.68,
-      metalness: 0.04,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.42,
-      envMapIntensity: 0.32,
+      roughness: 0.72,
+      metalness: 0.03,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.48,
+      envMapIntensity: 0.3,
     }),
     woodShingle: new THREE.MeshStandardMaterial({
-      color: 0x563b28,
+      color: 0x6d4e35,
       map: pbr?.roofShingles.map ?? null,
       bumpMap: pbr?.roofShingles.bumpMap ?? null,
       bumpScale: 0.022,
@@ -2009,18 +2425,18 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.28,
     }),
     carraraMarble: new THREE.MeshPhysicalMaterial({
-      color: 0xe2ddd3,
+      color: 0xeae4d8,
       map: pbr?.veinedMarble.map ?? null,
       bumpMap: pbr?.veinedMarble.bumpMap ?? null,
       bumpScale: 0.012,
-      roughness: 0.52,
+      roughness: 0.56,
       metalness: 0.02,
-      clearcoat: 0.18,
-      clearcoatRoughness: 0.36,
-      envMapIntensity: 0.34,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.4,
+      envMapIntensity: 0.32,
     }),
     creamLimestone: new THREE.MeshStandardMaterial({
-      color: 0xd0c1a8,
+      color: 0xe2d5bc,
       map: pbr?.limeStucco.map ?? null,
       bumpMap: pbr?.limeStucco.bumpMap ?? null,
       bumpScale: 0.018,
@@ -2029,37 +2445,37 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.28,
     }),
     goldenLimestone: new THREE.MeshStandardMaterial({
-      color: 0xcbb487,
+      color: 0xd8c296,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
       bumpScale: 0.024,
-      roughness: 0.8,
-      metalness: 0.04,
-      envMapIntensity: 0.3,
+      roughness: 0.82,
+      metalness: 0.03,
+      envMapIntensity: 0.28,
       flatShading: false,
     }),
     redSandstone: new THREE.MeshStandardMaterial({
-      color: 0xa95437,
+      color: 0xc46b4b,
       map: pbr?.stoneMasonry.map ?? null,
       bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
       bumpScale: 0.024,
       roughness: 0.82,
-      metalness: 0.04,
+      metalness: 0.03,
       envMapIntensity: 0.3,
     }),
     terracottaBrick: new THREE.MeshPhysicalMaterial({
-      color: 0xb65230,
+      color: 0xc86442,
       map: pbr?.stoneMasonry.map ?? null,
       bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
       bumpScale: 0.022,
-      roughness: 0.68,
-      metalness: 0.04,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.42,
+      roughness: 0.72,
+      metalness: 0.03,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.46,
       envMapIntensity: 0.3,
     }),
     ochreClay: new THREE.MeshStandardMaterial({
-      color: 0x9f5334,
+      color: 0xb86844,
       map: pbr?.clayStrata.map ?? null,
       bumpMap: pbr?.clayStrata.bumpMap ?? null,
       bumpScale: 0.024,
@@ -2068,7 +2484,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.28,
     }),
     dornishAdobe: new THREE.MeshStandardMaterial({
-      color: 0xc4976b,
+      color: 0xd4b284,
       map: pbr?.limeStucco.map ?? null,
       bumpMap: pbr?.limeStucco.bumpMap ?? null,
       bumpScale: 0.018,
@@ -2077,27 +2493,28 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.28,
     }),
     charredBasalt: new THREE.MeshStandardMaterial({
-      color: 0x26262e,
+      color: 0x565c69,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
-      bumpScale: 0.032,
-      roughness: 0.76,
-      metalness: 0.14,
+      bumpScale: 0.03,
+      roughness: 0.78,
+      metalness: 0.1,
+      envMapIntensity: 0.32,
       flatShading: true,
     }),
     volcanicObsidian: new THREE.MeshPhysicalMaterial({
-      color: 0x161b29,
-      emissive: 0x0f172a,
-      emissiveIntensity: 0.22,
-      roughness: 0.06,
-      metalness: 0.24,
+      color: 0x2d3250,
+      emissive: 0x262248,
+      emissiveIntensity: 0.34,
+      roughness: 0.08,
+      metalness: 0.22,
       ior: 1.54,
-      sheen: 0.65,
-      sheenColor: new THREE.Color(0x475569),
+      sheen: 0.85,
+      sheenColor: new THREE.Color(0x9a8fd8),
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
+      clearcoatRoughness: 0.05,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.94,
     }),
     whiteChalk: new THREE.MeshStandardMaterial({
       color: 0xcbd3dc,
@@ -2110,9 +2527,9 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
 
-    // Woods & Organic
+    // Woods & Organic (Sunlit Honey-Oak & Warm Walnut Timber matching Concept Sheets 01-06)
     darkTimber: new THREE.MeshStandardMaterial({
-      color: 0x4b3121,
+      color: 0x62442c,
       map: pbr?.woodBark.map ?? null,
       bumpMap: pbr?.woodBark.bumpMap ?? null,
       bumpScale: 0.022,
@@ -2121,7 +2538,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.28,
     }),
     oakTimber: new THREE.MeshStandardMaterial({
-      color: 0x725032,
+      color: 0x8e6743,
       map: pbr?.woodBark.map ?? null,
       bumpMap: pbr?.woodBark.bumpMap ?? null,
       bumpScale: 0.02,
@@ -2130,17 +2547,17 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.28,
     }),
     birchWeirwood: new THREE.MeshPhysicalMaterial({
-      color: 0xeeeae1,
+      color: 0xf0ece2,
       map: pbr?.weirwoodBark.map ?? null,
       bumpMap: pbr?.weirwoodBark.bumpMap ?? null,
       bumpScale: 0.018,
-      roughness: 0.62,
+      roughness: 0.64,
       metalness: 0.02,
-      clearcoat: 0.1,
+      clearcoat: 0.08,
       envMapIntensity: 0.3,
     }),
     thatchStraw: new THREE.MeshStandardMaterial({
-      color: 0xb9944e,
+      color: 0xcfa85c,
       map: pbr?.wheatFurrows.map ?? null,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
       bumpScale: 0.018,
@@ -2149,7 +2566,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.28,
     }),
     burlapSack: new THREE.MeshStandardMaterial({
-      color: 0xbba076,
+      color: 0xc9ae82,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
       bumpScale: 0.014,
       roughness: 0.9,
@@ -2157,9 +2574,9 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.26,
     }),
 
-    // Foliage & Crops (Tiny Glade / Studio Ghibli Gouache-Miniature Palette — ZERO flatShading plastic!)
+    // Foliage & Crops (Vibrant Sunlit Dorfromantik Storybook Watercolor Palette!)
     pineDark: new THREE.MeshStandardMaterial({
-      color: 0x2a4e38,
+      color: 0x487a52,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.015,
@@ -2169,7 +2586,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     pineEmerald: new THREE.MeshStandardMaterial({
-      color: 0x356444,
+      color: 0x589056,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.015,
@@ -2179,7 +2596,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     cedarLush: new THREE.MeshStandardMaterial({
-      color: 0x386d49,
+      color: 0x609858,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.015,
@@ -2189,29 +2606,29 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     weirwoodCrimson: new THREE.MeshStandardMaterial({
-      color: 0xbe262d,
+      color: 0xd4383a,
       emissive: 0x3b070a,
-      emissiveIntensity: 0.18,
+      emissiveIntensity: 0.14,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.014,
-      roughness: 0.74,
+      roughness: 0.76,
       envMapIntensity: 0.3,
       vertexColors: true,
       flatShading: false,
     }),
     autumnGold: new THREE.MeshStandardMaterial({
-      color: 0xd9962f,
+      color: 0xe6a83e,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.014,
-      roughness: 0.78,
-      envMapIntensity: 0.32,
+      roughness: 0.8,
+      envMapIntensity: 0.3,
       vertexColors: true,
       flatShading: false,
     }),
     autumnRusset: new THREE.MeshStandardMaterial({
-      color: 0xb84f26,
+      color: 0xcf6038,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.014,
@@ -2221,7 +2638,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     meadowEmerald: new THREE.MeshStandardMaterial({
-      color: 0x567f47,
+      color: 0x7eab58,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.014,
@@ -2231,7 +2648,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     hedgeBoxwood: new THREE.MeshStandardMaterial({
-      color: 0x336841,
+      color: 0x52884c,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.015,
@@ -2241,7 +2658,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     steppeGrass: new THREE.MeshStandardMaterial({
-      color: 0x97924e,
+      color: 0xbca85c,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.014,
@@ -2251,7 +2668,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     vineyardGreen: new THREE.MeshStandardMaterial({
-      color: 0x417a3b,
+      color: 0x5e964a,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.015,
@@ -2261,7 +2678,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     cypressGreen: new THREE.MeshStandardMaterial({
-      color: 0x2d5b3a,
+      color: 0x44784a,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.014,
@@ -2271,7 +2688,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     palmFrond: new THREE.MeshStandardMaterial({
-      color: 0x437838,
+      color: 0x4d8a3f,
       map: pbr?.painterlyFoliage.map ?? null,
       bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
       bumpScale: 0.012,
@@ -2280,9 +2697,9 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       side: THREE.DoubleSide,
     }),
     wheatGold: new THREE.MeshStandardMaterial({
-      color: 0xc99c42,
+      color: 0xe6bc56,
       emissive: 0x2e1e04,
-      emissiveIntensity: 0.1,
+      emissiveIntensity: 0.08,
       map: pbr?.wheatFurrows.map ?? null,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
       bumpScale: 0.02,
@@ -2290,7 +2707,7 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       envMapIntensity: 0.3,
     }),
     barleyAmber: new THREE.MeshStandardMaterial({
-      color: 0xb08232,
+      color: 0xcf963a,
       map: pbr?.wheatFurrows.map ?? null,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
       bumpScale: 0.02,
@@ -2320,11 +2737,12 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       flatShading: false,
     }),
     fleeceWhite: new THREE.MeshStandardMaterial({
-      color: 0xeeeae0,
+      color: 0xf8f5ec,
       bumpMap: pbr?.meadowGrass.bumpMap ?? null,
       bumpScale: 0.012,
       roughness: 0.88,
       envMapIntensity: 0.28,
+      vertexColors: true,
     }),
     sheepFaceDark: new THREE.MeshStandardMaterial({
       color: 0x2f2b27,
@@ -2463,6 +2881,65 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
     inlays,
   };
 
+  // Attach our cohesive *Tiny Glade* / Studio Ghibli gouache shader to all organic, stone, wood & fabric materials
+  // (Strictly excluding metals, crystal glass, water shaders, glowing emissives, and token medallions!)
+  for (const m of [
+    cachedLibrary.pineDark,
+    cachedLibrary.pineEmerald,
+    cachedLibrary.cedarLush,
+    cachedLibrary.weirwoodCrimson,
+    cachedLibrary.autumnGold,
+    cachedLibrary.autumnRusset,
+    cachedLibrary.meadowEmerald,
+    cachedLibrary.hedgeBoxwood,
+    cachedLibrary.steppeGrass,
+    cachedLibrary.vineyardGreen,
+    cachedLibrary.cypressGreen,
+    cachedLibrary.palmFrond,
+    cachedLibrary.wheatGold,
+    cachedLibrary.barleyAmber,
+    cachedLibrary.cropCarpet,
+    cachedLibrary.blossomGold,
+    cachedLibrary.fleeceWhite,
+  ]) {
+    applyPainterlyStyle(m, 'foliage');
+  }
+  for (const m of [
+    cachedLibrary.northernGranite,
+    cachedLibrary.darkSlate,
+    cachedLibrary.slateShingle,
+    cachedLibrary.terracottaTile,
+    cachedLibrary.carraraMarble,
+    cachedLibrary.creamLimestone,
+    cachedLibrary.goldenLimestone,
+    cachedLibrary.redSandstone,
+    cachedLibrary.terracottaBrick,
+    cachedLibrary.ochreClay,
+    cachedLibrary.dornishAdobe,
+    cachedLibrary.charredBasalt,
+    cachedLibrary.whiteChalk,
+    cachedLibrary.roadCauseway,
+    cachedLibrary.snowPure,
+    cachedLibrary.frostBoulder,
+    cachedLibrary.yurtFelt,
+    cachedLibrary.crimsonCloth,
+    cachedLibrary.goldCloth,
+    cachedLibrary.sailCanvas,
+  ]) {
+    applyPainterlyStyle(m, 'stone');
+  }
+  for (const m of [
+    cachedLibrary.darkTimber,
+    cachedLibrary.oakTimber,
+    cachedLibrary.birchWeirwood,
+    cachedLibrary.woodShingle,
+    cachedLibrary.thatchStraw,
+    cachedLibrary.burlapSack,
+    cachedLibrary.walnutWood,
+  ]) {
+    applyPainterlyStyle(m, 'wood');
+  }
+
   applyThemeToSharedLibrary(cachedLibrary, currentHexTheme);
   return cachedLibrary;
 }
@@ -2566,37 +3043,282 @@ export interface SculptedTerrainResult {
  * slope/altitude/AO shading, and silky procedural 512x512 PBR textures.
  * Smoothly tapers to y = 0.008 at the hairline champagne-brass rim so roads/cities sit 100% flush.
  */
-export function createSculptedHexTerrain(
-  hexId: string,
+export interface HexNeighborEdgeInfo {
+  /**
+   * Neighbor SceneId across each of the 6 pointy-top hex edges (`e = 0..5`), or `null` if open ocean.
+   * Edge `e` connects vertex angle `a0 = Math.PI / 6 + e * Math.PI / 3` to `a1 = a0 + Math.PI / 3`,
+   * with outward normal angle `aMid = Math.PI / 3 + e * Math.PI / 3`:
+   *   e=0: SE (dq= 0, dr=+1) | e=1: SW (dq=-1, dr=+1) | e=2: W  (dq=-1, dr= 0)
+   *   e=3: NW (dq= 0, dr=-1) | e=4: NE (dq=+1, dr=-1) | e=5: E  (dq=+1, dr= 0)
+   */
+  edgeNeighborSceneIds: (SceneId | null)[];
+  /** Optional world-space hex center for deterministic cross-seam fBM biome feathering */
+  worldPos?: { x: number; z: number };
+}
+
+export const HEX_EDGE_OUTWARD_ANGLES: readonly number[] = [
+  Math.PI / 3,
+  (2 * Math.PI) / 3,
+  Math.PI,
+  (4 * Math.PI) / 3,
+  (5 * Math.PI) / 3,
+  0,
+] as const;
+
+export const HEX_EDGE_AXIAL_OFFSETS: ReadonlyArray<{ dq: number; dr: number }> = [
+  { dq: 0, dr: 1 },   // e=0: SE
+  { dq: -1, dr: 1 },  // e=1: SW
+  { dq: -1, dr: 0 },  // e=2: W
+  { dq: 0, dr: -1 },  // e=3: NW
+  { dq: 1, dr: -1 },  // e=4: NE
+  { dq: 1, dr: 0 },   // e=5: E
+];
+
+const FOREST_OR_PASTURE_SCENES = new Set<SceneId>([
+  'wolfswood_godswood',
+  'haunted_forest',
+  'kingswood_hunt',
+  'deepwood_motte',
+  'rainwood_stormlands',
+  'whispering_wood',
+  'isle_of_faces',
+  'dothraki_sea',
+  'highgarden_meadows',
+  'vale_alyssas_tears',
+  'tarth_sapphire_downs',
+  'bear_island_moors',
+  'horn_hill_downs',
+  'lhazar_lamb_valleys',
+]);
+
+function getCanonicalBiomeGroundColor(sceneId: SceneId, target: THREE.Color): THREE.Color {
+  const sc = SCENE_GROUND_HEX[sceneId];
+  const low = new THREE.Color(sc.lower);
+  const up = new THREE.Color(sc.upper);
+  return target.copy(low).lerp(up, 0.62);
+}
+
+function getCoastalGeologyColors(
+  terrain: TerrainType,
+  sceneId: SceneId
+): { shoulder: number; cliff: number; toe: number } {
+  if (
+    sceneId === 'lands_of_always_winter' ||
+    sceneId === 'the_wall_castle_black' ||
+    sceneId === 'haunted_forest' ||
+    sceneId === 'eyrie_giants_lance'
+  ) {
+    return { shoulder: 0xcce4f0, cliff: 0x8eb8d0, toe: 0x547d98 };
+  }
+  if (
+    sceneId === 'dragonstone_obsidian' ||
+    sceneId === 'old_valyria_volcanoes' ||
+    sceneId === 'great_wyk_iron_crags'
+  ) {
+    return { shoulder: 0x6a7280, cliff: 0x4d5462, toe: 0x353b47 };
+  }
+  if (sceneId === 'tarth_sapphire_downs') {
+    return { shoulder: 0xd0dad8, cliff: 0xc2ccd4, toe: 0x8799a6 };
+  }
+  if (sceneId === 'casterly_rock_mines' || sceneId === 'golden_tooth_mines') {
+    return { shoulder: 0xcfb482, cliff: 0xa89064, toe: 0x74664e };
+  }
+  if (
+    terrain === 'fields' ||
+    sceneId === 'dorne_princes_pass' ||
+    sceneId === 'red_waste_vaes_tolorro' ||
+    sceneId === 'sunspear_water_gardens' ||
+    sceneId === 'astapor_red_pyramids' ||
+    sceneId === 'meereen_great_pyramid'
+  ) {
+    // Warm sunlit golden sandy cove beaches
+    return { shoulder: 0xdfce9f, cliff: 0xd0b786, toe: 0x998866 };
+  }
+  if (terrain === 'hills') {
+    // Red-sandstone / terracotta sea-bluffs
+    return { shoulder: 0xc47e5a, cliff: 0x9e5d44, toe: 0x6f4638 };
+  }
+  // Default Forest / Pasture: mossy pale-limestone coastal headlands
+  return { shoulder: 0x93a476, cliff: 0xa8a08e, toe: 0x746f62 };
+}
+
+let cachedCoastalSkirtMat: THREE.MeshStandardMaterial | null = null;
+export function getSharedCoastalSkirtMaterial(): THREE.MeshStandardMaterial {
+  if (cachedCoastalSkirtMat) return cachedCoastalSkirtMat;
+  const pbr = getProceduralTextures();
+  cachedCoastalSkirtMat = applyPainterlyStyle(
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      map: pbr?.craggyRock.map ?? null,
+      bumpMap: pbr?.craggyRock.bumpMap ?? null,
+      bumpScale: 0.02,
+      roughness: 0.86,
+      metalness: 0.02,
+      envMapIntensity: 0.28,
+    }),
+    'stone'
+  );
+  return cachedCoastalSkirtMat;
+}
+
+const COASTAL_SURF_FOAM_VERT = /* glsl */ `
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+  void main() {
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const COASTAL_SURF_FOAM_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uNight;
+  varying vec2 vUv;
+  varying vec3 vWorldPos;
+
+  float h21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float n2(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x),
+      mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+
+  void main() {
+    // vUv.y = 0 at cliff toe, 1 at seaward surf edge; vUv.x = 0..1 along coastal edge
+    float noise = n2(vWorldPos.xz * 2.8 + vec2(uTime * 0.12, -uTime * 0.09));
+    float swell = sin(uTime * 1.35 + vWorldPos.x * 1.1 + vWorldPos.z * 0.9 + noise * 2.6) * 0.06;
+    float d = vUv.y + swell + (noise - 0.5) * 0.14;
+
+    // Delicate 2-line painted cream-ivory surf crescents matching watercolorCoastlines.ts!
+    float innerFoam = smoothstep(0.14, 0.0, abs(d - 0.24)) * 0.72;
+    float outerRipple = smoothstep(0.11, 0.0, abs(d - 0.62)) * 0.42;
+    float shallowGlow = smoothstep(0.72, 0.08, vUv.y) * smoothstep(0.0, 0.14, vUv.y) * 0.18;
+    float edgeFade = smoothstep(0.0, 0.10, vUv.y) * smoothstep(1.0, 0.80, vUv.y);
+
+    float alpha = clamp((innerFoam + outerRipple + shallowGlow) * edgeFade, 0.0, 0.78);
+    if (alpha < 0.015) discard;
+
+    vec3 foamCol = mix(vec3(0.95, 0.94, 0.89), vec3(0.58, 0.74, 0.86), uNight);
+    vec3 shallowCol = mix(vec3(0.42, 0.66, 0.74), vec3(0.20, 0.36, 0.52), uNight);
+    vec3 col = mix(shallowCol, foamCol, clamp((innerFoam + outerRipple) * 1.25, 0.0, 1.0));
+
+    gl_FragColor = vec4(col, alpha);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
+let cachedCoastalFoamMat: THREE.ShaderMaterial | null = null;
+function getSharedCoastalFoamMaterial(): THREE.ShaderMaterial {
+  if (cachedCoastalFoamMat) return cachedCoastalFoamMat;
+  cachedCoastalFoamMat = new THREE.ShaderMaterial({
+    vertexShader: COASTAL_SURF_FOAM_VERT,
+    fragmentShader: COASTAL_SURF_FOAM_FRAG,
+    uniforms: {
+      uTime: sharedWaterTimeUniform,
+      uNight: sharedWaterThemeUniform,
+    },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  cachedCoastalFoamMat.customProgramCacheKey = () => 'coastal_surf_foam_v1';
+  return cachedCoastalFoamMat;
+}
+
+function smoothstepRange(e0: number, e1: number, v: number): number {
+  const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Deterministic multi-octave world-space scalloped shoreline displacement for outer ocean edges (`neighbor === null`).
+ * - Pinned cleanly to 0.0 near both coastal hex vertices (`t <= 0.10` or `t >= 0.90`, smooth ramp across `0.10..0.24`)
+ *   so adjacent coastal hexes & coastal Settlements/Cities remain 100% watertight.
+ * - Headlands jut generously up to +0.148 * R while coves indent gently down to -0.042 * R (never exposing a gap
+ *   behind any Harbor quay's landward abutment at -0.103!).
+ */
+function computeCoastalScallopOffset(
+  t: number,
+  bx: number,
+  bz: number,
+  worldPos: { x: number; z: number },
+  hexRadius: number
+): number {
+  const pin =
+    smoothstepRange(0.08, 0.24, t) * smoothstepRange(0.08, 0.24, 1 - t);
+  if (pin <= 0) return 0;
+  const wx = worldPos.x + bx;
+  const wz = worldPos.z + bz;
+  const w1 =
+    Math.sin(wx * 0.44 + wz * 0.37) * 0.54 +
+    Math.cos(wx * 0.31 - wz * 0.49) * 0.46;
+  const w2 = (fbm2D(wx * 0.92, wz * 0.92, 7331) - 0.48) * 1.45;
+  const raw = w1 * 0.56 + w2 * 0.44;
+  const clamped =
+    raw >= 0
+      ? Math.min(0.148, raw * 0.162)
+      : Math.max(-0.042, raw * 0.068);
+  return pin * clamped * hexRadius;
+}
+
+export function createHexTerrainHeightSampler(
   terrain: TerrainType,
   sceneId: SceneId,
-  hexRadius: number,
-  tracker: DisposableTracker
-): SculptedTerrainResult {
+  hexRadius: number
+): (x: number, z: number) => number {
   const S = hexRadius / 2.2;
-  const maxR = hexRadius * 0.908;
-  const rings = 9;
+  const apothem = hexRadius * (Math.sqrt(3) * 0.5);
   const seed = hashSeed(sceneId);
   const topo = SCENE_TOPOGRAPHY[sceneId] ?? 'rolling';
-  const baseElevation = 0.048;
+  const baseElevation = 0.052;
+  const rimHeight = 0.045;
 
-  const sampleHeight = (x: number, z: number): number => {
-    const r = Math.hypot(x, z);
-    const normR = r / maxR;
-    // Smooth falloff to flush y = 0.008 near the hairline perimeter seam (0.80..0.97)
+  const edgeNormals: ReadonlyArray<readonly [number, number]> =
+    HEX_EDGE_OUTWARD_ANGLES.map((a) => [Math.cos(a), Math.sin(a)] as const);
+
+  const computeHexDist = (x: number, z: number): number => {
+    let maxD = 0;
+    for (let e = 0; e < 6; e++) {
+      const d = (x * edgeNormals[e][0] + z * edgeNormals[e][1]) / apothem;
+      if (d > maxD) maxD = d;
+    }
+    return maxD;
+  };
+
+  return (x: number, z: number): number => {
+    const hexD = computeHexDist(x, z);
+    const normR = Math.min(1, hexD);
+    // Exact hexagonal taper to watertight y = 0.045 along ALL 6 edges & vertices (0 seams, 0 Z-fighting!)
     const edgeMask =
-      normR >= 0.96
+      hexD >= 0.94
         ? 0
-        : normR <= 0.74
+        : hexD <= 0.72
         ? 1
-        : Math.pow(1 - (normR - 0.74) / 0.22, 1.7);
+        : Math.pow(1 - (hexD - 0.72) / 0.22, 1.7);
 
-    // Gently level foreground Number Token Medallion dais around (0, +0.485 R)
-    const tokenDist = Math.hypot(x, z - hexRadius * 0.485);
+    // Gently level front-south inner rim Number Plaque pocket around (0, +0.715 R)
+    // leaving 100% of the diorama interior foreground naturally sculpted!
+    const plaqueNormDist = Math.hypot(
+      x / (0.38 * S),
+      (z - hexRadius * 0.715) / (0.26 * S)
+    );
     const tokenFlatten =
       terrain === 'desert'
         ? 1
-        : Math.min(1, Math.max(0, (tokenDist - 0.42 * S) / (0.34 * S)));
+        : Math.min(1, Math.max(0, (plaqueNormDist - 0.92) / 0.75));
 
     const centerDist = Math.hypot(x, z);
     const centerSoft = Math.min(1, Math.max(0.35, centerDist / (0.55 * S)));
@@ -2708,27 +3430,62 @@ export function createSculptedHexTerrain(
       }
     }
 
-    const carveEdge = normR >= 0.95 ? 0 : Math.min(1, (0.95 - normR) / 0.1);
+    const carveEdge = hexD >= 0.9 ? 0 : Math.min(1, (0.9 - hexD) / 0.14);
     const sculptedOffset =
       Math.max(-0.02, relief * edgeMask * tokenFlatten * centerSoft) -
       carveDepth * carveEdge;
-    const rimHeight = 0.008;
     const baseBlend =
       rimHeight + (baseElevation - rimHeight) * Math.min(1, edgeMask * 1.3);
     return Math.max(0.004, baseBlend + sculptedOffset);
   };
+}
+
+export function createSculptedHexTerrain(
+  hexId: string,
+  terrain: TerrainType,
+  sceneId: SceneId,
+  hexRadius: number,
+  tracker: DisposableTracker,
+  neighbors?: HexNeighborEdgeInfo
+): SculptedTerrainResult {
+  const maxR = hexRadius * 1.0;
+  const apothem = hexRadius * (Math.sqrt(3) * 0.5);
+  const rings = 7;
+  const seed = hashSeed(sceneId);
+  const rimHeight = 0.045;
+  const worldX0 = neighbors?.worldPos?.x ?? 0;
+  const worldZ0 = neighbors?.worldPos?.z ?? 0;
+  const edgeNeighbors: (SceneId | null)[] =
+    neighbors?.edgeNeighborSceneIds && neighbors.edgeNeighborSceneIds.length === 6
+      ? neighbors.edgeNeighborSceneIds
+      : [null, null, null, null, null, null];
+
+  const edgeNormals: ReadonlyArray<readonly [number, number]> =
+    HEX_EDGE_OUTWARD_ANGLES.map((a) => [Math.cos(a), Math.sin(a)] as const);
+
+  const computeHexDist = (x: number, z: number): number => {
+    let maxD = 0;
+    for (let e = 0; e < 6; e++) {
+      const d = (x * edgeNormals[e][0] + z * edgeNormals[e][1]) / apothem;
+      if (d > maxD) maxD = d;
+    }
+    return maxD;
+  };
+
+  const sampleHeight = createHexTerrainHeightSampler(terrain, sceneId, hexRadius);
 
   // Build radial hex ring vertices: center (idx 0), then ring k = 1..rings has 6*k vertices
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
 
-  // Center vertex
+  // Center vertex (world-space UVs so matching adjacent biomes tile seamlessly across boundaries!)
   const cY = sampleHeight(0, 0);
   positions.push(0, cY, 0);
-  uvs.push(0.5, 0.5);
+  uvs.push(worldX0 / (hexRadius * 2), worldZ0 / (hexRadius * 2));
 
   const ringStartIndex: number[] = [0];
+  const worldPosObj = { x: worldX0, z: worldZ0 };
   for (let k = 1; k <= rings; k++) {
     ringStartIndex.push(positions.length / 3);
     const frac = k / rings;
@@ -2739,14 +3496,35 @@ export function createSculptedHexTerrain(
       const z0 = maxR * frac * Math.sin(a0);
       const x1 = maxR * frac * Math.cos(a1);
       const z1 = maxR * frac * Math.sin(a1);
+      // Edge convention: side 0..5 maps to edge index e = (side + 4) % 6
+      const edgeIdx = (side + 4) % 6;
+      const isCoastalSide = edgeNeighbors[edgeIdx] === null;
+      const enx = edgeNormals[edgeIdx][0];
+      const enz = edgeNormals[edgeIdx][1];
 
       for (let step = 0; step < k; step++) {
         const t = step / k;
-        const vx = x0 + (x1 - x0) * t;
-        const vz = z0 + (z1 - z0) * t;
-        const vy = sampleHeight(vx, vz);
+        let vx = x0 + (x1 - x0) * t;
+        let vz = z0 + (z1 - z0) * t;
+        // Scallop outer coastal ocean-facing rims organically (exact 0 displacement on interior edges & corners!)
+        if (isCoastalSide && k >= rings - 1 && step > 0) {
+          const edgeBaseX = (x0 + (x1 - x0) * t) / frac;
+          const edgeBaseZ = (z0 + (z1 - z0) * t) / frac;
+          const scallop = computeCoastalScallopOffset(
+            t,
+            edgeBaseX,
+            edgeBaseZ,
+            worldPosObj,
+            hexRadius
+          );
+          const ringWeight = k === rings ? 1.0 : 0.48;
+          vx += enx * scallop * ringWeight;
+          vz += enz * scallop * ringWeight;
+        }
+        const vy =
+          isCoastalSide && k === rings ? rimHeight : sampleHeight(vx, vz);
         positions.push(vx, vy, vz);
-        uvs.push(0.5 + vx / (maxR * 2), 0.5 + vz / (maxR * 2));
+        uvs.push((worldX0 + vx) / (hexRadius * 2), (worldZ0 + vz) / (hexRadius * 2));
       }
     }
   }
@@ -2787,23 +3565,66 @@ export function createSculptedHexTerrain(
   geo.setIndex(indices);
   geo.computeVertexNormals();
 
-  // Compute rich Vertex-Color Shading (altitude gradient + steepness rock tint + crevice/edge AO)
+  // Lock perimeter normals smoothly upright (0, 1, 0) on ring 9 so shared interior seams have ZERO lighting crease!
+  const normals = geo.attributes.normal;
+  const vCount = positions.length / 3;
+  const outerRingStart = ringStartIndex[rings];
+  for (let i = outerRingStart; i < vCount; i++) {
+    normals.setXYZ(i, 0, 1, 0);
+  }
+  normals.needsUpdate = true;
+
+  // Compute crisp, saturated self-biome Vertex-Color Shading (#346: ZERO muddy wide linear vertex blur!)
+  // Cross-biome transitions happen at full Retina pixel resolution via crisp scalloped contours in wc_gouache_v1_terrain!
   const pal = TERRAIN_PALETTES[terrain];
   const sceneCol = SCENE_GROUND_HEX[sceneId];
   const cBase = new THREE.Color(sceneCol.upper);
   const cLow = new THREE.Color(sceneCol.lower);
   const cSlope = new THREE.Color(pal.slopeRockHex);
   const cHigh = new THREE.Color(pal.ridgeHighlightHex);
+  const cSelfCanonical = getCanonicalBiomeGroundColor(sceneId, new THREE.Color());
+  const cCoastalShoulder = new THREE.Color(
+    getCoastalGeologyColors(terrain, sceneId).shoulder
+  );
   const tmpColor = new THREE.Color();
 
-  const normals = geo.attributes.normal;
-  const vCount = positions.length / 3;
+  // Prepare per-hex neighbor contour uniforms (same/harmonious biome vs crisp scalloped contrasting contour!)
+  const neighborCols6: THREE.Color[] = [];
+  const neighborMask6: number[] = [];
+  for (let e = 0; e < 6; e++) {
+    const nId = edgeNeighbors[e];
+    if (!nId) {
+      neighborCols6.push(cSelfCanonical.clone());
+      neighborMask6.push(0.0);
+    } else {
+      const nCol = getCanonicalBiomeGroundColor(nId, new THREE.Color());
+      neighborCols6.push(nCol);
+      const colDist = Math.hypot(
+        cSelfCanonical.r - nCol.r,
+        cSelfCanonical.g - nCol.g,
+        cSelfCanonical.b - nCol.b
+      );
+      const signLex = sceneId < nId ? 1.0 : -1.0;
+      // Harmonious same/nearby biomes (forest<->forest, pasture<->pasture, forest<->pasture, fields<->fields)
+      // use mask ±2.0 (soft moss/grass overlap, 0 ink line); contrasting biomes use ±1.0 (crisp 0.024 scalloped contour + ink!)
+      const isHarmonious = colDist < 0.22;
+      neighborMask6.push(isHarmonious ? signLex * 2.0 : signLex * 1.0);
+    }
+  }
+
+  const smoothstep01 = (edge0: number, edge1: number, val: number): number => {
+    const t = Math.max(0, Math.min(1, (val - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
+
   const colors = new Float32Array(vCount * 3);
 
   for (let i = 0; i < vCount; i++) {
     const vx = positions[i * 3];
     const vy = positions[i * 3 + 1];
     const vz = positions[i * 3 + 2];
+    const wx = worldX0 + vx;
+    const wz = worldZ0 + vz;
     const ny = Math.min(1, Math.max(0, normals.getY(i)));
     const slope = Math.min(1, (1 - ny) * 4.5);
 
@@ -2816,11 +3637,29 @@ export function createSculptedHexTerrain(
       tmpColor.lerp(cSlope, Math.min(0.58, slope * 0.65));
     }
 
-    // Subtle organic mottled noise variation + gentle rim bezel AO
-    const rNorm = Math.hypot(vx, vz) / maxR;
-    const rimAO = rNorm > 0.84 ? 1 - (rNorm - 0.84) * 1.15 : 1;
-    const mottle = 0.94 + fbm2D(vx * 2.4, vz * 2.4, seed + 5) * 0.08;
-    tmpColor.multiplyScalar(rimAO * mottle);
+    const hexD = computeHexDist(vx, vz);
+    const localMottle = 0.95 + fbm2D(vx * 2.2, vz * 2.2, seed + 5) * 0.07;
+    const worldMottle = 0.96 + fbm2D(wx * 1.45, wz * 1.45, 9137) * 0.06;
+    const mottleBlend = smoothstep01(0.74, 0.96, hexD);
+    const mottle = localMottle * (1 - mottleBlend) + worldMottle * mottleBlend;
+
+    // Stabilize outer edge cleanly to canonical self-biome tone so fragment contour shader stays 100% crisp & seamless!
+    const edgeStabilize = smoothstep01(0.84, 0.99, hexD);
+    tmpColor.lerp(cSelfCanonical, edgeStabilize);
+
+    // Gently warm/mineral-tint ocean-facing coastal edges into the coastal headland cliff/beach shoulder!
+    let coastalP = 0;
+    for (let e = 0; e < 6; e++) {
+      if (edgeNeighbors[e] !== null) continue;
+      const d = (vx * edgeNormals[e][0] + vz * edgeNormals[e][1]) / apothem;
+      const p = smoothstep01(0.78, 1.0, d);
+      if (p > coastalP) coastalP = p;
+    }
+    if (coastalP > 0) {
+      tmpColor.lerp(cCoastalShoulder, coastalP * 0.42);
+    }
+
+    tmpColor.multiplyScalar(mottle);
 
     colors[i * 3] = tmpColor.r;
     colors[i * 3 + 1] = tmpColor.g;
@@ -2830,19 +3669,30 @@ export function createSculptedHexTerrain(
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
   const texPair = getTerrainTextureForScene(terrain, sceneId);
-  const groundMat = tracker.trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      vertexColors: true,
-      map: texPair?.map ?? null,
-      bumpMap: texPair?.bumpMap ?? null,
-      bumpScale: 0.019,
-      roughness: terrain === 'desert' ? 0.56 : 0.84,
-      metalness: terrain === 'mountains' ? 0.08 : 0.03,
-    })
-  );
+  const rawGroundMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    map: texPair?.map ?? null,
+    bumpMap: texPair?.bumpMap ?? null,
+    bumpScale: 0.017,
+    roughness: terrain === 'desert' ? 0.64 : 0.87,
+    metalness: terrain === 'mountains' ? 0.05 : 0.02,
+  });
+  rawGroundMat.userData = {
+    ...rawGroundMat.userData,
+    terrainContour: {
+      hexCenter: new THREE.Vector2(worldX0, worldZ0),
+      hexApothem: apothem,
+      hexRadius,
+      selfBiomeCol: cSelfCanonical.clone(),
+      neighborCols: neighborCols6,
+      neighborMask: neighborMask6,
+    } satisfies TerrainBiomeContourData,
+  };
+  const groundMat = tracker.trackMat(applyPainterlyStyle(rawGroundMat, 'terrain'));
 
   const mesh = shadowMesh(geo, groundMat, false, true);
+  mesh.name = `HexTerrain_${hexId}`;
   mesh.userData.hexId = hexId;
   return { mesh, sampleHeight };
 }
@@ -2904,113 +3754,353 @@ export interface HexMuseumBaseRig {
 }
 
 /**
- * Constructs a refined, seamless relief-map hex base (#73):
- * - Eliminates heavy dark/black coaster borders & gaudy inner colored rings completely!
- * - Extends the 8-ring sculpted 3D terrain all the way to `r = 0.968 * hexRadius`
- * - Frames each tile ONLY with a razor-sleek satin champagne-brass map-grid hairline (`0.964..0.996 R`, flush at `y = 0.00`)
- *   above carved warm natural travertine limestone coastal cliff flanks (`y = -0.20..0.00`).
+ * Builds organic scalloped Coastal Cliff-and-Beach Headland Skirts, scattered low
+ * waterline boulders/sea-stacks, and delicate painted cream-white shoreline surf-foam
+ * crescents strictly along ocean-facing outer hex edges (`edgeNeighborSceneIds[e] === null`),
+ * plus a tiny watertight vertical backing lip beneath interior edges.
+ */
+function buildCoastalHeadlandSkirt(
+  hexId: string,
+  terrain: TerrainType,
+  sceneId: SceneId,
+  hexRadius: number,
+  edgeNeighbors: (SceneId | null)[],
+  worldPos: { x: number; z: number },
+  tracker: DisposableTracker
+): { skirtMesh: THREE.Mesh | null; foamMesh: THREE.Mesh | null } {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  const foamPositions: number[] = [];
+  const foamUvs: number[] = [];
+  const foamIndices: number[] = [];
+
+  const geoCols = getCoastalGeologyColors(terrain, sceneId);
+  const cTop = getCanonicalBiomeGroundColor(sceneId, new THREE.Color()).lerp(
+    new THREE.Color(geoCols.shoulder),
+    0.42
+  );
+  const cShoulder = new THREE.Color(geoCols.shoulder);
+  const cCliff = new THREE.Color(geoCols.cliff);
+  const cToe = new THREE.Color(geoCols.toe);
+  const cSub = new THREE.Color(geoCols.toe).multiplyScalar(0.76);
+  const ringCols = [cTop, cShoulder, cCliff, cToe, cSub] as const;
+
+  // Match `segs = 7` exactly to `createSculptedHexTerrain` rings = 7 for bit-for-bit watertight coastal seams!
+  const segs = 7;
+  // 5-tier sculpted natural headland/beach profile crossing Narrow Sea waterline (y = -0.125)
+  const ringProfiles: ReadonlyArray<readonly [number, number, number]> = [
+    // [outwardOffsetFrac, y, extraJutMult]
+    [0.0, 0.045, 0.0],      // Ring 0: exact scalloped grassy/meadow top lip locked to HexTerrain!
+    [0.026, 0.022, 0.42],   // Ring 1: mossy turf overhang / sandy beach crest
+    [0.064, -0.046, 0.85],  // Ring 2: terraced limestone/sandstone/basalt cliff ledge or sandy slope
+    [0.112, -0.122, 1.05],  // Ring 3: wet cliff toe / tidal beach kissing Narrow Sea surface (-0.125)
+    [0.162, -0.255, 0.9],   // Ring 4: submerged seabed toe tucked cleanly below Narrow Sea
+  ];
+
+  // Helper to append a faceted coastal sea-rock / boulder directly into the merged skirt geometry (0 extra draws!)
+  const appendCoastalBoulder = (
+    cx: number,
+    cy: number,
+    cz: number,
+    rx: number,
+    ry: number,
+    rz: number,
+    yaw: number,
+    col: THREE.Color
+  ) => {
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+    const baseIdx = positions.length / 3;
+    // Octahedral-dome 6-sided coastal sea-stack boulder (8 verts, 12 tris, outward normals!)
+    const ringCount = 6;
+    // Top apex (0) & bottom base (7)
+    positions.push(cx, cy + ry, cz);
+    uvs.push(0.5, 1);
+    colors.push(Math.min(1, col.r * 1.12), Math.min(1, col.g * 1.12), Math.min(1, col.b * 1.1));
+    for (let k = 0; k < ringCount; k++) {
+      const a = (k / ringCount) * Math.PI * 2;
+      const radMod = 0.86 + ((k * 37) % 10) * 0.03;
+      const lx = Math.cos(a) * rx * radMod;
+      const lz = Math.sin(a) * rz * radMod;
+      const wx = cx + lx * cosY - lz * sinY;
+      const wz = cz + lx * sinY + lz * cosY;
+      positions.push(wx, cy, wz);
+      uvs.push(k / ringCount, 0.45);
+      colors.push(col.r, col.g, col.b);
+    }
+    positions.push(cx, cy - ry * 0.9, cz);
+    uvs.push(0.5, 0);
+    colors.push(col.r * 0.72, col.g * 0.72, col.b * 0.72);
+
+    const botIdx = baseIdx + 1 + ringCount;
+    for (let k = 0; k < ringCount; k++) {
+      const n1 = baseIdx + 1 + k;
+      const n2 = baseIdx + 1 + ((k + 1) % ringCount);
+      // Outward CCW from outside looking in
+      indices.push(baseIdx, n2, n1);
+      indices.push(botIdx, n1, n2);
+    }
+  };
+
+  for (let e = 0; e < 6; e++) {
+    const a0 = Math.PI / 6 + e * (Math.PI / 3);
+    const a1 = a0 + Math.PI / 3;
+    const x0 = Math.cos(a0) * hexRadius;
+    const z0 = Math.sin(a0) * hexRadius;
+    const x1 = Math.cos(a1) * hexRadius;
+    const z1 = Math.sin(a1) * hexRadius;
+
+    if (edgeNeighbors[e] !== null) {
+      // Interior shared edge: lean 1-quad downward crack-seal lip tucked invisibly beneath y=0.045
+      const baseV = positions.length / 3;
+      const inScale = 0.9994;
+      const lipVerts: ReadonlyArray<readonly [number, number, number]> = [
+        [x0 * inScale, 0.044, z0 * inScale],
+        [x1 * inScale, 0.044, z1 * inScale],
+        [x0 * inScale, -0.06, z0 * inScale],
+        [x1 * inScale, -0.06, z1 * inScale],
+      ];
+      for (const [lx, ly, lz] of lipVerts) {
+        positions.push(lx, ly, lz);
+        uvs.push(0, 0);
+        colors.push(cSub.r, cSub.g, cSub.b);
+      }
+      indices.push(baseV, baseV + 1, baseV + 2);
+      indices.push(baseV + 1, baseV + 3, baseV + 2);
+      continue;
+    }
+
+    // Coastal ocean-facing edge: organic scalloped headland/cove cliff-and-beach skirt!
+    const aMid = Math.PI / 3 + e * (Math.PI / 3);
+    const nx = Math.cos(aMid);
+    const nz = Math.sin(aMid);
+    const d0x = Math.cos(a0);
+    const d0z = Math.sin(a0);
+    const d1x = Math.cos(a1);
+    const d1z = Math.sin(a1);
+
+    const prevCoastal = edgeNeighbors[(e + 5) % 6] === null;
+    const nextCoastal = edgeNeighbors[(e + 1) % 6] === null;
+
+    // Precompute Ring 0 scalloped shoreline points (exact match to HexTerrain ring 7!)
+    const rimPts: Array<{ x: number; z: number; ox: number; oz: number; t: number; nVal: number }> = [];
+    for (let s = 0; s <= segs; s++) {
+      const t = s / segs;
+      const bx = x0 + (x1 - x0) * t;
+      const bz = z0 + (z1 - z0) * t;
+      const scallop =
+        s === 0 || s === segs
+          ? 0
+          : computeCoastalScallopOffset(t, bx, bz, worldPos, hexRadius);
+      const sx = bx + nx * scallop;
+      const sz = bz + nz * scallop;
+
+      let ox = nx;
+      let oz = nz;
+      if (t < 0.25 && prevCoastal) {
+        const w = 1 - t / 0.25;
+        ox = nx * (1 - w) + d0x * w;
+        oz = nz * (1 - w) + d0z * w;
+      } else if (t > 0.75 && nextCoastal) {
+        const w = (t - 0.75) / 0.25;
+        ox = nx * (1 - w) + d1x * w;
+        oz = nz * (1 - w) + d1z * w;
+      }
+      const oLen = Math.hypot(ox, oz) || 1;
+      ox /= oLen;
+      oz /= oLen;
+
+      const nVal = fbm2D((worldPos.x + sx) * 1.45, (worldPos.z + sz) * 1.45, 4242);
+      rimPts.push({ x: sx, z: sz, ox, oz, t, nVal });
+    }
+
+    const baseV = positions.length / 3;
+    for (let r = 0; r < ringProfiles.length; r++) {
+      const [outFrac, yBase, jutMult] = ringProfiles[r];
+      const rc = ringCols[r];
+      for (let s = 0; s <= segs; s++) {
+        const rp = rimPts[s];
+        const endTaper = Math.sin(rp.t * Math.PI);
+        const cornerScale =
+          (s === 0 && !prevCoastal) || (s === segs && !nextCoastal) ? 0.0 : 1.0;
+        const jut = endTaper * (0.008 + rp.nVal * 0.032) * hexRadius * jutMult;
+        const outDist = outFrac * hexRadius * cornerScale + jut;
+        const yJitter =
+          r === 1 || r === 2
+            ? (rp.nVal - 0.5) * 0.024 * endTaper
+            : 0;
+
+        positions.push(rp.x + rp.ox * outDist, yBase + yJitter, rp.z + rp.oz * outDist);
+        uvs.push(rp.t * 1.6, r / (ringProfiles.length - 1));
+        const shade = 0.93 + rp.nVal * 0.14;
+        colors.push(
+          Math.min(1, rc.r * shade),
+          Math.min(1, rc.g * shade),
+          Math.min(1, rc.b * shade)
+        );
+      }
+    }
+
+    const rowStride = segs + 1;
+    for (let r = 0; r < ringProfiles.length - 1; r++) {
+      for (let s = 0; s < segs; s++) {
+        const a = baseV + r * rowStride + s;
+        const b = a + 1;
+        const c = baseV + (r + 1) * rowStride + s;
+        const d = c + 1;
+        indices.push(a, b, c);
+        indices.push(b, d, c);
+      }
+    }
+
+    // Delicate painted cream-white shoreline surf-foam crescent ribbon riding flush at y = -0.114 (+0.011 above Narrow Sea -0.125!)
+    const foamBase = foamPositions.length / 3;
+    for (let s = 0; s <= segs; s++) {
+      const rp = rimPts[s];
+      const endTaper = Math.sin(rp.t * Math.PI);
+      const cornerScale =
+        (s === 0 && !prevCoastal) || (s === segs && !nextCoastal) ? 0.0 : 1.0;
+      const baseJut = endTaper * (0.008 + rp.nVal * 0.032) * hexRadius;
+      const innerOut = 0.092 * hexRadius * cornerScale + baseJut * 0.9;
+      const outerOut = 0.215 * hexRadius * cornerScale + baseJut * 1.25;
+      foamPositions.push(rp.x + rp.ox * innerOut, -0.114, rp.z + rp.oz * innerOut);
+      foamUvs.push(rp.t, 0.0);
+      foamPositions.push(rp.x + rp.ox * outerOut, -0.114, rp.z + rp.oz * outerOut);
+      foamUvs.push(rp.t, 1.0);
+    }
+    for (let s = 0; s < segs; s++) {
+      const f0 = foamBase + s * 2;
+      const f1 = f0 + 1;
+      const f2 = f0 + 2;
+      const f3 = f0 + 3;
+      foamIndices.push(f0, f2, f1);
+      foamIndices.push(f2, f3, f1);
+    }
+
+    // Scattered low waterline coastal boulders / mini sea-stacks hugging the wet surf toe (maxY <= -0.025 -> 0 Harbor deck pokes!)
+    const rockRng = createSeededRng(`coastal_rocks_${sceneId}_${e}`);
+    for (const sampleS of [2, 5]) {
+      const rp = rimPts[sampleS];
+      const endTaper = Math.sin(rp.t * Math.PI);
+      const baseJut = endTaper * (0.008 + rp.nVal * 0.032) * hexRadius;
+      const rockOut = (0.118 + rockRng() * 0.035) * hexRadius + baseJut;
+      const rx = (0.068 + rockRng() * 0.042) * (hexRadius / 2.2);
+      const ry = (0.058 + rockRng() * 0.036) * (hexRadius / 2.2);
+      const rz = (0.058 + rockRng() * 0.036) * (hexRadius / 2.2);
+      const bx = rp.x + rp.ox * rockOut;
+      const bz = rp.z + rp.oz * rockOut;
+      // Top sits at -0.125 + ry (~ -0.03 to -0.06: clearly visible emerging from surf foam, strictly below Harbor decks!)
+      appendCoastalBoulder(bx, -0.126, bz, rx, ry, rz, rockRng() * Math.PI * 2, cCliff);
+      // Companion smaller tidal pebble rock beside it
+      if (rockRng() > 0.35) {
+        const sideAng = rockRng() * Math.PI * 2;
+        appendCoastalBoulder(
+          bx + Math.cos(sideAng) * rx * 1.15,
+          -0.132,
+          bz + Math.sin(sideAng) * rz * 1.15,
+          rx * 0.56,
+          ry * 0.52,
+          rz * 0.56,
+          sideAng,
+          cToe
+        );
+      }
+    }
+  }
+
+  let skirtMesh: THREE.Mesh | null = null;
+  if (positions.length > 0) {
+    const geo = tracker.trackGeo(new THREE.BufferGeometry());
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+
+    skirtMesh = shadowMesh(geo, getSharedCoastalSkirtMaterial(), false, true);
+    skirtMesh.name = `CoastalSkirt_${hexId}`;
+    skirtMesh.userData.hexId = hexId;
+  }
+
+  let foamMesh: THREE.Mesh | null = null;
+  if (foamPositions.length > 0) {
+    const fGeo = tracker.trackGeo(new THREE.BufferGeometry());
+    fGeo.setAttribute('position', new THREE.Float32BufferAttribute(foamPositions, 3));
+    fGeo.setAttribute('uv', new THREE.Float32BufferAttribute(foamUvs, 2));
+    fGeo.setIndex(foamIndices);
+    fGeo.computeVertexNormals();
+
+    foamMesh = new THREE.Mesh(fGeo, getSharedCoastalFoamMaterial());
+    foamMesh.name = `CoastalFoam_${hexId}`;
+    foamMesh.userData.hexId = hexId;
+    foamMesh.userData.animated = true;
+    foamMesh.renderOrder = 2;
+  }
+
+  return { skirtMesh, foamMesh };
+}
+
+/**
+ * Constructs a 100% Seamless *Dorfromantik* Neighbor-Blended Continent Hex Base (#332):
+ * - ZERO beige brick/stone borders, ZERO walnut coaster rims, ZERO interior edge seams!
+ * - Extends the sculpted 9-ring 3D relief terrain cleanly out to `r = 1.000 * hexRadius`
+ *   locked at exact `y = 0.045` along shared edges with organic world-space multi-neighbor biome feathering.
+ * - Generates sculpted natural coastal cliff-and-beach headland skirts ONLY along ocean-facing edges.
+ * - Preserves subtle hidden-at-rest selection/producing glow and robbed frost-mist overlays.
  */
 export function buildHexMuseumBase(
   hexId: string,
   terrain: TerrainType,
   sceneId: SceneId,
   hexRadius: number,
-  tracker: DisposableTracker
+  tracker: DisposableTracker,
+  neighbors?: HexNeighborEdgeInfo
 ): HexMuseumBaseRig {
-  const mats = getSharedHexMaterials();
   const baseGroup = new THREE.Group();
   baseGroup.name = `MuseumBase_${hexId}`;
 
-  // 1. Warm Carved Travertine Stone Plinth Flank underneath (visible along ocean coast — ZERO ugly black borders!)
-  const stoneCliffMat = tracker.trackMat(
-    new THREE.MeshStandardMaterial({
-      color: 0x7b7060,
-      map: mats.creamLimestone.map,
-      bumpMap: mats.creamLimestone.bumpMap,
-      bumpScale: 0.018,
-      roughness: 0.74,
-      metalness: 0.04,
-    })
-  );
-  const plinthGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(
-      hexRadius * 0.996,
-      hexRadius * 1.008,
-      0.2,
-      6,
-      1
-    )
-  );
-  const hitPlinthMesh = shadowMesh(plinthGeo, stoneCliffMat, false, true);
-  hitPlinthMesh.position.y = -0.102;
-  hitPlinthMesh.userData.hexId = hexId;
-  baseGroup.add(hitPlinthMesh);
+  const edgeNeighbors: (SceneId | null)[] =
+    neighbors?.edgeNeighborSceneIds && neighbors.edgeNeighborSceneIds.length === 6
+      ? neighbors.edgeNeighborSceneIds
+      : [null, null, null, null, null, null];
+  const worldPos = neighbors?.worldPos ?? { x: 0, z: 0 };
 
-  // Subtle carved antique-brass island foot trim at waterline
-  const footBrassGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(
-      hexRadius * 1.009,
-      hexRadius * 1.013,
-      0.022,
-      6,
-      1
-    )
-  );
-  const footBrass = shadowMesh(footBrassGeo, mats.brushedBrass, false, true);
-  footBrass.position.y = -0.192;
-  footBrass.userData.hexId = hexId;
-  baseGroup.add(footBrass);
-
-  // 2. Goldilocks Carved Pale Travertine / Warm Limestone Road-Corridor Rim (#89)
-  // Unites adjacent hex rims into an unmistakable ~0.35-wide pale stone Road Avenue & Vertex Plazas
-  // (ZERO ugly black borders, 100% immediate Catan road/settlement placement readability!)
-  const causewayGeo = tracker.trackGeo(
-    createPointyHexRingGeometry(hexRadius * 0.998, hexRadius * 0.916, 0.008)
-  );
-  const causewayMesh = shadowMesh(causewayGeo, mats.roadCauseway, false, true);
-  causewayMesh.position.y = 0.0;
-  causewayMesh.userData.hexId = hexId;
-  baseGroup.add(causewayMesh);
-
-  // Inner Satin Champagne-Gold Fillet (0.902 R .. 0.920 R) cleanly framing the sculpted terrain dish
-  const filletGeo = tracker.trackGeo(
-    createPointyHexRingGeometry(hexRadius * 0.92, hexRadius * 0.902, 0.011)
-  );
-  const filletMesh = shadowMesh(filletGeo, mats.causewayFillet, false, true);
-  filletMesh.position.y = 0.002;
-  filletMesh.userData.hexId = hexId;
-  baseGroup.add(filletMesh);
-
-  // Subtle Carved Stone & Satin-Bronze Corner Accent Pads framing all 6 Settlement/City vertex plazas
-  // (Tucked inside each hex at r = 0.948 R so neighboring hex corners never z-fight!)
-  const cornerPadGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.048 * (hexRadius / 2.2), 0.056 * (hexRadius / 2.2), 0.009, 12)
-  );
-  for (let k = 0; k < 6; k++) {
-    const a = HEX_CORNER_ANGLES_RAD[k];
-    const pad = shadowMesh(cornerPadGeo, mats.causewayFillet, false, true);
-    pad.position.set(
-      Math.cos(a) * hexRadius * 0.948,
-      0.0055,
-      Math.sin(a) * hexRadius * 0.948
-    );
-    pad.userData.hexId = hexId;
-    baseGroup.add(pad);
-  }
-
-  // 3. Sculpted 9-Ring 3D Relief Hex Terrain Mesh nestled cleanly inside the gold fillet (0 .. 0.908 R)!
+  // 1. Sculpted 9-Ring Seamless 3D Relief Hex Terrain Mesh extending cleanly to r = 1.000 * hexRadius!
   const sculptedTerrain = createSculptedHexTerrain(
     hexId,
     terrain,
     sceneId,
     hexRadius,
-    tracker
+    tracker,
+    { edgeNeighborSceneIds: edgeNeighbors, worldPos }
   );
   baseGroup.add(sculptedTerrain.mesh);
+  const hitPlinthMesh = sculptedTerrain.mesh;
+
+  // 2. Scalloped Natural Coastal Cliff-and-Beach Headland Skirts + Waterline Boulders + Surf-Foam Crescents (#339)
+  const { skirtMesh: coastalSkirt, foamMesh: coastalFoam } =
+    buildCoastalHeadlandSkirt(
+      hexId,
+      terrain,
+      sceneId,
+      hexRadius,
+      edgeNeighbors,
+      worldPos,
+      tracker
+    );
+  if (coastalSkirt) {
+    baseGroup.add(coastalSkirt);
+  }
+  if (coastalFoam) {
+    baseGroup.add(coastalFoam);
+  }
 
   const terrainTopY = 0.056;
 
-  // 4. Selected / Producing Golden Rim Highlight Ring
+  // 3. Subtle Selected / Producing Golden Halo Ring (100% hidden at rest — 0 visual noise!)
   const highlightMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
       color: 0xfde68a,
@@ -3023,10 +4113,10 @@ export function buildHexMuseumBase(
     })
   );
   const highlightGeo = tracker.trackGeo(
-    createPointyHexRingGeometry(hexRadius * 0.985, hexRadius * 0.905, 0.006)
+    createPointyHexRingGeometry(hexRadius * 0.99, hexRadius * 0.96, 0.004)
   );
   const highlightMesh = new THREE.Mesh(highlightGeo, highlightMat);
-  highlightMesh.position.y = 0.015;
+  highlightMesh.position.y = 0.052;
   highlightMesh.visible = false;
   highlightMesh.userData.hexId = hexId;
   highlightMesh.userData.animated = true;
@@ -3107,8 +4197,8 @@ export function buildHexMuseumBase(
       producingProgress: number
     ) {
       const activeGlow = Math.max(
-        selectedProgress * 0.72,
-        producingProgress * 0.92
+        selectedProgress * 0.42,
+        producingProgress * 0.85
       );
       if (activeGlow > 0.01) {
         highlightMesh.visible = true;
@@ -3116,9 +4206,12 @@ export function buildHexMuseumBase(
           producingProgress > 0.05
             ? 0.78 + 0.22 * Math.sin(elapsedSec * 6.5)
             : 0.88 + 0.12 * Math.sin(elapsedSec * 3.0);
-        highlightMat.opacity = activeGlow * pulse * 0.78;
+        highlightMat.opacity =
+          producingProgress > 0.05
+            ? activeGlow * pulse * 0.56
+            : activeGlow * pulse * 0.66; // ~0.28 soft translucent whisper on selection!
         highlightMat.emissiveIntensity =
-          1.1 + producingProgress * 1.15 + selectedProgress * 0.45;
+          0.95 + producingProgress * 1.1 + selectedProgress * 0.35;
       } else {
         highlightMesh.visible = false;
       }
@@ -3180,43 +4273,59 @@ export function addPineTree(
   );
   tree.add(trunk);
 
-  // 3 generously overlapping smooth-shaded scalloped drooping pine boughs (ZERO stacked geometric cones!)
+  // Lush soft-billowing Studio Ghibli painterly evergreen spruce (ZERO spiky sawtooth gear cones!)
   const foliageMat = options?.foliageMat ?? mats.pineDark;
   const tiers = [
-    { y: 0.22, r: 0.178, h: 0.25, lobes: 6 },
-    { y: 0.36, r: 0.142, h: 0.23, lobes: 6 },
-    { y: 0.49, r: 0.095, h: 0.21, lobes: 5 },
+    { y: 0.11, r: 0.175, h: 0.22 },
+    { y: 0.24, r: 0.145, h: 0.21 },
+    { y: 0.36, r: 0.11, h: 0.19 },
+    { y: 0.47, r: 0.072, h: 0.16 },
   ];
 
-  const sculptScallopedBough = (
+  const buildSoftSpruceBell = (
     r: number,
     h: number,
-    lobes: number,
     boughSeed: number,
-    droopAmp: number
+    isSnow = false
   ): THREE.BufferGeometry => {
-    const geo = new THREE.ConeGeometry(r, h, 14, 3);
+    // Graceful curved rounded-bell spruce silhouette via LatheGeometry (soft rounded bough skirts, zero sharp teeth!)
+    const prof = isSnow
+      ? [
+          new THREE.Vector2(r * 0.94, h * 0.34),
+          new THREE.Vector2(r * 0.88, h * 0.46),
+          new THREE.Vector2(r * 0.62, h * 0.72),
+          new THREE.Vector2(r * 0.28, h * 0.92),
+          new THREE.Vector2(0.0, h * 1.03),
+        ]
+      : [
+          new THREE.Vector2(0.0, 0.0),
+          new THREE.Vector2(r * 0.78, h * 0.02),
+          new THREE.Vector2(r * 1.0, h * 0.16),
+          new THREE.Vector2(r * 0.86, h * 0.44),
+          new THREE.Vector2(r * 0.54, h * 0.76),
+          new THREE.Vector2(r * 0.2, h * 0.94),
+          new THREE.Vector2(0.0, h),
+        ];
+    const geo = new THREE.LatheGeometry(prof, 14);
     const pos = geo.attributes.position;
-    const halfH = h * 0.5;
     for (let i = 0; i < pos.count; i++) {
       let vx = pos.getX(i);
       let vy = pos.getY(i);
       let vz = pos.getZ(i);
-      // t = 0 at apex, 1 at skirt hem
-      const t = Math.max(0, Math.min(1, (halfH - vy) / h));
-      const ang = Math.atan2(vz, vx);
-      // Gentle flared concave bough sweep + organic scalloped hanging frond lobes
-      const flare = 1 + 0.18 * Math.sin(t * Math.PI) + 0.08 * t * t;
-      const scallop =
-        1 +
-        (Math.cos(ang * lobes + boughSeed) * 0.15 +
-          Math.sin(ang * (lobes - 1) - boughSeed * 0.7) * 0.07) *
-          Math.pow(t, 0.75);
-      vx *= flare * scallop;
-      vz *= flare * scallop;
-      // Soft drooping frond tips around the hem break up every horizontal ring edge
-      vy -= droopAmp * Math.pow(t, 1.5) * (0.5 + 0.5 * Math.cos(ang * lobes + boughSeed));
-      pos.setXYZ(i, vx, vy, vz);
+      const rad = Math.hypot(vx, vz);
+      if (rad > 0.002) {
+        const ang = Math.atan2(vz, vx);
+        // Very gentle organic pillowy foliage swell (6% max — lush Ghibli fir, never spiky!)
+        const swell =
+          1 +
+          0.065 * Math.sin(ang * 5 + boughSeed) +
+          0.045 * Math.cos(ang * 3 - boughSeed * 0.8);
+        vx *= swell;
+        vz *= swell;
+        const droop = Math.max(0, 1 - vy / h) * 0.012 * Math.sin(ang * 5 + boughSeed);
+        vy -= droop;
+        pos.setXYZ(i, vx, vy, vz);
+      }
     }
     pos.needsUpdate = true;
     geo.computeVertexNormals();
@@ -3224,45 +4333,32 @@ export function addPineTree(
   };
 
   const treeBotY = 0.09;
-  const treeTopY = 0.61;
+  const treeTopY = 0.64;
 
   tiers.forEach((tier, idx) => {
-    const organicBough = sculptScallopedBough(
-      tier.r,
-      tier.h,
-      tier.lobes,
-      seed + idx * 1.9,
-      0.026
-    );
-    applyPainterlyVertexGradient(organicBough, {
-      topHex: 0xfff8e2,
+    const boughGeo = buildSoftSpruceBell(tier.r, tier.h, seed + idx * 2.1, false);
+    applyPainterlyVertexGradient(boughGeo, {
+      topHex: 0xfff8df,
       midHex: 0xf4f5ee,
-      botHex: 0x5c728d,
+      botHex: 0x556c8a,
       yMin: treeBotY,
       yMax: treeTopY,
       yOffset: tier.y,
       seed: seed + idx * 7,
     });
-    tracker.trackGeo(organicBough);
+    tracker.trackGeo(boughGeo);
 
-    const bough = shadowMesh(organicBough, foliageMat);
+    const bough = shadowMesh(boughGeo, foliageMat);
     bough.position.y = tier.y;
-    bough.rotation.y = idx * 0.65;
+    bough.rotation.y = idx * 0.85;
     tree.add(bough);
 
     if (options?.snowCapped) {
-      const snowBough = sculptScallopedBough(
-        tier.r * 0.88,
-        tier.h * 0.56,
-        tier.lobes,
-        seed + idx * 1.9,
-        0.016
-      );
-      tracker.trackGeo(snowBough);
-
-      const snowCap = shadowMesh(snowBough, mats.snowPure);
-      snowCap.position.y = tier.y + tier.h * 0.25;
-      snowCap.rotation.y = idx * 0.65;
+      const snowGeo = buildSoftSpruceBell(tier.r * 0.96, tier.h * 0.96, seed + idx * 2.1, true);
+      tracker.trackGeo(snowGeo);
+      const snowCap = shadowMesh(snowGeo, mats.snowPure);
+      snowCap.position.y = tier.y + 0.014;
+      snowCap.rotation.y = idx * 0.85;
       tree.add(snowCap);
     }
   });
@@ -3416,6 +4512,150 @@ export function addCypressTree(
   return g;
 }
 
+interface LoftStation {
+  x: number;
+  y: number;
+  z?: number;
+  /** Dorsal (+U) radius above spine axis */
+  rTop: number;
+  /** Ventral (-U) radius below spine axis */
+  rBot: number;
+  /** Lateral (±V) half-width */
+  rSide: number;
+  /** Optional subtle dorsal crest pinch (e.g. horse withers & arched neck crest) */
+  crestPinch?: number;
+}
+
+/**
+ * Builds a continuous, silky smooth, indexed anatomical lofted BufferGeometry along an
+ * ordered sequence of cross-section stations with distinct dorsal (`rTop`), ventral (`rBot`),
+ * and lateral (`rSide`) radii and strictly outward-wound triangles.
+ */
+function buildAnatomicalLoft(
+  stations: readonly LoftStation[],
+  ringSegs = 14
+): THREE.BufferGeometry {
+  const m = stations.length;
+  const cols = ringSegs + 1;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  const centers = stations.map((s) => new THREE.Vector3(s.x, s.y, s.z ?? 0));
+  const T = new THREE.Vector3();
+  const U = new THREE.Vector3();
+  const V = new THREE.Vector3();
+  const prevV = new THREE.Vector3(0, 0, 1);
+
+  for (let i = 0; i < m; i++) {
+    const st = stations[i];
+    if (i === 0) {
+      T.subVectors(centers[1], centers[0]).normalize();
+    } else if (i === m - 1) {
+      T.subVectors(centers[m - 1], centers[m - 2]).normalize();
+    } else {
+      T.subVectors(centers[i + 1], centers[i - 1]).normalize();
+    }
+
+    // Keep lateral axis V aligned close to +Z (symmetry plane XY) when moving in XY,
+    // or smoothly parallel-transported for 3D curves (limbs/tails).
+    if (Math.abs(T.z) < 0.92) {
+      V.set(0, 0, 1);
+      U.crossVectors(V, T).normalize();
+      V.crossVectors(T, U).normalize();
+    } else {
+      V.copy(prevV);
+      U.crossVectors(V, T).normalize();
+      V.crossVectors(T, U).normalize();
+    }
+    prevV.copy(V);
+
+    const uCoord = i / Math.max(1, m - 1);
+    const pinch = st.crestPinch ?? 0;
+
+    for (let j = 0; j <= ringSegs; j++) {
+      const frac = j / ringSegs;
+      const theta = frac * Math.PI * 2;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+
+      // Separate dorsal (cosT >= 0) vs ventral (cosT < 0) radii for true equine anatomy!
+      const rU = cosT >= 0 ? st.rTop : st.rBot;
+      const crest = cosT > 0 ? Math.pow(cosT, 3) * pinch : 0;
+      const localU = cosT * rU + crest;
+      // Subtle anatomical side taper near top crest so neck & withers aren't tube-round
+      const sidePinch = cosT > 0.35 ? 1 - (cosT - 0.35) * 0.28 : 1;
+      const localV = sinT * st.rSide * sidePinch;
+
+      const px = centers[i].x + U.x * localU + V.x * localV;
+      const py = centers[i].y + U.y * localU + V.y * localV;
+      const pz = centers[i].z + U.z * localU + V.z * localV;
+
+      positions.push(px, py, pz);
+      uvs.push(uCoord, frac);
+    }
+  }
+
+  // Strictly outward-wound side quads: (c - a) x (b - a) = V x T = +U (outward!)
+  for (let i = 0; i < m - 1; i++) {
+    const row0 = i * cols;
+    const row1 = (i + 1) * cols;
+    for (let j = 0; j < ringSegs; j++) {
+      const a = row0 + j;
+      const b = row1 + j;
+      const c = row0 + j + 1;
+      const d = row1 + j + 1;
+      indices.push(a, c, b);
+      indices.push(c, d, b);
+    }
+  }
+
+  // Clean start & end caps
+  const startCenterIdx = positions.length / 3;
+  positions.push(centers[0].x, centers[0].y, centers[0].z);
+  uvs.push(0, 0.5);
+  for (let j = 0; j < ringSegs; j++) {
+    indices.push(startCenterIdx, j + 1, j);
+  }
+
+  const endCenterIdx = positions.length / 3;
+  const lastRow = (m - 1) * cols;
+  positions.push(centers[m - 1].x, centers[m - 1].y, centers[m - 1].z);
+  uvs.push(1, 0.5);
+  for (let j = 0; j < ringSegs; j++) {
+    indices.push(endCenterIdx, lastRow + j, lastRow + j + 1);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds an articulated multi-joint anatomical limb / tail loft along 3D keypoints with varying radii.
+ */
+function buildLimbLoft(
+  points: ReadonlyArray<{ x: number; y: number; z: number; r: number; rSide?: number }>,
+  ringSegs = 8
+): THREE.BufferGeometry {
+  const stations: LoftStation[] = points.map((p) => ({
+    x: p.x,
+    y: p.y,
+    z: p.z,
+    rTop: p.r,
+    rBot: p.r,
+    rSide: p.rSide ?? p.r * 0.9,
+  }));
+  return buildAnatomicalLoft(stations, ringSegs);
+}
+
+/**
+ * Soft multi-puff sculpted collector sheep (silky pillowy wool lobes, downward-canted dark ovine head,
+ * drooping ears & slender legs — zero blocky cylinders or faceted rocks!).
+ */
 export function addSheepMiniature(
   parent: THREE.Group,
   tracker: DisposableTracker,
@@ -3431,40 +4671,75 @@ export function addSheepMiniature(
   sheep.rotation.y = rotY;
   sheep.scale.setScalar(scale);
 
-  sheep.add(createContactShadow(0.085, 0.38, tracker));
+  const seed = Math.round((x * 37 + z * 53) * 10);
+  sheep.add(createContactShadow(0.088, 0.36, tracker));
 
-  const rawFleece = new THREE.DodecahedronGeometry(0.055, 1);
-  const organicFleece = displaceGeometry(rawFleece, 0.008, 22, x * 13 + z * 7);
-  tracker.trackGeo(organicFleece);
+  // 4 overlapping smooth pillowy wool cloud puffs + tiny cotton tail (unified painterly gradient!)
+  const woolPuffs = [
+    { px: 0.0, py: 0.068, pz: 0.0, r: 0.048, sx: 1.24, sy: 0.94, sz: 0.98 },
+    { px: -0.028, py: 0.066, pz: 0.012, r: 0.036, sx: 1.08, sy: 0.92, sz: 0.96 },
+    { px: 0.026, py: 0.07, pz: -0.012, r: 0.035, sx: 1.08, sy: 0.92, sz: 0.96 },
+    { px: 0.004, py: 0.086, pz: 0.0, r: 0.034, sx: 1.22, sy: 0.82, sz: 0.9 },
+    { px: -0.064, py: 0.064, pz: 0.0, r: 0.017, sx: 1.0, sy: 0.95, sz: 0.95 }, // cotton tail
+  ];
+  woolPuffs.forEach((wp, idx) => {
+    const raw = new THREE.SphereGeometry(wp.r, 9, 7);
+    const geo = displaceGeometry(raw, wp.r * 0.08, 22, seed + idx * 7, {
+      faceted: false,
+    });
+    applyPainterlyVertexGradient(geo, {
+      topHex: 0xfffdf5,
+      midHex: 0xf7f5ef,
+      botHex: 0x8c98ad,
+      yMin: 0.025,
+      yMax: 0.115,
+      yOffset: wp.py,
+      seed: seed + idx,
+    });
+    tracker.trackGeo(geo);
+    const puff = shadowMesh(geo, mats.fleeceWhite);
+    puff.scale.set(wp.sx, wp.sy, wp.sz);
+    puff.position.set(wp.px, wp.py, wp.pz);
+    sheep.add(puff);
+  });
 
-  const fleece = shadowMesh(organicFleece, mats.fleeceWhite);
-  fleece.scale.set(1.28, 0.92, 0.92);
-  fleece.position.y = 0.068;
-  sheep.add(fleece);
+  // Sculpted downward-canted dark ovine head + tapered muzzle + soft drooping ears
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0.062, 0.072, 0);
+  headGroup.rotation.z = -0.34;
+  sheep.add(headGroup);
 
-  // Sculpted rounded sheep head, muzzle & tiny curved ears (no BoxGeometry!)
-  const head = shadowMesh(
-    tracker.trackGeo(new THREE.SphereGeometry(0.023, 8, 7)),
+  const cranium = shadowMesh(
+    tracker.trackGeo(new THREE.SphereGeometry(0.02, 8, 7)),
     mats.sheepFaceDark
   );
-  head.scale.set(1.25, 0.9, 0.85);
-  head.position.set(0.068, 0.078, 0);
-  head.rotation.z = -0.22;
-  sheep.add(head);
+  cranium.scale.set(1.15, 0.92, 0.86);
+  headGroup.add(cranium);
 
-  const earGeo = tracker.trackGeo(new THREE.ConeGeometry(0.008, 0.022, 5));
+  const muzzle = shadowMesh(
+    tracker.trackGeo(new THREE.CylinderGeometry(0.01, 0.017, 0.03, 8)),
+    mats.sheepFaceDark
+  );
+  muzzle.rotation.z = -Math.PI / 2;
+  muzzle.position.set(0.022, -0.004, 0);
+  headGroup.add(muzzle);
+
+  // Cute softly drooping sheep ears
+  const earGeo = tracker.trackGeo(new THREE.SphereGeometry(0.011, 6, 5));
   for (const side of [-1, 1] as const) {
     const ear = shadowMesh(earGeo, mats.sheepFaceDark);
-    ear.position.set(0.058, 0.088, side * 0.022);
-    ear.rotation.x = side * 1.1;
-    sheep.add(ear);
+    ear.scale.set(0.75, 0.42, 1.55);
+    ear.position.set(-0.004, 0.004, side * 0.02);
+    ear.rotation.x = side * 0.42;
+    headGroup.add(ear);
   }
 
+  // Slender tapered ovine legs planted cleanly into the meadow
   const legGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.008, 0.006, 0.046, 6)
+    new THREE.CylinderGeometry(0.0075, 0.0055, 0.048, 7)
   );
   for (const lx of [-0.034, 0.034]) {
-    for (const lz of [-0.022, 0.022]) {
+    for (const lz of [-0.021, 0.021]) {
       const leg = shadowMesh(legGeo, mats.sheepFaceDark);
       leg.position.set(lx, 0.022, lz);
       sheep.add(leg);
@@ -3475,6 +4750,198 @@ export function addSheepMiniature(
   return sheep;
 }
 
+/**
+ * Builds a monumental, anatomically sculpted rearing stallion statue (e.g. Vaes Dothrak
+ * Horse Gate Arch) in local space where `y = 0` is the pedestal top, `+X` is forward toward
+ * the gate center, and the raised forehooves reach `localX = +0.46, localY = 0.755` so two
+ * opposing stallions placed at `x = ±0.46 * scale` form the iconic arched Horse Gate!
+ */
+export function buildSculptedRearingStallion(
+  parent: THREE.Group,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  rotY: number,
+  bronzeMat: THREE.Material,
+  scale = 1.0,
+  mirrorZ = false
+): THREE.Group {
+  const stallion = new THREE.Group();
+  stallion.position.set(x, y, z);
+  stallion.rotation.y = rotY;
+  stallion.scale.setScalar(scale);
+
+  const paintBronze = (geo: THREE.BufferGeometry, yOffset = 0, seed = 3.1) => {
+    // Rich museum antique-bronze patina gradient: sunlit burnished gold crests -> oxidized olive-verdigris undersides!
+    return applyPainterlyVertexGradient(geo, {
+      topHex: 0xf4dca8,
+      midHex: 0xc2a173,
+      botHex: 0x465850,
+      yMin: 0.0,
+      yMax: 0.92,
+      yOffset,
+      seed,
+    });
+  };
+
+  // 1. Proud Upright Compact Muscular Torso -> Deep Barrel Chest -> High Arched Stallion Neck (Concept Sheet 02 #1!)
+  // Compact span: hind legs at x = 0, proud chest at x = 0.14, forehooves clash cleanly at x = +0.392!
+  const torsoNeckStations: LoftStation[] = [
+    { x: -0.095, y: 0.215, rTop: 0.04, rBot: 0.04, rSide: 0.046 },   // croup
+    { x: -0.045, y: 0.262, rTop: 0.096, rBot: 0.082, rSide: 0.084 }, // powerful muscular rump
+    { x: 0.01, y: 0.315, rTop: 0.082, rBot: 0.068, rSide: 0.068 },   // muscular flank
+    { x: 0.058, y: 0.375, rTop: 0.072, rBot: 0.064, rSide: 0.06 },   // athletic loin
+    { x: 0.102, y: 0.442, rTop: 0.096, rBot: 0.094, rSide: 0.076 },  // deep powerful barrel
+    { x: 0.142, y: 0.518, rTop: 0.112, rBot: 0.108, rSide: 0.084, crestPinch: 0.016 }, // proud deep chest & withers!
+    { x: 0.164, y: 0.608, rTop: 0.084, rBot: 0.07, rSide: 0.056, crestPinch: 0.018 },  // thick stallion neck base
+    { x: 0.184, y: 0.698, rTop: 0.07, rBot: 0.052, rSide: 0.044, crestPinch: 0.016 },  // high proud crest arch
+    { x: 0.214, y: 0.778, rTop: 0.056, rBot: 0.04, rSide: 0.036, crestPinch: 0.012 },  // upper sweeping crest
+    { x: 0.252, y: 0.832, rTop: 0.044, rBot: 0.034, rSide: 0.029, crestPinch: 0.008 }, // poll bend
+    { x: 0.278, y: 0.838, rTop: 0.035, rBot: 0.032, rSide: 0.026 },  // throatlatch
+  ];
+  const bodyGeo = tracker.trackGeo(paintBronze(buildAnatomicalLoft(torsoNeckStations, 16), 0, 1.3));
+  stallion.add(shadowMesh(bodyGeo, bronzeMat));
+
+  // 2. Sculpted Proud Equine Head (muzzle stops at x = +0.348 -> crisp 0.088 open space between facing stallion noses!)
+  const headStations: LoftStation[] = [
+    { x: 0.264, y: 0.844, rTop: 0.036, rBot: 0.036, rSide: 0.029 },
+    { x: 0.292, y: 0.814, rTop: 0.034, rBot: 0.052, rSide: 0.033 }, // broad muscular jaw/jowl
+    { x: 0.314, y: 0.778, rTop: 0.027, rBot: 0.037, rSide: 0.026 }, // brow & cheekbone
+    { x: 0.336, y: 0.734, rTop: 0.019, rBot: 0.023, rSide: 0.019 }, // tapered nasal bridge
+    { x: 0.35, y: 0.702, rTop: 0.018, rBot: 0.019, rSide: 0.017 },  // flared nostrils
+    { x: 0.354, y: 0.692, rTop: 0.011, rBot: 0.012, rSide: 0.012 }, // lip tip
+  ];
+  const headGeo = tracker.trackGeo(paintBronze(buildAnatomicalLoft(headStations, 14), 0, 2.7));
+  stallion.add(shadowMesh(headGeo, bronzeMat));
+
+  // Twin pointed forward-pricked sculpted stallion ears atop the poll
+  const earGeo = tracker.trackGeo(
+    paintBronze(
+      buildLimbLoft(
+        [
+          { x: 0, y: 0, z: 0, r: 0.011, rSide: 0.008 },
+          { x: 0.008, y: 0.025, z: 0.002, r: 0.008, rSide: 0.0055 },
+          { x: 0.014, y: 0.05, z: 0.004, r: 0.0025, rSide: 0.002 },
+        ],
+        8
+      ),
+      0.86,
+      4.1
+    )
+  );
+  for (const side of [-1, 1] as const) {
+    const ear = shadowMesh(earGeo, bronzeMat);
+    ear.position.set(0.27, 0.862, side * 0.02);
+    ear.rotation.x = side * 0.22;
+    stallion.add(ear);
+  }
+
+  // 3. Flowing Wind-Swept Cast-Bronze Stallion Mane (3 layered sculpted crest locks fanning backward!)
+  const maneConfigs = [
+    { zOff: 0, scaleW: 1.0, waveBack: 0.0 },
+    { zOff: -0.019, scaleW: 0.84, waveBack: -0.015 },
+    { zOff: 0.019, scaleW: 0.84, waveBack: -0.015 },
+  ];
+  for (const mc of maneConfigs) {
+    const maneStations: LoftStation[] = [
+      { x: 0.095 + mc.waveBack, y: 0.565, z: mc.zOff, rTop: 0.018, rBot: 0.013, rSide: 0.011 * mc.scaleW },
+      { x: 0.115 + mc.waveBack, y: 0.652, z: mc.zOff * 1.1, rTop: 0.036, rBot: 0.018, rSide: 0.014 * mc.scaleW },
+      { x: 0.142 + mc.waveBack, y: 0.742, z: mc.zOff * 1.1, rTop: 0.038, rBot: 0.018, rSide: 0.014 * mc.scaleW },
+      { x: 0.184 + mc.waveBack, y: 0.818, z: mc.zOff, rTop: 0.03, rBot: 0.016, rSide: 0.012 * mc.scaleW },
+      { x: 0.236 + mc.waveBack * 0.5, y: 0.862, z: mc.zOff * 0.7, rTop: 0.019, rBot: 0.012, rSide: 0.009 * mc.scaleW },
+      { x: 0.278, y: 0.866, z: mc.zOff * 0.4, rTop: 0.01, rBot: 0.008, rSide: 0.006 * mc.scaleW },
+    ];
+    const maneGeo = tracker.trackGeo(paintBronze(buildAnatomicalLoft(maneStations, 10), 0, 5.2));
+    stallion.add(shadowMesh(maneGeo, bronzeMat));
+  }
+
+  // 4. Sweeping Dramatic Cast-Bronze Tail Anchoring Solidly into the Pedestal at y = -0.012
+  const tailGeo = tracker.trackGeo(
+    paintBronze(
+      buildLimbLoft(
+        [
+          { x: -0.09, y: 0.238, z: 0.0, r: 0.024, rSide: 0.022 },
+          { x: -0.142, y: 0.218, z: 0.008, r: 0.034, rSide: 0.028 },
+          { x: -0.168, y: 0.155, z: 0.014, r: 0.038, rSide: 0.03 },
+          { x: -0.152, y: 0.09, z: 0.008, r: 0.033, rSide: 0.026 },
+          { x: -0.118, y: 0.032, z: 0.0, r: 0.027, rSide: 0.023 },
+          { x: -0.102, y: -0.012, z: 0.0, r: 0.025, rSide: 0.022 },
+        ],
+        10
+      ),
+      0,
+      6.4
+    )
+  );
+  stallion.add(shadowMesh(tailGeo, bronzeMat));
+
+  // 5. True Jointed Muscular Hind Legs Planted Solidly on Pedestal
+  for (const side of [-1, 1] as const) {
+    const zPos = side * 0.056;
+    const xStride = (mirrorZ ? -side : side) === 1 ? 0.022 : -0.02;
+    const hindGeo = tracker.trackGeo(
+      paintBronze(
+        buildLimbLoft(
+          [
+            { x: -0.038, y: 0.262, z: zPos * 0.9, r: 0.058, rSide: 0.045 },
+            { x: 0.008 + xStride * 0.5, y: 0.19, z: zPos, r: 0.038, rSide: 0.03 },
+            { x: -0.054 + xStride * 0.6, y: 0.114, z: zPos, r: 0.024, rSide: 0.019 },
+            { x: -0.036 + xStride * 0.85, y: 0.046, z: zPos, r: 0.017, rSide: 0.015 },
+            { x: -0.014 + xStride, y: 0.018, z: zPos, r: 0.016, rSide: 0.014 },
+            { x: -0.006 + xStride, y: -0.01, z: zPos, r: 0.023, rSide: 0.021 },
+          ],
+          10
+        ),
+        0,
+        7.1 + side
+      )
+    );
+    stallion.add(shadowMesh(hindGeo, bronzeMat));
+  }
+
+  // 6. True Jointed Arching Forelegs Reaching UP & INWARD to Clash Cleanly at localX = +0.392!
+  for (const side of [-1, 1] as const) {
+    const zBase = side * 0.058;
+    const isHigh = mirrorZ ? side === -1 : side === 1;
+    const foreGeo = tracker.trackGeo(
+      paintBronze(
+        buildLimbLoft(
+          isHigh
+            ? [
+                { x: 0.138, y: 0.512, z: zBase * 0.92, r: 0.05, rSide: 0.04 },
+                { x: 0.214, y: 0.58, z: zBase * 0.84, r: 0.033, rSide: 0.026 },
+                { x: 0.292, y: 0.672, z: zBase * 0.64, r: 0.024, rSide: 0.02 },
+                { x: 0.344, y: 0.728, z: zBase * 0.46, r: 0.017, rSide: 0.015 },
+                { x: 0.372, y: 0.738, z: zBase * 0.36, r: 0.016, rSide: 0.014 },
+                { x: 0.392, y: 0.724, z: zBase * 0.32, r: 0.023, rSide: 0.021 },
+              ]
+            : [
+                { x: 0.132, y: 0.496, z: zBase * 0.92, r: 0.05, rSide: 0.04 },
+                { x: 0.208, y: 0.548, z: zBase * 0.84, r: 0.032, rSide: 0.025 },
+                { x: 0.288, y: 0.624, z: zBase * 0.66, r: 0.023, rSide: 0.02 },
+                { x: 0.34, y: 0.666, z: zBase * 0.48, r: 0.017, rSide: 0.015 },
+                { x: 0.37, y: 0.666, z: zBase * 0.36, r: 0.016, rSide: 0.014 },
+                { x: 0.39, y: 0.644, z: zBase * 0.32, r: 0.022, rSide: 0.02 },
+              ],
+          10
+        ),
+        0,
+        8.3 + side
+      )
+    );
+    stallion.add(shadowMesh(foreGeo, bronzeMat));
+  }
+
+  parent.add(stallion);
+  return stallion;
+}
+
+/**
+ * Anatomically sculpted grazing, alert, or rearing miniature horse — continuous lofted torso,
+ * arched neck, equine head with jaw/muzzle/pointed ears, flowing mane & curved tail, and 4 slender
+ * jointed striding legs with dark hooves (ZERO sausage capsules and ZERO straight toothpicks!).
+ */
 export function addHorseMiniature(
   parent: THREE.Group,
   tracker: DisposableTracker,
@@ -3483,98 +4950,183 @@ export function addHorseMiniature(
   z: number,
   rotY: number,
   bodyMat: THREE.Material,
-  options?: { rearing?: boolean; scale?: number }
+  options?: {
+    rearing?: boolean;
+    pose?: 'alert' | 'grazing' | 'rearing';
+    maneMat?: THREE.Material;
+    scale?: number;
+  }
 ): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const poseMode = options?.rearing ? 'rearing' : (options?.pose ?? 'alert');
+  if (poseMode === 'rearing') {
+    return buildSculptedRearingStallion(
+      parent,
+      tracker,
+      x,
+      y,
+      z,
+      rotY,
+      bodyMat,
+      (options?.scale ?? 1.0) * 0.48
+    );
+  }
+
   const horse = new THREE.Group();
   horse.position.set(x, y, z);
   horse.rotation.y = rotY;
   horse.scale.setScalar(options?.scale ?? 1.0);
 
-  if (!options?.rearing) {
-    horse.add(createContactShadow(0.12, 0.4, tracker));
-  }
+  horse.add(createContactShadow(0.13, 0.38, tracker));
 
-  const pose = new THREE.Group();
-  horse.add(pose);
+  const isGrazing = poseMode === 'grazing';
+  const maneMat = options?.maneMat ?? mats.sheepFaceDark;
+  const hoofMat = mats.sheepFaceDark;
+  const seed = Math.round((x * 41 + z * 29) * 10);
 
-  if (options?.rearing) {
-    pose.position.y = 0.08;
-    pose.rotation.z = 0.72;
-  }
+  const paintCoat = (geo: THREE.BufferGeometry) => {
+    const std = bodyMat as THREE.MeshStandardMaterial;
+    if (std.vertexColors) {
+      applyPainterlyVertexGradient(geo, {
+        topHex: 0xfff8e8,
+        midHex: 0xf7f5ef,
+        botHex: 0x6f7c92,
+        yMin: 0.0,
+        yMax: 0.25,
+        seed,
+      });
+    }
+    return geo;
+  };
 
-  const torso = shadowMesh(
-    tracker.trackGeo(new THREE.CapsuleGeometry(0.046, 0.1, 6, 10)),
-    bodyMat
-  );
-  torso.rotation.z = Math.PI / 2;
-  torso.position.set(0, 0.12, 0);
-  pose.add(torso);
+  // 1. Continuous Anatomical Horse Body -> Withers -> Arched Neck (alert upright OR grazing down to meadow!)
+  const neckStations: LoftStation[] = isGrazing
+    ? [
+        { x: 0.088, y: 0.146, rTop: 0.036, rBot: 0.032, rSide: 0.024, crestPinch: 0.007 },
+        { x: 0.126, y: 0.116, rTop: 0.029, rBot: 0.023, rSide: 0.019, crestPinch: 0.006 },
+        { x: 0.158, y: 0.078, rTop: 0.022, rBot: 0.018, rSide: 0.015 },
+      ]
+    : [
+        { x: 0.086, y: 0.166, rTop: 0.036, rBot: 0.031, rSide: 0.024, crestPinch: 0.007 },
+        { x: 0.112, y: 0.204, rTop: 0.028, rBot: 0.021, rSide: 0.018, crestPinch: 0.006 },
+        { x: 0.132, y: 0.232, rTop: 0.021, rBot: 0.017, rSide: 0.015 },
+      ];
 
-  const neck = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.025, 0.04, 0.115, 8)),
-    bodyMat
-  );
-  neck.position.set(0.075, 0.18, 0);
-  neck.rotation.z = -0.45;
-  pose.add(neck);
+  const bodyStations: LoftStation[] = [
+    { x: -0.095, y: 0.128, rTop: 0.024, rBot: 0.026, rSide: 0.024 }, // croup
+    { x: -0.062, y: 0.142, rTop: 0.044, rBot: 0.042, rSide: 0.04 },  // rounded hindquarters
+    { x: -0.015, y: 0.138, rTop: 0.036, rBot: 0.034, rSide: 0.033 }, // athletic waist/loin
+    { x: 0.034, y: 0.142, rTop: 0.043, rBot: 0.046, rSide: 0.038 },  // deep barrel/ribcage
+    { x: 0.066, y: 0.148, rTop: 0.047, rBot: 0.046, rSide: 0.038, crestPinch: 0.008 }, // withers & broad chest
+    ...neckStations,
+  ];
+  horse.add(shadowMesh(tracker.trackGeo(paintCoat(buildAnatomicalLoft(bodyStations, 12))), bodyMat));
 
-  // Curved organic equine mane crest & contoured tapered muzzle (no BoxGeometry!)
-  const maneCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.025, 0.155, 0),
-    new THREE.Vector3(0.056, 0.2, 0),
-    new THREE.Vector3(0.086, 0.242, 0),
-  ]);
-  const mane = shadowMesh(
-    tracker.trackGeo(new THREE.TubeGeometry(maneCurve, 8, 0.013, 6, false)),
-    bodyMat
-  );
-  pose.add(mane);
+  // 2. Sculpted Anatomical Equine Head (distinct jowl/cheekbone + slender tapered muzzle + pointed ears!)
+  const headStations: LoftStation[] = isGrazing
+    ? [
+        { x: 0.15, y: 0.082, rTop: 0.018, rBot: 0.02, rSide: 0.015 },
+        { x: 0.166, y: 0.064, rTop: 0.017, rBot: 0.024, rSide: 0.016 }, // jowl
+        { x: 0.175, y: 0.038, rTop: 0.012, rBot: 0.014, rSide: 0.011 }, // nasal bridge
+        { x: 0.178, y: 0.018, rTop: 0.01, rBot: 0.01, rSide: 0.01 },    // grazing muzzle near grass!
+      ]
+    : [
+        { x: 0.126, y: 0.236, rTop: 0.018, rBot: 0.019, rSide: 0.015 }, // poll
+        { x: 0.144, y: 0.228, rTop: 0.017, rBot: 0.025, rSide: 0.016 }, // broad cheek/jowl
+        { x: 0.168, y: 0.208, rTop: 0.012, rBot: 0.014, rSide: 0.011 }, // nasal bridge
+        { x: 0.184, y: 0.194, rTop: 0.01, rBot: 0.01, rSide: 0.01 },    // soft muzzle
+      ];
+  horse.add(shadowMesh(tracker.trackGeo(paintCoat(buildAnatomicalLoft(headStations, 10))), bodyMat));
 
-  const skull = shadowMesh(
-    tracker.trackGeo(new THREE.SphereGeometry(0.024, 8, 7)),
-    bodyMat
-  );
-  skull.position.set(0.102, 0.23, 0);
-  pose.add(skull);
-
-  const muzzle = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.014, 0.022, 0.058, 8)),
-    bodyMat
-  );
-  muzzle.position.set(0.128, 0.214, 0);
-  muzzle.rotation.z = 1.18;
-  pose.add(muzzle);
-
-  const tailCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.082, 0.132, 0),
-    new THREE.Vector3(-0.112, 0.105, 0),
-    new THREE.Vector3(-0.118, 0.055, 0),
-  ]);
-  const tail = shadowMesh(
-    tracker.trackGeo(new THREE.TubeGeometry(tailCurve, 7, 0.014, 6, false)),
-    bodyMat
-  );
-  pose.add(tail);
-
-  const legGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.011, 0.008, 0.12, 6)
-  );
+  // Twin pointed ears atop poll
+  const earGeo = tracker.trackGeo(paintCoat(new THREE.ConeGeometry(0.0055, 0.022, 6)));
   for (const side of [-1, 1] as const) {
-    const hindLeg = shadowMesh(legGeo, bodyMat);
-    hindLeg.position.set(-0.058, 0.058, side * 0.024);
-    if (options?.rearing) {
-      hindLeg.rotation.z = -0.68;
-      hindLeg.position.y = 0.032;
+    const ear = shadowMesh(earGeo, bodyMat);
+    if (isGrazing) {
+      ear.position.set(0.156, 0.095, side * 0.011);
+      ear.rotation.set(side * 0.2, 0, -0.55);
+    } else {
+      ear.position.set(0.132, 0.252, side * 0.011);
+      ear.rotation.set(side * 0.18, 0, -0.2);
     }
-    pose.add(hindLeg);
+    horse.add(ear);
+  }
 
-    const foreLeg = shadowMesh(legGeo, bodyMat);
-    foreLeg.position.set(0.062, 0.058, side * 0.024);
-    if (options?.rearing) {
-      foreLeg.rotation.z = 0.52 + side * 0.12;
-      foreLeg.position.set(0.095, 0.11, side * 0.026);
-    }
-    pose.add(foreLeg);
+  // 3. Flowing Contrasting Horsehair Mane & Sweeping Curved Tail
+  const manePts = isGrazing
+    ? [
+        { x: 0.068, y: 0.192, z: 0, r: 0.009, rSide: 0.006 },
+        { x: 0.108, y: 0.162, z: 0, r: 0.012, rSide: 0.007 },
+        { x: 0.146, y: 0.114, z: 0, r: 0.01, rSide: 0.006 },
+        { x: 0.162, y: 0.088, z: 0, r: 0.006, rSide: 0.004 },
+      ]
+    : [
+        { x: 0.062, y: 0.192, z: 0, r: 0.009, rSide: 0.006 },
+        { x: 0.084, y: 0.214, z: 0, r: 0.012, rSide: 0.007 },
+        { x: 0.11, y: 0.238, z: 0, r: 0.011, rSide: 0.006 },
+        { x: 0.134, y: 0.246, z: 0, r: 0.006, rSide: 0.004 },
+      ];
+  horse.add(shadowMesh(tracker.trackGeo(buildLimbLoft(manePts, 7)), maneMat));
+
+  const tailPts = [
+    { x: -0.092, y: 0.142, z: 0, r: 0.01, rSide: 0.009 },
+    { x: -0.114, y: 0.124, z: 0.004, r: 0.015, rSide: 0.013 },
+    { x: -0.124, y: 0.082, z: 0.006, r: 0.016, rSide: 0.013 },
+    { x: -0.116, y: 0.042, z: 0.003, r: 0.009, rSide: 0.008 },
+  ];
+  horse.add(shadowMesh(tracker.trackGeo(buildLimbLoft(tailPts, 7)), maneMat));
+
+  // 4. Four Slender Jointed Anatomical Legs in Natural Stride + Distinct Dark Hooves!
+  for (const side of [-1, 1] as const) {
+    const zL = side * 0.025;
+    const hindOff = side === 1 ? 0.012 : -0.01;
+    const foreOff = side === 1 ? -0.008 : 0.014;
+
+    // Hind leg (muscular haunch -> forward stifle -> backward equine hock -> slender cannon -> hoof)
+    const hindGeo = tracker.trackGeo(
+      paintCoat(
+        buildLimbLoft(
+          [
+            { x: -0.062, y: 0.126, z: zL * 0.9, r: 0.024, rSide: 0.019 },
+            { x: -0.052 + hindOff * 0.4, y: 0.092, z: zL, r: 0.015, rSide: 0.012 },
+            { x: -0.072 + hindOff * 0.7, y: 0.054, z: zL, r: 0.01, rSide: 0.009 },
+            { x: -0.064 + hindOff, y: 0.014, z: zL, r: 0.007, rSide: 0.0065 },
+          ],
+          7
+        )
+      )
+    );
+    horse.add(shadowMesh(hindGeo, bodyMat));
+
+    const hindHoof = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.007, 0.0095, 0.016, 7)),
+      hoofMat
+    );
+    hindHoof.position.set(-0.062 + hindOff, 0.007, zL);
+    horse.add(hindHoof);
+
+    // Foreleg (muscular shoulder -> tapered forearm -> front knee -> slender cannon -> hoof)
+    const foreGeo = tracker.trackGeo(
+      paintCoat(
+        buildLimbLoft(
+          [
+            { x: 0.058, y: 0.124, z: zL * 0.9, r: 0.021, rSide: 0.017 },
+            { x: 0.06 + foreOff * 0.4, y: 0.084, z: zL, r: 0.012, rSide: 0.01 },
+            { x: 0.062 + foreOff * 0.75, y: 0.048, z: zL, r: 0.009, rSide: 0.008 },
+            { x: 0.06 + foreOff, y: 0.014, z: zL, r: 0.0068, rSide: 0.0065 },
+          ],
+          7
+        )
+      )
+    );
+    horse.add(shadowMesh(foreGeo, bodyMat));
+
+    const foreHoof = shadowMesh(
+      tracker.trackGeo(new THREE.CylinderGeometry(0.0068, 0.0092, 0.016, 7)),
+      hoofMat
+    );
+    foreHoof.position.set(0.061 + foreOff, 0.007, zL);
+    horse.add(foreHoof);
   }
 
   parent.add(horse);
@@ -3924,13 +5476,13 @@ export function addWheatStalkPatch(
   const isBarley = matOverride === mats.barleyAmber;
 
   const cBase = new THREE.Color(
-    isSteppe ? 0x556230 : isBarley ? 0x8a5d1c : 0x9c7228
+    isSteppe ? 0x627436 : isBarley ? 0x9c6a22 : 0xb3822e
   );
   const cMid = new THREE.Color(
-    isSteppe ? 0x858a42 : isBarley ? 0xc58e30 : 0xd6a642
+    isSteppe ? 0x969e4a : isBarley ? 0xd99f3a : 0xe8bc52
   );
   const cCrest = new THREE.Color(
-    isSteppe ? 0xb4b060 : isBarley ? 0xe0b250 : 0xecd074
+    isSteppe ? 0xc4c06c : isBarley ? 0xf2c662 : 0xfae086
   );
 
   const rng = createSeededRng(`wheat_carpet_${x.toFixed(2)}_${z.toFixed(2)}`);
@@ -4154,6 +5706,302 @@ export function addCurvedFieldPatch(
   return mesh;
 }
 
+// ============================================================================
+// 9B. Ultra-Lean Concept-Plate Micro-Storytelling Builders (#240 / #243)
+// ============================================================================
+
+/**
+ * Winding cobbled / stepping-stone footpath conforming cleanly to terrain `sampleY` (zero floating!).
+ */
+export function addCobbledFootpath(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  points: ReadonlyArray<[number, number]>,
+  width: number,
+  sampleY: (x: number, z: number) => number,
+  S = 1.0,
+  stoneMat?: THREE.Material
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const pathGroup = new THREE.Group();
+  const mat = stoneMat ?? mats.creamLimestone;
+  const rng = createSeededRng(`cobble_${points[0]?.[0] ?? 0}_${points[0]?.[1] ?? 0}`);
+  const slabGeo = tracker.trackGeo(new THREE.CylinderGeometry(width * 0.48, width * 0.54, 0.018 * S, 8));
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const [x0, z0] = points[i];
+    const [x1, z1] = points[i + 1];
+    const segLen = Math.hypot(x1 - x0, z1 - z0);
+    const steps = Math.max(2, Math.round(segLen / (width * 0.68)));
+    for (let k = 0; k < steps; k++) {
+      const t = (k + 0.4) / steps;
+      const px = x0 + (x1 - x0) * t + (rng() - 0.5) * width * 0.16;
+      const pz = z0 + (z1 - z0) * t + (rng() - 0.5) * width * 0.16;
+      const py = sampleY(px, pz);
+      const slab = shadowMesh(slabGeo, mat, false, true);
+      slab.scale.set(0.85 + rng() * 0.35, 1, 0.72 + rng() * 0.34);
+      slab.rotation.y = Math.atan2(z1 - z0, x1 - x0) + (rng() - 0.5) * 0.4;
+      slab.position.set(px, py + 0.008 * S, pz);
+      pathGroup.add(slab);
+    }
+  }
+  parent.add(pathGroup);
+  return pathGroup;
+}
+
+/**
+ * Hand-laid low curving dry-stone wall embedded cleanly into terrain with beveled capstones.
+ */
+export function addDryStoneWall(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  points: ReadonlyArray<[number, number]>,
+  height: number,
+  thickness: number,
+  sampleY: (x: number, z: number) => number,
+  S = 1.0,
+  wallMat?: THREE.Material
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const g = new THREE.Group();
+  const mat = wallMat ?? mats.northernGranite;
+  for (let i = 0; i < points.length - 1; i++) {
+    const [x0, z0] = points[i];
+    const [x1, z1] = points[i + 1];
+    const dx = x1 - x0;
+    const dz = z1 - z0;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.01) continue;
+    const mx = (x0 + x1) * 0.5;
+    const mz = (z0 + z1) * 0.5;
+    const my = Math.min(sampleY(x0, z0), sampleY(x1, z1), sampleY(mx, mz));
+    const embed = 0.035 * S;
+    const body = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(len + thickness * 0.35, height + embed, thickness)),
+      mat
+    );
+    body.position.set(mx, my - embed + (height + embed) * 0.5, mz);
+    body.rotation.y = -Math.atan2(dz, dx);
+    g.add(body);
+
+    const cap = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(len + thickness * 0.42, 0.018 * S, thickness * 1.18)),
+      mats.creamLimestone
+    );
+    cap.position.set(mx, my + height + 0.006 * S, mz);
+    cap.rotation.y = -Math.atan2(dz, dx);
+    g.add(cap);
+  }
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Tapered stone/brick cottage chimney crowned with soft drifting cream watercolor smoke wisps.
+ */
+export function addChimneyWithSmoke(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  height: number,
+  S = 1.0,
+  matOverride?: THREE.Material
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+
+  const stack = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.052 * S, height, 0.052 * S)),
+    matOverride ?? mats.northernGranite
+  );
+  stack.position.y = height * 0.5;
+  g.add(stack);
+
+  const rim = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.066 * S, 0.016 * S, 0.066 * S)),
+    mats.creamLimestone
+  );
+  rim.position.y = height + 0.006 * S;
+  g.add(rim);
+
+  const smokeMat = tracker.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xf4efe4,
+      roughness: 0.95,
+      transparent: true,
+      opacity: 0.52,
+      depthWrite: false,
+    })
+  );
+  for (let i = 0; i < 3; i++) {
+    const r = (0.022 + i * 0.012) * S;
+    const puff = new THREE.Mesh(
+      tracker.trackGeo(new THREE.SphereGeometry(r, 7, 6)),
+      smokeMat
+    );
+    puff.position.set(
+      (0.015 + i * 0.024) * S,
+      height + (0.036 + i * 0.045) * S,
+      (-0.008 - i * 0.012) * S
+    );
+    puff.scale.set(1.15, 0.82, 1.05);
+    g.add(puff);
+  }
+
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Delicate painted white sea-foam surf rim & green riverbank reed clusters hugging shorelines cleanly.
+ */
+export function addShorelineReedsAndFoam(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  points: ReadonlyArray<[number, number]>,
+  waterY: number,
+  S = 1.0,
+  options?: { foam?: boolean; reeds?: boolean; foamWidth?: number }
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const g = new THREE.Group();
+  const showFoam = options?.foam ?? true;
+  const showReeds = options?.reeds ?? true;
+  const foamW = options?.foamWidth ?? 0.048 * S;
+
+  if (showFoam && points.length >= 2) {
+    const foamGeo = tracker.trackGeo(new THREE.CircleGeometry(foamW, 10));
+    foamGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < points.length - 1; i++) {
+      const [x0, z0] = points[i];
+      const [x1, z1] = points[i + 1];
+      const dist = Math.hypot(x1 - x0, z1 - z0);
+      const count = Math.max(2, Math.round(dist / (foamW * 1.15)));
+      for (let k = 0; k < count; k++) {
+        const t = k / count;
+        const fx = x0 + (x1 - x0) * t;
+        const fz = z0 + (z1 - z0) * t;
+        const puff = new THREE.Mesh(foamGeo, mats.waterFoam);
+        puff.scale.set(1.25, 1, 0.65);
+        puff.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+        puff.position.set(fx, waterY + 0.004 * S, fz);
+        g.add(puff);
+      }
+    }
+  }
+
+  if (showReeds) {
+    const reedGeo = tracker.trackGeo(
+      applyPainterlyVertexGradient(new THREE.ConeGeometry(0.01 * S, 0.095 * S, 5), {
+        topHex: 0xfff8dc,
+        midHex: 0xdfe8c6,
+        botHex: 0x4b6254,
+        seed: 4.2,
+      })
+    );
+    for (let i = 0; i < points.length; i++) {
+      const [rx, rz] = points[i];
+      for (let r = 0; r < 3; r++) {
+        const a = r * 2.1 + i * 1.3;
+        const stalk = shadowMesh(reedGeo, mats.meadowEmerald, false, true);
+        stalk.position.set(
+          rx + Math.cos(a) * 0.022 * S,
+          waterY + 0.036 * S,
+          rz + Math.sin(a) * 0.022 * S
+        );
+        stalk.rotation.set(Math.sin(a) * 0.16, a, Math.cos(a) * 0.16);
+        g.add(stalk);
+      }
+    }
+  }
+
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Cheerful miniature storybook wildflower & clover tuft tucked at wall/cottage/tree bases.
+ */
+export function addWildflowerCluster(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  S = 1.0,
+  flowerMat?: THREE.Material
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const fMat = flowerMat ?? mats.blossomGold;
+  const leafGeo = tracker.trackGeo(
+    applyPainterlyVertexGradient(new THREE.SphereGeometry(0.026 * S, 6, 5), {
+      topHex: 0xfff8de,
+      midHex: 0xeaf0d4,
+      botHex: 0x526b5c,
+      seed: x * 17 + z * 23,
+    })
+  );
+  const budGeo = tracker.trackGeo(new THREE.SphereGeometry(0.012 * S, 6, 5));
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.09 + x * 5;
+    const lx = Math.cos(a) * 0.026 * S;
+    const lz = Math.sin(a) * 0.026 * S;
+    const lf = shadowMesh(leafGeo, mats.meadowEmerald, false, true);
+    lf.scale.set(1.2, 0.55, 1.1);
+    lf.position.set(lx, 0.012 * S, lz);
+    g.add(lf);
+
+    const bud = new THREE.Mesh(budGeo, fMat);
+    bud.position.set(lx * 1.1, 0.026 * S, lz * 1.1);
+    g.add(bud);
+  }
+  parent.add(g);
+  return g;
+}
+
+/**
+ * Handcrafted timber crates & iron-hooped oak barrels for farmyards, docks, kilns & camps.
+ */
+export function addCratesAndBarrels(
+  parent: THREE.Object3D,
+  tracker: DisposableTracker,
+  x: number,
+  y: number,
+  z: number,
+  rotY: number,
+  S = 1.0
+): THREE.Group {
+  const mats = getSharedHexMaterials();
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+
+  const crate = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.068 * S, 0.058 * S, 0.062 * S)),
+    mats.oakTimber
+  );
+  crate.position.set(-0.036 * S, 0.029 * S, 0);
+  g.add(crate);
+
+  const barrelGeo = tracker.trackGeo(new THREE.CylinderGeometry(0.024 * S, 0.026 * S, 0.064 * S, 10));
+  for (const [bx, bz] of [
+    [0.038, -0.014],
+    [0.022, 0.034],
+  ] as const) {
+    const b = shadowMesh(barrelGeo, mats.darkTimber);
+    b.position.set(bx * S, 0.032 * S, bz * S);
+    g.add(b);
+  }
+
+  parent.add(g);
+  return g;
+}
+
 /**
  * Sculpted pointed-prow medieval wooden skiff / riverboat (curved ExtrudeGeometry hull + gunwale + sail).
  */
@@ -4250,7 +6098,8 @@ export function addFullCircleRimLandscaping(
   terrain: TerrainType,
   sceneId: SceneId,
   hexRadius: number,
-  sampleY: (x: number, z: number) => number
+  sampleY: (x: number, z: number) => number,
+  neighbors?: HexNeighborEdgeInfo
 ): void {
   const S = hexRadius / 2.2;
   const mats = getSharedHexMaterials();
@@ -4258,9 +6107,7 @@ export function addFullCircleRimLandscaping(
   const rimGroup = new THREE.Group();
   rimGroup.name = `FullCircleRim_${sceneId}`;
 
-  const tokenX = 0;
-  const tokenZ = hexRadius * 0.485;
-  const tokenClearR = terrain === 'desert' ? 0.0 : 0.52 * S;
+  const hasRimPlaque = terrain !== 'desert';
 
   const isSnowy =
     sceneId === 'haunted_forest' ||
@@ -4368,7 +6215,14 @@ export function addFullCircleRimLandscaping(
     const px = Math.cos(baseAngle) * rad;
     const pz = Math.sin(baseAngle) * rad;
 
-    if (tokenClearR > 0 && Math.hypot(px - tokenX, pz - tokenZ) < tokenClearR) {
+    // Keep front-south inner rim bronze nameplate pocket clear (plaque box |x|<0.314, z in 1.38..1.76
+    // plus ~0.18 S canopy/boulder radius margin so zero rim leaves/rocks clip the bronze plaque!)
+    if (
+      hasRimPlaque &&
+      Math.abs(px) < 0.52 * S &&
+      pz > 1.14 * S &&
+      pz < 1.92 * S
+    ) {
       continue;
     }
     if (isCoastalEast && px > 0.45 * S && Math.abs(pz) < 0.95 * S) {
@@ -4602,6 +6456,113 @@ export function addFullCircleRimLandscaping(
     }
   }
 
+  // Organic Edge-Knitting Micro-Foliage (matching Forest/Pasture seams) & Tiny Transition Pebbles
+  // along contrasting biome contours (#332/#346) — strictly clear of vertices (>=0.68), roads (>=0.19), fluids & plaques!
+  if (
+    neighbors?.edgeNeighborSceneIds &&
+    neighbors.edgeNeighborSceneIds.length === 6
+  ) {
+    const apothem = hexRadius * (Math.sqrt(3) * 0.5);
+    const isSelfLush = terrain === 'forest' || terrain === 'pasture';
+    for (let e = 0; e < 6; e++) {
+      const nId = neighbors.edgeNeighborSceneIds[e];
+      if (!nId) continue;
+      const a0 = Math.PI / 6 + e * (Math.PI / 3);
+      const a1 = a0 + Math.PI / 3;
+      const x0 = Math.cos(a0) * hexRadius;
+      const z0 = Math.sin(a0) * hexRadius;
+      const x1 = Math.cos(a1) * hexRadius;
+      const z1 = Math.sin(a1) * hexRadius;
+      const aMid = HEX_EDGE_OUTWARD_ANGLES[e];
+      const nx = Math.cos(aMid);
+      const nz = Math.sin(aMid);
+
+      if (isSelfLush && FOREST_OR_PASTURE_SCENES.has(nId)) {
+        for (const fracAlong of [0.36, 0.5, 0.64]) {
+          const inset = (0.11 + rng() * 0.05) * apothem; // ~0.21..0.30 inward from road centerline (> 0.14!)
+          const ex = x0 + (x1 - x0) * fracAlong - nx * inset;
+          const ez = z0 + (z1 - z0) * fracAlong - nz * inset;
+          if (
+            hasRimPlaque &&
+            Math.abs(ex) < 0.52 * S &&
+            ez > 1.14 * S &&
+            ez < 1.92 * S
+          ) {
+            continue;
+          }
+          if (isNearFluid(ex, ez, 0.18 * S)) continue;
+          const ey = sampleY(ex, ez);
+          if (terrain === 'forest') {
+            const knitMat = isAutumn
+              ? mats.autumnGold
+              : isSnowy
+              ? mats.pineDark
+              : mats.cedarLush;
+            addOrganicShrub(
+              rimGroup,
+              tracker,
+              ex,
+              ey,
+              ez,
+              (0.62 + rng() * 0.24) * S,
+              knitMat
+            );
+          } else {
+            const knitMat =
+              sceneId === 'dothraki_sea' || sceneId === 'lhazar_lamb_valleys'
+                ? mats.steppeGrass
+                : mats.meadowEmerald;
+            addOrganicShrub(
+              rimGroup,
+              tracker,
+              ex,
+              ey,
+              ez,
+              (0.54 + rng() * 0.22) * S,
+              knitMat,
+              mats.blossomGold
+            );
+          }
+        }
+      } else {
+        // Contrasting biome contour: scatter 2 subtle weathered transition pebbles hugging the scalloped edge
+        for (const fracAlong of [0.34, 0.66]) {
+          const inset = (0.12 + rng() * 0.04) * apothem;
+          const ex = x0 + (x1 - x0) * fracAlong - nx * inset;
+          const ez = z0 + (z1 - z0) * fracAlong - nz * inset;
+          if (
+            hasRimPlaque &&
+            Math.abs(ex) < 0.52 * S &&
+            ez > 1.14 * S &&
+            ez < 1.92 * S
+          ) {
+            continue;
+          }
+          if (isNearFluid(ex, ez, 0.18 * S)) continue;
+          const ey = sampleY(ex, ez);
+          const pebbleMat = isSnowy
+            ? mats.frostBoulder
+            : isVolcanic
+            ? mats.charredBasalt
+            : isArid
+            ? mats.dornishAdobe
+            : mats.northernGranite;
+          const pebbleR = (0.044 + rng() * 0.016) * S;
+          const pebble = shadowMesh(
+            tracker.trackGeo(new THREE.IcosahedronGeometry(pebbleR, 0)),
+            pebbleMat,
+            false,
+            true
+          );
+          pebble.scale.set(1.22, 0.56, 0.94);
+          pebble.rotation.set(rng() * 0.5, rng() * Math.PI * 2, rng() * 0.5);
+          pebble.position.set(ex, ey + pebbleR * 0.24, ez);
+          rimGroup.add(pebble);
+        }
+      }
+    }
+  }
+
   parent.add(rimGroup);
 }
 
@@ -4813,16 +6774,13 @@ export function mergeStaticMeshesInHex(
       continue;
     }
 
-    // Preserve indexed merging whenever EVERY geometry in the bucket is indexed (~3x smaller GPU vertex buffers!)
-    const allIndexed = bucket.entries.every((e) =>
-      Boolean(e.mesh.geometry.index)
-    );
+    // Keep EVERY bucket 100% indexed so a single non-indexed rock/roof NEVER forces
+    // indexed meshes in the same bucket to explode 3x via .toNonIndexed()!
     const geos: THREE.BufferGeometry[] = [];
 
     for (const entry of bucket.entries) {
       const srcGeo = entry.mesh.geometry;
-      const rawGeo =
-        !allIndexed && srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
+      const rawGeo = srcGeo.clone();
       rawGeo.applyMatrix4(entry.relMatrix);
 
       if (!rawGeo.attributes.normal) {
@@ -4834,6 +6792,14 @@ export function mergeStaticMeshesInHex(
           'uv',
           new THREE.BufferAttribute(new Float32Array(posCount * 2), 2)
         );
+      }
+      if (!rawGeo.index) {
+        const idxArr =
+          posCount <= 65535
+            ? new Uint16Array(posCount)
+            : new Uint32Array(posCount);
+        for (let k = 0; k < posCount; k++) idxArr[k] = k;
+        rawGeo.setIndex(new THREE.BufferAttribute(idxArr, 1));
       }
 
       // Strip any extraneous attributes so mergeGeometries never fails on schema mismatch

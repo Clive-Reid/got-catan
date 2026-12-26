@@ -1163,6 +1163,7 @@ export type ServerMessage =
 export type BoardCameraPreset = 'tactical' | 'diorama' | 'cinematic' | 'inspect';
 export type LightingTheme = 'citadel-day' | 'obsidian-night';
 export type HoveredBuildMode = 'road' | 'settlement' | 'city' | null;
+export type NumberDisplayMode = 'rim' | 'pure';
 
 export interface TradeFxTrigger {
   harborId?: string | null;
@@ -1195,6 +1196,7 @@ export interface BoardStageProps {
   hoveredBuildMode: HoveredBuildMode;
   cameraPreset: BoardCameraPreset;
   lightingTheme: LightingTheme;
+  numberDisplayMode?: NumberDisplayMode;
   locale?: Locale;
   lastDiceRoll: { die1: number; die2: number; seq: number } | null;
   producingHexIds: string[];
@@ -1212,6 +1214,8 @@ export interface HexDioramaUpdateState {
   isRobbed: boolean;
   isSelected: boolean;
   isProducing: boolean;
+  /** Optional target plaque opacity in [0, 1] (default 1) for auto-fade on zoom/inspect and Pure Diorama mode */
+  tokenOpacity?: number;
 }
 
 export interface HexDioramaHandle<TGroup = any> {

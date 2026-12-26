@@ -3,10 +3,12 @@ import { useEffect } from 'react';
 const LIQUID_SHEEN_SELECTOR = [
   'button',
   '.wc-whisper-pill',
-  '.wc-slim-dock',
+  '.wc-action-capsule',
+  '.wc-house-vp-pill',
+  '.wc-house-tile',
   '.wc-tarot-card',
   '.wc-control-popover',
-  '.wc-dock-popover',
+  '.wc-build-popover',
   '.wc-museum-placard',
 ].join(', ');
 
@@ -14,14 +16,15 @@ const RIPPLE_BUTTON_SELECTOR = [
   '.wc-primary-btn',
   '.wc-pill-btn',
   '.wc-circle-glass-btn',
-  '.wc-landing-btn-primary',
-  '.wc-landing-btn-glass',
+  '.wc-utility-pill-btn',
+  '.wc-capsule-btn',
   '.wc-palette-item',
   '.wc-cc-tile',
-  '.wc-house-medallion-btn',
-  '.wc-dice-chip',
+  '.wc-house-vp-pill',
+  '.wc-house-tile',
+  '.wc-ceramic-dice-dish',
+  '.wc-bronze-sum-coin',
   '.wc-segment-item',
-  '.wc-crest-dot',
 ].join(', ');
 
 /**

@@ -1,10 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Crown, Layers, Route, ScrollText, Shield } from 'lucide-react';
+import {
+  ChevronRight,
+  Crown,
+  Layers,
+  Route,
+  ScrollText,
+  Shield,
+} from 'lucide-react';
 import type { ClientGameView, PublicPlayerView } from '../../shared/types';
 import type { TranslationBundle } from '../../shared/i18n/types';
 import { HOUSE_SIGIL_PALETTES, HouseSigil } from './HouseSigil';
 import { PieceSilhouetteIcon } from './ResourceIcon';
-import { getExpansionStrings, getHouseTranslation, tpl } from './i18nHelpers';
+import { getExpansionStrings, getHouseTranslation } from './i18nHelpers';
 import { soundEngine } from '../audio/soundEngine';
 
 export interface PlayerSidebarProps {
@@ -13,12 +20,11 @@ export interface PlayerSidebarProps {
 }
 
 /**
- * Apple Minimalist Left Edge House Medallion Ribbon (#102):
- * - Ultra-slim 56px vertical ribbon of circular 42px House Crest medallions
- *   centered gracefully on the far left edge (fits 4 to 8 Houses effortlessly!).
- * - At rest shows ONLY: Crest, sleek VP pill, subtle award pips, and champagne halo on acting turn.
- * - Hovering or clicking any medallion opens a crisp floating frosted-glass Popover Card
- *   with full Player Name, House & Motto, Resources, Dev Cards, Knights, Road Length, & Supply!
+ * Plate 2 — Sunlit Frosted Alabaster-Vellum Left House VP Stack:
+ * - Translucent frosted-vellum House pills (`House Stark · 7 VP >`) stacked along upper-left edge
+ * - Warm glowing antique-gold outline + subtle radiant halo ONLY on the active turn House!
+ * - Scales cleanly for 4 to 8 players without ever encroaching on the 3D board or bottom Dice Dish
+ * - Hover/Click expands a frosted-vellum Detail Popover with full stats & piece supply
  */
 export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -31,7 +37,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
       ? game.specialBuildPlayerId
       : game.activePlayerId;
 
-  // Close pinned card when clicking outside
+  // Close pinned card on outside click
   useEffect(() => {
     if (!pinnedId) return;
     const onPointerDown = (e: MouseEvent) => {
@@ -49,7 +55,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
   return (
     <nav
       ref={ribbonRef}
-      className="wc-medallion-ribbon wc-hud-interactive"
+      className={`wc-player-stack wc-hud-interactive ${dense ? 'is-dense' : ''}`}
       aria-label={t.playerPanel.councilTitle}
       onMouseLeave={() => setHoveredId(null)}
     >
@@ -75,17 +81,15 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
         return (
           <div
             key={player.id}
-            className="wc-medallion-slot"
+            className="wc-player-pill-slot"
             onMouseEnter={() => setHoveredId(player.id)}
           >
             <button
               type="button"
-              className={`wc-house-medallion-btn ${
-                isActing ? 'is-acting' : ''
-              } ${isOpen ? 'is-open' : ''}`}
+              className={`wc-house-vp-pill ${isActing ? 'is-acting' : ''} ${
+                isOpen ? 'is-open' : ''
+              } ${player.isSelf ? 'is-self' : ''}`}
               style={{
-                width: dense ? 38 : 42,
-                height: dense ? 38 : 42,
                 opacity: player.connected === false && !player.isAi ? 0.55 : 1,
               }}
               aria-label={`${player.name} (${houseText.name}) · ${displayVp} ${t.common.vp}`}
@@ -94,33 +98,36 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
                 setPinnedId((prev) => (prev === player.id ? null : player.id));
               }}
             >
-              <HouseSigil house={player.house} size={dense ? 34 : 38} />
+              <HouseSigil
+                house={player.house}
+                size={dense ? 22 : 26}
+                variant="shield"
+              />
 
-              {/* Sleek Bottom-Right VP Counter Pill */}
-              <span className="wc-medallion-vp wc-tabular">
+              <span className="wc-vp-pill-name">{houseText.name}</span>
+              <span className="wc-vp-pill-dot" aria-hidden="true">
+                ·
+              </span>
+              <span className="wc-vp-pill-score wc-tabular">
                 {displayVp}
-                {hasHiddenBonus ? '*' : ''}
+                {hasHiddenBonus ? '*' : ''} {t.common.vp}
               </span>
 
-              {/* Subtle Self Indicator Dot (Bottom-Left) */}
-              {player.isSelf && (
-                <span
-                  className="wc-medallion-self-dot"
-                  title={t.playerPanel.selfBadge}
-                  aria-hidden="true"
-                />
-              )}
-
-              {/* Minimal Gold Award Pips (Top-Right, ONLY when held!) */}
               {(player.hasLongestRoad || player.hasLargestArmy) && (
-                <span className="wc-medallion-awards" aria-hidden="true">
-                  {player.hasLongestRoad && <Crown size={9} />}
-                  {player.hasLargestArmy && <Shield size={9} />}
+                <span className="wc-vp-pill-awards" aria-hidden="true">
+                  {player.hasLongestRoad && <Crown size={11} />}
+                  {player.hasLargestArmy && <Shield size={11} />}
                 </span>
               )}
+
+              <ChevronRight
+                size={13}
+                className="wc-vp-pill-chevron"
+                aria-hidden="true"
+              />
             </button>
 
-            {/* Floating Frosted-Glass Popover Detail Card on Hover / Click */}
+            {/* Floating Frosted-Vellum Detail Popover on Hover / Click */}
             {isOpen && (
               <div className="wc-medallion-popover">
                 <span
@@ -144,7 +151,7 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
                         alignItems: 'center',
                         gap: 5,
                         fontSize: 13,
-                        fontWeight: 650,
+                        fontWeight: 660,
                       }}
                     >
                       <span
@@ -193,15 +200,18 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
                     style={{
                       marginTop: 6,
                       fontSize: 10.5,
-                      fontWeight: 600,
+                      fontWeight: 640,
                       color: 'var(--wc-gold-bright)',
                     }}
                   >
-                    ● {isSpecialBuilder ? exp.specialBuildBadge : t.playerPanel.activeBadge}
+                    ●{' '}
+                    {isSpecialBuilder
+                      ? exp.specialBuildBadge
+                      : t.playerPanel.activeBadge}
                   </div>
                 )}
 
-                {/* Clean 2x2 Telemetry Grid */}
+                {/* 2x2 Telemetry Grid */}
                 <div className="wc-medallion-stats wc-tabular">
                   <div className="wc-medallion-stat-cell">
                     <Layers size={12} />
@@ -239,24 +249,23 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
                     color: 'var(--wc-text-secondary)',
                   }}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <PieceSilhouetteIcon piece="settlement" size={11} />
+                  <span
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                  >
+                    <PieceSilhouetteIcon piece="settlement" size={13} />
                     {player.remainingPieces.settlements}
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <PieceSilhouetteIcon piece="city" size={11} />
+                  <span
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                  >
+                    <PieceSilhouetteIcon piece="city" size={13} />
                     {player.remainingPieces.cities}
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <PieceSilhouetteIcon piece="road" size={11} />
+                  <span
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+                  >
+                    <PieceSilhouetteIcon piece="road" size={13} />
                     {player.remainingPieces.roads}
-                  </span>
-                  <span style={{ opacity: 0.7 }}>
-                    {tpl(t.playerPanel.remainingSummary, {
-                      settlements: player.remainingPieces.settlements,
-                      cities: player.remainingPieces.cities,
-                      roads: player.remainingPieces.roads,
-                    }).slice(0, 0)}
                   </span>
                 </div>
 
@@ -264,15 +273,15 @@ export const PlayerSidebar: React.FC<PlayerSidebarProps> = ({ game, t }) => {
                 {(player.hasLongestRoad || player.hasLargestArmy) && (
                   <div className="wc-player-badges" style={{ marginTop: 7 }}>
                     {player.hasLongestRoad && (
-                      <span className="wc-herald-badge">
+                      <span className="wc-award-chip">
                         <Crown size={10} />
-                        {t.awards.longestRoad.name} +2
+                        {t.awards.longestRoad.name} {t.awards.longestRoad.vpBadge}
                       </span>
                     )}
                     {player.hasLargestArmy && (
-                      <span className="wc-herald-badge">
+                      <span className="wc-award-chip">
                         <Shield size={10} />
-                        {t.awards.largestArmy.name} +2
+                        {t.awards.largestArmy.name} {t.awards.largestArmy.vpBadge}
                       </span>
                     )}
                   </div>
