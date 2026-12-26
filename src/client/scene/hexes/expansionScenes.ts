@@ -135,6 +135,8 @@ interface ExpansionAccentMaterials {
   wildflowerCream: THREE.MeshStandardMaterial;
   glacierIceDeep: THREE.MeshPhysicalMaterial;
   wheatCarpet: THREE.MeshStandardMaterial;
+  weirwoodCloud: THREE.MeshStandardMaterial;
+  palmFrondBlade: THREE.MeshStandardMaterial;
 }
 
 let cachedAccentMats: ExpansionAccentMaterials | null = null;
@@ -148,74 +150,98 @@ function getExpansionAccentMaterials(): ExpansionAccentMaterials {
       color: 0x2d4538,
       map: mats.darkSlate.map,
       bumpMap: mats.darkSlate.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.8,
-      flatShading: true,
+      bumpScale: 0.013,
+      roughness: 0.86,
+      envMapIntensity: 0.3,
+      flatShading: false,
     }),
     mossFoliage: new THREE.MeshStandardMaterial({
       color: 0x3b6344,
+      map: mats.meadowEmerald.map,
+      bumpMap: mats.meadowEmerald.bumpMap,
+      bumpScale: 0.012,
       roughness: 0.86,
-      flatShading: true,
+      envMapIntensity: 0.28,
+      vertexColors: true,
+      flatShading: false,
     }),
     ravineMoss: new THREE.MeshStandardMaterial({
       color: 0x314e35,
       map: mats.northernGranite.map,
       bumpMap: mats.northernGranite.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.86,
-      flatShading: true,
+      bumpScale: 0.013,
+      roughness: 0.87,
+      envMapIntensity: 0.3,
+      flatShading: false,
     }),
     birchLeaf: new THREE.MeshStandardMaterial({
-      color: 0x4b6e41,
-      roughness: 0.78,
-      flatShading: true,
+      color: 0x4f7644,
+      map: mats.meadowEmerald.map,
+      bumpMap: mats.meadowEmerald.bumpMap,
+      bumpScale: 0.012,
+      roughness: 0.84,
+      envMapIntensity: 0.28,
+      vertexColors: true,
+      flatShading: false,
     }),
     starkWhiteCloth: new THREE.MeshStandardMaterial({
       color: 0xd8dce2,
-      roughness: 0.62,
+      roughness: 0.82,
+      envMapIntensity: 0.32,
       side: THREE.DoubleSide,
     }),
     weirwoodSap: new THREE.MeshStandardMaterial({
       color: 0xb91c1c,
       emissive: 0x6b1111,
-      emissiveIntensity: 0.38,
-      roughness: 0.34,
+      emissiveIntensity: 0.36,
+      roughness: 0.42,
     }),
     isleMossCrown: new THREE.MeshStandardMaterial({
       color: 0x2a4d36,
       map: mats.meadowEmerald.map,
       bumpMap: mats.meadowEmerald.bumpMap,
-      bumpScale: 0.014,
-      roughness: 0.84,
+      bumpScale: 0.013,
+      roughness: 0.86,
+      envMapIntensity: 0.3,
     }),
     mormontGreenCloth: new THREE.MeshStandardMaterial({
       color: 0x1e4d34,
-      roughness: 0.62,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     heatherPlum: new THREE.MeshStandardMaterial({
-      color: 0x6c4c74,
-      roughness: 0.84,
-      flatShading: true,
+      color: 0x6f5078,
+      map: mats.meadowEmerald.map,
+      bumpMap: mats.meadowEmerald.bumpMap,
+      bumpScale: 0.011,
+      roughness: 0.86,
+      envMapIntensity: 0.28,
+      vertexColors: true,
+      flatShading: false,
     }),
     tarlyGreenCloth: new THREE.MeshStandardMaterial({
-      color: 0x225a37,
-      roughness: 0.58,
+      color: 0x245d39,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     azureCloth: new THREE.MeshStandardMaterial({
-      color: 0x2a4b7c,
-      roughness: 0.58,
+      color: 0x2c4e80,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     emeraldCloth: new THREE.MeshStandardMaterial({
-      color: 0x265c3b,
-      roughness: 0.58,
+      color: 0x275f3d,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     darryCloth: new THREE.MeshStandardMaterial({
-      color: 0x6f2c17,
-      roughness: 0.6,
+      color: 0x73301b,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     tilledLoam: new THREE.MeshStandardMaterial({
@@ -224,110 +250,134 @@ function getExpansionAccentMaterials(): ExpansionAccentMaterials {
       bumpMap: mats.ochreClay.bumpMap,
       bumpScale: 0.012,
       roughness: 0.92,
+      envMapIntensity: 0.26,
     }),
     oxHide: new THREE.MeshStandardMaterial({
       color: 0x52311d,
-      roughness: 0.82,
+      roughness: 0.84,
+      envMapIntensity: 0.3,
     }),
     oliveLeaf: new THREE.MeshStandardMaterial({
-      color: 0x5c744c,
-      roughness: 0.76,
-      flatShading: true,
+      color: 0x5d774d,
+      map: mats.meadowEmerald.map,
+      bumpMap: mats.meadowEmerald.bumpMap,
+      bumpScale: 0.012,
+      roughness: 0.84,
+      envMapIntensity: 0.28,
+      vertexColors: true,
+      flatShading: false,
     }),
-    // Refined matte-satin kiln-fired Dornish terracotta (NOT plastic red bowling balls!)
+    // Hand-painted velvety matte-satin kiln-fired Dornish terracotta
     dornishTerracottaDome: new THREE.MeshPhysicalMaterial({
-      color: 0xb05331,
+      color: 0xb25634,
       map: mats.terracottaTile.map,
       bumpMap: mats.terracottaTile.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.44,
-      metalness: 0.06,
-      clearcoat: 0.34,
-      clearcoatRoughness: 0.32,
+      bumpScale: 0.014,
+      roughness: 0.56,
+      metalness: 0.04,
+      clearcoat: 0.24,
+      clearcoatRoughness: 0.38,
+      envMapIntensity: 0.36,
     }),
     astaporCrimsonBrick: new THREE.MeshPhysicalMaterial({
-      color: 0x8f331d,
-      map: mats.terracottaBrick.map,
-      bumpMap: mats.terracottaBrick.bumpMap,
-      bumpScale: 0.016,
-      roughness: 0.64,
-      metalness: 0.05,
-      clearcoat: 0.16,
-    }),
-    meereenTealBrick: new THREE.MeshPhysicalMaterial({
-      color: 0x236e6b,
+      color: 0x913721,
       map: mats.terracottaBrick.map,
       bumpMap: mats.terracottaBrick.bumpMap,
       bumpScale: 0.014,
-      roughness: 0.32,
-      metalness: 0.1,
-      clearcoat: 0.62,
+      roughness: 0.78,
+      metalness: 0.03,
+      clearcoat: 0.1,
+      envMapIntensity: 0.34,
+    }),
+    meereenTealBrick: new THREE.MeshPhysicalMaterial({
+      color: 0x26716e,
+      map: mats.terracottaBrick.map,
+      bumpMap: mats.terracottaBrick.bumpMap,
+      bumpScale: 0.013,
+      roughness: 0.44,
+      metalness: 0.08,
+      clearcoat: 0.45,
+      envMapIntensity: 0.38,
     }),
     redKeepStone: new THREE.MeshStandardMaterial({
-      color: 0xa6513c,
+      color: 0xa6533e,
       map: mats.redSandstone.map,
       bumpMap: mats.redSandstone.bumpMap,
-      bumpScale: 0.016,
-      roughness: 0.64,
-      metalness: 0.05,
+      bumpScale: 0.014,
+      roughness: 0.8,
+      metalness: 0.02,
+      envMapIntensity: 0.34,
     }),
     redKeepSlateCap: new THREE.MeshStandardMaterial({
-      color: 0x6b221e,
+      color: 0x6b2520,
       map: mats.slateShingle.map,
       bumpMap: mats.slateShingle.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.58,
+      bumpScale: 0.014,
+      roughness: 0.74,
+      envMapIntensity: 0.34,
     }),
     leffordAzureCloth: new THREE.MeshStandardMaterial({
-      color: 0x29497a,
-      roughness: 0.56,
+      color: 0x2c4d7e,
+      roughness: 0.8,
+      envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     fossilBone: new THREE.MeshPhysicalMaterial({
       color: 0xe6decb,
       map: mats.birchWeirwood.map,
       bumpMap: mats.birchWeirwood.bumpMap,
-      bumpScale: 0.012,
-      roughness: 0.48,
-      metalness: 0.04,
-      clearcoat: 0.24,
+      bumpScale: 0.011,
+      roughness: 0.72,
+      metalness: 0.02,
+      clearcoat: 0.12,
+      envMapIntensity: 0.34,
     }),
     fusedValyrianStone: new THREE.MeshPhysicalMaterial({
-      color: 0x1d1c26,
+      color: 0x1e1d27,
       map: mats.charredBasalt.map,
       bumpMap: mats.charredBasalt.bumpMap,
-      bumpScale: 0.014,
-      roughness: 0.34,
-      metalness: 0.22,
-      clearcoat: 0.52,
+      bumpScale: 0.013,
+      roughness: 0.42,
+      metalness: 0.18,
+      clearcoat: 0.44,
+      envMapIntensity: 0.42,
     }),
     bleachedBoneStone: new THREE.MeshPhysicalMaterial({
       color: 0xece6d8,
       map: mats.carraraMarble.map,
       bumpMap: mats.carraraMarble.bumpMap,
-      bumpScale: 0.012,
-      roughness: 0.48,
+      bumpScale: 0.011,
+      roughness: 0.72,
       metalness: 0.02,
-      clearcoat: 0.16,
+      clearcoat: 0.1,
+      envMapIntensity: 0.34,
     }),
     aridScrub: new THREE.MeshStandardMaterial({
-      color: 0x6b4e30,
-      roughness: 0.92,
-      flatShading: true,
+      color: 0x6d5235,
+      map: mats.meadowEmerald.map,
+      bumpMap: mats.meadowEmerald.bumpMap,
+      bumpScale: 0.011,
+      roughness: 0.9,
+      envMapIntensity: 0.26,
+      vertexColors: true,
+      flatShading: false,
     }),
     reedGreen: new THREE.MeshStandardMaterial({
-      color: 0x4b683b,
-      roughness: 0.84,
+      color: 0x4b6a3c,
+      roughness: 0.86,
+      envMapIntensity: 0.28,
     }),
     citrusOrange: new THREE.MeshStandardMaterial({
       color: 0xd97706,
-      roughness: 0.48,
+      roughness: 0.56,
+      envMapIntensity: 0.34,
     }),
     wildflowerCream: new THREE.MeshStandardMaterial({
-      color: 0xe7dfc6,
-      roughness: 0.72,
+      color: 0xebe3cc,
+      roughness: 0.8,
+      envMapIntensity: 0.3,
     }),
-    // Deep crystalline sapphire glacier-ice facets for The Wall (zero transmission overhead, crisp facets!)
+    // Deep crystalline sapphire glacier-ice facets for The Wall (crystalline ice stays faceted!)
     glacierIceDeep: new THREE.MeshPhysicalMaterial({
       color: 0x7dc2dc,
       map: mats.glacialIce.map,
@@ -350,6 +400,32 @@ function getExpansionAccentMaterials(): ExpansionAccentMaterials {
       bumpScale: 0.015,
       roughness: 0.86,
       metalness: 0.0,
+      envMapIntensity: 0.28,
+    }),
+    // Smooth sunlit-to-shaded painterly crimson Weirwood leaf clouds (#218)
+    weirwoodCloud: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      map: mats.weirwoodCrimson.map,
+      bumpMap: mats.weirwoodCrimson.bumpMap,
+      bumpScale: 0.012,
+      roughness: 0.86,
+      metalness: 0.0,
+      envMapIntensity: 0.28,
+      flatShading: false,
+    }),
+    // Double-sided painterly arched palm frond blade (#218)
+    palmFrondBlade: new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      map: mats.palmFrond.map,
+      bumpMap: mats.palmFrond.bumpMap,
+      bumpScale: 0.011,
+      roughness: 0.84,
+      metalness: 0.0,
+      envMapIntensity: 0.3,
+      side: THREE.DoubleSide,
+      flatShading: false,
     }),
   };
 
@@ -804,14 +880,14 @@ function addColonnadeArc(
     cols.push({ x, y, z, h, intact });
 
     const plinth = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.036 * S, 0.044 * S, 0.036 * S, 8)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.036 * S, 0.044 * S, 0.036 * S, 12)),
       mat
     );
     plinth.position.set(x, y + 0.012 * S, z);
     parent.add(plinth);
 
     const shaft = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.026 * S, 0.031 * S, h, 8)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.026 * S, 0.031 * S, h, 12)),
       mat
     );
     shaft.position.set(x, y + 0.024 * S + h * 0.5, z);
@@ -819,7 +895,7 @@ function addColonnadeArc(
 
     if (intact) {
       const cap = shadowMesh(
-        tracker.trackGeo(new THREE.CylinderGeometry(0.04 * S, 0.028 * S, 0.022 * S, 8)),
+        tracker.trackGeo(new THREE.CylinderGeometry(0.04 * S, 0.028 * S, 0.022 * S, 12)),
         mat
       );
       cap.position.set(x, y + 0.024 * S + h + 0.01 * S, z);
@@ -1384,7 +1460,7 @@ function addHarvestCart(
     const cargo = shadowMesh(
       tracker.trackGeo(
         displaceGeometry(
-          new THREE.IcosahedronGeometry(0.065 * S, 0),
+          new THREE.SphereGeometry(0.065 * S, 10, 7),
           0.012 * S,
           8.0,
           'cart_load',
@@ -1481,7 +1557,7 @@ function createOrganicBoat(
   }
 
   if (options?.sacks) {
-    const sackGeo = tracker.trackGeo(new THREE.IcosahedronGeometry(0.036 * S, 0));
+    const sackGeo = tracker.trackGeo(new THREE.SphereGeometry(0.036 * S, 10, 7));
     for (const sz of [-0.065, 0.01, 0.075]) {
       const sack = shadowMesh(sackGeo, mats.burlapSack, false, true);
       sack.scale.set(1.1, 0.78, 0.92);
@@ -1586,11 +1662,13 @@ function addPalmTree(
   leanAngle = 0.14
 ): THREE.Group {
   const mats = getSharedHexMaterials();
+  const acc = getExpansionAccentMaterials();
   addGroundedShadow(parent, tracker, x, y, z, 0.14 * scale);
   const palm = new THREE.Group();
   palm.position.set(x, y, z);
   palm.scale.setScalar(scale);
 
+  // Smooth curving ringed palm trunk
   const trunkCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, 0),
     new THREE.Vector3(leanAngle * 0.16, 0.18, 0),
@@ -1599,29 +1677,64 @@ function addPalmTree(
   ]);
   palm.add(
     shadowMesh(
-      tracker.trackGeo(new THREE.TubeGeometry(trunkCurve, 10, 0.022, 7, false)),
+      tracker.trackGeo(new THREE.TubeGeometry(trunkCurve, 12, 0.022, 10, false)),
       mats.oakTimber
     )
   );
 
   const crownTopX = leanAngle * 0.42;
-  const crownTopY = 0.49;
+  const crownTopY = 0.495;
 
-  const frondGeo = tracker.trackGeo(
-    displaceGeometry(new THREE.ConeGeometry(0.044, 0.25, 5, 3), 0.008, 6.0, x + z)
-  );
-  for (let f = 0; f < 8; f++) {
-    const a = (f / 8) * Math.PI * 2;
+  // Gracefully arching, V-folded painterly palm frond blade (ZERO spiky 5-sided darts!)
+  const frondGeo = new THREE.PlaneGeometry(0.24, 0.082, 7, 2);
+  const fPos = frondGeo.attributes.position;
+  const fCols = new Float32Array(fPos.count * 3);
+  const cStem = new THREE.Color(0x3a6131);
+  const cMid = new THREE.Color(0x52823e);
+  const cTip = new THREE.Color(0x7ca654);
+  const cTmp = new THREE.Color();
+
+  for (let i = 0; i < fPos.count; i++) {
+    const rawX = fPos.getX(i);
+    const rawY = fPos.getY(i);
+    const u = (rawX + 0.12) / 0.24;
+    const v = rawY / 0.041;
+    const widthTaper = Math.sin(Math.pow(u, 0.72) * Math.PI) * 1.05;
+    const bx = u * 0.255;
+    const archY = Math.sin(u * Math.PI * 0.85) * 0.055 - u * u * 0.072 - Math.abs(v) * 0.012;
+    const bz = v * 0.046 * widthTaper;
+    fPos.setXYZ(i, bx, archY, bz);
+
+    if (u < 0.5) cTmp.copy(cStem).lerp(cMid, u * 2);
+    else cTmp.copy(cMid).lerp(cTip, (u - 0.5) * 2);
+    const shade = 1 - Math.abs(v) * 0.14;
+    fCols[i * 3] = cTmp.r * shade;
+    fCols[i * 3 + 1] = cTmp.g * shade;
+    fCols[i * 3 + 2] = cTmp.b * shade;
+  }
+  frondGeo.setAttribute('color', new THREE.BufferAttribute(fCols, 3));
+  frondGeo.computeVertexNormals();
+  tracker.trackGeo(frondGeo);
+
+  for (let f = 0; f < 9; f++) {
+    const a = (f / 9) * Math.PI * 2 + (x + z) * 0.3;
     const frondPivot = new THREE.Group();
     frondPivot.position.set(crownTopX, crownTopY, 0);
     frondPivot.rotation.y = a;
 
-    const frond = shadowMesh(frondGeo, mats.palmFrond, true, true);
-    frond.scale.set(1, 1, 0.28);
-    frond.position.set(0.105, -0.025 + (f % 2) * 0.015, 0);
-    frond.rotation.z = -1.16 - (f % 2) * 0.12;
+    const frond = shadowMesh(frondGeo, acc.palmFrondBlade, true, true);
+    frond.rotation.z = f % 2 === 0 ? 0.12 : -0.14;
     frondPivot.add(frond);
     palm.add(frondPivot);
+  }
+
+  // Cluster of 3 nestled coconuts under the palm crown
+  const cocoGeo = tracker.trackGeo(new THREE.SphereGeometry(0.016, 8, 6));
+  for (let c = 0; c < 3; c++) {
+    const ca = (c / 3) * Math.PI * 2;
+    const coco = shadowMesh(cocoGeo, mats.darkTimber, false, true);
+    coco.position.set(crownTopX + Math.cos(ca) * 0.02, crownTopY - 0.022, Math.sin(ca) * 0.02);
+    palm.add(coco);
   }
 
   parent.add(palm);
@@ -1629,8 +1742,8 @@ function addPalmTree(
 }
 
 /**
- * Airy, sculpted bone-white carved Weirwood tree with clearly visible spreading white limbs
- * beneath distinct deep-crimson leaf clusters (never a solid red mushroom blob!).
+ * Hand-painted painterly carved bone-white Weirwood tree with smooth flared limbs and
+ * sunlit-vermilion to deep-wine organic gouache leaf clouds (ZERO polyhedral golf balls!).
  */
 function addCarvedWeirwoodMiniature(
   parent: THREE.Group,
@@ -1644,12 +1757,13 @@ function addCarvedWeirwoodMiniature(
   seedKey: string
 ): THREE.Group {
   const mats = getSharedHexMaterials();
+  const acc = getExpansionAccentMaterials();
   addGroundedShadow(parent, tracker, x, y, z, 0.21 * scale);
   const tree = new THREE.Group();
   tree.position.set(x, y, z);
   tree.scale.setScalar(scale);
 
-  // Flared carved bone-white trunk via LatheGeometry
+  // Smooth flared carved bone-white trunk via 14-segment LatheGeometry
   const trunkProfile = [
     new THREE.Vector2(0.14, 0),
     new THREE.Vector2(0.11, 0.08),
@@ -1659,12 +1773,12 @@ function addCarvedWeirwoodMiniature(
   ];
   tree.add(
     shadowMesh(
-      tracker.trackGeo(new THREE.LatheGeometry(trunkProfile, 10)),
+      tracker.trackGeo(new THREE.LatheGeometry(trunkProfile, 14)),
       mats.birchWeirwood
     )
   );
 
-  // 4 carved sweeping bone-white root buttresses
+  // 4 smooth sweeping bone-white root buttresses
   for (let r = 0; r < 4; r++) {
     const a = (r / 4) * Math.PI * 2 + 0.4;
     const rc = new THREE.CatmullRomCurve3([
@@ -1674,7 +1788,7 @@ function addCarvedWeirwoodMiniature(
     ]);
     tree.add(
       shadowMesh(
-        tracker.trackGeo(new THREE.TubeGeometry(rc, 6, 0.022, 6, false)),
+        tracker.trackGeo(new THREE.TubeGeometry(rc, 8, 0.022, 8, false)),
         mats.birchWeirwood
       )
     );
@@ -1690,9 +1804,9 @@ function addCarvedWeirwoodMiniature(
   face.rotation.y = faceRotY;
   tree.add(face);
 
-  const eyeGeo = tracker.trackGeo(new THREE.SphereGeometry(0.013, 6, 5));
+  const eyeGeo = tracker.trackGeo(new THREE.SphereGeometry(0.013, 8, 6));
   const tearGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.004, 0.006, 0.058, 5)
+    new THREE.CylinderGeometry(0.004, 0.006, 0.058, 6)
   );
   for (const side of [-1, 1] as const) {
     const eye = new THREE.Mesh(eyeGeo, sapMat);
@@ -1709,14 +1823,19 @@ function addCarvedWeirwoodMiniature(
   mouth.position.set(0, -0.022, 0);
   face.add(mouth);
 
-  // 4 clearly visible curved bone-white boughs supporting airy, separated crimson leaf clouds
+  // 5 smooth curved bone-white boughs supporting airy, sunlit-to-shaded painterly crimson leaf clouds
   const boughs = [
-    { dx: -0.17, dy: 0.53, dz: 0.08, r: 0.115 },
-    { dx: 0.17, dy: 0.55, dz: -0.06, r: 0.12 },
-    { dx: 0.06, dy: 0.52, dz: 0.16, r: 0.105 },
-    { dx: -0.07, dy: 0.54, dz: -0.15, r: 0.11 },
-    { dx: 0.0, dy: 0.63, dz: 0.0, r: 0.135 },
+    { dx: -0.17, dy: 0.53, dz: 0.08, r: 0.118 },
+    { dx: 0.17, dy: 0.55, dz: -0.06, r: 0.122 },
+    { dx: 0.06, dy: 0.52, dz: 0.16, r: 0.108 },
+    { dx: -0.07, dy: 0.54, dz: -0.15, r: 0.112 },
+    { dx: 0.0, dy: 0.63, dz: 0.0, r: 0.138 },
   ];
+  const cShade = new THREE.Color(0x5c111a);
+  const cMidRed = new THREE.Color(0x9e1f26);
+  const cSunRed = new THREE.Color(0xcf3834);
+  const cOut = new THREE.Color();
+
   boughs.forEach((b, idx) => {
     const bc = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0.34, 0),
@@ -1725,22 +1844,34 @@ function addCarvedWeirwoodMiniature(
     ]);
     tree.add(
       shadowMesh(
-        tracker.trackGeo(new THREE.TubeGeometry(bc, 6, 0.02, 6, false)),
+        tracker.trackGeo(new THREE.TubeGeometry(bc, 8, 0.02, 8, false)),
         mats.birchWeirwood
       )
     );
 
-    const crownGeo = tracker.trackGeo(
-      displaceGeometry(
-        new THREE.IcosahedronGeometry(b.r, 1),
-        b.r * 0.22,
-        6.5,
-        `${seedKey}_c_${idx}`,
-        { faceted: true }
-      )
+    const crownGeo = displaceGeometry(
+      new THREE.SphereGeometry(b.r, 12, 9),
+      b.r * 0.16,
+      5.8,
+      `${seedKey}_c_${idx}`,
+      { faceted: false }
     );
-    const crown = shadowMesh(crownGeo, mats.weirwoodCrimson);
-    crown.scale.set(1.18, 0.65, 1.12);
+    const cPos = crownGeo.attributes.position;
+    const cCol = new Float32Array(cPos.count * 3);
+    for (let vi = 0; vi < cPos.count; vi++) {
+      const vy = cPos.getY(vi);
+      const t = Math.max(0, Math.min(1, (vy / (b.r * 1.15) + 1) * 0.5));
+      if (t < 0.5) cOut.copy(cShade).lerp(cMidRed, t * 2);
+      else cOut.copy(cMidRed).lerp(cSunRed, (t - 0.5) * 2);
+      cCol[vi * 3] = cOut.r;
+      cCol[vi * 3 + 1] = cOut.g;
+      cCol[vi * 3 + 2] = cOut.b;
+    }
+    crownGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+    tracker.trackGeo(crownGeo);
+
+    const crown = shadowMesh(crownGeo, acc.weirwoodCloud);
+    crown.scale.set(1.18, 0.66, 1.12);
     crown.position.set(b.dx, b.dy, b.dz);
     tree.add(crown);
   });
@@ -1797,7 +1928,7 @@ function addMidRingProps(
       addTreeKind = 'pine';
       break;
     case 'isle_of_faces':
-      shrubMat = acc.isleMossCrown;
+      shrubMat = acc.mossFoliage;
       stoneMat = mats.northernGranite;
       addReeds = true;
       break;
@@ -1993,6 +2124,7 @@ function mergeStaticMeshesInGroup(
     mat: THREE.Material;
     castShadow: boolean;
     receiveShadow: boolean;
+    hasColor: boolean;
     renderOrder: number;
     meshes: THREE.Mesh[];
   }
@@ -2005,13 +2137,15 @@ function mergeStaticMeshesInGroup(
     if (Array.isArray(obj.material)) return;
     if (!obj.geometry || !obj.geometry.attributes.position) return;
 
-    const key = `${obj.material.uuid}|${obj.castShadow ? 1 : 0}|${obj.receiveShadow ? 1 : 0}|${obj.renderOrder}`;
+    const hasColor = Boolean(obj.geometry.attributes.color);
+    const key = `${obj.material.uuid}|${obj.castShadow ? 1 : 0}|${obj.receiveShadow ? 1 : 0}|${hasColor ? 1 : 0}|${obj.renderOrder}`;
     let bucket = buckets.get(key);
     if (!bucket) {
       bucket = {
         mat: obj.material,
         castShadow: obj.castShadow,
         receiveShadow: obj.receiveShadow,
+        hasColor,
         renderOrder: obj.renderOrder,
         meshes: [],
       };
@@ -2055,7 +2189,12 @@ function mergeStaticMeshesInGroup(
       }
 
       for (const attrName of Object.keys(g.attributes)) {
-        if (attrName !== 'position' && attrName !== 'normal' && attrName !== 'uv') {
+        if (
+          attrName !== 'position' &&
+          attrName !== 'normal' &&
+          attrName !== 'uv' &&
+          !(bucket.hasColor && attrName === 'color')
+        ) {
           g.deleteAttribute(attrName);
         }
       }
@@ -2127,7 +2266,7 @@ function buildRainwoodStormlands(
 
   const baseDrum = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.235 * S, 0.285 * S, 0.45 * S, 14)
+      new THREE.CylinderGeometry(0.235 * S, 0.285 * S, 0.45 * S, 20)
     ),
     mats.darkSlate
   );
@@ -2136,7 +2275,7 @@ function buildRainwoodStormlands(
 
   const cornice = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.258 * S, 0.242 * S, 0.04 * S, 14)
+      new THREE.CylinderGeometry(0.258 * S, 0.242 * S, 0.04 * S, 20)
     ),
     mats.northernGranite
   );
@@ -2786,13 +2925,13 @@ function buildIsleOfFaces(
       group.add(stalk);
     }
   }
-  const padGeo = tracker.trackGeo(new THREE.CircleGeometry(0.036 * S, 10));
-  const bloomGeo = tracker.trackGeo(new THREE.OctahedronGeometry(0.015 * S, 0));
+  const padGeo = tracker.trackGeo(new THREE.CircleGeometry(0.036 * S, 12));
+  const bloomGeo = tracker.trackGeo(new THREE.SphereGeometry(0.015 * S, 8, 6));
   for (const [lx, lz] of [[-0.88, -0.14], [-0.76, 0.18], [0.72, -0.78], [0.56, 0.24]] as const) {
     for (let p = 0; p < 3; p++) {
       const px = (lx + (p - 1) * 0.058) * S;
       const pz = (lz + ((p % 2) - 0.5) * 0.05) * S;
-      const pad = new THREE.Mesh(padGeo, acc.mossFoliage);
+      const pad = new THREE.Mesh(padGeo, acc.isleMossCrown);
       pad.rotation.x = -Math.PI / 2;
       pad.position.set(px, lakeBaseY + 0.025 * S, pz);
       group.add(pad);
@@ -2940,7 +3079,7 @@ function buildBearIslandMoors(
 
   const bearShield = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.062 * S, 0.062 * S, 0.022 * S, 14)
+      new THREE.CylinderGeometry(0.062 * S, 0.062 * S, 0.022 * S, 20)
     ),
     acc.mormontGreenCloth
   );
@@ -3062,24 +3201,24 @@ function buildHornHillDowns(
   const group = new THREE.Group();
   group.name = 'Scene_horn_hill_downs';
 
-  // Seat terraced stone manor plinth directly on the sculpted stepped Reach hillside (ZERO pancake mound!)
+  // Seat sculpted stepped stone manor terrace solidly on the Reach hillside
   const baseY = yAt(-0.34 * S, -0.52 * S) - 0.015 * S;
   const upperTerrace = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.56 * S, 0.64 * S, 0.14 * S, 18)
+      new THREE.CylinderGeometry(0.58 * S, 0.66 * S, 0.17 * S, 24)
     ),
     mats.creamLimestone
   );
-  upperTerrace.position.set(-0.34 * S, baseY + 0.07 * S, -0.54 * S);
+  upperTerrace.position.set(-0.34 * S, baseY + 0.085 * S, -0.54 * S);
   group.add(upperTerrace);
 
-  const manorY = baseY + 0.14 * S;
+  const manorY = baseY + 0.17 * S;
   addGroundedShadow(group, tracker, -0.34 * S, manorY, -0.58 * S, 0.46 * S);
 
-  // --- Classical Horn Hill Gabled Limestone Manor + Cleanly Offset Falconry Tower ---
+  // --- Classical Horn Hill Gabled Limestone Manor + Cleanly Separated Falconry Tower (ZERO eave clip!) ---
   const manor = createGabledHall(
-    0.48 * S,
-    0.28 * S,
+    0.42 * S,
+    0.26 * S,
     0.24 * S,
     0.15 * S,
     mats.goldenLimestone,
@@ -3089,17 +3228,17 @@ function buildHornHillDowns(
     S,
     { chimney: true, warmWindows: 3, archedDoor: false }
   );
-  manor.position.set(-0.26 * S, manorY, -0.58 * S);
+  manor.position.set(-0.19 * S, manorY, -0.58 * S);
   group.add(manor);
 
-  // Octagonal Falconry Tower positioned cleanly beside the west gable (ZERO eave clipping!)
+  // Silky Round Reach Falconry Tower positioned cleanly clear of the west manor gable eaves
   const falconTowerGroup = new THREE.Group();
   falconTowerGroup.position.set(-0.62 * S, manorY, -0.58 * S);
   group.add(falconTowerGroup);
 
   const falconTower = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.115 * S, 0.135 * S, 0.52 * S, 8)
+      new THREE.CylinderGeometry(0.115 * S, 0.135 * S, 0.52 * S, 18)
     ),
     mats.goldenLimestone
   );
@@ -3110,10 +3249,10 @@ function buildHornHillDowns(
   const falcCrown = new THREE.Group();
   falcCrown.position.y = 0.5 * S;
   falconTowerGroup.add(falcCrown);
-  addTowerCrenellations(falcCrown, tracker, 0.118 * S, 0, 8, mats.creamLimestone, S * 0.6);
+  addTowerCrenellations(falcCrown, tracker, 0.118 * S, 0, 10, mats.creamLimestone, S * 0.6);
 
   const spire = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.142 * S, 0.22 * S, 8)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.142 * S, 0.22 * S, 18)),
     mats.terracottaTile
   );
   spire.position.y = 0.63 * S;
@@ -3151,7 +3290,7 @@ function buildHornHillDowns(
 
   const tentWall = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.21 * S, 0.22 * S, 0.16 * S, 12)
+      new THREE.CylinderGeometry(0.21 * S, 0.22 * S, 0.16 * S, 20)
     ),
     acc.tarlyGreenCloth
   );
@@ -3160,7 +3299,7 @@ function buildHornHillDowns(
 
   const tentTrim = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.224 * S, 0.224 * S, 0.03 * S, 12)
+      new THREE.CylinderGeometry(0.224 * S, 0.224 * S, 0.03 * S, 20)
     ),
     mats.crimsonCloth
   );
@@ -3168,7 +3307,7 @@ function buildHornHillDowns(
   pavilion.add(tentTrim);
 
   const tentCone = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.24 * S, 0.22 * S, 12)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.24 * S, 0.22 * S, 20)),
     mats.crimsonCloth
   );
   tentCone.position.y = 0.27 * S;
@@ -3417,7 +3556,7 @@ function buildLhazarLambValleys(
 
     const base = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(dc.r * 0.92 * S, dc.r * 1.04 * S, dc.h * S, 14)
+        new THREE.CylinderGeometry(dc.r * 0.92 * S, dc.r * 1.04 * S, dc.h * S, 20)
       ),
       dc.wallMat
     );
@@ -3430,8 +3569,8 @@ function buildLhazarLambValleys(
       tracker.trackGeo(
         new THREE.SphereGeometry(
           dc.r * 0.92 * S,
+          20,
           14,
-          10,
           0,
           Math.PI * 2,
           0,
@@ -3564,11 +3703,11 @@ function buildLhazarLambValleys(
     )
   );
 
-  // Woven Pastoral Sun Awnings Beside Shepherd Huts
+  // Woven Pastoral Sun Awnings Cleanly Beside Shepherd Huts (Zero Canopy-into-Dome Clipping!)
   const acc = getExpansionAccentMaterials();
   for (const [ax, az, rotY, clothMat] of [
-    [-0.3, -0.46, 0.25, mats.goldCloth],
-    [0.82, -0.5, -0.4, mats.crimsonCloth],
+    [-0.14, -0.5, 0.25, mats.goldCloth],
+    [0.98, -0.54, -0.4, mats.crimsonCloth],
   ] as const) {
     const ay = yAt(ax * S, az * S);
     const awning = new THREE.Group();
@@ -3714,7 +3853,7 @@ function buildTumbletonMarket(
 
     const wall = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(pv.r * S, pv.r * 1.04 * S, 0.16 * S, 12)
+        new THREE.CylinderGeometry(pv.r * S, pv.r * 1.04 * S, 0.16 * S, 20)
       ),
       pv.wallMat
     );
@@ -3723,7 +3862,7 @@ function buildTumbletonMarket(
 
     const valance = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(pv.r * 1.08 * S, pv.r * 1.1 * S, 0.025 * S, 12)
+        new THREE.CylinderGeometry(pv.r * 1.08 * S, pv.r * 1.1 * S, 0.025 * S, 20)
       ),
       pv.roofMat
     );
@@ -3731,7 +3870,7 @@ function buildTumbletonMarket(
     tent.add(valance);
 
     const cone = shadowMesh(
-      tracker.trackGeo(new THREE.ConeGeometry(pv.r * 1.15 * S, 0.22 * S, 12)),
+      tracker.trackGeo(new THREE.ConeGeometry(pv.r * 1.15 * S, 0.22 * S, 20)),
       pv.roofMat
     );
     cone.position.y = 0.275 * S;
@@ -3754,7 +3893,7 @@ function buildTumbletonMarket(
 
   addHarvestCart(group, tracker, 0.26 * S, yAt(0.26 * S, 0.18 * S), 0.18 * S, 0.55, S);
 
-  const sackGeo = tracker.trackGeo(new THREE.IcosahedronGeometry(0.036 * S, 0));
+  const sackGeo = tracker.trackGeo(new THREE.SphereGeometry(0.036 * S, 10, 7));
   for (const [sx, sz] of [
     [-0.18, -0.34],
     [0.24, -0.28],
@@ -3780,13 +3919,12 @@ function buildTumbletonMarket(
     group.add(barrel);
   }
 
-  // --- Standing Golden Wheat Stalk Fields + Timber Market Stalls + Split-Rail Fences + Reach Oaks ---
-  addGoldenWheatField(group, tracker, -0.82 * S, 0.06 * S, yAt, 4, 5, 0.11 * S, 0.12 * S, 0.12, S, { fenceEdge: true, sheaves: 2 });
-  addGoldenWheatField(group, tracker, -0.8 * S, 0.62 * S, yAt, 3, 3, 0.11 * S, 0.11 * S, -0.25, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, -0.26 * S, 0.08 * S, yAt, 3, 4, 0.11 * S, 0.11 * S, 0.04, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, -0.88 * S, -0.78 * S, yAt, 3, 3, 0.11 * S, 0.11 * S, 0.28, S, { sheaves: 1 });
-  addGoldenWheatField(group, tracker, 0.42 * S, -0.96 * S, yAt, 3, 2, 0.11 * S, 0.11 * S, -0.15, S, { sheaves: 1 });
-  addHayBale(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.36 * S), 0.36 * S, 0.4, S);
+  // --- Lush Golden Wheat Carpet Plots Cleanly Clear of Pavilions, Trees, Mid-Ring Props & Mander River ---
+  addGoldenWheatField(group, tracker, -0.76 * S, 0.06 * S, yAt, 3, 4, 0.1 * S, 0.1 * S, 0.08, S, { fenceEdge: true, sheaves: 2 });
+  addGoldenWheatField(group, tracker, -0.8 * S, 0.54 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, -0.16, S, { sheaves: 1 });
+  addGoldenWheatField(group, tracker, -0.24 * S, 0.1 * S, yAt, 3, 3, 0.1 * S, 0.1 * S, 0.04, S, { sheaves: 2 });
+  addGoldenWheatField(group, tracker, -0.82 * S, -0.94 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, 0.2, S, { sheaves: 1 });
+  addHayBale(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.38 * S), 0.38 * S, 0.4, S);
   addHayBale(group, tracker, 0.08 * S, yAt(0.08 * S, -0.22 * S), -0.22 * S, -0.3, S);
 
   // Two Bustling Timber Market Stalls with Striped Cloth Canopies
@@ -3822,12 +3960,12 @@ function buildTumbletonMarket(
     stall.add(roof);
   }
 
-  addBroadleafTree(group, tracker, -1.16 * S, yAt(-1.16 * S, -0.46 * S) - 0.01 * S, -0.46 * S, 0.96 * S, mats.meadowEmerald);
-  addBroadleafTree(group, tracker, -1.14 * S, yAt(-1.14 * S, 0.34 * S) - 0.01 * S, 0.34 * S, 0.88 * S, mats.autumnGold);
-  addBroadleafTree(group, tracker, 0.56 * S, yAt(0.56 * S, -0.96 * S) - 0.01 * S, -0.96 * S, 0.86 * S, mats.meadowEmerald);
-  addBroadleafTree(group, tracker, -0.58 * S, yAt(-0.58 * S, -1.04 * S) - 0.01 * S, -1.04 * S, 0.92 * S, mats.autumnGold);
-  addBroadleafTree(group, tracker, -0.58 * S, yAt(-0.58 * S, 0.88 * S) - 0.01 * S, 0.88 * S, 0.84 * S, mats.meadowEmerald);
-  addBroadleafTree(group, tracker, 0.62 * S, yAt(0.62 * S, -0.74 * S) - 0.01 * S, -0.74 * S, 0.82 * S, mats.meadowEmerald);
+  addBroadleafTree(group, tracker, -1.24 * S, yAt(-1.24 * S, -0.46 * S) - 0.01 * S, -0.46 * S, 0.92 * S, mats.meadowEmerald);
+  addBroadleafTree(group, tracker, -1.24 * S, yAt(-1.24 * S, 0.34 * S) - 0.01 * S, 0.34 * S, 0.86 * S, mats.autumnGold);
+  addBroadleafTree(group, tracker, 0.48 * S, yAt(0.48 * S, -1.04 * S) - 0.01 * S, -1.04 * S, 0.86 * S, mats.meadowEmerald);
+  addBroadleafTree(group, tracker, -0.48 * S, yAt(-0.48 * S, -1.14 * S) - 0.01 * S, -1.14 * S, 0.9 * S, mats.autumnGold);
+  addBroadleafTree(group, tracker, -0.58 * S, yAt(-0.58 * S, 0.96 * S) - 0.01 * S, 0.96 * S, 0.82 * S, mats.meadowEmerald);
+  addBroadleafTree(group, tracker, 0.64 * S, yAt(0.64 * S, -0.78 * S) - 0.01 * S, -0.78 * S, 0.82 * S, mats.meadowEmerald);
 
   addMidRingProps(group, 'tumbleton_market', hexRadius, yAt, tracker);
 
@@ -3896,7 +4034,7 @@ function buildCastleDarryPlowlands(
 
   const turret = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.092 * S, 0.105 * S, 0.64 * S, 12)
+      new THREE.CylinderGeometry(0.092 * S, 0.105 * S, 0.64 * S, 18)
     ),
     mats.redSandstone
   );
@@ -3904,7 +4042,7 @@ function buildCastleDarryPlowlands(
   keep.add(turret);
 
   const turretCap = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.118 * S, 0.16 * S, 12)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.118 * S, 0.16 * S, 18)),
     mats.slateShingle
   );
   turretCap.position.set(0.2 * S, 0.735 * S, 0.15 * S);
@@ -3926,27 +4064,27 @@ function buildCastleDarryPlowlands(
   darryBanner.position.set(0, 0.85 * S, 0);
   keep.add(darryBanner);
 
-  // --- Dense Standing Golden Wheat Stalk Fields & Tilled Furrows (Packing Every Open Apron!) ---
-  addGoldenWheatField(group, tracker, -0.84 * S, 0.12 * S, yAt, 4, 5, 0.11 * S, 0.12 * S, 0.06, S, { fenceEdge: true, sheaves: 2 });
-  addGoldenWheatField(group, tracker, 0.34 * S, -0.94 * S, yAt, 5, 3, 0.11 * S, 0.11 * S, 0.08, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, -0.82 * S, 0.66 * S, yAt, 3, 3, 0.11 * S, 0.11 * S, -0.28, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, -0.26 * S, 0.06 * S, yAt, 3, 4, 0.11 * S, 0.11 * S, 0.04, S, { fenceEdge: true, sheaves: 2 });
-  addGoldenWheatField(group, tracker, 0.94 * S, 0.0 * S, yAt, 3, 3, 0.11 * S, 0.11 * S, -0.1, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, 0.64 * S, 0.72 * S, yAt, 3, 2, 0.11 * S, 0.11 * S, 0.22, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, -0.78 * S, -0.92 * S, yAt, 3, 2, 0.11 * S, 0.11 * S, 0.18, S, { sheaves: 1 });
+  // --- Dense Plush Golden Wheat Carpet Plots Cleanly Clear of Keep, Stone Wall, Hayricks & Trees ---
+  addGoldenWheatField(group, tracker, -0.76 * S, 0.22 * S, yAt, 3, 3, 0.1 * S, 0.1 * S, 0.04, S, { fenceEdge: true, sheaves: 2 });
+  addGoldenWheatField(group, tracker, 0.36 * S, -0.96 * S, yAt, 4, 3, 0.1 * S, 0.1 * S, 0.08, S, { sheaves: 2 });
+  addGoldenWheatField(group, tracker, -0.86 * S, 0.66 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, -0.2, S, { sheaves: 1 });
+  addGoldenWheatField(group, tracker, -0.24 * S, 0.18 * S, yAt, 3, 3, 0.1 * S, 0.1 * S, 0.04, S, { fenceEdge: true, sheaves: 2 });
+  addGoldenWheatField(group, tracker, 0.86 * S, -0.02 * S, yAt, 2, 3, 0.1 * S, 0.1 * S, -0.08, S, { sheaves: 2 });
+  addGoldenWheatField(group, tracker, 0.66 * S, 0.78 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, 0.18, S, { sheaves: 1 });
+  addGoldenWheatField(group, tracker, -0.92 * S, -0.84 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, 0.14, S, { sheaves: 1 });
 
-  // Dry-Stone Field Boundary Wall & Loaded Spoked Harvest Wagon
+  // Dry-Stone Field Boundary Wall & Loaded Spoked Harvest Wagon (Cleanly Clear of Keep & South Wheat Plots!)
   addDryStoneWall(
     group,
     tracker,
-    [[-0.74 * S, -0.18 * S], [-0.12 * S, -0.2 * S]],
+    [[-0.78 * S, -0.14 * S], [-0.14 * S, -0.16 * S]],
     yAt,
     0.075 * S,
     0.042 * S,
     mats.northernGranite,
     S
   );
-  addHarvestCart(group, tracker, 0.12 * S, yAt(0.12 * S, 0.34 * S), 0.34 * S, 0.42, S);
+  addHarvestCart(group, tracker, 0.12 * S, yAt(0.12 * S, 0.36 * S), 0.36 * S, 0.42, S);
 
   // Clean plowed dark-earth furrow lines beneath the yoked oxen team
   for (let r = 0; r < 5; r++) {
@@ -4049,15 +4187,15 @@ function buildCastleDarryPlowlands(
 
   // --- Tall Conical Golden Hayricks, Plowman's Ox-Barn & Courtyard Stone Well ---
   for (const [hx, hz, sc] of [
-    [-0.82, -0.5, 1.04],
-    [0.92, 0.3, 1.0],
-    [0.78, 0.56, 0.88],
+    [-0.86, -0.52, 1.0],
+    [0.98, 0.32, 0.96],
+    [0.94, 0.56, 0.86],
   ] as const) {
     const hy = yAt(hx * S, hz * S);
     addGroundedShadow(group, tracker, hx * S, hy, hz * S, 0.16 * sc * S);
     const hayBase = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.11 * sc * S, 0.13 * sc * S, 0.11 * sc * S, 10)
+        new THREE.CylinderGeometry(0.11 * sc * S, 0.13 * sc * S, 0.11 * sc * S, 16)
       ),
       mats.thatchStraw
     );
@@ -4065,7 +4203,7 @@ function buildCastleDarryPlowlands(
     group.add(hayBase);
 
     const hayCap = shadowMesh(
-      tracker.trackGeo(new THREE.ConeGeometry(0.135 * sc * S, 0.15 * sc * S, 10)),
+      tracker.trackGeo(new THREE.ConeGeometry(0.135 * sc * S, 0.15 * sc * S, 16)),
       mats.wheatGold
     );
     hayCap.position.set(hx * S, hy + 0.175 * sc * S, hz * S);
@@ -4099,7 +4237,7 @@ function buildCastleDarryPlowlands(
 
   const wellRim = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.075 * S, 0.082 * S, 0.075 * S, 10)
+      new THREE.CylinderGeometry(0.075 * S, 0.082 * S, 0.075 * S, 16)
     ),
     mats.northernGranite
   );
@@ -4114,15 +4252,15 @@ function buildCastleDarryPlowlands(
   wellRoof.position.y = 0.145 * S;
   well.add(wellRoof);
 
-  // Corner Riverlands Broadleaf Farmstead Trees & Organic Shrubs
-  addBroadleafTree(group, tracker, -1.16 * S, yAt(-1.16 * S, -0.58 * S) - 0.01 * S, -0.58 * S, 0.96 * S, mats.meadowEmerald);
-  addBroadleafTree(group, tracker, 1.06 * S, yAt(1.06 * S, -0.88 * S) - 0.01 * S, -0.88 * S, 0.92 * S, mats.autumnGold);
-  addBroadleafTree(group, tracker, -1.2 * S, yAt(-1.2 * S, 0.44 * S) - 0.01 * S, 0.44 * S, 0.88 * S, mats.autumnRusset);
-  addBroadleafTree(group, tracker, 1.18 * S, yAt(1.18 * S, 0.18 * S) - 0.01 * S, 0.18 * S, 0.9 * S, mats.meadowEmerald);
-  addBroadleafTree(group, tracker, -0.2 * S, yAt(-0.2 * S, -1.18 * S) - 0.01 * S, -1.18 * S, 0.9 * S, mats.autumnGold);
-  addBroadleafTree(group, tracker, -0.66 * S, yAt(-0.66 * S, 0.86 * S) - 0.01 * S, 0.86 * S, 0.84 * S, mats.meadowEmerald);
-  addHayBale(group, tracker, 0.56 * S, yAt(0.56 * S, 0.46 * S), 0.46 * S, 0.3, S);
-  addHayBale(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.46 * S), 0.46 * S, -0.5, S);
+  // Corner Riverlands Broadleaf Farmstead Trees & Organic Shrubs (Cleanly Outside Wheat Carpets!)
+  addBroadleafTree(group, tracker, -1.24 * S, yAt(-1.24 * S, -0.54 * S) - 0.01 * S, -0.54 * S, 0.92 * S, mats.meadowEmerald);
+  addBroadleafTree(group, tracker, 1.08 * S, yAt(1.08 * S, -0.88 * S) - 0.01 * S, -0.88 * S, 0.9 * S, mats.autumnGold);
+  addBroadleafTree(group, tracker, -1.28 * S, yAt(-1.28 * S, 0.34 * S) - 0.01 * S, 0.34 * S, 0.82 * S, mats.autumnRusset);
+  addBroadleafTree(group, tracker, 1.26 * S, yAt(1.26 * S, 0.16 * S) - 0.01 * S, 0.16 * S, 0.86 * S, mats.meadowEmerald);
+  addBroadleafTree(group, tracker, -0.2 * S, yAt(-0.2 * S, -1.2 * S) - 0.01 * S, -1.2 * S, 0.88 * S, mats.autumnGold);
+  addBroadleafTree(group, tracker, -0.58 * S, yAt(-0.58 * S, 1.0 * S) - 0.01 * S, 1.0 * S, 0.8 * S, mats.meadowEmerald);
+  addHayBale(group, tracker, 0.44 * S, yAt(0.44 * S, 0.46 * S), 0.46 * S, 0.3, S);
+  addHayBale(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.48 * S), 0.48 * S, -0.5, S);
 
   addMidRingProps(group, 'castle_darry_plowlands', hexRadius, yAt, tracker);
 
@@ -4151,20 +4289,20 @@ function buildPentosVelvetEstates(
   const group = new THREE.Group();
   group.name = 'Scene_pentos_velvet_estates';
 
-  const baseY = yAt(0, -0.52 * S) - 0.015 * S;
-  addGroundedShadow(group, tracker, 0, baseY + 0.015 * S, -0.52 * S, 0.74 * S);
+  const baseY = yAt(0, -0.54 * S) - 0.015 * S;
+  addGroundedShadow(group, tracker, 0, baseY + 0.015 * S, -0.54 * S, 0.72 * S);
 
   const podium = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.66 * S, 0.72 * S, 0.095 * S, 10)
+      new THREE.CylinderGeometry(0.61 * S, 0.67 * S, 0.135 * S, 22)
     ),
     mats.creamLimestone
   );
-  podium.scale.set(1.12, 1, 0.84);
-  podium.position.set(0, baseY + 0.048 * S, -0.52 * S);
+  podium.scale.set(1.1, 1, 0.82);
+  podium.position.set(0, baseY + 0.068 * S, -0.54 * S);
   group.add(podium);
 
-  const villaY = baseY + 0.095 * S;
+  const villaY = baseY + 0.135 * S;
 
   // --- Magister Illyrio's Cream-and-Terracotta Free Cities Palazzo ---
   const mainHall = createGabledHall(
@@ -4182,11 +4320,11 @@ function buildPentosVelvetEstates(
   mainHall.position.set(0, villaY, -0.68 * S);
   group.add(mainHall);
 
-  // Twin Octagonal Domed Villa Wings Cleanly Offset Outside the Main Gable Eaves
+  // Twin Smooth Domed Villa Wings Cleanly Offset Outside the Main Gable Eaves
   for (const side of [-1, 1] as const) {
     const wingTower = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.125 * S, 0.14 * S, 0.26 * S, 8)
+        new THREE.CylinderGeometry(0.125 * S, 0.14 * S, 0.26 * S, 18)
       ),
       mats.creamLimestone
     );
@@ -4197,8 +4335,8 @@ function buildPentosVelvetEstates(
       tracker.trackGeo(
         new THREE.SphereGeometry(
           0.13 * S,
+          20,
           12,
-          8,
           0,
           Math.PI * 2,
           0,
@@ -4213,10 +4351,10 @@ function buildPentosVelvetEstates(
 
   // --- Carrara Marble Arched Colonnade & Live Flowing Courtyard Fountain ---
   const colGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.17 * S, 8)
+    new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.17 * S, 12)
   );
   const archGeo = tracker.trackGeo(
-    new THREE.TorusGeometry(0.052 * S, 0.011 * S, 6, 12, Math.PI)
+    new THREE.TorusGeometry(0.052 * S, 0.011 * S, 6, 16, Math.PI)
   );
   for (let c = -2; c <= 2; c++) {
     const col = shadowMesh(colGeo, mats.carraraMarble);
@@ -4231,7 +4369,7 @@ function buildPentosVelvetEstates(
 
   const fountainBasin = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.13 * S, 0.15 * S, 0.045 * S, 16)
+      new THREE.CylinderGeometry(0.13 * S, 0.15 * S, 0.045 * S, 22)
     ),
     mats.carraraMarble
   );
@@ -4261,40 +4399,39 @@ function buildPentosVelvetEstates(
   fountainJet.position.set(0, villaY + 0.1 * S, -0.42 * S);
   group.add(fountainJet);
 
-  // --- Standing Golden Wheat Stalk Fields, Walled Vineyard Courtyards & Lush Olive/Cypress Avenues ---
-  addGoldenWheatField(group, tracker, -0.92 * S, 0.08 * S, yAt, 4, 4, 0.11 * S, 0.12 * S, 0.1, S, { fenceEdge: true, sheaves: 2 });
-  addGoldenWheatField(group, tracker, 0.92 * S, 0.08 * S, yAt, 4, 4, 0.11 * S, 0.12 * S, -0.1, S, { fenceEdge: true, sheaves: 2 });
-  addGoldenWheatField(group, tracker, -0.76 * S, 0.64 * S, yAt, 3, 2, 0.11 * S, 0.11 * S, -0.22, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, 0.76 * S, 0.64 * S, yAt, 3, 2, 0.11 * S, 0.11 * S, 0.22, S, { sheaves: 2 });
-  addGoldenWheatField(group, tracker, 0.0 * S, -1.08 * S, yAt, 4, 2, 0.11 * S, 0.11 * S, 0, S, { sheaves: 2 });
+  // --- Plush Golden Wheat Carpet Plots, Walled Vineyard Courtyards & Olive/Cypress Avenues (ZERO Wall/Podium Clipping!) ---
+  addGoldenWheatField(group, tracker, -0.98 * S, 0.16 * S, yAt, 3, 3, 0.1 * S, 0.1 * S, 0.06, S, { fenceEdge: true, sheaves: 2 });
+  addGoldenWheatField(group, tracker, 0.98 * S, 0.16 * S, yAt, 3, 3, 0.1 * S, 0.1 * S, -0.06, S, { fenceEdge: true, sheaves: 2 });
+  addGoldenWheatField(group, tracker, -0.7 * S, 0.66 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, -0.14, S, { sheaves: 1 });
+  addGoldenWheatField(group, tracker, 0.7 * S, 0.66 * S, yAt, 2, 2, 0.1 * S, 0.1 * S, 0.14, S, { sheaves: 1 });
 
   for (const side of [-1, 1] as const) {
-    // Low limestone villa garden walls framing the estate terraces
+    // Low limestone villa garden walls cleanly framing the courtyard inside the wheat plots
     addDryStoneWall(
       group,
       tracker,
-      [[side * 0.52 * S, -0.24 * S], [side * 0.66 * S, 0.28 * S], [side * 0.48 * S, 0.56 * S]],
+      [[side * 0.46 * S, -0.06 * S], [side * 0.56 * S, 0.28 * S], [side * 0.42 * S, 0.48 * S]],
       yAt,
-      0.072 * S,
+      0.075 * S,
       0.04 * S,
       mats.creamLimestone,
       S
     );
 
-    // Sculpted Pentoshi Vineyard Trellis Shrub Rows
-    for (const vz of [-0.62, -0.34, 0.34]) {
-      addOrganicShrub(group, tracker, side * 1.18 * S, yAt(side * 1.18 * S, vz * S), vz * S, 0.84 * S, mats.vineyardGreen);
+    // Sculpted Pentoshi Vineyard Trellis Shrub Rows cleanly outside wheat borders
+    for (const vz of [-0.66, -0.34, 0.44]) {
+      addOrganicShrub(group, tracker, side * 1.24 * S, yAt(side * 1.24 * S, vz * S), vz * S, 0.82 * S, mats.vineyardGreen);
     }
 
-    addCypressTree(group, tracker, side * 0.62 * S, yAt(side * 0.62 * S, -0.9 * S) - 0.01 * S, -0.9 * S, 1.06 * S);
-    addCypressTree(group, tracker, side * 0.56 * S, yAt(side * 0.56 * S, -0.06 * S) - 0.01 * S, -0.06 * S, 0.96 * S);
-    addBroadleafTree(group, tracker, side * 0.82 * S, yAt(side * 0.82 * S, 0.52 * S) - 0.01 * S, 0.52 * S, 0.86 * S, acc.oliveLeaf);
-    addCypressTree(group, tracker, side * 1.16 * S, yAt(side * 1.16 * S, -0.48 * S) - 0.01 * S, -0.48 * S, 0.96 * S);
-    addBroadleafTree(group, tracker, side * 1.04 * S, yAt(side * 1.04 * S, -0.84 * S) - 0.01 * S, -0.84 * S, 0.88 * S, acc.oliveLeaf);
-    addCypressTree(group, tracker, side * 0.52 * S, yAt(side * 0.52 * S, 0.88 * S) - 0.01 * S, 0.88 * S, 0.88 * S);
+    addCypressTree(group, tracker, side * 0.54 * S, yAt(side * 0.54 * S, -1.06 * S) - 0.01 * S, -1.06 * S, 1.04 * S);
+    addCypressTree(group, tracker, side * 0.22 * S, yAt(side * 0.22 * S, -1.18 * S) - 0.01 * S, -1.18 * S, 0.96 * S);
+    addBroadleafTree(group, tracker, side * 0.34 * S, yAt(side * 0.34 * S, 0.34 * S) - 0.01 * S, 0.34 * S, 0.74 * S, acc.oliveLeaf);
+    addCypressTree(group, tracker, side * 1.16 * S, yAt(side * 1.16 * S, -0.5 * S) - 0.01 * S, -0.5 * S, 0.96 * S);
+    addBroadleafTree(group, tracker, side * 0.98 * S, yAt(side * 0.98 * S, -0.88 * S) - 0.01 * S, -0.88 * S, 0.86 * S, acc.oliveLeaf);
+    addCypressTree(group, tracker, side * 0.52 * S, yAt(side * 0.52 * S, 0.9 * S) - 0.01 * S, 0.9 * S, 0.88 * S);
 
-    addTerracottaAmphora(group, tracker, side * 0.36 * S, villaY, -0.14 * S, 0.72 * S, mats.terracottaBrick);
-    addTerracottaAmphora(group, tracker, side * 0.44 * S, yAt(side * 0.44 * S, 0.24 * S), 0.24 * S, 0.78 * S, mats.terracottaTile);
+    addTerracottaAmphora(group, tracker, side * 0.36 * S, villaY, -0.16 * S, 0.72 * S, mats.terracottaBrick);
+    addTerracottaAmphora(group, tracker, side * 0.26 * S, yAt(side * 0.26 * S, 0.14 * S), 0.14 * S, 0.76 * S, mats.terracottaTile);
   }
 
   addMidRingProps(group, 'pentos_velvet_estates', hexRadius, yAt, tracker);
@@ -4330,7 +4467,7 @@ function addFlutedDornishDome(
 
   const collar = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(radius * 1.03, radius * 1.07, 0.036 * S, 16)
+      new THREE.CylinderGeometry(radius * 1.03, radius * 1.07, 0.036 * S, 22)
     ),
     mats.creamLimestone
   );
@@ -4338,7 +4475,7 @@ function addFlutedDornishDome(
   parent.add(collar);
 
   const goldRing = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(radius * 1.045, 0.008 * S, 6, 20)),
+    tracker.trackGeo(new THREE.TorusGeometry(radius * 1.045, 0.008 * S, 6, 24)),
     mats.goldLeaf,
     false,
     true
@@ -4352,8 +4489,8 @@ function addFlutedDornishDome(
     tracker.trackGeo(
       new THREE.SphereGeometry(
         radius,
-        18,
-        12,
+        22,
+        14,
         0,
         Math.PI * 2,
         0,
@@ -4381,7 +4518,7 @@ function addFlutedDornishDome(
   const topY = domeStartY + radius * 1.08;
   const capNeck = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(radius * 0.14, radius * 0.24, 0.028 * S, 10)
+      new THREE.CylinderGeometry(radius * 0.14, radius * 0.24, 0.028 * S, 16)
     ),
     mats.goldLeaf
   );
@@ -4415,7 +4552,7 @@ function addFlutedDornishDome(
   }
 
   const spire = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(radius * 0.13, 0.068 * S, 8)),
+    tracker.trackGeo(new THREE.ConeGeometry(radius * 0.13, 0.068 * S, 14)),
     mats.goldLeaf
   );
   spire.position.y = topY + 0.052 * S;
@@ -4473,7 +4610,7 @@ function buildSunspearWaterGardens(
 
   const lowerCourt = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.74 * S, 0.82 * S, 0.09 * S, 12)
+      new THREE.CylinderGeometry(0.74 * S, 0.82 * S, 0.09 * S, 24)
     ),
     mats.goldenLimestone
   );
@@ -4511,7 +4648,7 @@ function buildSunspearWaterGardens(
           (0.16 + st * 0.03) * S,
           (0.18 + st * 0.03) * S,
           stepH,
-          8
+          14
         )
       ),
       mats.carraraMarble,
@@ -4526,7 +4663,7 @@ function buildSunspearWaterGardens(
   // --- Upper Palace Dais & Alhambra Fluted Terracotta Pavilion ---
   const upperDais = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.45 * S, 0.51 * S, 0.085 * S, 12)
+      new THREE.CylinderGeometry(0.45 * S, 0.51 * S, 0.085 * S, 24)
     ),
     mats.creamLimestone
   );
@@ -4543,7 +4680,7 @@ function buildSunspearWaterGardens(
 
   const palaceDrum = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.24 * S, 0.26 * S, 0.21 * S, 12)
+      new THREE.CylinderGeometry(0.24 * S, 0.26 * S, 0.21 * S, 20)
     ),
     mats.creamLimestone
   );
@@ -4573,7 +4710,7 @@ function buildSunspearWaterGardens(
 
   const towerShaft = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.105 * S, 0.128 * S, 0.44 * S, 12)
+      new THREE.CylinderGeometry(0.105 * S, 0.128 * S, 0.44 * S, 18)
     ),
     mats.goldenLimestone
   );
@@ -4592,7 +4729,7 @@ function buildSunspearWaterGardens(
     mats.redSandstone,
     mats.warmLantern
   );
-  addTowerCrenellations(spearTower, tracker, 0.112 * S, 0.43 * S, 8, mats.creamLimestone, S * 0.62);
+  addTowerCrenellations(spearTower, tracker, 0.112 * S, 0.43 * S, 10, mats.creamLimestone, S * 0.62);
   const sunSpearFinial = addFlutedDornishDome(
     spearTower,
     tracker,
@@ -4608,7 +4745,7 @@ function buildSunspearWaterGardens(
   group.add(westPav);
 
   const pavColGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.18 * S, 8)
+    new THREE.CylinderGeometry(0.015 * S, 0.018 * S, 0.18 * S, 12)
   );
   for (let c = 0; c < 6; c++) {
     const a = (c / 6) * Math.PI * 2;
@@ -4618,7 +4755,7 @@ function buildSunspearWaterGardens(
   }
   const pavEntab = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.125 * S, 0.125 * S, 0.03 * S, 12)
+      new THREE.CylinderGeometry(0.125 * S, 0.125 * S, 0.03 * S, 18)
     ),
     mats.creamLimestone
   );
@@ -4948,14 +5085,14 @@ function buildAstaporRedPyramids(
     addFlatRoofGhiscariHouse(group, tracker, hx * S, yAt(hx * S, hz * S), hz * S, hw * S, hd * S, hh * S, rotY, wMat, tMat, S);
   }
 
-  // Flanking Stepped Sandstone Garden & Plaza Walls
-  addDryStoneWall(group, tracker, [[-0.78 * S, 0.18 * S], [-0.46 * S, 0.36 * S]], yAt, 0.075 * S, 0.042 * S, mats.redSandstone, S);
-  addDryStoneWall(group, tracker, [[0.78 * S, 0.18 * S], [0.46 * S, 0.36 * S]], yAt, 0.075 * S, 0.042 * S, mats.redSandstone, S);
+  // Flanking Stepped Sandstone Garden & Plaza Walls (Cleanly Clear of Barracks & Brick Stacks!)
+  addDryStoneWall(group, tracker, [[-0.64 * S, 0.22 * S], [-0.4 * S, 0.34 * S]], yAt, 0.075 * S, 0.042 * S, mats.redSandstone, S);
+  addDryStoneWall(group, tracker, [[0.62 * S, 0.24 * S], [0.4 * S, 0.34 * S]], yAt, 0.075 * S, 0.042 * S, mats.redSandstone, S);
 
   // Brickworks Yard, Neat Stacked Crimson Bricks, Ceremonial Palm Avenue & Faceted Sandstone Outcrops
   addBrickStack(group, tracker, -0.78 * S, yAt(-0.78 * S, -0.22 * S), -0.22 * S, 0.3, S, acc.astaporCrimsonBrick);
   addBrickStack(group, tracker, -0.68 * S, yAt(-0.68 * S, 0.44 * S), 0.44 * S, -0.25, S, mats.terracottaBrick);
-  addBrickStack(group, tracker, 0.72 * S, yAt(0.72 * S, 0.22 * S), 0.22 * S, 0.55, S, acc.astaporCrimsonBrick);
+  addBrickStack(group, tracker, 0.74 * S, yAt(0.74 * S, 0.12 * S), 0.12 * S, 0.55, S, acc.astaporCrimsonBrick);
 
   for (const [px, pz, sc, lean] of [
     [-0.98, -0.54, 0.96, -0.16],
@@ -5006,7 +5143,7 @@ function buildMeereenGreatPyramid(
   const bluffBaseY = yAt(0, -0.5 * S) - 0.02 * S;
   const bluff = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.64 * S, 0.78 * S, 0.18 * S, 10)
+      new THREE.CylinderGeometry(0.64 * S, 0.78 * S, 0.18 * S, 18)
     ),
     mats.ochreClay
   );
@@ -5128,7 +5265,7 @@ function buildMeereenGreatPyramid(
 
     const kilnBody = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.095 * sc * S, 0.135 * sc * S, 0.15 * sc * S, 10)
+        new THREE.CylinderGeometry(0.095 * sc * S, 0.135 * sc * S, 0.15 * sc * S, 18)
       ),
       mats.terracottaBrick
     );
@@ -5137,7 +5274,7 @@ function buildMeereenGreatPyramid(
 
     const flue = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.042 * sc * S, 0.088 * sc * S, 0.11 * sc * S, 10)
+        new THREE.CylinderGeometry(0.042 * sc * S, 0.088 * sc * S, 0.11 * sc * S, 18)
       ),
       acc.astaporCrimsonBrick
     );
@@ -5266,7 +5403,7 @@ function buildRedKeepCrimsonCliffs(
   const cliffBaseY = yAt(-0.34 * S, -0.44 * S) - 0.02 * S;
   const mainBluff = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.48 * S, 0.62 * S, 0.24 * S, 10)
+      new THREE.CylinderGeometry(0.48 * S, 0.62 * S, 0.24 * S, 18)
     ),
     mats.redSandstone
   );
@@ -5346,7 +5483,7 @@ function buildRedKeepCrimsonCliffs(
 
     const shaft = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.08 * S, 0.092 * S, dh * S, 10)
+        new THREE.CylinderGeometry(0.08 * S, 0.092 * S, dh * S, 18)
       ),
       acc.redKeepStone
     );
@@ -5354,7 +5491,7 @@ function buildRedKeepCrimsonCliffs(
     drum.add(shaft);
 
     const cap = shadowMesh(
-      tracker.trackGeo(new THREE.ConeGeometry(0.1 * S, 0.14 * S, 10)),
+      tracker.trackGeo(new THREE.ConeGeometry(0.1 * S, 0.14 * S, 18)),
       acc.redKeepSlateCap
     );
     cap.position.y = (dh + 0.07) * S;
@@ -5423,16 +5560,16 @@ function buildRedKeepCrimsonCliffs(
   craneBrace.position.set(0.048 * S, 0.185 * S, 0);
   crane.add(craneBrace);
 
-  // --- Tiered King's Landing Red-Roofed Townhouses, Stepped Stone Ramparts & Blackwater Bay Sailboat ---
+  // --- Tiered King's Landing Red-Roofed Townhouses Cleanly Spaced Around Aegon's High Hill ---
   const klHouses = [
-    [-1.06, -0.22, 0.26, 0.18, 0.14, 0.24],
-    [-0.98, 0.22, 0.25, 0.18, 0.13, 0.52],
-    [-0.74, 0.64, 0.24, 0.17, 0.13, -0.28],
-    [-0.68, 0.8, 0.21, 0.15, 0.12, 0.15],
-    [0.24, 0.26, 0.25, 0.18, 0.14, -0.42],
-    [0.32, -0.08, 0.23, 0.17, 0.13, -0.18],
-    [-0.78, -0.96, 0.24, 0.18, 0.14, 0.35],
-    [-0.22, -1.12, 0.24, 0.18, 0.14, -0.1],
+    [-1.08, -0.22, 0.25, 0.17, 0.14, 0.24],
+    [-1.04, 0.26, 0.24, 0.17, 0.13, 0.52],
+    [-0.78, 0.72, 0.24, 0.17, 0.13, -0.24],
+    [-0.42, 0.36, 0.22, 0.16, 0.12, 0.18],
+    [0.2, 0.22, 0.22, 0.16, 0.14, -0.42],
+    [0.32, -0.1, 0.22, 0.16, 0.13, -0.18],
+    [-0.96, -0.92, 0.23, 0.17, 0.14, 0.35],
+    [-0.22, -1.14, 0.24, 0.17, 0.14, -0.1],
   ] as const;
   for (const [hx, hz, hw, hd, hh, rotY] of klHouses) {
     const hy = yAt(hx * S, hz * S) - 0.01 * S;
@@ -5454,11 +5591,11 @@ function buildRedKeepCrimsonCliffs(
     group.add(townHouse);
   }
 
-  // Stepped Crimson Rampart Curtain Walls Terracing Down Aegon's High Hill
+  // Stepped Crimson Rampart Curtain Walls Cleanly Terracing Between Townhouses (ZERO House Clipping!)
   addDryStoneWall(
     group,
     tracker,
-    [[-1.12 * S, 0.02 * S], [-0.84 * S, 0.44 * S], [-0.46 * S, 0.56 * S]],
+    [[-1.12 * S, 0.02 * S], [-0.88 * S, 0.04 * S]],
     yAt,
     0.092 * S,
     0.048 * S,
@@ -5468,7 +5605,17 @@ function buildRedKeepCrimsonCliffs(
   addDryStoneWall(
     group,
     tracker,
-    [[0.14 * S, 0.48 * S], [0.46 * S, 0.36 * S], [0.46 * S, -0.02 * S]],
+    [[-0.86 * S, 0.42 * S], [-0.62 * S, 0.5 * S]],
+    yAt,
+    0.092 * S,
+    0.048 * S,
+    acc.redKeepStone,
+    S
+  );
+  addDryStoneWall(
+    group,
+    tracker,
+    [[0.12 * S, 0.52 * S], [0.42 * S, 0.44 * S]],
     yAt,
     0.088 * S,
     0.046 * S,
@@ -5485,8 +5632,8 @@ function buildRedKeepCrimsonCliffs(
   baySailboat.rotation.y = -0.35;
   group.add(baySailboat);
 
-  addBrickStack(group, tracker, -0.82 * S, yAt(-0.82 * S, 0.02 * S), 0.02 * S, 0.4, S, acc.redKeepStone);
-  addBrickStack(group, tracker, 0.1 * S, yAt(0.1 * S, 0.12 * S), 0.12 * S, -0.2, S, mats.terracottaBrick);
+  addBrickStack(group, tracker, -0.84 * S, yAt(-0.84 * S, -0.34 * S), -0.34 * S, 0.4, S, acc.redKeepStone);
+  addBrickStack(group, tracker, 0.04 * S, yAt(0.04 * S, -0.02 * S), -0.02 * S, -0.2, S, mats.terracottaBrick);
   addCypressTree(group, tracker, -1.16 * S, yAt(-1.16 * S, -0.52 * S) - 0.01 * S, -0.52 * S, 0.94 * S);
   addCypressTree(group, tracker, -1.14 * S, yAt(-1.14 * S, 0.44 * S) - 0.01 * S, 0.44 * S, 0.88 * S);
   addCypressTree(group, tracker, 0.24 * S, yAt(0.24 * S, -0.96 * S) - 0.01 * S, -0.96 * S, 0.92 * S);
@@ -5859,7 +6006,7 @@ function buildTheWallCastleBlack(
 
   const ktShaft = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.125 * S, 0.142 * S, 0.36 * S, 12)
+      new THREE.CylinderGeometry(0.125 * S, 0.142 * S, 0.36 * S, 18)
     ),
     mats.darkSlate
   );
@@ -5868,7 +6015,7 @@ function buildTheWallCastleBlack(
   addArchedWindow(kingsTower, tracker, 0, 0.22 * S, 0.132 * S, 0, 0.032 * S, 0.062 * S, mats.northernGranite, mats.warmLantern);
 
   const ktRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.155 * S, 0.17 * S, 12)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.155 * S, 0.17 * S, 18)),
     mats.slateShingle
   );
   ktRoof.position.y = 0.44 * S;
@@ -5883,7 +6030,7 @@ function buildTheWallCastleBlack(
 
   const ltShaft = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.095 * S, 0.112 * S, 0.44 * S, 10)
+      new THREE.CylinderGeometry(0.095 * S, 0.112 * S, 0.44 * S, 18)
     ),
     mats.darkSlate
   );
@@ -5892,7 +6039,7 @@ function buildTheWallCastleBlack(
   addArchedWindow(lanceTower, tracker, 0, 0.28 * S, 0.102 * S, 0, 0.028 * S, 0.058 * S, mats.northernGranite, mats.warmLantern);
 
   const ltRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.122 * S, 0.18 * S, 10)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.122 * S, 0.18 * S, 18)),
     mats.slateShingle
   );
   ltRoof.position.y = 0.53 * S;
@@ -6034,7 +6181,7 @@ function buildGoldenToothMines(
   const spurBaseY = yAt(-0.46 * S, -0.6 * S) - 0.02 * S;
   const spur = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.36 * S, 0.44 * S, 0.22 * S, 10)
+      new THREE.CylinderGeometry(0.36 * S, 0.44 * S, 0.22 * S, 18)
     ),
     mats.goldenLimestone
   );
@@ -6068,7 +6215,7 @@ function buildGoldenToothMines(
   for (const side of [-1, 1] as const) {
     const flank = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.088 * S, 0.102 * S, 0.32 * S, 8)
+        new THREE.CylinderGeometry(0.088 * S, 0.102 * S, 0.32 * S, 16)
       ),
       mats.goldenLimestone
     );
@@ -6076,7 +6223,7 @@ function buildGoldenToothMines(
     fortress.add(flank);
 
     const flankCap = shadowMesh(
-      tracker.trackGeo(new THREE.ConeGeometry(0.105 * S, 0.14 * S, 8)),
+      tracker.trackGeo(new THREE.ConeGeometry(0.105 * S, 0.14 * S, 16)),
       mats.goldLeaf
     );
     flankCap.position.set(side * 0.2 * S, 0.39 * S, 0.06 * S);
@@ -6353,7 +6500,7 @@ function buildGreatWykIronCrags(
   const hillBaseY = yAt(-0.32 * S, -0.44 * S) - 0.02 * S;
   const naggaMound = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.54 * S, 0.68 * S, 0.22 * S, 10)
+      new THREE.CylinderGeometry(0.54 * S, 0.68 * S, 0.22 * S, 16)
     ),
     mats.darkSlate
   );
@@ -6681,7 +6828,7 @@ function buildOldValyriaVolcanoes(
 
   const dtShaft = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.115 * S, 0.145 * S, 0.42 * S, 8)
+      new THREE.CylinderGeometry(0.115 * S, 0.145 * S, 0.42 * S, 16)
     ),
     acc.fusedValyrianStone
   );
@@ -6718,7 +6865,7 @@ function buildOldValyriaVolcanoes(
   const ventZ = 0.08 * S;
   const ventBaseY = yAt(ventX, ventZ);
   const ventRim = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.065 * S, 0.02 * S, 6, 8)),
+    tracker.trackGeo(new THREE.TorusGeometry(0.065 * S, 0.02 * S, 6, 14)),
     mats.charredBasalt
   );
   ventRim.rotation.x = Math.PI / 2;
@@ -6785,12 +6932,12 @@ function buildOldValyriaVolcanoes(
     addFacetedCrag(group, rx * S, yAt(rx * S, rz * S) - 0.02 * S, rz * S, rr * S, rh * S, mats.charredBasalt, tracker, `val_rg_${rx}_${rz}`, 0.26);
   }
 
-  // Ruined Pale-Marble Valyrian Aqueduct Arch Fragment on the Southwest Terrace
+  // Ruined Pale-Marble Valyrian Aqueduct Arch Fragment Cleanly North-West of Dragon Tower
   addBridgeBetween(
     group,
     tracker,
-    new THREE.Vector3(-0.98 * S, yAt(-0.98 * S, 0.04 * S), 0.04 * S),
-    new THREE.Vector3(-0.62 * S, yAt(-0.62 * S, -0.06 * S), -0.06 * S),
+    new THREE.Vector3(-1.04 * S, yAt(-1.04 * S, -0.02 * S), -0.02 * S),
+    new THREE.Vector3(-0.7 * S, yAt(-0.7 * S, -0.14 * S), -0.14 * S),
     0.1 * S,
     0.18 * S,
     mats.creamLimestone,
@@ -6951,7 +7098,7 @@ function buildRedWasteVaesTolorro(
   for (const side of [-1, 1] as const) {
     const plinth = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.088 * S, 0.104 * S, 0.075 * S, 8)
+        new THREE.CylinderGeometry(0.088 * S, 0.104 * S, 0.075 * S, 14)
       ),
       acc.bleachedBoneStone
     );
@@ -6960,7 +7107,7 @@ function buildRedWasteVaesTolorro(
 
     const pier = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.066 * S, 0.074 * S, 0.34 * S, 10)
+        new THREE.CylinderGeometry(0.066 * S, 0.074 * S, 0.34 * S, 16)
       ),
       acc.bleachedBoneStone
     );
@@ -6969,7 +7116,7 @@ function buildRedWasteVaesTolorro(
 
     const cap = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.095 * S, 0.072 * S, 0.048 * S, 8)
+        new THREE.CylinderGeometry(0.095 * S, 0.072 * S, 0.048 * S, 14)
       ),
       acc.bleachedBoneStone
     );
@@ -6978,7 +7125,7 @@ function buildRedWasteVaesTolorro(
   }
 
   const archCurve = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.24 * S, 0.052 * S, 8, 18, Math.PI)),
+    tracker.trackGeo(new THREE.TorusGeometry(0.24 * S, 0.052 * S, 8, 22, Math.PI)),
     acc.bleachedBoneStone
   );
   archCurve.position.y = 0.41 * S;
@@ -6997,7 +7144,7 @@ function buildRedWasteVaesTolorro(
   addGroundedShadow(group, tracker, 0.56 * S, eastArchY + 0.01 * S, -0.02 * S, 0.16 * S);
   const brokenPier = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.054 * S, 0.064 * S, 0.32 * S, 10)
+      new THREE.CylinderGeometry(0.054 * S, 0.064 * S, 0.32 * S, 16)
     ),
     acc.bleachedBoneStone
   );
@@ -7005,7 +7152,7 @@ function buildRedWasteVaesTolorro(
   group.add(brokenPier);
 
   const halfArch = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.18 * S, 0.038 * S, 7, 12, Math.PI * 0.56)),
+    tracker.trackGeo(new THREE.TorusGeometry(0.18 * S, 0.038 * S, 7, 16, Math.PI * 0.56)),
     acc.bleachedBoneStone
   );
   halfArch.position.set(0.38 * S, eastArchY + 0.31 * S, -0.02 * S);
@@ -7026,7 +7173,7 @@ function buildRedWasteVaesTolorro(
     addGroundedShadow(group, tracker, cx * S, cy + 0.01 * S, cz * S, 0.08 * S);
     const col = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.044 * S, 0.052 * S, ch * S, 10)
+        new THREE.CylinderGeometry(0.044 * S, 0.052 * S, ch * S, 14)
       ),
       acc.bleachedBoneStone
     );
@@ -7042,7 +7189,7 @@ function buildRedWasteVaesTolorro(
     const fy = yAt(fx * S, fz * S);
     const drum = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(0.044 * S, 0.046 * S, 0.24 * S, 10)
+        new THREE.CylinderGeometry(0.044 * S, 0.046 * S, 0.24 * S, 14)
       ),
       acc.bleachedBoneStone
     );
@@ -7056,7 +7203,7 @@ function buildRedWasteVaesTolorro(
   const wellY = yAt(0.14 * S, 0.22 * S);
   addGroundedShadow(group, tracker, 0.14 * S, wellY, 0.22 * S, 0.13 * S);
   const dryWell = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.095 * S, 0.028 * S, 7, 14)),
+    tracker.trackGeo(new THREE.TorusGeometry(0.095 * S, 0.028 * S, 8, 20)),
     acc.bleachedBoneStone
   );
   dryWell.rotation.x = Math.PI / 2;

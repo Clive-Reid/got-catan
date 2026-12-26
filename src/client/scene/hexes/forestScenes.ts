@@ -16,6 +16,7 @@ import {
   addPineTree,
   addSculptedArchGate,
   addTowerCrenellations,
+  applyPainterlyVertexGradient,
   createContactShadow,
   createFlowingRiverRibbon,
   createFlowingWaterMaterial,
@@ -201,39 +202,47 @@ function buildWolfswoodGodswood(
   mouth.position.set(0, -0.038 * S, 0);
   faceGroup.add(mouth);
 
-  // 7 graceful spreading bone-white Weirwood limbs visible beneath 12 airy, layered deep-crimson foliage clusters
-  // (Authentically ancient Winterfell Heart Tree — NOT a giant red mushroom blob!)
+  // 7 graceful spreading bone-white Weirwood limbs visible beneath airy, smooth-shaded Studio Ghibli crimson leaf clouds!
   const crimsonDeepMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x6f161b,
+      color: 0x7d191f,
       emissive: 0x240507,
-      emissiveIntensity: 0.15,
+      emissiveIntensity: 0.16,
+      map: mats.weirwoodCrimson.map,
       bumpMap: mats.weirwoodCrimson.bumpMap,
-      bumpScale: 0.016,
-      roughness: 0.64,
-      flatShading: true,
+      bumpScale: 0.014,
+      roughness: 0.76,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     })
   );
   const crimsonMidMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x921d23,
+      color: 0xa22127,
       emissive: 0x2f0608,
-      emissiveIntensity: 0.16,
+      emissiveIntensity: 0.17,
+      map: mats.weirwoodCrimson.map,
       bumpMap: mats.weirwoodCrimson.bumpMap,
-      bumpScale: 0.016,
-      roughness: 0.6,
-      flatShading: true,
+      bumpScale: 0.014,
+      roughness: 0.74,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     })
   );
   const crimsonBrightMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xb0272d,
+      color: 0xc22b31,
       emissive: 0x3a0709,
       emissiveIntensity: 0.18,
+      map: mats.weirwoodCrimson.map,
       bumpMap: mats.weirwoodCrimson.bumpMap,
-      bumpScale: 0.016,
-      roughness: 0.58,
-      flatShading: true,
+      bumpScale: 0.014,
+      roughness: 0.72,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     })
   );
 
@@ -255,20 +264,31 @@ function buildWolfswoodGodswood(
       new THREE.Vector3(b.cx * 0.96 * S, (b.cy - 0.03) * S, b.cz * 0.96 * S),
     ]);
     const branch = shadowMesh(
-      tracker.trackGeo(new THREE.TubeGeometry(boughCurve, 10, 0.034 * S, 7, false)),
+      tracker.trackGeo(new THREE.TubeGeometry(boughCurve, 10, 0.034 * S, 8, false)),
       mats.birchWeirwood
     );
     weirwood.add(branch);
 
-    // Pair of airy, irregular sculpted leaf puffs per limb leaving white forks visible underneath!
+    // Pair of smooth billowing gouache crimson foliage clouds per limb leaving white forks visible underneath!
     for (let sub = 0; sub < 2; sub++) {
-      const subR = b.r * (sub === 0 ? 1.0 : 0.76);
-      const rawLeaf = new THREE.DodecahedronGeometry(subR * S, 1);
+      const subR = b.r * (sub === 0 ? 1.02 : 0.78);
+      const rawLeaf = new THREE.SphereGeometry(subR * S, 10, 7);
       const organicLeaf = tracker.trackGeo(
-        displaceGeometry(rawLeaf, subR * 0.24 * S, 12, `weir_leaf_${idx}_${sub}`, {
-          faceted: true,
+        displaceGeometry(rawLeaf, subR * 0.15 * S, 11, `weir_leaf_${idx}_${sub}`, {
+          faceted: false,
+          yScale: 0.55,
         })
       );
+      const ly = (b.cy + (sub === 1 ? 0.075 : 0.02)) * S;
+      applyPainterlyVertexGradient(organicLeaf, {
+        topHex: 0xfff6de,
+        midHex: 0xf7f2ee,
+        botHex: 0x5c486b,
+        yMin: 0.56 * S,
+        yMax: 1.08 * S,
+        yOffset: ly,
+        seed: idx * 7 + sub * 13,
+      });
       const leafMat =
         (idx + sub) % 3 === 0
           ? crimsonMidMat
@@ -276,10 +296,10 @@ function buildWolfswoodGodswood(
           ? crimsonDeepMat
           : crimsonBrightMat;
       const leafCluster = shadowMesh(organicLeaf, leafMat);
-      leafCluster.scale.set(1.28, 0.58, 1.18);
+      leafCluster.scale.set(1.28, 0.6, 1.18);
       leafCluster.position.set(
         (b.cx + (sub === 1 ? (idx % 2 === 0 ? 0.11 : -0.11) : 0)) * S,
-        (b.cy + (sub === 1 ? 0.075 : 0.02)) * S,
+        ly,
         (b.cz + (sub === 1 ? -0.07 : 0)) * S
       );
       weirwood.add(leafCluster);
@@ -487,25 +507,40 @@ function buildHauntedForest(
     }
   }
 
-  // Night's Watch Black Wool Ranger Tent + Planted Obsidian Spears inside Ringfort
+  // Night's Watch Black Wool Ranger Tents (graceful smooth-draped 18-seg conical bell-tents — zero 6-sided pyramids!)
   const tentShadow = createContactShadow(0.22 * S, 0.5, tracker);
   tentShadow.position.set(fortCenter.x - 0.22 * S, fortTopY + 0.005 * S, fortCenter.z - 0.14 * S);
   group.add(tentShadow);
 
-  const rangerTent = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.17 * S, 0.24 * S, 6)),
-    mats.charredBasalt
+  const makeBellTentGeo = (r: number, h: number, segs: number) =>
+    tracker.trackGeo(
+      new THREE.LatheGeometry(
+        [
+          new THREE.Vector2(r, 0),
+          new THREE.Vector2(r * 0.72, h * 0.32),
+          new THREE.Vector2(r * 0.38, h * 0.68),
+          new THREE.Vector2(r * 0.08, h * 0.94),
+          new THREE.Vector2(0, h),
+        ],
+        segs
+      )
+    );
+
+  const woolTentMat = tracker.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0x2c303a,
+      roughness: 0.88,
+      envMapIntensity: 0.26,
+    })
   );
-  rangerTent.position.set(fortCenter.x - 0.22 * S, fortTopY + 0.12 * S, fortCenter.z - 0.14 * S);
+  const rangerTent = shadowMesh(makeBellTentGeo(0.17 * S, 0.24 * S, 18), woolTentMat);
+  rangerTent.position.set(fortCenter.x - 0.22 * S, fortTopY, fortCenter.z - 0.14 * S);
   rangerTent.rotation.y = 0.6;
   group.add(rangerTent);
 
   // Second Night's Watch pitched ranger tent + wooden campfire log benches inside ringfort
-  const rangerTent2 = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.135 * S, 0.19 * S, 6)),
-    mats.darkSlate
-  );
-  rangerTent2.position.set(fortCenter.x - 0.06 * S, fortTopY + 0.095 * S, fortCenter.z - 0.3 * S);
+  const rangerTent2 = shadowMesh(makeBellTentGeo(0.135 * S, 0.19 * S, 16), mats.darkSlate);
+  rangerTent2.position.set(fortCenter.x - 0.06 * S, fortTopY, fortCenter.z - 0.3 * S);
   rangerTent2.rotation.y = -0.4;
   group.add(rangerTent2);
 
@@ -514,7 +549,7 @@ function buildHauntedForest(
     [0.02, 0.22, -0.25],
   ] as const) {
     const benchLog = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.024 * S, 0.026 * S, 0.18 * S, 7)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.024 * S, 0.026 * S, 0.18 * S, 10)),
       mats.darkTimber
     );
     benchLog.rotation.z = Math.PI / 2;
@@ -735,8 +770,12 @@ function buildKingswoodHunt(
   );
   const royalLinenMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xd8ccb4,
-      roughness: 0.72,
+      color: 0xe0d5bf,
+      map: mats.yurtFelt.map,
+      bumpMap: mats.yurtFelt.bumpMap,
+      bumpScale: 0.01,
+      roughness: 0.86,
+      envMapIntensity: 0.28,
       side: THREE.DoubleSide,
     })
   );
@@ -744,11 +783,11 @@ function buildKingswoodHunt(
   const tentRadius = 0.39 * S;
   const wallH = 0.25 * S;
   const roofH = 0.31 * S;
-  const sides = 8;
+  const sides = 12;
 
-  // Stone/timber camp deck beneath the pavilion
+  // Smooth circular timber camp deck beneath the royal pavilion (24 silky segments!)
   const tentFloor = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(tentRadius * 1.06, tentRadius * 1.1, 0.03 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(tentRadius * 1.06, tentRadius * 1.1, 0.03 * S, 24)),
     mats.darkTimber
   );
   tentFloor.position.y = 0.015 * S;
@@ -759,14 +798,15 @@ function buildKingswoodHunt(
     const a1 = ((i + 1) / sides) * Math.PI * 2;
     const clothMat = i % 2 === 0 ? royalBurgundyMat : royalLinenMat;
 
-    if (i !== 2) {
+    if (i !== 3) {
+      // 3 smooth radial sub-segments per cloth stripe -> 36-segment silky circular draped pavilion!
       const wallSeg = shadowMesh(
         tracker.trackGeo(
           new THREE.CylinderGeometry(
             tentRadius,
-            tentRadius * 1.04,
+            tentRadius * 1.045,
             wallH,
-            1,
+            3,
             1,
             true,
             a0,
@@ -780,44 +820,70 @@ function buildKingswoodHunt(
     } else {
       // Draped open royal entrance revealing warm glowing hearth glow
       const lanternCore = new THREE.Mesh(
-        tracker.trackGeo(new THREE.CylinderGeometry(0.12 * S, 0.15 * S, wallH * 0.78, 8)),
+        tracker.trackGeo(new THREE.CylinderGeometry(0.12 * S, 0.15 * S, wallH * 0.78, 16)),
         mats.warmLantern
       );
       lanternCore.position.y = wallH * 0.44 + 0.02 * S;
       pavilion.add(lanternCore);
     }
 
-    // Exterior oak corner tent poles
-    const pole = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.011 * S, 0.013 * S, wallH * 1.08, 6)),
-      mats.darkTimber
-    );
-    pole.position.set(
-      Math.cos(a0) * tentRadius * 1.02,
-      wallH * 0.52 + 0.02 * S,
-      Math.sin(a0) * tentRadius * 1.02
-    );
-    pavilion.add(pole);
+    // Slender exterior oak perimeter tent poles
+    if (i % 2 === 0) {
+      const pole = shadowMesh(
+        tracker.trackGeo(new THREE.CylinderGeometry(0.01 * S, 0.012 * S, wallH * 1.08, 8)),
+        mats.darkTimber
+      );
+      pole.position.set(
+        Math.cos(a0) * tentRadius * 1.02,
+        wallH * 0.52 + 0.02 * S,
+        Math.sin(a0) * tentRadius * 1.02
+      );
+      pavilion.add(pole);
+    }
   }
 
-  // Graceful concave swept medieval pavilion roof via LatheGeometry (muted burgundy velvet + gold finial!)
+  // Graceful concave swept medieval pavilion roof via silky 24-segment LatheGeometry (zero jagged 8-sided prism!)
   const roofProfile = [
     new THREE.Vector2(tentRadius * 1.14, 0),
-    new THREE.Vector2(tentRadius * 0.85, roofH * 0.28),
-    new THREE.Vector2(tentRadius * 0.48, roofH * 0.62),
-    new THREE.Vector2(tentRadius * 0.14, roofH * 0.9),
+    new THREE.Vector2(tentRadius * 0.86, roofH * 0.28),
+    new THREE.Vector2(tentRadius * 0.49, roofH * 0.62),
+    new THREE.Vector2(tentRadius * 0.15, roofH * 0.9),
     new THREE.Vector2(0, roofH),
   ];
   const pavilionRoof = shadowMesh(
-    tracker.trackGeo(new THREE.LatheGeometry(roofProfile, 8)),
+    tracker.trackGeo(new THREE.LatheGeometry(roofProfile, 24)),
     royalBurgundyMat
   );
   pavilionRoof.position.y = wallH + 0.02 * S;
   pavilion.add(pavilionRoof);
 
-  // Scalloped antique-brass eaves valance collar & center finial mast
+  // Scalloped golden drapery valance skirt beneath the antique-brass eaves collar!
+  const valanceGeo = new THREE.CylinderGeometry(
+    tentRadius * 1.11,
+    tentRadius * 1.135,
+    0.044 * S,
+    24,
+    1,
+    true
+  );
+  const vPos = valanceGeo.attributes.position;
+  for (let i = 0; i < vPos.count; i++) {
+    const vy = vPos.getY(i);
+    if (vy < 0) {
+      const ang = Math.atan2(vPos.getZ(i), vPos.getX(i));
+      const wave = Math.sin(ang * 12) * 0.012 * S;
+      vPos.setY(i, vy + wave);
+    }
+  }
+  valanceGeo.computeVertexNormals();
+  tracker.trackGeo(valanceGeo);
+  const valance = shadowMesh(valanceGeo, mats.goldCloth);
+  valance.position.y = wallH - 0.002 * S;
+  pavilion.add(valance);
+
+  // Antique-brass eaves collar & center finial mast
   const goldCollar = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(tentRadius * 1.11, 0.02 * S, 8, 24)),
+    tracker.trackGeo(new THREE.TorusGeometry(tentRadius * 1.11, 0.018 * S, 8, 28)),
     mats.brushedBrass
   );
   goldCollar.rotation.x = Math.PI / 2;
@@ -825,7 +891,7 @@ function buildKingswoodHunt(
   pavilion.add(goldCollar);
 
   const mast = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.013 * S, 0.018 * S, 0.25 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.013 * S, 0.018 * S, 0.25 * S, 12)),
     mats.goldLeaf
   );
   mast.position.y = wallH + roofH + 0.12 * S;
@@ -845,14 +911,15 @@ function buildKingswoodHunt(
   pennantFlag.position.set(0.12 * S, -0.02 * S, 0);
   pennantPivot.add(pennantFlag);
 
-  // Moss-covered Fallen Oak Logs & Woodland Boulders
+  // Moss-covered Fallen Oak Logs & Woodland Boulders (smooth 12-seg timber!)
   const mossMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
       color: 0x3a6432,
       map: mats.pineDark.map,
       bumpMap: mats.pineDark.bumpMap,
-      bumpScale: 0.03,
+      bumpScale: 0.018,
       roughness: 0.86,
+      envMapIntensity: 0.28,
     })
   );
   for (const lc of [
@@ -865,7 +932,7 @@ function buildKingswoodHunt(
     group.add(fallenLog);
 
     const logBody = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.052 * S, 0.062 * S, lc.len * S, 8)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.052 * S, 0.062 * S, lc.len * S, 12)),
       mats.darkTimber
     );
     logBody.rotation.z = Math.PI / 2;
@@ -925,26 +992,32 @@ function buildKingswoodHunt(
     });
   }
 
-  // Second smaller knight's linen camp pavilion seated on a grounded timber camp deck upslope (#141)
+  // Second smaller knight's linen camp pavilion seated on a grounded smooth timber camp deck upslope (#141, #218)
   const sideTent = new THREE.Group();
   sideTent.position.set(-0.66 * S, yAt(-0.66 * S, -0.58 * S), -0.58 * S);
   sideTent.rotation.y = 0.5;
   group.add(sideTent);
   sideTent.add(createContactShadow(0.24 * S, 0.45, tracker));
   const stDeck = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.19 * S, 0.21 * S, 0.08 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.19 * S, 0.21 * S, 0.08 * S, 18)),
     mats.darkTimber
   );
   stDeck.position.y = -0.025 * S;
   sideTent.add(stDeck);
+  const stProfile = [
+    new THREE.Vector2(0.18 * S, 0.015 * S),
+    new THREE.Vector2(0.135 * S, 0.1 * S),
+    new THREE.Vector2(0.072 * S, 0.2 * S),
+    new THREE.Vector2(0.016 * S, 0.275 * S),
+    new THREE.Vector2(0, 0.295 * S),
+  ];
   const stBody = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.18 * S, 0.28 * S, 6)),
+    tracker.trackGeo(new THREE.LatheGeometry(stProfile, 18)),
     royalLinenMat
   );
-  stBody.position.y = 0.14 * S;
   sideTent.add(stBody);
   const stTrim = shadowMesh(
-    tracker.trackGeo(new THREE.TorusGeometry(0.175 * S, 0.012 * S, 6, 12)),
+    tracker.trackGeo(new THREE.TorusGeometry(0.175 * S, 0.012 * S, 6, 20)),
     royalBurgundyMat
   );
   stTrim.rotation.x = Math.PI / 2;

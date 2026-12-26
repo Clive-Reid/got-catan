@@ -797,7 +797,7 @@ function addVertexPlinth(
 
   // Foundation skirt below y=0 prevents any gap on beveled hex corners
   const skirt = shadowMesh(
-    new THREE.CylinderGeometry(radius * 1.02, radius * 1.05, 0.08, isCity ? 12 : 16),
+    new THREE.CylinderGeometry(radius * 1.02, radius * 1.05, 0.08, 16),
     mats.secondary,
     false,
     true
@@ -805,9 +805,9 @@ function addVertexPlinth(
   skirt.position.y = -0.04;
   group.add(skirt);
 
-  // Main faction-colored beveled base
+  // Main faction-colored beveled base (20-seg smooth cylinder matching metallic bezel rings)
   const base = shadowMesh(
-    new THREE.CylinderGeometry(radius * 0.94, radius * 1.04, height, isCity ? 12 : 20),
+    new THREE.CylinderGeometry(radius * 0.94, radius * 1.04, height, 20),
     mats.primary
   );
   base.position.y = height * 0.5;
@@ -815,7 +815,7 @@ function addVertexPlinth(
 
   // Metallic outer bezel ring
   const metalRing = shadowMesh(
-    new THREE.TorusGeometry(radius * 0.95, isCity ? 0.018 : 0.014, 8, 28),
+    new THREE.TorusGeometry(radius * 0.95, isCity ? 0.018 : 0.014, 10, 28),
     mats.metal,
     false,
     true
@@ -826,7 +826,7 @@ function addVertexPlinth(
 
   // Inner courtyard terrace top
   const courtyard = shadowMesh(
-    new THREE.CylinderGeometry(radius * 0.87, radius * 0.91, 0.024, isCity ? 12 : 20),
+    new THREE.CylinderGeometry(radius * 0.87, radius * 0.91, 0.024, 20),
     mats.stone,
     false,
     true
@@ -837,7 +837,7 @@ function addVertexPlinth(
   if (isCity) {
     // Second lower metallic tier ring to visually signify 2-VP City grandeur
     const lowerRing = shadowMesh(
-      new THREE.TorusGeometry(radius * 1.03, 0.013, 8, 28),
+      new THREE.TorusGeometry(radius * 1.03, 0.013, 10, 28),
       mats.metal,
       false,
       true
@@ -863,7 +863,7 @@ function addBannerStandard(
   parent.add(std);
 
   const pole = shadowMesh(
-    new THREE.CylinderGeometry(0.008, 0.01, poleHeight, 8),
+    new THREE.CylinderGeometry(0.008, 0.01, poleHeight, 12),
     mats.metal
   );
   pole.position.y = poleHeight * 0.5;
@@ -890,7 +890,7 @@ function addBannerStandard(
   std.add(flag);
 
   const crossbar = shadowMesh(
-    new THREE.CylinderGeometry(0.006, 0.006, flagW + 0.01, 6),
+    new THREE.CylinderGeometry(0.006, 0.006, flagW + 0.01, 8),
     mats.metal
   );
   crossbar.rotation.z = Math.PI / 2;
@@ -981,7 +981,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
         for (let i = 0; i < 5; i++) {
           const x = -0.44 + i * 0.22;
           const stake = shadowMesh(
-            new THREE.CylinderGeometry(0.006, 0.017, 0.145, 6),
+            new THREE.CylinderGeometry(0.006, 0.017, 0.145, 10),
             mats.timber
           );
           stake.position.set(x, 0.115, side * 0.122);
@@ -1024,7 +1024,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
       for (const side of [-1, 1] as const) {
         for (const x of [-0.42, 0, 0.42]) {
           const post = shadowMesh(
-            new THREE.CylinderGeometry(0.016, 0.021, 0.105, 10),
+            new THREE.CylinderGeometry(0.016, 0.021, 0.105, 14),
             mats.metal
           );
           post.position.set(x, 0.115, side * 0.112);
@@ -1145,14 +1145,14 @@ export function createHouseRoad(house: HouseId): THREE.Group {
       for (const side of [-1, 1] as const) {
         for (const x of [-0.38, 0.38]) {
           const sconce = shadowMesh(
-            new THREE.CylinderGeometry(0.016, 0.01, 0.135, 7),
+            new THREE.CylinderGeometry(0.016, 0.01, 0.135, 12),
             ironMat
           );
           sconce.position.set(x, 0.145, side * 0.116);
           group.add(sconce);
 
           const flame = shadowMesh(
-            new THREE.ConeGeometry(0.018, 0.052, 6),
+            new THREE.ConeGeometry(0.018, 0.052, 12),
             mats.glow,
             false,
             false
@@ -1243,7 +1243,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
         const stanchionXs = [-0.48, -0.16, 0.16, 0.48];
         for (const sx of stanchionXs) {
           const post = shadowMesh(
-            new THREE.CylinderGeometry(0.011, 0.014, 0.1, 7),
+            new THREE.CylinderGeometry(0.011, 0.014, 0.1, 12),
             mats.metal
           );
           post.position.set(sx, 0.145, side * 0.106);
@@ -1260,7 +1260,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
             new THREE.Vector3(x1, 0.185, side * 0.106),
           ]);
           const chain = shadowMesh(
-            new THREE.TubeGeometry(chainCurve, 10, 0.0065, 5, false),
+            new THREE.TubeGeometry(chainCurve, 12, 0.0065, 8, false),
             mats.metal
           );
           group.add(chain);
@@ -1272,7 +1272,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
       for (const side of [-1, 1] as const) {
         const x = side * 0.22;
         const bowl = shadowMesh(
-          new THREE.CylinderGeometry(0.032, 0.016, 0.055, 8),
+          new THREE.CylinderGeometry(0.032, 0.016, 0.055, 14),
           ironMat
         );
         bowl.position.set(x, 0.13, -side * 0.108);
@@ -1320,7 +1320,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
           group.add(arch);
 
           const miniDome = shadowMesh(
-            new THREE.SphereGeometry(0.022, 10, 8),
+            new THREE.SphereGeometry(0.022, 14, 10),
             mats.metal
           );
           miniDome.position.set(x, 0.205, side * 0.11);
@@ -1330,7 +1330,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
 
       // Central Golden Sun-Pierced-By-Spear Standard
       const sunStd = addBannerStandard(group, mats, 0, 0.078, -0.112, 0.25, 0.085, 0.1);
-      const sunRing = shadowMesh(new THREE.TorusGeometry(0.022, 0.006, 6, 14), mats.metal);
+      const sunRing = shadowMesh(new THREE.TorusGeometry(0.022, 0.006, 8, 16), mats.metal);
       sunRing.position.set(0, 0.28, 0);
       sunStd.add(sunRing);
       break;
@@ -1350,7 +1350,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
         const ax = (pierXs[i] + pierXs[i + 1]) * 0.5;
         for (const side of [-1, 1] as const) {
           const arch = shadowMesh(
-            new THREE.TorusGeometry(0.115, 0.014, 8, 16, Math.PI),
+            new THREE.TorusGeometry(0.115, 0.014, 10, 18, Math.PI),
             mats.secondary
           );
           arch.position.set(ax, 0.012, side * 0.105);
@@ -1372,7 +1372,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
       // Silver Moon-and-Falcon standard
       const arrynStd = addBannerStandard(group, mats, 0, 0.115, -0.11, 0.23, 0.082, 0.095);
       const crescent = shadowMesh(
-        new THREE.TorusGeometry(0.022, 0.0055, 6, 14, Math.PI * 1.35),
+        new THREE.TorusGeometry(0.022, 0.0055, 8, 16, Math.PI * 1.35),
         mats.metal
       );
       crescent.position.set(0, 0.262, 0);
@@ -1406,7 +1406,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Stone hearth chimney rising beside the gable
       const chimney = shadowMesh(
-        new THREE.CylinderGeometry(0.022, 0.028, 0.28, 6),
+        new THREE.CylinderGeometry(0.022, 0.028, 0.28, 14),
         mats.stone
       );
       chimney.position.set(-0.125, y0 + 0.16, -0.055);
@@ -1445,14 +1445,14 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Attached round northern watch-turret
       const turret = shadowMesh(
-        new THREE.CylinderGeometry(0.064, 0.072, 0.28, 14),
+        new THREE.CylinderGeometry(0.064, 0.072, 0.28, 16),
         mats.stone
       );
       turret.position.set(0.115, y0 + 0.14, -0.065);
       group.add(turret);
 
       const turretRoof = shadowMesh(
-        new THREE.ConeGeometry(0.082, 0.14, 14),
+        new THREE.ConeGeometry(0.082, 0.14, 16),
         mats.primary
       );
       turretRoof.position.set(0.115, y0 + 0.345, -0.065);
@@ -1464,7 +1464,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Miniature bone-white Weirwood tree with vivid crimson foliage
       const trunk = shadowMesh(
-        new THREE.CylinderGeometry(0.014, 0.024, 0.11, 7),
+        new THREE.CylinderGeometry(0.014, 0.024, 0.11, 12),
         mats.primary
       );
       trunk.position.set(0.125, y0 + 0.055, 0.105);
@@ -1503,7 +1503,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       for (const cx of [-0.095, -0.032, 0.032, 0.095]) {
         const col = shadowMesh(
-          new THREE.CylinderGeometry(0.012, 0.014, 0.14, 10),
+          new THREE.CylinderGeometry(0.012, 0.014, 0.14, 14),
           mats.metal
         );
         col.position.set(cx, y0 + 0.088, 0.145);
@@ -1514,9 +1514,10 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
       porticoRoof.position.set(0, y0 + 0.164, 0.13);
       group.add(porticoRoof);
 
-      // Crimson hipped roof (4-sided pyramid beveled via ConeGeometry)
-      const hipRoof = shadowMesh(new THREE.ConeGeometry(0.215, 0.14, 4), mats.primary);
-      hipRoof.rotation.y = Math.PI / 4;
+      // Crimson hipped roof (bake 45 deg rotation before non-uniform XZ scale to avoid rhombus shear!)
+      const hipRoofGeo = new THREE.ConeGeometry(0.215, 0.14, 4);
+      hipRoofGeo.rotateY(Math.PI / 4);
+      const hipRoof = shadowMesh(hipRoofGeo, mats.primary);
       hipRoof.scale.set(1.06, 1.0, 0.88);
       hipRoof.position.set(0, y0 + 0.252, -0.015);
       group.add(hipRoof);
@@ -1533,15 +1534,15 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
         group.add(win);
       }
 
-      // Octagonal golden lantern cupola crowning the crimson roof
+      // Smooth golden lantern cupola crowning the crimson roof
       const cupolaGlow = shadowMesh(
-        new THREE.CylinderGeometry(0.036, 0.038, 0.065, 8),
+        new THREE.CylinderGeometry(0.036, 0.038, 0.065, 16),
         mats.glow
       );
       cupolaGlow.position.set(0, y0 + 0.325, -0.015);
       group.add(cupolaGlow);
 
-      const cupolaDome = shadowMesh(new THREE.ConeGeometry(0.052, 0.075, 8), mats.metal);
+      const cupolaDome = shadowMesh(new THREE.ConeGeometry(0.052, 0.075, 16), mats.metal);
       cupolaDome.position.set(0, y0 + 0.39, -0.015);
       group.add(cupolaDome);
       break;
@@ -1550,20 +1551,20 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
     case 'targaryen': {
       // Gothic black-basalt Dragonstone spire-tower with flying dragon-wing buttresses & glowing brazier
       const baseOct = shadowMesh(
-        new THREE.CylinderGeometry(0.115, 0.145, 0.15, 8),
+        new THREE.CylinderGeometry(0.115, 0.145, 0.15, 16),
         mats.primary
       );
       baseOct.position.set(-0.015, y0 + 0.075, -0.01);
       group.add(baseOct);
 
       const spireBody = shadowMesh(
-        new THREE.CylinderGeometry(0.058, 0.112, 0.27, 8),
+        new THREE.CylinderGeometry(0.058, 0.112, 0.27, 16),
         mats.primary
       );
       spireBody.position.set(-0.015, y0 + 0.275, -0.01);
       group.add(spireBody);
 
-      const spirePeak = shadowMesh(new THREE.ConeGeometry(0.066, 0.17, 8), mats.secondary);
+      const spirePeak = shadowMesh(new THREE.ConeGeometry(0.066, 0.17, 16), mats.secondary);
       spirePeak.position.set(-0.015, y0 + 0.485, -0.01);
       group.add(spirePeak);
 
@@ -1611,7 +1612,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Forecourt blazing dragonfire brazier
       const brazierPedestal = shadowMesh(
-        new THREE.CylinderGeometry(0.042, 0.026, 0.075, 8),
+        new THREE.CylinderGeometry(0.042, 0.026, 0.075, 14),
         mats.stone
       );
       brazierPedestal.position.set(0.125, y0 + 0.038, 0.115);
@@ -1698,17 +1699,17 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
     case 'tyrell': {
       // Elegant Highgarden white-marble pavilion manor with emerald tiled dome & golden rose finial
       const marbleManor = shadowMesh(
-        new THREE.CylinderGeometry(0.148, 0.158, 0.185, 8),
+        new THREE.CylinderGeometry(0.148, 0.158, 0.185, 16),
         mats.secondary
       );
       marbleManor.position.set(0, y0 + 0.092, 0);
       group.add(marbleManor);
 
-      // Gold pilaster columns at the 8 corners + arched golden windows
+      // Gold pilaster columns at the 8 bays + arched golden windows
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
         const pilaster = shadowMesh(
-          new THREE.CylinderGeometry(0.011, 0.012, 0.188, 8),
+          new THREE.CylinderGeometry(0.011, 0.012, 0.188, 14),
           mats.metal
         );
         pilaster.position.set(Math.cos(a) * 0.152, y0 + 0.094, Math.sin(a) * 0.152);
@@ -1750,7 +1751,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Sculpted Golden Rose Finial
       const roseStem = shadowMesh(
-        new THREE.CylinderGeometry(0.01, 0.016, 0.055, 8),
+        new THREE.CylinderGeometry(0.01, 0.016, 0.055, 14),
         mats.metal
       );
       roseStem.position.set(0, y0 + 0.355, 0);
@@ -1768,7 +1769,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
       const cypressMat = mats.specialAccent ?? mats.primary;
       for (const a of [0.6, 2.7, 4.7]) {
         const cypress = shadowMesh(
-          new THREE.ConeGeometry(0.028, 0.125, 8),
+          new THREE.ConeGeometry(0.028, 0.125, 14),
           cypressMat
         );
         cypress.position.set(Math.cos(a) * 0.205, y0 + 0.062, Math.sin(a) * 0.205);
@@ -1790,7 +1791,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Inverted clinker longship hull roof (curved arched hull + raised spine keel)
       const hullRoof = shadowMesh(
-        new THREE.CylinderGeometry(0.105, 0.105, 0.32, 10, 1, false, 0, Math.PI),
+        new THREE.CylinderGeometry(0.105, 0.105, 0.32, 16, 1, false, 0, Math.PI),
         mats.timber
       );
       hullRoof.rotation.z = Math.PI / 2;
@@ -1815,7 +1816,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
       for (const side of [-1, 1] as const) {
         for (const sx of [-0.095, -0.032, 0.032, 0.095]) {
           const shield = shadowMesh(
-            new THREE.CylinderGeometry(0.024, 0.024, 0.01, 12),
+            new THREE.CylinderGeometry(0.024, 0.024, 0.01, 16),
             mats.metal
           );
           shield.rotation.x = Math.PI / 2;
@@ -1839,14 +1840,14 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
     case 'martell': {
       // Water Gardens Dornish Pavilion with sunstone terracotta arcade, gleaming golden onion dome, turquoise pool & spear spire
       const pavilion = shadowMesh(
-        new THREE.CylinderGeometry(0.145, 0.155, 0.17, 8),
+        new THREE.CylinderGeometry(0.145, 0.155, 0.17, 16),
         mats.secondary
       );
       pavilion.position.set(-0.02, y0 + 0.085, -0.02);
       group.add(pavilion);
 
       const sunstoneBelt = shadowMesh(
-        new THREE.CylinderGeometry(0.158, 0.158, 0.03, 8),
+        new THREE.CylinderGeometry(0.158, 0.158, 0.03, 16),
         mats.primary
       );
       sunstoneBelt.position.set(-0.02, y0 + 0.165, -0.02);
@@ -1861,7 +1862,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
       onionLower.position.set(-0.02, y0 + 0.24, -0.02);
       group.add(onionLower);
 
-      const spearTip = shadowMesh(new THREE.ConeGeometry(0.035, 0.16, 10), mats.metal);
+      const spearTip = shadowMesh(new THREE.ConeGeometry(0.035, 0.16, 16), mats.metal);
       spearTip.position.set(-0.02, y0 + 0.39, -0.02);
       group.add(spearTip);
 
@@ -1869,7 +1870,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + 0.35;
         const arch = shadowMesh(
-          new THREE.TorusGeometry(0.036, 0.008, 6, 12, Math.PI),
+          new THREE.TorusGeometry(0.036, 0.008, 8, 16, Math.PI),
           mats.metal
         );
         arch.position.set(
@@ -1895,16 +1896,16 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
         group.add(win);
       }
 
-      // Miniature Scalloped Octagonal Turquoise Water-Garden Fountain Basin (zero boxy pool!)
+      // Miniature Smooth Turquoise Water-Garden Fountain Basin
       const poolRim = shadowMesh(
-        new THREE.CylinderGeometry(0.078, 0.086, 0.032, 8),
+        new THREE.CylinderGeometry(0.078, 0.086, 0.032, 16),
         mats.primary
       );
       poolRim.position.set(0.095, y0 + 0.016, 0.125);
       group.add(poolRim);
 
       const poolWater = shadowMesh(
-        new THREE.CylinderGeometry(0.064, 0.064, 0.018, 8),
+        new THREE.CylinderGeometry(0.064, 0.064, 0.018, 16),
         mats.specialGlass ?? mats.glow
       );
       poolWater.position.set(0.095, y0 + 0.029, 0.125);
@@ -1917,21 +1918,21 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
       for (const side of [-1, 1] as const) {
         const tx = side * 0.105;
         const tower = shadowMesh(
-          new THREE.CylinderGeometry(0.056, 0.068, 0.29, 12),
+          new THREE.CylinderGeometry(0.056, 0.068, 0.29, 16),
           mats.secondary
         );
         tower.position.set(tx, y0 + 0.145, 0);
         group.add(tower);
 
         const silverCollar = shadowMesh(
-          new THREE.CylinderGeometry(0.064, 0.064, 0.022, 12),
+          new THREE.CylinderGeometry(0.064, 0.064, 0.022, 16),
           mats.metal
         );
         silverCollar.position.set(tx, y0 + 0.285, 0);
         group.add(silverCollar);
 
         const lapisSpire = shadowMesh(
-          new THREE.ConeGeometry(0.068, 0.165, 12),
+          new THREE.ConeGeometry(0.068, 0.165, 16),
           mats.primary
         );
         lapisSpire.position.set(tx, y0 + 0.375, 0);
@@ -1940,7 +1941,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Elevated arched white-marble sky-bridge spanning between the twin towers
       const bridgeArch = shadowMesh(
-        new THREE.TorusGeometry(0.095, 0.022, 8, 16, Math.PI),
+        new THREE.TorusGeometry(0.095, 0.022, 10, 18, Math.PI),
         mats.secondary
       );
       bridgeArch.position.set(0, y0 + 0.12, 0);
@@ -1955,7 +1956,7 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
 
       // Glowing Moon-Gate archway window
       const moonWin = shadowMesh(
-        new THREE.CylinderGeometry(0.022, 0.022, 0.07, 12),
+        new THREE.CylinderGeometry(0.022, 0.022, 0.07, 16),
         mats.glow,
         false,
         false
@@ -1985,9 +1986,9 @@ export function createHouseCity(house: HouseId): THREE.Group {
   switch (house) {
     case 'stark': {
       // WINTERFELL: Double crenellated granite curtain walls enclosing Great Keep, steaming blue-glass garden dome & Stark standards
-      // Outer hexagonal/octagonal curtain wall + 4 corner round watchtowers
+      // Outer circular granite curtain wall + 4 corner round watchtowers
       const outerWall = shadowMesh(
-        new THREE.CylinderGeometry(0.335, 0.345, 0.14, 8, 1, true),
+        new THREE.CylinderGeometry(0.335, 0.345, 0.14, 16, 1, true),
         mats.secondary
       );
       outerWall.position.y = y0 + 0.07;
@@ -1998,20 +1999,20 @@ export function createHouseCity(house: HouseId): THREE.Group {
         const tx = Math.cos(a) * 0.31;
         const tz = Math.sin(a) * 0.31;
         const cornerTurret = shadowMesh(
-          new THREE.CylinderGeometry(0.055, 0.062, 0.24, 12),
+          new THREE.CylinderGeometry(0.055, 0.062, 0.24, 16),
           mats.stone
         );
         cornerTurret.position.set(tx, y0 + 0.12, tz);
         group.add(cornerTurret);
 
-        const cornerCap = shadowMesh(new THREE.ConeGeometry(0.068, 0.1, 12), mats.primary);
+        const cornerCap = shadowMesh(new THREE.ConeGeometry(0.068, 0.1, 16), mats.primary);
         cornerCap.position.set(tx, y0 + 0.29, tz);
         group.add(cornerCap);
       }
 
       // Inner taller granite curtain wall
       const innerWall = shadowMesh(
-        new THREE.CylinderGeometry(0.22, 0.23, 0.22, 8),
+        new THREE.CylinderGeometry(0.22, 0.23, 0.22, 16),
         mats.stone
       );
       innerWall.position.set(-0.03, y0 + 0.11, -0.02);
@@ -2019,13 +2020,13 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Soaring Winterfell Great Keep Tower + bone-white steep keep roof
       const greatKeep = shadowMesh(
-        new THREE.CylinderGeometry(0.115, 0.13, 0.48, 8),
+        new THREE.CylinderGeometry(0.115, 0.13, 0.48, 16),
         mats.secondary
       );
       greatKeep.position.set(-0.055, y0 + 0.28, -0.045);
       group.add(greatKeep);
 
-      const keepRoof = shadowMesh(new THREE.ConeGeometry(0.145, 0.21, 8), mats.primary);
+      const keepRoof = shadowMesh(new THREE.ConeGeometry(0.145, 0.21, 16), mats.primary);
       keepRoof.position.set(-0.055, y0 + 0.625, -0.045);
       group.add(keepRoof);
 
@@ -2055,7 +2056,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       group.add(gardenBase);
 
       const innerWarmCore = shadowMesh(
-        new THREE.SphereGeometry(0.052, 10, 8),
+        new THREE.SphereGeometry(0.052, 14, 10),
         mats.glow,
         false,
         false
@@ -2073,7 +2074,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Silver muntin arch rib over glass dome
       const domeRib = shadowMesh(
-        new THREE.TorusGeometry(0.099, 0.007, 6, 18, Math.PI),
+        new THREE.TorusGeometry(0.099, 0.007, 8, 18, Math.PI),
         mats.metal
       );
       domeRib.position.set(0.115, y0 + 0.255, 0.1);
@@ -2093,22 +2094,22 @@ export function createHouseCity(house: HouseId): THREE.Group {
     case 'lannister': {
       // CASTERLY ROCK / RED KEEP: Tiered crimson-and-gold citadel on sculpted rock plinth with 4 corner lion-crested towers, grand central keep & golden spires
       const rockPlinth = shadowMesh(
-        new THREE.CylinderGeometry(0.28, 0.36, 0.14, 9),
+        new THREE.CylinderGeometry(0.28, 0.36, 0.14, 12),
         mats.stone
       );
       rockPlinth.position.y = y0 + 0.07;
       group.add(rockPlinth);
 
-      // Octagonal crenellated Red Keep curtain walls atop the rock promontory (zero sharp box!)
+      // Curved crenellated Red Keep curtain walls atop the rock promontory
       const citadelWalls = shadowMesh(
-        new THREE.CylinderGeometry(0.235, 0.255, 0.195, 8),
+        new THREE.CylinderGeometry(0.235, 0.255, 0.195, 16),
         mats.secondary
       );
       citadelWalls.position.y = y0 + 0.21;
       group.add(citadelWalls);
 
       const goldWallBelt = shadowMesh(
-        new THREE.CylinderGeometry(0.246, 0.248, 0.024, 8),
+        new THREE.CylinderGeometry(0.246, 0.248, 0.024, 16),
         mats.metal
       );
       goldWallBelt.position.y = y0 + 0.295;
@@ -2120,20 +2121,20 @@ export function createHouseCity(house: HouseId): THREE.Group {
           const tx = sx * 0.175;
           const tz = sz * 0.175;
           const tower = shadowMesh(
-            new THREE.CylinderGeometry(0.058, 0.066, 0.34, 12),
+            new THREE.CylinderGeometry(0.058, 0.066, 0.34, 16),
             mats.primary
           );
           tower.position.set(tx, y0 + 0.27, tz);
           group.add(tower);
 
           const goldCollar = shadowMesh(
-            new THREE.CylinderGeometry(0.066, 0.066, 0.024, 12),
+            new THREE.CylinderGeometry(0.066, 0.066, 0.024, 16),
             mats.metal
           );
           goldCollar.position.set(tx, y0 + 0.435, tz);
           group.add(goldCollar);
 
-          const spire = shadowMesh(new THREE.ConeGeometry(0.068, 0.16, 12), mats.metal);
+          const spire = shadowMesh(new THREE.ConeGeometry(0.068, 0.16, 16), mats.metal);
           spire.position.set(tx, y0 + 0.525, tz);
           group.add(spire);
         }
@@ -2141,7 +2142,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Soaring Tiered Grand Central Keep
       const centralKeep = shadowMesh(
-        new THREE.CylinderGeometry(0.118, 0.138, 0.44, 8),
+        new THREE.CylinderGeometry(0.118, 0.138, 0.44, 16),
         mats.primary
       );
       centralKeep.position.y = y0 + 0.42;
@@ -2166,14 +2167,14 @@ export function createHouseCity(house: HouseId): THREE.Group {
       }
 
       const royalCrownRoof = shadowMesh(
-        new THREE.ConeGeometry(0.145, 0.2, 8),
+        new THREE.ConeGeometry(0.145, 0.2, 16),
         mats.primary
       );
       royalCrownRoof.position.y = y0 + 0.73;
       group.add(royalCrownRoof);
 
       const goldenNeedleSpire = shadowMesh(
-        new THREE.ConeGeometry(0.032, 0.16, 8),
+        new THREE.ConeGeometry(0.032, 0.16, 14),
         mats.metal
       );
       goldenNeedleSpire.position.y = y0 + 0.87;
@@ -2199,14 +2200,14 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Central Colossal Stone Drum / Windwyrm Obsidian Spire
       const centralSpire = shadowMesh(
-        new THREE.CylinderGeometry(0.075, 0.15, 0.56, 8),
+        new THREE.CylinderGeometry(0.075, 0.15, 0.56, 16),
         mats.primary
       );
       centralSpire.position.set(-0.03, y0 + 0.28, -0.05);
       group.add(centralSpire);
 
       const centralCrown = shadowMesh(
-        new THREE.ConeGeometry(0.092, 0.25, 8),
+        new THREE.ConeGeometry(0.092, 0.25, 16),
         mats.secondary
       );
       centralCrown.position.set(-0.03, y0 + 0.68, -0.05);
@@ -2232,14 +2233,14 @@ export function createHouseCity(house: HouseId): THREE.Group {
       ];
       for (const wt of wingTowers) {
         const tower = shadowMesh(
-          new THREE.CylinderGeometry(0.052, 0.095, wt.h, 7),
+          new THREE.CylinderGeometry(0.052, 0.095, wt.h, 16),
           mats.primary
         );
         tower.position.set(wt.x, y0 + wt.h * 0.5, wt.z);
         tower.rotation.z = wt.tiltZ;
         group.add(tower);
 
-        const hornCap = shadowMesh(new THREE.ConeGeometry(0.062, 0.17, 6), mats.secondary);
+        const hornCap = shadowMesh(new THREE.ConeGeometry(0.062, 0.17, 16), mats.secondary);
         hornCap.position.set(wt.x - wt.tiltZ * 0.22, y0 + wt.h + 0.075, wt.z);
         hornCap.rotation.z = wt.tiltZ;
         group.add(hornCap);
@@ -2247,7 +2248,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Ribbed Black-and-Crimson Dragonpit Dome at forecourt with glowing magma oculus
       const pitBase = shadowMesh(
-        new THREE.CylinderGeometry(0.125, 0.135, 0.08, 14),
+        new THREE.CylinderGeometry(0.125, 0.135, 0.08, 16),
         mats.stone
       );
       pitBase.position.set(0.07, y0 + 0.04, 0.145);
@@ -2262,7 +2263,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       for (let r = 0; r < 3; r++) {
         const rib = shadowMesh(
-          new THREE.TorusGeometry(0.124, 0.008, 6, 18, Math.PI),
+          new THREE.TorusGeometry(0.124, 0.008, 8, 18, Math.PI),
           mats.secondary
         );
         rib.position.set(0.07, y0 + 0.08, 0.145);
@@ -2271,7 +2272,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       }
 
       const pitOculus = shadowMesh(
-        new THREE.CylinderGeometry(0.032, 0.032, 0.02, 10),
+        new THREE.CylinderGeometry(0.032, 0.032, 0.02, 14),
         mats.glow,
         false,
         false
@@ -2289,7 +2290,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       // STORM'S END: Colossal thick curved drum-keep surrounded by angled sea-wall bastions, antlered finial & blazing golden beacon fire
       // Angled sloped sea-wall bastions defying Shipbreaker Bay gales
       const seaWall = shadowMesh(
-        new THREE.CylinderGeometry(0.295, 0.375, 0.19, 8),
+        new THREE.CylinderGeometry(0.295, 0.375, 0.19, 16),
         mats.stone
       );
       seaWall.position.y = y0 + 0.095;
@@ -2343,14 +2344,14 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Watchtower brazier platform + Blazing Golden Beacon Fire + Antlered Crown Finial!
       const brazierCup = shadowMesh(
-        new THREE.CylinderGeometry(0.088, 0.058, 0.075, 12),
+        new THREE.CylinderGeometry(0.088, 0.058, 0.075, 16),
         mats.metal
       );
       brazierCup.position.y = y0 + 0.61;
       group.add(brazierCup);
 
       const beaconFire = shadowMesh(
-        new THREE.ConeGeometry(0.072, 0.17, 8),
+        new THREE.ConeGeometry(0.072, 0.17, 14),
         mats.glow,
         false,
         false
@@ -2394,7 +2395,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       for (let i = 0; i < 10; i++) {
         const a = (i / 10) * Math.PI * 2;
         const col = shadowMesh(
-          new THREE.CylinderGeometry(0.013, 0.015, 0.18, 8),
+          new THREE.CylinderGeometry(0.013, 0.015, 0.18, 14),
           mats.secondary
         );
         col.position.set(Math.cos(a) * 0.245, y0 + 0.18, Math.sin(a) * 0.245);
@@ -2409,7 +2410,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       group.add(midPalace);
 
       const upperTower = shadowMesh(
-        new THREE.CylinderGeometry(0.135, 0.15, 0.2, 12),
+        new THREE.CylinderGeometry(0.135, 0.15, 0.2, 16),
         mats.secondary
       );
       upperTower.position.y = y0 + 0.41;
@@ -2439,14 +2440,14 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       for (const side of [-1, 1] as const) {
         const wingPavilion = shadowMesh(
-          new THREE.CylinderGeometry(0.068, 0.074, 0.14, 10),
+          new THREE.CylinderGeometry(0.068, 0.074, 0.14, 16),
           mats.secondary
         );
         wingPavilion.position.set(side * 0.195, y0 + 0.36, 0.08);
         group.add(wingPavilion);
 
         const wingDome = shadowMesh(
-          new THREE.SphereGeometry(0.068, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+          new THREE.SphereGeometry(0.068, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
           mats.primary
         );
         wingDome.position.set(side * 0.195, y0 + 0.43, 0.08);
@@ -2462,7 +2463,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Soaring Golden Rose Spire atop the grand dome
       const spireNeedle = shadowMesh(
-        new THREE.ConeGeometry(0.024, 0.16, 8),
+        new THREE.ConeGeometry(0.024, 0.16, 14),
         mats.metal
       );
       spireNeedle.position.y = y0 + 0.71;
@@ -2481,7 +2482,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.35;
         const cypress = shadowMesh(
-          new THREE.ConeGeometry(0.026, 0.15, 8),
+          new THREE.ConeGeometry(0.026, 0.15, 14),
           cypressMat
         );
         cypress.position.set(Math.cos(a) * 0.3, y0 + 0.16, Math.sin(a) * 0.3);
@@ -2504,7 +2505,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       for (const st of stackSpecs) {
         // Jagged eroded sea-stack rock pillar
         const seaStack = shadowMesh(
-          new THREE.CylinderGeometry(st.rockR * 0.78, st.rockR, st.rockH, 7),
+          new THREE.CylinderGeometry(st.rockR * 0.78, st.rockR, st.rockH, 9),
           mats.stone
         );
         seaStack.position.set(st.x, y0 + st.rockH * 0.5, st.z);
@@ -2512,7 +2513,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
         // Weathered Ironborn fortress tower perched atop the sea-stack
         const tower = shadowMesh(
-          new THREE.CylinderGeometry(st.keepR * 0.9, st.keepR, st.keepH, 8),
+          new THREE.CylinderGeometry(st.keepR * 0.9, st.keepR, st.keepH, 16),
           mats.secondary
         );
         tower.position.set(st.x, y0 + st.rockH + st.keepH * 0.5, st.z);
@@ -2520,7 +2521,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
         // Bronze shield/collar ring
         const bronzeRing = shadowMesh(
-          new THREE.CylinderGeometry(st.keepR * 0.98, st.keepR * 0.98, 0.024, 8),
+          new THREE.CylinderGeometry(st.keepR * 0.98, st.keepR * 0.98, 0.024, 16),
           mats.metal
         );
         bronzeRing.position.set(st.x, y0 + st.rockH + st.keepH - 0.02, st.z);
@@ -2542,7 +2543,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
         // Kraken-teal steeped spire roof + bronze prow finial
         const cap = shadowMesh(
-          new THREE.ConeGeometry(st.keepR * 1.12, st.roofH, 8),
+          new THREE.ConeGeometry(st.keepR * 1.12, st.roofH, 16),
           mats.primary
         );
         cap.position.set(st.x, y0 + st.rockH + st.keepH + st.roofH * 0.5, st.z);
@@ -2572,7 +2573,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
         mid.y += bp.sag;
         const curve = new THREE.CatmullRomCurve3([bp.p0, mid, bp.p1]);
         const bridge = shadowMesh(
-          new THREE.TubeGeometry(curve, 14, bp.radius, 6, false),
+          new THREE.TubeGeometry(curve, 14, bp.radius, 10, false),
           bp.mat
         );
         group.add(bridge);
@@ -2586,7 +2587,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
         p1Top.y += 0.032;
         const railCurve = new THREE.CatmullRomCurve3([p0Top, railMid, p1Top]);
         const rail = shadowMesh(
-          new THREE.TubeGeometry(railCurve, 12, 0.0055, 5, false),
+          new THREE.TubeGeometry(railCurve, 12, 0.0055, 8, false),
           mats.metal
         );
         group.add(rail);
@@ -2602,7 +2603,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       // SUNSPEAR: The Old Palace featuring the Golden-Domed "Tower of the Sun", the needle-tall "Spear Tower", Sandship walls & Water Gardens!
       // Winding Triple-Walled Sandship Prow Bastion
       const sandshipWall = shadowMesh(
-        new THREE.CylinderGeometry(0.32, 0.355, 0.15, 10),
+        new THREE.CylinderGeometry(0.32, 0.355, 0.15, 16),
         mats.secondary
       );
       sandshipWall.position.y = y0 + 0.075;
@@ -2667,14 +2668,14 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // 2. Canonical "Spear Tower" — tall, slender 150-foot needle spire rising beside the Tower of the Sun!
       const spearTowerShaft = shadowMesh(
-        new THREE.CylinderGeometry(0.052, 0.082, 0.56, 12),
+        new THREE.CylinderGeometry(0.052, 0.082, 0.56, 16),
         mats.secondary
       );
       spearTowerShaft.position.set(0.135, y0 + 0.36, -0.075);
       group.add(spearTowerShaft);
 
       const spearBladeSpire = shadowMesh(
-        new THREE.ConeGeometry(0.056, 0.27, 10),
+        new THREE.ConeGeometry(0.056, 0.27, 16),
         mats.metal
       );
       spearBladeSpire.position.set(0.135, y0 + 0.77, -0.075);
@@ -2682,7 +2683,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Golden blazing Sun-Halo pierced around the Spear Tower pinnacle!
       const sunHalo = shadowMesh(
-        new THREE.TorusGeometry(0.068, 0.011, 8, 20),
+        new THREE.TorusGeometry(0.068, 0.011, 10, 22),
         mats.metal
       );
       sunHalo.position.set(0.135, y0 + 0.69, -0.075);
@@ -2690,7 +2691,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Turquoise Water-Garden Courtyard Reflection Pool
       const gardenPool = shadowMesh(
-        new THREE.CylinderGeometry(0.105, 0.105, 0.024, 14),
+        new THREE.CylinderGeometry(0.105, 0.105, 0.024, 16),
         mats.specialGlass ?? mats.glow
       );
       gardenPool.position.set(0.11, y0 + 0.16, 0.135);
@@ -2704,7 +2705,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       // THE EYRIE: "Seven Slim White Marble Towers Thrust into the Belly of the Sky" atop Giant's Lance crag + Moon Door & Sky-Bridges!
       // Craggy Giant's Lance mountain-peak stone pedestal
       const lancePeak = shadowMesh(
-        new THREE.CylinderGeometry(0.27, 0.36, 0.17, 9),
+        new THREE.CylinderGeometry(0.27, 0.36, 0.17, 12),
         mats.stone
       );
       lancePeak.position.y = y0 + 0.085;
@@ -2712,7 +2713,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       // Glowing sapphire Moon Door oculus set into the central marble courtyard!
       const courtyardMarble = shadowMesh(
-        new THREE.CylinderGeometry(0.255, 0.265, 0.035, 14),
+        new THREE.CylinderGeometry(0.255, 0.265, 0.035, 16),
         mats.secondary
       );
       courtyardMarble.position.y = y0 + 0.18;
@@ -2740,21 +2741,21 @@ export function createHouseCity(house: HouseId): THREE.Group {
 
       for (const ts of towerRingSpecs) {
         const marbleShaft = shadowMesh(
-          new THREE.CylinderGeometry(ts.r * 0.88, ts.r, ts.h, 12),
+          new THREE.CylinderGeometry(ts.r * 0.88, ts.r, ts.h, 16),
           mats.secondary
         );
         marbleShaft.position.set(ts.x, y0 + 0.19 + ts.h * 0.5, ts.z);
         group.add(marbleShaft);
 
         const platinumRing = shadowMesh(
-          new THREE.CylinderGeometry(ts.r * 0.96, ts.r * 0.96, 0.02, 12),
+          new THREE.CylinderGeometry(ts.r * 0.96, ts.r * 0.96, 0.02, 16),
           mats.metal
         );
         platinumRing.position.set(ts.x, y0 + 0.19 + ts.h - 0.01, ts.z);
         group.add(platinumRing);
 
         const lapisSpire = shadowMesh(
-          new THREE.ConeGeometry(ts.r * 1.06, ts.spireH, 12),
+          new THREE.ConeGeometry(ts.r * 1.06, ts.spireH, 16),
           mats.primary
         );
         lapisSpire.position.set(ts.x, y0 + 0.19 + ts.h + ts.spireH * 0.5, ts.z);
@@ -2770,7 +2771,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
         const mid = p0.clone().add(p1).multiplyScalar(0.5);
         mid.y += 0.032;
         const skyBridge = shadowMesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p0, mid, p1]), 10, 0.014, 6, false),
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p0, mid, p1]), 12, 0.014, 10, false),
           mats.secondary
         );
         group.add(skyBridge);

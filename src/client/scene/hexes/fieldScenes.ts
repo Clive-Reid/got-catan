@@ -44,10 +44,10 @@ function buildReachGoldengrove(
   const group = new THREE.Group();
   group.name = 'Scene_reach_goldengrove';
 
-  // Crisp Vertical Ripening Golden Wheat Stalk Fields & Rustic Wooden Rail Fences (ZERO flat pancakes!)
-  addWheatStalkPatch(group, tracker, -0.82 * S, yAt(-0.82 * S, 0.02 * S), 0.02 * S, 6, 5, 0.115 * S, 0.12, S);
-  addWheatStalkPatch(group, tracker, 0.86 * S, yAt(0.86 * S, 0.1 * S), 0.1 * S, 5, 5, 0.115 * S, -0.25, S);
-  addWheatStalkPatch(group, tracker, -0.34 * S, yAt(-0.34 * S, -1.06 * S), -1.06 * S, 3, 5, 0.11 * S, 0.08, S);
+  // Crisp Vertical Ripening Golden Wheat Stalk Fields & Rustic Wooden Rail Fences (ZERO overlapping patches, ZERO building/bale clips!)
+  addWheatStalkPatch(group, tracker, -0.82 * S, yAt(-0.82 * S, 0.14 * S), 0.14 * S, 4, 4, 0.105 * S, 0.16, S);
+  addWheatStalkPatch(group, tracker, 0.86 * S, yAt(0.86 * S, 0.18 * S), 0.18 * S, 4, 4, 0.105 * S, -0.26, S);
+  addWheatStalkPatch(group, tracker, -0.34 * S, yAt(-0.34 * S, -1.08 * S), -1.08 * S, 3, 4, 0.105 * S, 0.08, S);
 
   addWoodenRailFence(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.24 * S), 0.24 * S, 0.44 * S, 0.35, S);
   addWoodenRailFence(group, tracker, 0.56 * S, yAt(0.56 * S, 0.34 * S), 0.34 * S, 0.42 * S, -0.42, S);
@@ -61,7 +61,7 @@ function buildReachGoldengrove(
   windmill.add(createContactShadow(0.38 * S, 0.52, tracker));
 
   const stoneBase = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.24 * S, 0.315 * S, 0.33 * S, 12)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.24 * S, 0.315 * S, 0.33 * S, 20)),
     mats.creamLimestone
   );
   stoneBase.position.y = 0.165 * S;
@@ -178,7 +178,7 @@ function buildReachGoldengrove(
   silo.add(createContactShadow(0.28 * S, 0.5, tracker));
 
   const siloTower = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.205 * S, 0.225 * S, 0.47 * S, 16)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.205 * S, 0.225 * S, 0.47 * S, 20)),
     mats.creamLimestone
   );
   siloTower.position.y = 0.235 * S;
@@ -186,7 +186,7 @@ function buildReachGoldengrove(
 
   for (const hy of [0.18, 0.35]) {
     const siloHoop = shadowMesh(
-      tracker.trackGeo(new THREE.TorusGeometry(0.214 * S, 0.01 * S, 6, 20)),
+      tracker.trackGeo(new THREE.TorusGeometry(0.214 * S, 0.01 * S, 6, 22)),
       mats.weatheredIron
     );
     siloHoop.rotation.x = Math.PI / 2;
@@ -195,22 +195,22 @@ function buildReachGoldengrove(
   }
 
   const siloRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.255 * S, 0.225 * S, 16)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.255 * S, 0.225 * S, 20)),
     mats.terracottaTile
   );
   siloRoof.position.y = 0.58 * S;
   silo.add(siloRoof);
 
-  // Stacked Harvest Golden Hay Bales & Wheat Sheaves
+  // Stacked Harvest Golden Hay Bales & Wheat Sheaves (seated cleanly on dry yard — ZERO overlap with wheat beds!)
   const baleGeo = tracker.trackGeo(
-    new THREE.CylinderGeometry(0.068 * S, 0.068 * S, 0.135 * S, 12)
+    new THREE.CylinderGeometry(0.068 * S, 0.068 * S, 0.135 * S, 14)
   );
   for (const [bx, bz, ry, by] of [
-    [-0.78, 0.54, 0.3, 0.068],
-    [-0.63, 0.56, 0.5, 0.068],
-    [-0.7, 0.55, 0.4, 0.16],
+    [-0.56, 0.54, 0.3, 0.068],
+    [-0.41, 0.56, 0.5, 0.068],
+    [-0.48, 0.55, 0.4, 0.16],
     [0.84, -0.32, -0.4, 0.068],
-    [0.96, -0.26, 0.2, 0.068],
+    [0.98, -0.28, 0.2, 0.068],
   ] as const) {
     const bwy = yAt(bx * S, bz * S);
     const bale = shadowMesh(baleGeo, mats.thatchStraw);
@@ -222,14 +222,11 @@ function buildReachGoldengrove(
   addWheatSheaf(group, tracker, 0.36 * S, yAt(0.36 * S, -0.14 * S), -0.14 * S, 1.05 * S);
   addWheatSheaf(group, tracker, 0.48 * S, yAt(0.48 * S, -0.08 * S), -0.08 * S, 0.96 * S);
 
-  // --- Pass 5 Lush Reach Farmland Fill: Dense Golden Wheat Beds, Miller's Cottage, Fences & Rowan Grove ---
+  // --- Pass 5 Lush Reach Farmland Fill: Non-Overlapping Golden Wheat Beds, Miller's Cottage, Fences & Rowan Grove ---
   for (const [wx, wz, rows, cols, rot, useBarley] of [
-    [-0.92, -0.06, 5, 4, 0.28, false],
-    [-0.84, 0.52, 4, 4, -0.22, true],
-    [0.88, 0.22, 5, 4, -0.34, false],
+    [-0.96, 0.56, 3, 4, -0.22, true],
     [0.72, 0.68, 4, 3, 0.18, true],
-    [-0.42, -1.04, 4, 4, 0.12, false],
-    [0.24, -1.12, 4, 4, -0.18, true],
+    [0.26, -1.12, 3, 4, -0.18, true],
   ] as const) {
     addWheatStalkPatch(
       group,
@@ -246,7 +243,7 @@ function buildReachGoldengrove(
     );
   }
 
-  // Timber-Framed Thatched Miller's Cottage nestled on the western rise
+  // Timber-Framed Thatched Miller's Cottage with true rectangular pitched gable roof (zero skewed cone!)
   const millCot = new THREE.Group();
   millCot.position.set(-0.98 * S, yAt(-0.98 * S, -0.44 * S), -0.44 * S);
   millCot.rotation.y = 0.58;
@@ -258,12 +255,18 @@ function buildReachGoldengrove(
   );
   mcWalls.position.y = 0.08 * S;
   millCot.add(mcWalls);
-  const mcRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.22 * S, 0.15 * S, 4)),
-    mats.thatchStraw
+  const mcGable = new THREE.Shape();
+  mcGable.moveTo(-0.125 * S, 0);
+  mcGable.lineTo(0.125 * S, 0);
+  mcGable.lineTo(0, 0.135 * S);
+  mcGable.closePath();
+  const mcRoofGeo = tracker.trackGeo(
+    new THREE.ExtrudeGeometry(mcGable, { depth: 0.32 * S, bevelEnabled: false })
   );
-  mcRoof.rotation.y = Math.PI / 4;
-  mcRoof.position.y = 0.23 * S;
+  mcRoofGeo.translate(0, 0, -0.16 * S);
+  mcRoofGeo.rotateY(Math.PI / 2);
+  const mcRoof = shadowMesh(mcRoofGeo, mats.thatchStraw);
+  mcRoof.position.y = 0.155 * S;
   millCot.add(mcRoof);
 
   // Split-rail pasture fences, extra wheat sheaves & golden-rowan shade trees framing the entire harvest dish
@@ -476,30 +479,30 @@ function buildRiverrunWatermills(
   prowKeep.position.y = 0.12 * S;
   bastion.add(prowKeep);
 
-  // 3 Corner Sandstone Drum Turrets framing the triangular prow
+  // 3 Corner Sandstone Drum Turrets framing the triangular prow (smooth 18-seg stonework!)
   for (const [tx, tz, r, h] of [
     [0, -0.34, 0.082, 0.48],
     [-0.26, 0.26, 0.078, 0.44],
     [0.26, 0.26, 0.078, 0.44],
   ] as const) {
     const cornerT = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(r * S, r * 1.06 * S, h * S, 10)),
+      tracker.trackGeo(new THREE.CylinderGeometry(r * S, r * 1.06 * S, h * S, 18)),
       mats.redSandstone
     );
     cornerT.position.set(tx * S, 0.12 * S + h * 0.5 * S, tz * S);
     bastion.add(cornerT);
 
     const cap = shadowMesh(
-      tracker.trackGeo(new THREE.ConeGeometry(r * 1.18 * S, 0.11 * S, 10)),
+      tracker.trackGeo(new THREE.ConeGeometry(r * 1.18 * S, 0.11 * S, 18)),
       mats.slateShingle
     );
     cap.position.set(tx * S, 0.12 * S + (h + 0.055) * S, tz * S);
     bastion.add(cap);
   }
 
-  // Central Crenellated Tully Keep Tower + Arched Lantern Windows + Fluttering Banner
+  // Central Crenellated Tully Keep Tower + Arched Lantern Windows + Fluttering Banner (smooth 18-seg drum!)
   const upperKeep = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.145 * S, 0.165 * S, 0.28 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.145 * S, 0.165 * S, 0.28 * S, 18)),
     mats.redSandstone
   );
   upperKeep.position.set(0, 0.6 * S, 0.02 * S);
@@ -522,7 +525,7 @@ function buildRiverrunWatermills(
   }
 
   const turretRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.175 * S, 0.18 * S, 8)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.175 * S, 0.18 * S, 18)),
     mats.slateShingle
   );
   turretRoof.position.set(0, 0.85 * S, 0.02 * S);
@@ -740,7 +743,7 @@ function buildRiverrunWatermills(
 }
 
 // ============================================================================
-// 3. Sunlit Terraces of the Arbor (`arbor_terraces`) — FULL PASS 4 REWORK
+// 3. Sunlit Terraces of the Arbor (`arbor_terraces`) — SCULPTURAL 3-TIER REWORK (#214)
 // ============================================================================
 
 function buildArborTerraces(
@@ -755,173 +758,431 @@ function buildArborTerraces(
   const group = new THREE.Group();
   group.name = 'Scene_arbor_terraces';
 
-  // Warm Mediterranean Sun-Baked Ochre-Stone Curved Retaining Walls (replaces stark white wedding cake!)
-  const ochreTerraceMat = tracker.trackMat(
+  // Warm hand-plastered Mediterranean lime-stucco retaining walls vs darker terrace soil beds (ZERO 3D-printer layer stripes!)
+  const terraceWallMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0xc2a16e,
+      color: 0xd0be9f,
       map: mats.creamLimestone.map,
       bumpMap: mats.creamLimestone.bumpMap,
-      bumpScale: 0.02,
-      roughness: 0.72,
+      bumpScale: 0.018,
+      roughness: 0.84,
+      envMapIntensity: 0.28,
+    })
+  );
+  const copingLedgeMat = tracker.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xded2ba,
+      map: mats.creamLimestone.map,
+      bumpMap: mats.creamLimestone.bumpMap,
+      bumpScale: 0.014,
+      roughness: 0.78,
+      envMapIntensity: 0.3,
     })
   );
   const soilTerraceMat = tracker.trackMat(
     new THREE.MeshStandardMaterial({
-      color: 0x8f713e,
-      map: mats.wheatGold.map,
-      bumpMap: mats.wheatGold.bumpMap,
+      color: 0x7a5c32,
+      map: mats.ochreClay.map,
+      bumpMap: mats.ochreClay.bumpMap,
+      bumpScale: 0.02,
+      roughness: 0.88,
+      envMapIntensity: 0.2,
+    })
+  );
+  const villaStuccoMat = tracker.trackMat(
+    new THREE.MeshStandardMaterial({
+      color: 0xdac8a6,
+      map: mats.creamLimestone.map,
+      bumpMap: mats.creamLimestone.bumpMap,
       bumpScale: 0.016,
-      roughness: 0.84,
+      roughness: 0.82,
+      envMapIntensity: 0.28,
     })
   );
   const grapeClusterMat = tracker.trackMat(
-    new THREE.MeshStandardMaterial({ color: 0x581c87, roughness: 0.45 })
+    new THREE.MeshStandardMaterial({ color: 0x581c87, roughness: 0.56 })
   );
 
-  // Curved semi-circular amphitheater retaining walls hugging the northern hillside
-  const terraceArcs = [
-    { z: 0.02, y: 0.06, r: 1.06, crop: 'grain' },
-    { z: -0.26, y: 0.145, r: 0.92, crop: 'vine' },
-    { z: -0.54, y: 0.235, r: 0.76, crop: 'grain' },
-    { z: -0.8, y: 0.325, r: 0.56, crop: 'villa' },
+  // --- 3 Dramatic Rising Sunlit Hillside Terraces (South -> North: yTop = y0 + 0.22S -> 0.46S -> 0.72S!) ---
+  // Each tier rises >= 0.22*S with crisp smooth-curved hand-plastered limestone retaining cliffs, overhanging stone coping ledges,
+  // and dark fertile soil beds inset cleanly inside so the 3-tier elevation reads unmistakably from every camera angle!
+  const tiers = [
+    { zc: -0.36, rx: 1.22, rz: 0.84, yBot: -0.05, yTop: 0.22 }, // Tier 1: Lower Golden Wheat Terrace
+    { zc: -0.58, rx: 0.92, rz: 0.62, yBot: 0.18, yTop: 0.46 },  // Tier 2: Middle Arbor Vineyard Terrace
+    { zc: -0.8, rx: 0.62, rz: 0.42, yBot: 0.42, yTop: 0.72 },   // Tier 3: Upper Arbor Villa Summit Terrace
   ] as const;
 
-  for (const tier of terraceArcs) {
-    // Low curved dry-stone retaining rim wall + warm soil terrace top
+  const makeEllipticalExtrude = (
+    rx: number,
+    rz: number,
+    height: number,
+    segments = 44
+  ): THREE.BufferGeometry => {
+    const shape = new THREE.Shape();
+    shape.absellipse(0, 0, rx, rz, 0, Math.PI * 2, false, 0);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: height,
+      bevelEnabled: false,
+      curveSegments: segments,
+    });
+    geo.rotateX(-Math.PI / 2);
+    return tracker.trackGeo(geo);
+  };
+
+  for (const t of tiers) {
+    const wallH = (t.yTop - t.yBot) * S;
     const wall = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(tier.r * S, tier.r * 1.04 * S, 0.088 * S, 22)),
-      ochreTerraceMat
+      makeEllipticalExtrude(t.rx * S, t.rz * S, wallH, 44),
+      terraceWallMat
     );
-    wall.scale.z = 0.44;
-    wall.position.set(0, y0 + (tier.y - 0.03) * S, tier.z * S);
+    wall.position.set(0, y0 + t.yBot * S, t.zc * S);
     group.add(wall);
 
-    const soilCap = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(tier.r * 0.96 * S, tier.r * 0.98 * S, 0.018 * S, 20)),
+    // Overhanging carved limestone coping rim casting crisp architectural shadow beneath each tier lip!
+    const copingH = 0.026 * S;
+    const coping = shadowMesh(
+      makeEllipticalExtrude((t.rx + 0.024) * S, (t.rz + 0.024) * S, copingH, 44),
+      copingLedgeMat
+    );
+    coping.position.set(0, y0 + (t.yTop - 0.022) * S, t.zc * S);
+    group.add(coping);
+
+    // Recessed warm fertile terrace soil bed sitting cleanly inside the stone coping rim
+    const soil = shadowMesh(
+      makeEllipticalExtrude((t.rx - 0.045) * S, (t.rz - 0.045) * S, 0.014 * S, 36),
       soilTerraceMat,
       false,
       true
     );
-    soilCap.scale.z = 0.43;
-    soilCap.position.set(0, y0 + (tier.y + 0.016) * S, tier.z * S);
-    group.add(soilCap);
+    soil.position.set(0, y0 + (t.yTop + 0.002) * S, t.zc * S);
+    group.add(soil);
+  }
 
-    const terraceTopY = y0 + (tier.y + 0.024) * S;
+  // --- Carved Solid Stone Staircases Stepping Cleanly Up Between All 3 Tiers Along Central Axis (x = 0) ---
+  const addTerraceStaircase = (
+    zBottom: number,
+    zTop: number,
+    yStart: number,
+    yEnd: number,
+    stepCount: number
+  ) => {
+    const stairW = 0.16 * S;
+    for (let i = 0; i < stepCount; i++) {
+      const frac = (i + 1) / stepCount;
+      const stepTopY = yStart + (yEnd - yStart) * frac;
+      const stepBaseY = yStart - 0.03 * S;
+      const stepH = Math.max(0.04 * S, stepTopY - stepBaseY);
+      const sz = zBottom + (zTop - zBottom) * ((i + 0.5) / stepCount);
+      const stepDepth = Math.abs(zTop - zBottom) / stepCount + 0.02 * S;
+      const step = shadowMesh(
+        tracker.trackGeo(new THREE.BoxGeometry(stairW, stepH, stepDepth)),
+        copingLedgeMat
+      );
+      step.position.set(0, stepBaseY + stepH * 0.5, sz);
+      group.add(step);
+    }
+    // Crisp low stone cheek walls framing both sides of the staircase
+    const cheekLen = Math.abs(zBottom - zTop) + 0.03 * S;
+    const cheekH = (yEnd - yStart) * 0.72 + 0.05 * S;
+    for (const side of [-1, 1] as const) {
+      const cheek = shadowMesh(
+        tracker.trackGeo(new THREE.BoxGeometry(0.026 * S, cheekH, cheekLen)),
+        terraceWallMat
+      );
+      cheek.position.set(
+        side * (stairW * 0.5 + 0.012 * S),
+        yStart + cheekH * 0.5 - 0.02 * S,
+        (zBottom + zTop) * 0.5
+      );
+      group.add(cheek);
+    }
+  };
 
-    if (tier.crop === 'grain') {
-      // Crisp vertical ripening golden wheat stalk clusters along the sunlit terrace (NO pancake blobs!)
-      for (const side of [-1, 1] as const) {
-        addWheatStalkPatch(
-          group,
-          tracker,
-          side * tier.r * 0.48 * S,
-          terraceTopY,
-          (tier.z + 0.14) * S,
-          2,
-          4,
-          0.1 * S,
-          side * -0.2,
-          S
-        );
+  addTerraceStaircase(0.6 * S, 0.42 * S, yAt(0, 0.6 * S), y0 + 0.22 * S, 4);
+  addTerraceStaircase(0.18 * S, 0.0 * S, y0 + 0.22 * S, y0 + 0.46 * S, 4);
+  addTerraceStaircase(-0.24 * S, -0.42 * S, y0 + 0.46 * S, y0 + 0.72 * S, 4);
+
+  // --- TIER 1: Custom Curved Arc-Conforming Golden Wheat Carpets (STRICTLY >= 0.09*S Inset Inside Walls — 0% Clipping!) ---
+  const tier1Y = y0 + 0.232 * S;
+  const cBase = new THREE.Color(0x9c7228);
+  const cMid = new THREE.Color(0xd6a642);
+  const cCrest = new THREE.Color(0xecd074);
+  const tmpCol = new THREE.Color();
+  const fringeGeo = tracker.trackGeo(new THREE.ConeGeometry(0.02 * S, 0.058 * S, 4));
+
+  for (const side of [-1, 1] as const) {
+    const segs = 12;
+    const aStart = 0.26; // ~15 deg — cleanly clear of central staircase cheek walls!
+    const aEnd = 1.24;   // ~71 deg — sweeps gracefully around the sunlit southern flank!
+    const shape = new THREE.Shape();
+
+    // Outer arc strictly 0.11*S inside Tier 1 wall (rx=1.22, rz=0.84, zc=-0.36)
+    // Inner arc strictly 0.09*S outside Tier 2 wall (rx=0.92, rz=0.62, zc=-0.58)
+    const getOuter = (a: number): [number, number] => [
+      side * 1.11 * S * Math.sin(a),
+      (-0.36 + 0.73 * Math.cos(a)) * S,
+    ];
+    const getInner = (a: number): [number, number] => [
+      side * 1.01 * S * Math.sin(a),
+      (-0.58 + 0.71 * Math.cos(a)) * S,
+    ];
+
+    // Trace closed curved arc ribbon in shape coords (sx = wx, sy = -wz)
+    for (let i = 0; i <= segs; i++) {
+      const a = aStart + (aEnd - aStart) * (i / segs);
+      const [wx, wz] = getOuter(a);
+      if (i === 0) shape.moveTo(wx, -wz);
+      else shape.lineTo(wx, -wz);
+    }
+    for (let i = segs; i >= 0; i--) {
+      const a = aStart + (aEnd - aStart) * (i / segs);
+      const [wx, wz] = getInner(a);
+      shape.lineTo(wx, -wz);
+    }
+    shape.closePath();
+
+    const canopyH = 0.082 * S;
+    const rawArc = new THREE.ExtrudeGeometry(shape, {
+      depth: canopyH,
+      bevelEnabled: true,
+      bevelThickness: 0.014 * S,
+      bevelSize: 0.012 * S,
+      bevelSegments: 2,
+      curveSegments: 1,
+    });
+    rawArc.rotateX(-Math.PI / 2);
+
+    // Paint rich wind-rippled base-to-crest golden wheat vertex gradient onto the curved arc bed!
+    const pos = rawArc.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      let vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const hNorm = Math.max(0, Math.min(1, vy / (canopyH + 0.016 * S)));
+      let swell = 0;
+      if (hNorm > 0.55) {
+        swell =
+          (Math.sin(vx * 18 + vz * 11 + side) * 0.011 +
+            Math.cos(vx * 24 - vz * 15) * 0.006) *
+          S *
+          ((hNorm - 0.55) / 0.45);
+        vy += swell;
+        pos.setY(i, vy);
       }
-    } else if (tier.crop === 'vine') {
-      // Trellised Emerald Arbor Vineyard Rows with Wooden Posts, Vine Canopies & Purple Grape Clusters!
-      for (let v = -3; v <= 3; v++) {
-        if (v === 0) continue;
-        const vx = v * 0.22 * S;
-        const vz = (tier.z + 0.14) * S;
+      const boost = Math.max(0, Math.min(1, 0.5 + swell / (0.018 * S)));
+      if (hNorm < 0.5) {
+        tmpCol.copy(cBase).lerp(cMid, hNorm / 0.5);
+      } else {
+        tmpCol.copy(cMid).lerp(cCrest, ((hNorm - 0.5) / 0.5) * (0.55 + boost * 0.45));
+      }
+      colors[i * 3] = tmpCol.r;
+      colors[i * 3 + 1] = tmpCol.g;
+      colors[i * 3 + 2] = tmpCol.b;
+    }
+    rawArc.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    rawArc.computeVertexNormals();
+    tracker.trackGeo(rawArc);
 
-        addOrganicShrub(group, tracker, vx, terraceTopY + 0.01 * S, vz, 0.88 * S, mats.vineyardGreen);
+    const wheatArcMesh = shadowMesh(rawArc, mats.cropCarpet, false, true);
+    wheatArcMesh.position.y = tier1Y - 0.006 * S;
+    group.add(wheatArcMesh);
 
-        const vinePost = shadowMesh(
-          tracker.trackGeo(new THREE.CylinderGeometry(0.011 * S, 0.013 * S, 0.11 * S, 6)),
-          mats.darkTimber
-        );
-        vinePost.position.set(vx, terraceTopY + 0.055 * S, vz);
-        group.add(vinePost);
+    // Subtle feathered golden wheat-ear tufts tucked along the inner/outer arc crests (strictly inside walls!)
+    for (let k = 1; k < segs; k += 2) {
+      const a = aStart + (aEnd - aStart) * (k / segs);
+      const [ox, oz] = getOuter(a);
+      const [ix, iz] = getInner(a);
+      const mx = (ox + ix) * 0.5;
+      const mz = (oz + iz) * 0.5;
+      const tuft = shadowMesh(fringeGeo, mats.wheatGold, false, true);
+      tuft.position.set(mx, tier1Y + canopyH * 0.88, mz);
+      tuft.rotation.set(0.16, k * 1.7 + side, -side * 0.14);
+      group.add(tuft);
+    }
 
+    // Cinched harvest wheat sheaf resting cleanly near the staircase landing on Tier 1
+    const [sx, sz] = getOuter(aEnd + 0.08);
+    addWheatSheaf(group, tracker, sx * 0.94, tier1Y, sz - 0.06 * S, 0.82 * S);
+  }
+
+  // --- TIER 2: Neatly Inset Trellised Arbor Vineyards with Timber Beams, Lush Vines & Purple Grapes (0% Wall Clip!) ---
+  const tier2Y = y0 + 0.472 * S;
+  const vineAngles = [0.34, 0.68, 1.02, 1.34]; // ~19..77 deg, squarely centered between Tier 2 & Tier 3 walls!
+
+  for (const side of [-1, 1] as const) {
+    const posts: Array<{ x: number; z: number }> = [];
+    for (const a of vineAngles) {
+      const vx = side * 0.77 * S * Math.sin(a);
+      const vz = (-0.69 + 0.52 * Math.cos(a)) * S;
+      posts.push({ x: vx, z: vz });
+
+      const vinePost = shadowMesh(
+        tracker.trackGeo(new THREE.CylinderGeometry(0.012 * S, 0.015 * S, 0.135 * S, 6)),
+        mats.darkTimber
+      );
+      vinePost.position.set(vx, tier2Y + 0.062 * S, vz);
+      group.add(vinePost);
+
+      addOrganicShrub(group, tracker, vx, tier2Y + 0.008 * S, vz, 0.84 * S, mats.vineyardGreen);
+
+      // Hanging royal-purple Arbor grape clusters
+      for (const gOff of [-0.025, 0.028]) {
         const grapes = new THREE.Mesh(
-          tracker.trackGeo(new THREE.SphereGeometry(0.024 * S, 6, 6)),
+          tracker.trackGeo(new THREE.SphereGeometry(0.022 * S, 6, 6)),
           grapeClusterMat
         );
-        grapes.position.set(vx, terraceTopY + 0.048 * S, vz + 0.042 * S);
+        grapes.position.set(vx + gOff * S, tier2Y + 0.056 * S, vz + 0.036 * S);
         group.add(grapes);
       }
     }
+
+    // Horizontal timber trellis rails connecting consecutive vineyard posts cleanly along the curved terrace
+    for (let i = 0; i < posts.length - 1; i++) {
+      const p0 = posts[i];
+      const p1 = posts[i + 1];
+      const dx = p1.x - p0.x;
+      const dz = p1.z - p0.z;
+      const len = Math.hypot(dx, dz);
+      const rail = shadowMesh(
+        tracker.trackGeo(new THREE.CylinderGeometry(0.008 * S, 0.008 * S, len, 5)),
+        mats.oakTimber
+      );
+      rail.rotation.z = Math.PI / 2;
+      rail.rotation.y = -Math.atan2(dz, dx);
+      rail.position.set((p0.x + p1.x) * 0.5, tier2Y + 0.11 * S, (p0.z + p1.z) * 0.5);
+      group.add(rail);
+    }
   }
 
-  // --- Dignified Warm Ochre-Limestone Arbor Estate Villa with Terracotta Barrel-Tile Roof ---
-  const villaY = y0 + 0.35 * S;
+  // --- TIER 3 SUMMIT: Zero-Clipping Mediterranean Arbor Estate Villa (`y = y0 + 0.73 * S`) ---
+  // True rectangular ExtrudeGeometry pitched terracotta gable roof + adjacent square belvedere with uniform-scale roof!
+  const villaY = y0 + 0.73 * S;
   const villa = new THREE.Group();
-  villa.position.set(0, villaY, -0.84 * S);
+  villa.position.set(0, villaY, -0.8 * S);
   group.add(villa);
-  villa.add(createContactShadow(0.46 * S, 0.48, tracker));
+  villa.add(createContactShadow(0.46 * S, 0.44, tracker));
+
+  // Main Villa Hall: spans x = [-0.27 .. +0.17], z = [-0.14 .. +0.10] — flushly joined to belvedere at x = +0.17 (ZERO air gap, ZERO clip!)
+  const hallW = 0.44 * S;
+  const hallH = 0.22 * S;
+  const hallD = 0.24 * S;
+  const hallCenterX = -0.05 * S;
+  const hallCenterZ = -0.02 * S;
 
   const mainHall = shadowMesh(
-    tracker.trackGeo(new THREE.BoxGeometry(0.56 * S, 0.24 * S, 0.28 * S)),
-    ochreTerraceMat
+    tracker.trackGeo(new THREE.BoxGeometry(hallW, hallH, hallD)),
+    villaStuccoMat
   );
-  mainHall.position.y = 0.12 * S;
+  mainHall.position.set(hallCenterX, hallH * 0.5, hallCenterZ);
   villa.add(mainHall);
 
-  const villaRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.44 * S, 0.17 * S, 4)),
-    mats.terracottaTile
-  );
-  villaRoof.rotation.y = Math.PI / 4;
-  villaRoof.scale.set(1.06, 1, 0.65);
-  villaRoof.position.y = 0.315 * S;
-  villa.add(villaRoof);
+  // True Rectangular Pitched Terracotta Gable Roof (ExtrudeGeometry — ZERO skewed ConeGeometry, stops flush at belvedere wall x=+0.17!)
+  const gableHalfD = 0.145 * S; // Crisp 0.025*S Mediterranean eaves overhang front & back
+  const gablePeakH = 0.145 * S;
+  const gableShape = new THREE.Shape();
+  gableShape.moveTo(-gableHalfD, 0);
+  gableShape.lineTo(gableHalfD, 0);
+  gableShape.lineTo(0, gablePeakH);
+  gableShape.closePath();
 
+  const roofLenX = 0.456 * S; // Spans x = [-0.286 .. +0.170]: 0.016*S west gable eave, flush stop at belvedere west wall +0.170!
+  const mainRoofGeo = tracker.trackGeo(
+    new THREE.ExtrudeGeometry(gableShape, {
+      depth: roofLenX,
+      bevelEnabled: false,
+    })
+  );
+  mainRoofGeo.translate(0, 0, -roofLenX * 0.5);
+  mainRoofGeo.rotateY(Math.PI / 2);
+  const mainRoof = shadowMesh(mainRoofGeo, mats.terracottaTile);
+  mainRoof.position.set(hallCenterX - 0.008 * S, hallH - 0.005 * S, hallCenterZ);
+  villa.add(mainRoof);
+
+  // Arched sunlit lantern windows along the southern villa facade
   for (let w = -1; w <= 1; w++) {
     addArchedWindow(
       villa,
       tracker,
-      w * 0.15 * S,
-      0.115 * S,
-      0.144 * S,
+      hallCenterX + w * 0.13 * S,
+      hallH * 0.5,
+      hallCenterZ + hallD * 0.5 + 0.004 * S,
       0,
-      0.068 * S,
-      0.105 * S,
+      0.062 * S,
+      0.098 * S,
       mats.creamLimestone,
       mats.warmLantern
     );
   }
 
+  // Tall Square Belvedere Watchtower flush-adjacent on east side: spans x = [+0.17 .. +0.34], z = [-0.105 .. +0.065] (ZERO clip!)
+  const belW = 0.17 * S;
+  const belH = 0.4 * S;
+  const belX = 0.255 * S;
+  const belZ = -0.02 * S;
+
   const belvedere = shadowMesh(
-    tracker.trackGeo(new THREE.BoxGeometry(0.19 * S, 0.44 * S, 0.19 * S)),
-    ochreTerraceMat
+    tracker.trackGeo(new THREE.BoxGeometry(belW, belH, belW)),
+    villaStuccoMat
   );
-  belvedere.position.set(0.31 * S, 0.22 * S, -0.02 * S);
+  belvedere.position.set(belX, belH * 0.5, belZ);
   villa.add(belvedere);
 
+  // Crisp upper lantern arches on the belvedere watchtower
+  for (const rot of [0, Math.PI / 2, -Math.PI / 2]) {
+    addArchedWindow(
+      villa,
+      tracker,
+      belX + Math.sin(rot) * (belW * 0.5 + 0.004 * S),
+      belH * 0.78,
+      belZ + Math.cos(rot) * (belW * 0.5 + 0.004 * S),
+      rot,
+      0.044 * S,
+      0.072 * S,
+      mats.creamLimestone,
+      mats.warmLantern
+    );
+  }
+
+  // Uniform-scale square pyramidal terracotta roof (`scale = (1, 1, 1)` — zero parallelogram skew!)
   const belvedereRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.17 * S, 0.135 * S, 4)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.148 * S, 0.13 * S, 4)),
     mats.terracottaTile
   );
   belvedereRoof.rotation.y = Math.PI / 4;
-  belvedereRoof.position.set(0.31 * S, 0.505 * S, -0.02 * S);
+  belvedereRoof.position.set(belX, belH + 0.062 * S, belZ);
   villa.add(belvedereRoof);
 
-  // Subtle curved ochre flagstone garden path & wine amphorae (no bulky white staircase!)
+  // Terracotta Wine Amphorae seated cleanly on the Tier 3 Villa Forecourt
   const amphoraGeo = tracker.trackGeo(
     new THREE.CylinderGeometry(0.022 * S, 0.018 * S, 0.068 * S, 8)
   );
-  for (const ax of [-0.34, -0.27, 0.18]) {
+  for (const ax of [-0.26, -0.19, 0.18]) {
     const amp = shadowMesh(amphoraGeo, mats.terracottaTile);
-    amp.position.set(ax * S, villaY + 0.034 * S, -0.64 * S);
+    amp.position.set(ax * S, villaY + 0.034 * S, -0.58 * S);
     group.add(amp);
   }
 
+  // Slender Tuscan/Arbor Flame-Cypresses firmly grounded on their respective terrace beds & dry lower slopes (0% overhang, 0% shrub clip!)
   for (const [cx, cy, cz, sc] of [
-    [-0.48, villaY, -0.82, 1.06],
-    [0.52, villaY, -0.82, 1.02],
-    [-0.92, y0 + 0.15 * S, -0.22, 1.08],
-    [0.92, y0 + 0.15 * S, -0.22, 1.04],
-    [-1.08, yAt(-1.08 * S, 0.24 * S), 0.24, 1.0],
-    [1.08, yAt(1.08 * S, 0.24 * S), 0.24, 0.98],
+    [-0.44, villaY, -0.78, 0.94],
+    [0.46, villaY, -0.78, 0.92],
+    [-0.76, tier2Y, -0.76, 0.96],
+    [0.76, tier2Y, -0.76, 0.94],
+    [-1.12, yAt(-1.12 * S, 0.42 * S), 0.42, 0.96],
+    [1.12, yAt(1.12 * S, 0.42 * S), 0.42, 0.94],
+    [-0.86, yAt(-0.86 * S, 0.68 * S), 0.68, 0.88],
+    [0.86, yAt(0.86 * S, 0.68 * S), 0.68, 0.86],
   ] as const) {
     addCypressTree(group, tracker, cx * S, cy, cz * S, sc * S);
+  }
+
+  // Two lower-apron wheat sheaves flanking the southern entry stairs (cleanly clear of token pocket!)
+  for (const side of [-1, 1] as const) {
+    const gx = side * 0.72 * S;
+    const gz = 0.56 * S;
+    addWheatSheaf(group, tracker, gx, yAt(gx, gz), gz, 0.96 * S);
+    addWheatSheaf(group, tracker, gx + side * 0.14 * S, yAt(gx + side * 0.14 * S, gz - 0.08 * S), gz - 0.08 * S, 0.88 * S);
   }
 
   return { group };
@@ -1160,26 +1421,26 @@ function buildBlackwaterGranaries(
   group.add(bSilo);
   bSilo.add(createContactShadow(0.24 * S, 0.48, tracker));
   const bSiloBody = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.175 * S, 0.19 * S, 0.38 * S, 14)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.175 * S, 0.19 * S, 0.38 * S, 20)),
     mats.creamLimestone
   );
   bSiloBody.position.y = 0.19 * S;
   bSilo.add(bSiloBody);
   const bSiloRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.22 * S, 0.19 * S, 14)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.22 * S, 0.19 * S, 20)),
     mats.woodShingle
   );
   bSiloRoof.position.y = 0.47 * S;
   bSilo.add(bSiloRoof);
 
-  // Dense lush golden rye & wheat fields blanketing all open flanks
+  // Dense lush golden rye & wheat fields blanketing all open flanks (ZERO barn/silo clipping!)
   for (const [fx, fz, rows, cols, rot, isBarley] of [
-    [-1.08, -0.22, 5, 4, 0.3, false],
-    [1.06, -0.24, 5, 4, -0.32, true],
+    [-1.16, -0.14, 4, 4, 0.28, false],
+    [1.08, -0.22, 4, 4, -0.32, true],
     [-0.78, 0.66, 4, 4, -0.18, true],
     [0.78, 0.64, 4, 4, 0.2, false],
-    [0.54, -0.96, 4, 4, -0.25, false],
-    [-0.36, -1.06, 4, 4, 0.16, true],
+    [0.76, -1.04, 3, 4, -0.25, false],
+    [-0.36, -1.1, 3, 4, 0.16, true],
   ] as const) {
     addWheatStalkPatch(
       group,

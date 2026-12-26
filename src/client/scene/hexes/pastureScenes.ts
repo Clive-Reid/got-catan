@@ -168,14 +168,14 @@ function buildDothrakiSea(
     yurt.add(createContactShadow(0.29, 0.48, tracker));
 
     const wall = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.22, 0.235, 0.145, 16)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.22, 0.235, 0.145, 22)),
       mats.yurtFelt
     );
     wall.position.y = 0.072;
     yurt.add(wall);
 
     const wovenBand = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.227, 0.227, 0.03, 16)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.227, 0.227, 0.03, 22)),
       mats.crimsonCloth
     );
     wovenBand.position.y = 0.128;
@@ -183,7 +183,7 @@ function buildDothrakiSea(
 
     const dome = shadowMesh(
       tracker.trackGeo(
-        new THREE.SphereGeometry(0.226, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.48)
+        new THREE.SphereGeometry(0.226, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.48)
       ),
       mats.yurtFelt
     );
@@ -258,20 +258,20 @@ function buildDothrakiSea(
     yurt.add(createContactShadow(0.28, 0.48, tracker));
 
     const wall = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.22, 0.23, 0.14, 14)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.22, 0.23, 0.14, 20)),
       mats.yurtFelt
     );
     wall.position.y = 0.07;
     yurt.add(wall);
     const band = shadowMesh(
-      tracker.trackGeo(new THREE.TorusGeometry(0.225, 0.012, 6, 18)),
+      tracker.trackGeo(new THREE.TorusGeometry(0.225, 0.012, 6, 22)),
       mats.crimsonCloth
     );
     band.rotation.x = Math.PI / 2;
     band.position.y = 0.125;
     yurt.add(band);
     const dome = shadowMesh(
-      tracker.trackGeo(new THREE.SphereGeometry(0.225, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5)),
+      tracker.trackGeo(new THREE.SphereGeometry(0.225, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5)),
       mats.yurtFelt
     );
     dome.scale.y = 0.58;
@@ -815,7 +815,7 @@ function buildValeAlyssasTears(
     group.add(spur);
   }
 
-  // Steep-roofed Vale stone shepherd cottage beside the alpine corral
+  // Steep-roofed Vale stone shepherd cottage with true rectangular pitched slate gable roof (zero skewed cone!)
   const vCot = new THREE.Group();
   vCot.position.set(0.96 * S, yAt(0.96 * S, 0.18 * S), 0.18 * S);
   vCot.rotation.y = -0.68;
@@ -827,12 +827,18 @@ function buildValeAlyssasTears(
   );
   vcWalls.position.y = 0.085 * S;
   vCot.add(vcWalls);
-  const vcRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.23 * S, 0.17 * S, 4)),
-    mats.slateShingle
+  const vcGable = new THREE.Shape();
+  vcGable.moveTo(-0.13 * S, 0);
+  vcGable.lineTo(0.13 * S, 0);
+  vcGable.lineTo(0, 0.155 * S);
+  vcGable.closePath();
+  const vcRoofGeo = tracker.trackGeo(
+    new THREE.ExtrudeGeometry(vcGable, { depth: 0.32 * S, bevelEnabled: false })
   );
-  vcRoof.rotation.y = Math.PI / 4;
-  vcRoof.position.y = 0.25 * S;
+  vcRoofGeo.translate(0, 0, -0.16 * S);
+  vcRoofGeo.rotateY(Math.PI / 2);
+  const vcRoof = shadowMesh(vcRoofGeo, mats.slateShingle);
+  vcRoof.position.y = 0.165 * S;
   vCot.add(vcRoof);
 
   // Lush alpine pine & spruce grove framing the waterfall valley + split-rail fences + expanded mountain sheep flock

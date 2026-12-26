@@ -1,4 +1,4 @@
-import type { Locale } from '../../shared/types';
+import type { BlockedPlacementReason, Locale } from '../../shared/types';
 import type {
   HouseTranslation,
   SceneTranslation,
@@ -43,6 +43,7 @@ export interface ExpansionUiStrings {
   harborInlandRate: string;
   harborTradeNowBtn: string;
   monopolyDecreeTitle: string;
+  blockedPlacement: Record<BlockedPlacementReason, string>;
 }
 
 const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
@@ -70,6 +71,11 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
     harborInlandRate: '4:1 內陸商隊',
     harborTradeNowBtn: '啟航進行海港交換',
     monopolyDecreeTitle: '鐵金庫徵收令已頒布',
+    blockedPlacement: {
+      distance_rule: '不可建造：相鄰交叉點已有封地（卡坦距離規則）',
+      no_road: '不可建造：需先連接己方道路至此交叉點',
+      occupied: '不可建造：此交叉點已有建築',
+    },
   },
   'zh-CN': {
     playersCountUnit: (n) => `${n} 人局`,
@@ -95,6 +101,11 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
     harborInlandRate: '4:1 内陆商队',
     harborTradeNowBtn: '启航进行海港交换',
     monopolyDecreeTitle: '铁金库征收令已颁布',
+    blockedPlacement: {
+      distance_rule: '不可建造：相邻交叉点已有封地（卡坦距离规则）',
+      no_road: '不可建造：需先连接己方道路至此交叉点',
+      occupied: '不可建造：此交叉点已有建筑',
+    },
   },
   en: {
     playersCountUnit: (n) => `${n} Players`,
@@ -120,6 +131,11 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
     harborInlandRate: '4:1 Inland Caravan',
     harborTradeNowBtn: 'Trade at Harbor',
     monopolyDecreeTitle: 'Iron Bank Monopoly Enacted',
+    blockedPlacement: {
+      distance_rule: 'Cannot build: too close to an existing settlement (Distance Rule)',
+      no_road: 'Cannot build: connect one of your roads here first',
+      occupied: 'Cannot build: intersection already occupied',
+    },
   },
   ja: {
     playersCountUnit: (n) => `${n}人対戦`,
@@ -145,6 +161,11 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
     harborInlandRate: '4:1 内陸キャラバン',
     harborTradeNowBtn: 'この港で交易する',
     monopolyDecreeTitle: '鉄の銀行・独占令発動',
+    blockedPlacement: {
+      distance_rule: '建設不可：既存の拠点に隣接しています（距離ルール）',
+      no_road: '建設不可：先に自分の街道をここまで繋いでください',
+      occupied: '建設不可：この交差点はすでに占有されています',
+    },
   },
   ko: {
     playersCountUnit: (n) => `${n}인 대전`,
@@ -170,6 +191,11 @@ const EXPANSION_STRINGS: Record<Locale, ExpansionUiStrings> = {
     harborInlandRate: '4:1 내륙 상단',
     harborTradeNowBtn: '항구에서 교역하기',
     monopolyDecreeTitle: '강철 은행 독점령 선포',
+    blockedPlacement: {
+      distance_rule: '건설 불가: 인접 교차로에 이미 정착지가 있습니다 (거리 규칙)',
+      no_road: '건설 불가: 먼저 자신의 도로를 이곳까지 연결하세요',
+      occupied: '건설 불가: 이미 건물이 있는 교차로입니다',
+    },
   },
 };
 

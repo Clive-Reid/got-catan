@@ -427,16 +427,16 @@ function buildLannisportKilns(
       qb.rOuter * S,
       (qb.rOuter + 0.07) * S,
       0.1 * S,
-      16,
+      22,
       2,
       false,
       Math.PI * 0.58,
       Math.PI * 0.84
     );
     const benchGeo = tracker.trackGeo(
-      displaceGeometry(rawBench, 0.025 * S, 6, `lannis_quarry_${idx}`, {
+      displaceGeometry(rawBench, 0.022 * S, 6, `lannis_quarry_${idx}`, {
         pinBottom: true,
-        faceted: true,
+        faceted: false,
       })
     );
     const bench = shadowMesh(benchGeo, qb.mat);
@@ -464,7 +464,7 @@ function buildLannisportKilns(
     kiln.add(createContactShadow(0.36, 0.56, tracker));
 
     const drum = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.285, 0.318, 0.205, 18)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.285, 0.318, 0.205, 22)),
       mats.terracottaBrick
     );
     drum.position.y = 0.102;
@@ -472,7 +472,7 @@ function buildLannisportKilns(
 
     const dome = shadowMesh(
       tracker.trackGeo(
-        new THREE.SphereGeometry(0.287, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5)
+        new THREE.SphereGeometry(0.287, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5)
       ),
       mats.terracottaBrick
     );
@@ -482,7 +482,7 @@ function buildLannisportKilns(
 
     for (const hy of [0.11, 0.215]) {
       const hoop = shadowMesh(
-        tracker.trackGeo(new THREE.TorusGeometry(0.294, 0.012, 6, 22)),
+        tracker.trackGeo(new THREE.TorusGeometry(0.294, 0.012, 6, 24)),
         mats.weatheredIron
       );
       hoop.rotation.x = Math.PI / 2;
@@ -491,7 +491,7 @@ function buildLannisportKilns(
     }
 
     const vent = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.078, 0.095, 0.085, 12)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.078, 0.095, 0.085, 16)),
       mats.charredBasalt
     );
     vent.position.y = 0.465;

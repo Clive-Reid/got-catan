@@ -227,6 +227,39 @@ class ProceduralSoundEngine {
     });
   }
 
+  /** Tasteful low muted wooden thud when clicking a Distance-Rule / blocked build spot (#214) */
+  public playInvalidTap(): void {
+    this.safeRun((ctx, dest) => {
+      const now = this.safeTime(ctx);
+      [
+        { offset: 0, startFreq: 168, endFreq: 82, dur: 0.068, amp: 0.15 },
+        { offset: 0.048, startFreq: 122, endFreq: 72, dur: 0.052, amp: 0.08 },
+      ].forEach((n) => {
+        const t = now + n.offset;
+        const osc = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.startFreq, t);
+        osc.frequency.exponentialRampToValueAtTime(n.endFreq, t + n.dur);
+
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(420, t);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(n.amp, t + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + n.dur);
+
+        osc.connect(lp);
+        lp.connect(gain);
+        gain.connect(dest);
+        osc.start(t);
+        osc.stop(t + n.dur + 0.01);
+      });
+    });
+  }
+
   /** Multi-bounce hardwood 2d6 dice tumble across walnut tabletop */
   public playDiceRoll(): void {
     this.safeRun((ctx, dest) => {

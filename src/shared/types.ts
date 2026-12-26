@@ -1177,6 +1177,14 @@ export interface ProductionBurstEvent {
   seq: number;
 }
 
+export type BlockedPlacementReason = 'distance_rule' | 'no_road' | 'occupied';
+
+export interface BlockedPlacementEvent {
+  kind: 'vertex' | 'edge';
+  id: string;
+  reason: BlockedPlacementReason;
+}
+
 export interface BoardStageProps {
   game: ClientGameView;
   topology: BoardTopology;
@@ -1194,6 +1202,8 @@ export interface BoardStageProps {
   onSelectEdge: (edgeId: string) => void;
   onSelectHex: (hexId: string) => void;
   onSelectHarbor?: (harborId: string) => void;
+  onBlockedPlacementClick?: (event: BlockedPlacementEvent) => void;
+  onBlockedPlacementHover?: (event: BlockedPlacementEvent | null) => void;
   tradeFxTrigger?: TradeFxTrigger | null;
   productionBurst?: ProductionBurstEvent | null;
 }

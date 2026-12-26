@@ -208,22 +208,22 @@ function buildCasterlyRockMines(
   group.add(keep);
 
   const stonePlinth = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.215 * S, 0.25 * S, 0.21 * S, 10)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.215 * S, 0.25 * S, 0.21 * S, 18)),
     mats.creamLimestone
   );
   stonePlinth.position.y = 0.015 * S;
   keep.add(stonePlinth);
 
-  // Twin flanking Lannister corner watch-turrets seated tightly inside the plinth crown
+  // Twin flanking Lannister corner watch-turrets seated tightly inside the plinth crown (smooth 16-seg stone!)
   for (const side of [-1, 1] as const) {
     const sideT = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.058 * S, 0.068 * S, 0.26 * S, 8)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.058 * S, 0.068 * S, 0.26 * S, 16)),
       mats.creamLimestone
     );
     sideT.position.set(side * 0.165 * S, 0.17 * S, 0.05 * S);
     keep.add(sideT);
     const sideCap = shadowMesh(
-      tracker.trackGeo(new THREE.ConeGeometry(0.072 * S, 0.13 * S, 8)),
+      tracker.trackGeo(new THREE.ConeGeometry(0.072 * S, 0.13 * S, 16)),
       mats.crimsonCloth
     );
     sideCap.position.set(side * 0.165 * S, 0.36 * S, 0.05 * S);
@@ -231,7 +231,7 @@ function buildCasterlyRockMines(
   }
 
   const citadelDrum = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.155 * S, 0.185 * S, 0.3 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.155 * S, 0.185 * S, 0.3 * S, 18)),
     mats.redSandstone
   );
   citadelDrum.position.y = 0.24 * S;
@@ -254,7 +254,7 @@ function buildCasterlyRockMines(
   }
 
   const keepSpire = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.16 * S, 0.27 * S, 8)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.16 * S, 0.27 * S, 18)),
     mats.goldLeaf
   );
   keepSpire.position.y = 0.52 * S;
@@ -442,14 +442,14 @@ function buildCasterlyRockMines(
   wBastion.add(createContactShadow(0.2 * S, 0.48, tracker));
 
   const wTower = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.115 * S, 0.14 * S, 0.3 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.115 * S, 0.14 * S, 0.3 * S, 18)),
     mats.creamLimestone
   );
   wTower.position.y = 0.15 * S;
   wBastion.add(wTower);
   addTowerCrenellations(wBastion, tracker, 0.12 * S, 0.3 * S, 6, mats.goldLeaf, S);
   const wRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.14 * S, 0.18 * S, 8)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.14 * S, 0.18 * S, 18)),
     mats.crimsonCloth
   );
   wRoof.position.y = 0.39 * S;
@@ -464,13 +464,13 @@ function buildCasterlyRockMines(
   smelter.add(createContactShadow(0.22 * S, 0.48, tracker));
 
   const smelterBase = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.13 * S, 0.17 * S, 0.22 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.13 * S, 0.17 * S, 0.22 * S, 18)),
     mats.northernGranite
   );
   smelterBase.position.y = 0.11 * S;
   smelter.add(smelterBase);
   const smelterStack = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.055 * S, 0.08 * S, 0.22 * S, 8)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.055 * S, 0.08 * S, 0.22 * S, 14)),
     mats.terracottaBrick
   );
   smelterStack.position.set(0.04 * S, 0.28 * S, -0.02 * S);
@@ -978,7 +978,7 @@ function buildEyrieGiantsLance(
 
   const citadelPlinth = shadowMesh(
     tracker.trackGeo(
-      new THREE.CylinderGeometry(0.185 * S, 0.222 * S, 0.185 * S, 12)
+      new THREE.CylinderGeometry(0.185 * S, 0.222 * S, 0.185 * S, 20)
     ),
     mats.carraraMarble
   );
@@ -1015,7 +1015,7 @@ function buildEyrieGiantsLance(
     const shaftH = (to.h + 0.04) * S;
     const marbleShaft = shadowMesh(
       tracker.trackGeo(
-        new THREE.CylinderGeometry(to.r * 0.9 * S, to.r * S, shaftH, 12)
+        new THREE.CylinderGeometry(to.r * 0.9 * S, to.r * S, shaftH, 18)
       ),
       mats.carraraMarble
     );
@@ -1033,7 +1033,7 @@ function buildEyrieGiantsLance(
     }
 
     const spireRoof = shadowMesh(
-      tracker.trackGeo(new THREE.ConeGeometry(to.r * 1.15 * S, to.r * 2.15 * S, 12)),
+      tracker.trackGeo(new THREE.ConeGeometry(to.r * 1.15 * S, to.r * 2.15 * S, 18)),
       arrynBlueRoofMat
     );
     spireRoof.position.set(to.x * S, (to.h + to.r * 1.05) * S, to.z * S);
@@ -1043,7 +1043,7 @@ function buildEyrieGiantsLance(
   // Western Spur Stone Guard-Gatehouse (Sky Bastion) embedded -0.07 S inside `westNeedle` (`0.098 < 0.148 S`!)
   const westSummitY = westBaseY + westPeakH * 0.98;
   const westGateTower = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.078 * S, 0.096 * S, 0.3 * S, 10)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.078 * S, 0.096 * S, 0.3 * S, 18)),
     mats.carraraMarble
   );
   westGateTower.position.set(
@@ -1054,7 +1054,7 @@ function buildEyrieGiantsLance(
   group.add(westGateTower);
 
   const westGateRoof = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.094 * S, 0.155 * S, 10)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.094 * S, 0.155 * S, 18)),
     arrynBlueRoofMat
   );
   westGateRoof.position.set(

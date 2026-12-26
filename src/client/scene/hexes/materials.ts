@@ -274,7 +274,81 @@ export function createSmoothMound(
 }
 
 /**
- * Creates a sculpted, organically displaced rock crag / mountain peak with sharp mineral facets.
+ * Applies a warm-sunlit-top to cool-shadowed-underside gouache vertex-color gradient
+ * (*Tiny Glade* / Studio Ghibli painterly lighting) to any BufferGeometry with zero extra GPU cost.
+ * Optional `yMin`/`yMax` lets multi-lobe trees paint one unified gradient across the entire canopy.
+ */
+export function applyPainterlyVertexGradient(
+  geo: THREE.BufferGeometry,
+  options?: {
+    topHex?: number;
+    midHex?: number;
+    botHex?: number;
+    yMin?: number;
+    yMax?: number;
+    yOffset?: number;
+    seed?: number;
+  }
+): THREE.BufferGeometry {
+  const pos = geo.attributes.position;
+  if (!pos) return geo;
+  if (!geo.attributes.normal) {
+    geo.computeVertexNormals();
+  }
+  const norm = geo.attributes.normal;
+
+  let minY = options?.yMin ?? Infinity;
+  let maxY = options?.yMax ?? -Infinity;
+  const yOff = options?.yOffset ?? 0;
+
+  if (options?.yMin === undefined || options?.yMax === undefined) {
+    for (let i = 0; i < pos.count; i++) {
+      const wy = pos.getY(i) + yOff;
+      if (wy < minY) minY = wy;
+      if (wy > maxY) maxY = wy;
+    }
+  }
+  const spanY = Math.max(0.001, maxY - minY);
+
+  const cTop = new THREE.Color(options?.topHex ?? 0xfff8e4);
+  const cMid = new THREE.Color(options?.midHex ?? 0xf6f5ef);
+  const cBot = new THREE.Color(options?.botHex ?? 0x6b7f9c);
+  const tmp = new THREE.Color();
+  const s = options?.seed ?? 1.7;
+
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i);
+    const vy = pos.getY(i);
+    const vz = pos.getZ(i);
+    const ny = norm ? norm.getY(i) : 0.3;
+
+    const hT = Math.max(0, Math.min(1, (vy + yOff - minY) / spanY));
+    const sunLift = Math.max(-0.18, Math.min(0.18, ny * 0.16));
+    const dapple =
+      Math.sin(vx * 19.3 + vz * 15.7 + s) *
+      Math.cos(vy * 14.1 - vx * 11.2 + s * 0.7) *
+      0.045;
+    const t = Math.max(0, Math.min(1, hT * 0.86 + 0.08 + sunLift + dapple));
+
+    if (t < 0.52) {
+      tmp.copy(cBot).lerp(cMid, t / 0.52);
+    } else {
+      tmp.copy(cMid).lerp(cTop, (t - 0.52) / 0.48);
+    }
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+  }
+
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geo;
+}
+
+/**
+ * Creates a sculpted, organically displaced rock crag / mesa / mountain peak.
+ * Keeps crisp mineral facets on volcanic/crystalline materials (`flatShading: true`) and
+ * smooth weathered stone contours on sandstone/clay/limestone hills (`flatShading: false`).
  */
 export function createSculptedCrag(
   radiusTop: number,
@@ -287,17 +361,19 @@ export function createSculptedCrag(
   mat: THREE.Material,
   tracker: DisposableTracker
 ): THREE.Mesh {
+  const isMineralFlat = Boolean((mat as THREE.MeshStandardMaterial).flatShading);
+  const segs = isMineralFlat ? radialSegments : Math.max(12, radialSegments);
   const raw = new THREE.CylinderGeometry(
     radiusTop,
     radiusBottom,
     height,
-    radialSegments,
+    segs,
     heightSegments
   );
   const sculpted = displaceGeometry(raw, amp, 3.6 / Math.max(0.25, radiusBottom), seed, {
     pinBottom: true,
     yScale: 0.45,
-    faceted: true,
+    faceted: isMineralFlat,
   });
   tracker.trackGeo(sculpted);
   return shadowMesh(sculpted, mat, true, true);
@@ -435,6 +511,7 @@ interface ProceduralTextureCache {
   walnut: PbrTexturePair;
   brass: PbrTexturePair;
   stoneMasonry: PbrTexturePair;
+  limeStucco: PbrTexturePair;
   veinedMarble: PbrTexturePair;
   roofShingles: PbrTexturePair;
   woodBark: PbrTexturePair;
@@ -442,6 +519,7 @@ interface ProceduralTextureCache {
   craggyRock: PbrTexturePair;
   clayStrata: PbrTexturePair;
   forestFloor: PbrTexturePair;
+  painterlyFoliage: PbrTexturePair;
   meadowGrass: PbrTexturePair;
   wheatFurrows: PbrTexturePair;
   glacialIce: PbrTexturePair;
@@ -573,53 +651,225 @@ function buildStoneMasonryPair(): PbrTexturePair | null {
   if (!col || !bmp) return null;
   const size = 512;
 
-  // Mortar base
-  col.ctx.fillStyle = '#b4b1aa';
+  // Warm soft lime-mortar base (eliminates dark horizontal 3D-printer FDM layer lines!)
+  col.ctx.fillStyle = '#c8c0b4';
   col.ctx.fillRect(0, 0, size, size);
-  bmp.ctx.fillStyle = '#2c2c2c';
+  bmp.ctx.fillStyle = '#5a5a5a';
   bmp.ctx.fillRect(0, 0, size, size);
 
-  const rng = createSeededRng('pbr_ashlar_512');
-  const rows = 12;
-  const cols = 6;
+  const rng = createSeededRng('pbr_ashlar_painterly_512');
+  // Chunky handcrafted storybook dressed ashlar blocks (6x4 instead of thin 12-row stripes!)
+  const rows = 6;
+  const cols = 4;
   const rowH = size / rows;
   const colW = size / cols;
 
   for (let r = 0; r < rows; r++) {
     const stagger = (r % 2) * (colW * 0.5);
     for (let c = -1; c <= cols; c++) {
-      const bx = c * colW + stagger + 2.5;
-      const by = r * rowH + 2.5;
-      const bw = colW - 5;
-      const bh = rowH - 5;
+      const bx = c * colW + stagger + 4;
+      const by = r * rowH + 4;
+      const bw = colW - 8;
+      const bh = rowH - 8;
 
-      const shade = Math.round(212 + (rng() - 0.5) * 44);
-      const warm = Math.round(shade - 4 + (rng() - 0.5) * 10);
-      const cool = Math.round(shade - 10 + (rng() - 0.5) * 10);
+      const shade = Math.round(220 + (rng() - 0.5) * 32);
+      const warm = Math.round(shade - 3 + (rng() - 0.5) * 8);
+      const cool = Math.round(shade - 9 + (rng() - 0.5) * 8);
       col.ctx.fillStyle = `rgb(${shade}, ${warm}, ${cool})`;
-      col.ctx.fillRect(bx, by, bw, bh);
+      col.ctx.beginPath();
+      col.ctx.roundRect(bx, by, bw, bh, 7);
+      col.ctx.fill();
 
-      // Subtle stone top bevel highlight & bottom shadow
-      col.ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      col.ctx.fillRect(bx, by, bw, 3);
-      col.ctx.fillStyle = 'rgba(20,20,24,0.18)';
-      col.ctx.fillRect(bx, by + bh - 4, bw, 4);
+      // Gentle painterly gouache sunlit top edge & warm-cool shaded underside
+      col.ctx.fillStyle = 'rgba(255, 250, 238, 0.16)';
+      col.ctx.beginPath();
+      col.ctx.roundRect(bx + 3, by + 2, bw - 6, 9, 4);
+      col.ctx.fill();
+      col.ctx.fillStyle = 'rgba(42, 46, 58, 0.11)';
+      col.ctx.beginPath();
+      col.ctx.roundRect(bx + 3, by + bh - 10, bw - 6, 8, 4);
+      col.ctx.fill();
 
-      const bVal = Math.round(170 + (rng() - 0.5) * 55);
+      const bVal = Math.round(168 + (rng() - 0.5) * 42);
       bmp.ctx.fillStyle = `rgb(${bVal}, ${bVal}, ${bVal})`;
-      bmp.ctx.fillRect(bx, by, bw, bh);
+      bmp.ctx.beginPath();
+      bmp.ctx.roundRect(bx, by, bw, bh, 7);
+      bmp.ctx.fill();
     }
   }
 
-  // Fine mineral grain speckles
-  for (let i = 0; i < 1600; i++) {
+  // Soft hand-painted mineral washes across blocks so stone feels organic and unified
+  for (let i = 0; i < 110; i++) {
     const px = rng() * size;
     const py = rng() * size;
-    const dark = rng() > 0.5;
-    col.ctx.fillStyle = dark ? 'rgba(30,30,35,0.12)' : 'rgba(255,255,255,0.12)';
-    col.ctx.fillRect(px, py, 2.5, 2.5);
-    bmp.ctx.fillStyle = dark ? 'rgba(60,60,60,0.22)' : 'rgba(235,235,235,0.22)';
-    bmp.ctx.fillRect(px, py, 2.5, 2.5);
+    const rad = 14 + rng() * 34;
+    const warm = rng() > 0.45;
+    col.ctx.fillStyle = warm
+      ? 'rgba(250, 244, 230, 0.09)'
+      : 'rgba(68, 74, 86, 0.08)';
+    col.ctx.beginPath();
+    col.ctx.arc(px, py, rad, 0, Math.PI * 2);
+    col.ctx.fill();
+
+    bmp.ctx.fillStyle = warm
+      ? 'rgba(182, 182, 182, 0.12)'
+      : 'rgba(102, 102, 102, 0.12)';
+    bmp.ctx.beginPath();
+    bmp.ctx.arc(px, py, rad, 0, Math.PI * 2);
+    bmp.ctx.fill();
+  }
+
+  return {
+    map: finalizeTexture(col.canvas, 1.5, 1.5, true),
+    bumpMap: finalizeTexture(bmp.canvas, 1.5, 1.5, false),
+  };
+}
+
+function buildLimeStuccoPair(): PbrTexturePair | null {
+  const col = makeCanvas(512);
+  const bmp = makeCanvas(512);
+  if (!col || !bmp) return null;
+  const size = 512;
+
+  // Hand-troweled sunlit Mediterranean lime-plaster & brushed limestone (ZERO horizontal stripes!)
+  col.ctx.fillStyle = '#e7dfd0';
+  col.ctx.fillRect(0, 0, size, size);
+  bmp.ctx.fillStyle = '#828282';
+  bmp.ctx.fillRect(0, 0, size, size);
+
+  const rng = createSeededRng('pbr_lime_stucco_512');
+  for (let i = 0; i < 210; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const rx = 20 + rng() * 64;
+    const ry = 14 + rng() * 44;
+    const angle = rng() * Math.PI;
+    const tone = i % 3;
+    const fillCol =
+      tone === 0
+        ? 'rgba(255, 250, 238, 0.22)'
+        : tone === 1
+        ? 'rgba(198, 178, 146, 0.16)'
+        : 'rgba(128, 134, 144, 0.10)';
+    const fillBmp =
+      tone === 0
+        ? 'rgba(164, 164, 164, 0.18)'
+        : tone === 1
+        ? 'rgba(116, 116, 116, 0.16)'
+        : 'rgba(98, 98, 98, 0.14)';
+
+    for (const [ctx, fill] of [
+      [col.ctx, fillCol],
+      [bmp.ctx, fillBmp],
+    ] as const) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Delicate subtle plaster mineral flecks
+  for (let s = 0; s < 650; s++) {
+    const px = rng() * size;
+    const py = rng() * size;
+    const r = 1.0 + rng() * 2.2;
+    const bright = rng() > 0.5;
+    col.ctx.fillStyle = bright
+      ? 'rgba(255, 252, 244, 0.14)'
+      : 'rgba(104, 92, 76, 0.11)';
+    col.ctx.beginPath();
+    col.ctx.arc(px, py, r, 0, Math.PI * 2);
+    col.ctx.fill();
+  }
+
+  return {
+    map: finalizeTexture(col.canvas, 1.5, 1.5, true),
+    bumpMap: finalizeTexture(bmp.canvas, 1.5, 1.5, false),
+  };
+}
+
+function buildPainterlyFoliagePair(): PbrTexturePair | null {
+  const col = makeCanvas(512);
+  const bmp = makeCanvas(512);
+  if (!col || !bmp) return null;
+  const size = 512;
+
+  // Neutral warm-ivory gouache base tinted cleanly by each tree's material.color + vertex gradient!
+  col.ctx.fillStyle = '#d4d8ce';
+  col.ctx.fillRect(0, 0, size, size);
+  bmp.ctx.fillStyle = '#7a7a7a';
+  bmp.ctx.fillRect(0, 0, size, size);
+
+  const rng = createSeededRng('pbr_painterly_foliage_512');
+
+  // Layer 1: Broad organic gouache canopy shadow/highlight clouds
+  for (let i = 0; i < 95; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const r = 24 + rng() * 52;
+    const isLight = rng() > 0.45;
+    col.ctx.fillStyle = isLight
+      ? 'rgba(246, 248, 236, 0.24)'
+      : 'rgba(116, 130, 144, 0.22)';
+    col.ctx.beginPath();
+    col.ctx.arc(x, y, r, 0, Math.PI * 2);
+    col.ctx.fill();
+
+    bmp.ctx.fillStyle = isLight
+      ? 'rgba(176, 176, 176, 0.24)'
+      : 'rgba(84, 84, 84, 0.24)';
+    bmp.ctx.beginPath();
+    bmp.ctx.arc(x, y, r, 0, Math.PI * 2);
+    bmp.ctx.fill();
+  }
+
+  // Layer 2: ~620 hand-painted oval leaf-cluster gouache brushstrokes (Tiny Glade / Studio Ghibli feel!)
+  for (let i = 0; i < 620; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const rx = 6 + rng() * 14;
+    const ry = 3.5 + rng() * 7.5;
+    const angle = rng() * Math.PI;
+    const band = i % 3;
+    const colFill =
+      band === 0
+        ? 'rgba(252, 252, 240, 0.34)'
+        : band === 1
+        ? 'rgba(206, 214, 198, 0.28)'
+        : 'rgba(102, 118, 132, 0.26)';
+    const bmpFill =
+      band === 0
+        ? 'rgba(218, 218, 218, 0.34)'
+        : band === 1
+        ? 'rgba(148, 148, 148, 0.28)'
+        : 'rgba(66, 66, 66, 0.28)';
+
+    // Wrap across canvas edges so texture tiles 100% seamlessly
+    for (const ox of [0, x < 24 ? size : x > size - 24 ? -size : 0]) {
+      for (const oy of [0, y < 24 ? size : y > size - 24 ? -size : 0]) {
+        if (ox !== 0 && oy !== 0 && i % 2 === 0) continue;
+        for (const [ctx, fill] of [
+          [col.ctx, colFill],
+          [bmp.ctx, bmpFill],
+        ] as const) {
+          ctx.save();
+          ctx.translate(x + ox, y + oy);
+          ctx.rotate(angle);
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        if (oy === 0) break;
+      }
+      if (ox === 0) break;
+    }
   }
 
   return {
@@ -1155,6 +1405,7 @@ function getProceduralTextures(): ProceduralTextureCache | null {
   const walnut = buildWalnutPair();
   const brass = buildBrushedBrassPair();
   const stoneMasonry = buildStoneMasonryPair();
+  const limeStucco = buildLimeStuccoPair();
   const veinedMarble = buildVeinedMarblePair();
   const roofShingles = buildRoofShinglesPair();
   const woodBark = buildWoodBarkPair(false);
@@ -1162,6 +1413,7 @@ function getProceduralTextures(): ProceduralTextureCache | null {
   const craggyRock = buildCraggyRockPair();
   const clayStrata = buildClayStrataPair();
   const forestFloor = buildForestFloorPair();
+  const painterlyFoliage = buildPainterlyFoliagePair();
   const meadowGrass = buildMeadowGrassPair();
   const wheatFurrows = buildWheatFurrowsPair();
   const glacialIce = buildGlacialIcePair();
@@ -1171,6 +1423,7 @@ function getProceduralTextures(): ProceduralTextureCache | null {
     !walnut ||
     !brass ||
     !stoneMasonry ||
+    !limeStucco ||
     !veinedMarble ||
     !roofShingles ||
     !woodBark ||
@@ -1178,6 +1431,7 @@ function getProceduralTextures(): ProceduralTextureCache | null {
     !craggyRock ||
     !clayStrata ||
     !forestFloor ||
+    !painterlyFoliage ||
     !meadowGrass ||
     !wheatFurrows ||
     !glacialIce ||
@@ -1190,6 +1444,7 @@ function getProceduralTextures(): ProceduralTextureCache | null {
     walnut,
     brass,
     stoneMasonry,
+    limeStucco,
     veinedMarble,
     roofShingles,
     woodBark,
@@ -1197,6 +1452,7 @@ function getProceduralTextures(): ProceduralTextureCache | null {
     craggyRock,
     clayStrata,
     forestFloor,
+    painterlyFoliage,
     meadowGrass,
     wheatFurrows,
     glacialIce,
@@ -1703,112 +1959,121 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       clearcoat: 0.55,
     }),
 
-    // Stones, Masonry & Roof Shingles (crisp chiseled architectural relief ~1.25x bumpScale for 2x SSAA/Retina #201!)
+    // Stones, Masonry & Roof Shingles (Handcrafted Storybook Gouache-Miniature Finish #218!)
     northernGranite: new THREE.MeshStandardMaterial({
-      color: 0x707884,
+      color: 0x767f8c,
       map: pbr?.stoneMasonry.map ?? null,
       bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
-      bumpScale: 0.028,
-      roughness: 0.8,
-      metalness: 0.06,
+      bumpScale: 0.024,
+      roughness: 0.84,
+      metalness: 0.04,
+      envMapIntensity: 0.3,
     }),
     darkSlate: new THREE.MeshStandardMaterial({
-      color: 0x455162,
+      color: 0x4c586b,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
-      bumpScale: 0.032,
-      roughness: 0.74,
-      metalness: 0.1,
-      flatShading: true,
+      bumpScale: 0.026,
+      roughness: 0.82,
+      metalness: 0.06,
+      envMapIntensity: 0.3,
+      flatShading: false,
     }),
     slateShingle: new THREE.MeshStandardMaterial({
-      color: 0x3b4859,
+      color: 0x415063,
       map: pbr?.roofShingles.map ?? null,
       bumpMap: pbr?.roofShingles.bumpMap ?? null,
-      bumpScale: 0.025,
-      roughness: 0.68,
-      metalness: 0.12,
-    }),
-    terracottaTile: new THREE.MeshPhysicalMaterial({
-      color: 0xa64a2d,
-      map: pbr?.roofShingles.map ?? null,
-      bumpMap: pbr?.roofShingles.bumpMap ?? null,
-      bumpScale: 0.025,
-      roughness: 0.42,
-      metalness: 0.06,
-      clearcoat: 0.45,
-      clearcoatRoughness: 0.28,
-    }),
-    woodShingle: new THREE.MeshStandardMaterial({
-      color: 0x4e3523,
-      map: pbr?.roofShingles.map ?? null,
-      bumpMap: pbr?.roofShingles.bumpMap ?? null,
-      bumpScale: 0.025,
-      roughness: 0.82,
-      metalness: 0.04,
-    }),
-    carraraMarble: new THREE.MeshPhysicalMaterial({
-      color: 0xddd8ce,
-      map: pbr?.veinedMarble.map ?? null,
-      bumpMap: pbr?.veinedMarble.bumpMap ?? null,
-      bumpScale: 0.013,
-      roughness: 0.46,
-      metalness: 0.03,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.32,
+      bumpScale: 0.022,
+      roughness: 0.76,
+      metalness: 0.08,
       envMapIntensity: 0.32,
     }),
-    creamLimestone: new THREE.MeshStandardMaterial({
-      color: 0xc5b69c,
-      map: pbr?.stoneMasonry.map ?? null,
-      bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
-      bumpScale: 0.025,
-      roughness: 0.78,
+    terracottaTile: new THREE.MeshPhysicalMaterial({
+      color: 0xb45233,
+      map: pbr?.roofShingles.map ?? null,
+      bumpMap: pbr?.roofShingles.bumpMap ?? null,
+      bumpScale: 0.022,
+      roughness: 0.68,
+      metalness: 0.04,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.32,
+    }),
+    woodShingle: new THREE.MeshStandardMaterial({
+      color: 0x563b28,
+      map: pbr?.roofShingles.map ?? null,
+      bumpMap: pbr?.roofShingles.bumpMap ?? null,
+      bumpScale: 0.022,
+      roughness: 0.85,
       metalness: 0.03,
       envMapIntensity: 0.28,
     }),
+    carraraMarble: new THREE.MeshPhysicalMaterial({
+      color: 0xe2ddd3,
+      map: pbr?.veinedMarble.map ?? null,
+      bumpMap: pbr?.veinedMarble.bumpMap ?? null,
+      bumpScale: 0.012,
+      roughness: 0.52,
+      metalness: 0.02,
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.36,
+      envMapIntensity: 0.34,
+    }),
+    creamLimestone: new THREE.MeshStandardMaterial({
+      color: 0xd0c1a8,
+      map: pbr?.limeStucco.map ?? null,
+      bumpMap: pbr?.limeStucco.bumpMap ?? null,
+      bumpScale: 0.018,
+      roughness: 0.84,
+      metalness: 0.02,
+      envMapIntensity: 0.28,
+    }),
     goldenLimestone: new THREE.MeshStandardMaterial({
-      color: 0xc5ad7f,
+      color: 0xcbb487,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
-      bumpScale: 0.031,
-      roughness: 0.68,
-      metalness: 0.06,
-      flatShading: true,
+      bumpScale: 0.024,
+      roughness: 0.8,
+      metalness: 0.04,
+      envMapIntensity: 0.3,
+      flatShading: false,
     }),
     redSandstone: new THREE.MeshStandardMaterial({
-      color: 0xa14e32,
+      color: 0xa95437,
       map: pbr?.stoneMasonry.map ?? null,
       bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
-      bumpScale: 0.028,
-      roughness: 0.72,
-      metalness: 0.05,
+      bumpScale: 0.024,
+      roughness: 0.82,
+      metalness: 0.04,
+      envMapIntensity: 0.3,
     }),
     terracottaBrick: new THREE.MeshPhysicalMaterial({
-      color: 0xae4b29,
+      color: 0xb65230,
       map: pbr?.stoneMasonry.map ?? null,
       bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
-      bumpScale: 0.025,
-      roughness: 0.42,
-      metalness: 0.06,
-      clearcoat: 0.46,
-      clearcoatRoughness: 0.28,
+      bumpScale: 0.022,
+      roughness: 0.68,
+      metalness: 0.04,
+      clearcoat: 0.14,
+      clearcoatRoughness: 0.42,
+      envMapIntensity: 0.3,
     }),
     ochreClay: new THREE.MeshStandardMaterial({
-      color: 0x984c2e,
+      color: 0x9f5334,
       map: pbr?.clayStrata.map ?? null,
       bumpMap: pbr?.clayStrata.bumpMap ?? null,
-      bumpScale: 0.027,
-      roughness: 0.78,
-      metalness: 0.04,
+      bumpScale: 0.024,
+      roughness: 0.84,
+      metalness: 0.03,
+      envMapIntensity: 0.28,
     }),
     dornishAdobe: new THREE.MeshStandardMaterial({
-      color: 0xbc8e62,
-      map: pbr?.stoneMasonry.map ?? null,
-      bumpMap: pbr?.stoneMasonry.bumpMap ?? null,
-      bumpScale: 0.023,
-      roughness: 0.76,
-      metalness: 0.03,
+      color: 0xc4976b,
+      map: pbr?.limeStucco.map ?? null,
+      bumpMap: pbr?.limeStucco.bumpMap ?? null,
+      bumpScale: 0.018,
+      roughness: 0.84,
+      metalness: 0.02,
       envMapIntensity: 0.28,
     }),
     charredBasalt: new THREE.MeshStandardMaterial({
@@ -1835,49 +2100,53 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       opacity: 0.92,
     }),
     whiteChalk: new THREE.MeshStandardMaterial({
-      color: 0xc4cdd6,
+      color: 0xcbd3dc,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
-      bumpScale: 0.028,
+      bumpScale: 0.022,
       roughness: 0.86,
       metalness: 0.02,
-      envMapIntensity: 0.25,
-      flatShading: true,
+      envMapIntensity: 0.26,
+      flatShading: false,
     }),
 
     // Woods & Organic
     darkTimber: new THREE.MeshStandardMaterial({
-      color: 0x452d1e,
+      color: 0x4b3121,
       map: pbr?.woodBark.map ?? null,
       bumpMap: pbr?.woodBark.bumpMap ?? null,
-      bumpScale: 0.025,
-      roughness: 0.84,
-      metalness: 0.04,
+      bumpScale: 0.022,
+      roughness: 0.86,
+      metalness: 0.03,
+      envMapIntensity: 0.28,
     }),
     oakTimber: new THREE.MeshStandardMaterial({
-      color: 0x6b4a2e,
+      color: 0x725032,
       map: pbr?.woodBark.map ?? null,
       bumpMap: pbr?.woodBark.bumpMap ?? null,
-      bumpScale: 0.023,
-      roughness: 0.78,
-      metalness: 0.04,
+      bumpScale: 0.02,
+      roughness: 0.82,
+      metalness: 0.03,
+      envMapIntensity: 0.28,
     }),
     birchWeirwood: new THREE.MeshPhysicalMaterial({
-      color: 0xece8df,
+      color: 0xeeeae1,
       map: pbr?.weirwoodBark.map ?? null,
       bumpMap: pbr?.weirwoodBark.bumpMap ?? null,
-      bumpScale: 0.02,
-      roughness: 0.48,
-      metalness: 0.03,
-      clearcoat: 0.18,
+      bumpScale: 0.018,
+      roughness: 0.62,
+      metalness: 0.02,
+      clearcoat: 0.1,
+      envMapIntensity: 0.3,
     }),
     thatchStraw: new THREE.MeshStandardMaterial({
-      color: 0xb59049,
+      color: 0xb9944e,
       map: pbr?.wheatFurrows.map ?? null,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
       bumpScale: 0.018,
       roughness: 0.88,
       metalness: 0.02,
+      envMapIntensity: 0.28,
     }),
     burlapSack: new THREE.MeshStandardMaterial({
       color: 0xbba076,
@@ -1885,94 +2154,129 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       bumpScale: 0.014,
       roughness: 0.9,
       metalness: 0.02,
+      envMapIntensity: 0.26,
     }),
 
-    // Foliage & Crops (Refined HBO Westeros Palette)
+    // Foliage & Crops (Tiny Glade / Studio Ghibli Gouache-Miniature Palette — ZERO flatShading plastic!)
     pineDark: new THREE.MeshStandardMaterial({
-      color: 0x1d3828,
-      map: pbr?.forestFloor.map ?? null,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.018,
-      roughness: 0.82,
-      flatShading: true,
+      color: 0x2a4e38,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.015,
+      roughness: 0.84,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     pineEmerald: new THREE.MeshStandardMaterial({
-      color: 0x264b34,
-      map: pbr?.forestFloor.map ?? null,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.018,
-      roughness: 0.78,
-      flatShading: true,
+      color: 0x356444,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.015,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     cedarLush: new THREE.MeshStandardMaterial({
-      color: 0x2a573a,
-      map: pbr?.forestFloor.map ?? null,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.018,
-      roughness: 0.76,
-      flatShading: true,
+      color: 0x386d49,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.015,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     weirwoodCrimson: new THREE.MeshStandardMaterial({
-      color: 0xa61f26,
+      color: 0xbe262d,
       emissive: 0x3b070a,
-      emissiveIntensity: 0.2,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.016,
-      roughness: 0.58,
-      flatShading: true,
+      emissiveIntensity: 0.18,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.014,
+      roughness: 0.74,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     autumnGold: new THREE.MeshStandardMaterial({
-      color: 0xc28326,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.016,
-      roughness: 0.72,
-      flatShading: true,
+      color: 0xd9962f,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.014,
+      roughness: 0.78,
+      envMapIntensity: 0.32,
+      vertexColors: true,
+      flatShading: false,
     }),
     autumnRusset: new THREE.MeshStandardMaterial({
-      color: 0xa34522,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.016,
-      roughness: 0.74,
-      flatShading: true,
+      color: 0xb84f26,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.014,
+      roughness: 0.8,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     meadowEmerald: new THREE.MeshStandardMaterial({
-      color: 0x4b703e,
-      map: pbr?.meadowGrass.map ?? null,
-      bumpMap: pbr?.meadowGrass.bumpMap ?? null,
-      bumpScale: 0.016,
-      roughness: 0.82,
+      color: 0x567f47,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.014,
+      roughness: 0.84,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     hedgeBoxwood: new THREE.MeshStandardMaterial({
-      color: 0x275734,
-      map: pbr?.forestFloor.map ?? null,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.018,
-      roughness: 0.78,
+      color: 0x336841,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.015,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     steppeGrass: new THREE.MeshStandardMaterial({
-      color: 0x878344,
-      map: pbr?.meadowGrass.map ?? null,
-      bumpMap: pbr?.meadowGrass.bumpMap ?? null,
-      bumpScale: 0.016,
-      roughness: 0.85,
+      color: 0x97924e,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.014,
+      roughness: 0.86,
+      envMapIntensity: 0.28,
+      vertexColors: true,
+      flatShading: false,
     }),
     vineyardGreen: new THREE.MeshStandardMaterial({
-      color: 0x366931,
-      map: pbr?.forestFloor.map ?? null,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.018,
-      roughness: 0.74,
+      color: 0x417a3b,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.015,
+      roughness: 0.8,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     cypressGreen: new THREE.MeshStandardMaterial({
-      color: 0x22482c,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.016,
-      roughness: 0.78,
-      flatShading: true,
+      color: 0x2d5b3a,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.014,
+      roughness: 0.82,
+      envMapIntensity: 0.3,
+      vertexColors: true,
+      flatShading: false,
     }),
     palmFrond: new THREE.MeshStandardMaterial({
-      color: 0x3c6f33,
-      roughness: 0.68,
+      color: 0x437838,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.012,
+      roughness: 0.78,
+      envMapIntensity: 0.3,
       side: THREE.DoubleSide,
     }),
     wheatGold: new THREE.MeshStandardMaterial({
@@ -1981,66 +2285,78 @@ export function getSharedHexMaterials(): SharedHexMaterialLibrary {
       emissiveIntensity: 0.1,
       map: pbr?.wheatFurrows.map ?? null,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
-      bumpScale: 0.022,
-      roughness: 0.72,
+      bumpScale: 0.02,
+      roughness: 0.78,
+      envMapIntensity: 0.3,
     }),
     barleyAmber: new THREE.MeshStandardMaterial({
       color: 0xb08232,
       map: pbr?.wheatFurrows.map ?? null,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
-      bumpScale: 0.022,
-      roughness: 0.75,
+      bumpScale: 0.02,
+      roughness: 0.8,
+      envMapIntensity: 0.28,
     }),
     cropCarpet: new THREE.MeshStandardMaterial({
       color: 0xffffff,
       vertexColors: true,
       map: pbr?.wheatFurrows.map ?? null,
       bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
-      bumpScale: 0.022,
-      roughness: 0.76,
+      bumpScale: 0.02,
+      roughness: 0.8,
       metalness: 0.02,
+      envMapIntensity: 0.3,
     }),
     blossomGold: new THREE.MeshStandardMaterial({
-      color: 0xdcb448,
+      color: 0xeac254,
       emissive: 0x332404,
       emissiveIntensity: 0.14,
-      bumpMap: pbr?.forestFloor.bumpMap ?? null,
-      bumpScale: 0.016,
-      roughness: 0.62,
-      flatShading: true,
+      map: pbr?.painterlyFoliage.map ?? null,
+      bumpMap: pbr?.painterlyFoliage.bumpMap ?? null,
+      bumpScale: 0.014,
+      roughness: 0.72,
+      envMapIntensity: 0.32,
+      vertexColors: true,
+      flatShading: false,
     }),
     fleeceWhite: new THREE.MeshStandardMaterial({
       color: 0xeeeae0,
       bumpMap: pbr?.meadowGrass.bumpMap ?? null,
       bumpScale: 0.012,
       roughness: 0.88,
+      envMapIntensity: 0.28,
     }),
     sheepFaceDark: new THREE.MeshStandardMaterial({
       color: 0x2f2b27,
-      roughness: 0.76,
+      roughness: 0.78,
     }),
 
-    // Fabrics & Accents
+    // Fabrics & Accents (Velvety matte woven drapery — zero shiny plastic!)
     crimsonCloth: new THREE.MeshStandardMaterial({
-      color: 0x9e2124,
-      roughness: 0.58,
+      color: 0xa42629,
+      roughness: 0.82,
+      envMapIntensity: 0.28,
       side: THREE.DoubleSide,
     }),
     goldCloth: new THREE.MeshStandardMaterial({
-      color: 0xd4a138,
-      roughness: 0.54,
+      color: 0xd9a73e,
+      roughness: 0.76,
+      envMapIntensity: 0.32,
       side: THREE.DoubleSide,
     }),
     sailCanvas: new THREE.MeshStandardMaterial({
-      color: 0xebe2cc,
-      roughness: 0.7,
+      color: 0xeee6d3,
+      roughness: 0.84,
+      envMapIntensity: 0.28,
       side: THREE.DoubleSide,
     }),
     yurtFelt: new THREE.MeshStandardMaterial({
-      color: 0xd8c8aa,
-      bumpMap: pbr?.wheatFurrows.bumpMap ?? null,
+      color: 0xdcccb0,
+      map: pbr?.limeStucco.map ?? null,
+      bumpMap: pbr?.limeStucco.bumpMap ?? null,
       bumpScale: 0.012,
-      roughness: 0.82,
+      roughness: 0.86,
+      envMapIntensity: 0.28,
     }),
 
     // Water, Ice & Snow (calmed matte-velvet snow albedo prevents daylight overexposure #167)
@@ -2849,60 +3165,104 @@ export function addPineTree(
   tree.rotation.z = ((seed % 5) - 2) * 0.018;
 
   // Grounded contact-AO shadow disc
-  tree.add(createContactShadow(0.19, 0.46, tracker));
+  tree.add(createContactShadow(0.2, 0.45, tracker));
 
-  // Tapered flared conifer trunk with bark grain
+  // Smooth organically flared conifer trunk with bark grain
+  const trunkProfile = [
+    new THREE.Vector2(0.044, 0.0),
+    new THREE.Vector2(0.032, 0.05),
+    new THREE.Vector2(0.024, 0.14),
+    new THREE.Vector2(0.014, 0.25),
+  ];
   const trunk = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.018, 0.042, 0.22, 7)),
+    tracker.trackGeo(new THREE.LatheGeometry(trunkProfile, 9)),
     mats.darkTimber
   );
-  trunk.position.y = 0.1;
   tree.add(trunk);
 
-  // 4 organic irregular displaced pine bough tiers (eliminating plastic traffic-cone look!)
+  // 3 generously overlapping smooth-shaded scalloped drooping pine boughs (ZERO stacked geometric cones!)
   const foliageMat = options?.foliageMat ?? mats.pineDark;
   const tiers = [
-    { y: 0.21, r: 0.165, h: 0.21 },
-    { y: 0.32, r: 0.138, h: 0.19 },
-    { y: 0.43, r: 0.106, h: 0.17 },
-    { y: 0.53, r: 0.068, h: 0.14 },
+    { y: 0.22, r: 0.178, h: 0.25, lobes: 6 },
+    { y: 0.36, r: 0.142, h: 0.23, lobes: 6 },
+    { y: 0.49, r: 0.095, h: 0.21, lobes: 5 },
   ];
 
+  const sculptScallopedBough = (
+    r: number,
+    h: number,
+    lobes: number,
+    boughSeed: number,
+    droopAmp: number
+  ): THREE.BufferGeometry => {
+    const geo = new THREE.ConeGeometry(r, h, 14, 3);
+    const pos = geo.attributes.position;
+    const halfH = h * 0.5;
+    for (let i = 0; i < pos.count; i++) {
+      let vx = pos.getX(i);
+      let vy = pos.getY(i);
+      let vz = pos.getZ(i);
+      // t = 0 at apex, 1 at skirt hem
+      const t = Math.max(0, Math.min(1, (halfH - vy) / h));
+      const ang = Math.atan2(vz, vx);
+      // Gentle flared concave bough sweep + organic scalloped hanging frond lobes
+      const flare = 1 + 0.18 * Math.sin(t * Math.PI) + 0.08 * t * t;
+      const scallop =
+        1 +
+        (Math.cos(ang * lobes + boughSeed) * 0.15 +
+          Math.sin(ang * (lobes - 1) - boughSeed * 0.7) * 0.07) *
+          Math.pow(t, 0.75);
+      vx *= flare * scallop;
+      vz *= flare * scallop;
+      // Soft drooping frond tips around the hem break up every horizontal ring edge
+      vy -= droopAmp * Math.pow(t, 1.5) * (0.5 + 0.5 * Math.cos(ang * lobes + boughSeed));
+      pos.setXYZ(i, vx, vy, vz);
+    }
+    pos.needsUpdate = true;
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  const treeBotY = 0.09;
+  const treeTopY = 0.61;
+
   tiers.forEach((tier, idx) => {
-    const rawCone = new THREE.ConeGeometry(tier.r, tier.h, 8, 2);
-    const organicBough = displaceGeometry(
-      rawCone,
-      tier.r * 0.16,
-      9.5,
-      seed + idx * 17,
-      { yScale: 0.35, faceted: true }
+    const organicBough = sculptScallopedBough(
+      tier.r,
+      tier.h,
+      tier.lobes,
+      seed + idx * 1.9,
+      0.026
     );
+    applyPainterlyVertexGradient(organicBough, {
+      topHex: 0xfff8e2,
+      midHex: 0xf4f5ee,
+      botHex: 0x5c728d,
+      yMin: treeBotY,
+      yMax: treeTopY,
+      yOffset: tier.y,
+      seed: seed + idx * 7,
+    });
     tracker.trackGeo(organicBough);
 
     const bough = shadowMesh(organicBough, foliageMat);
     bough.position.y = tier.y;
-    bough.rotation.y = idx * 0.72;
+    bough.rotation.y = idx * 0.65;
     tree.add(bough);
 
     if (options?.snowCapped) {
-      const rawSnow = new THREE.ConeGeometry(
-        tier.r * 0.85,
-        tier.h * 0.54,
-        8,
-        1
+      const snowBough = sculptScallopedBough(
+        tier.r * 0.88,
+        tier.h * 0.56,
+        tier.lobes,
+        seed + idx * 1.9,
+        0.016
       );
-      const organicSnow = displaceGeometry(
-        rawSnow,
-        tier.r * 0.1,
-        10,
-        seed + idx * 17 + 3,
-        { yScale: 0.25, faceted: true }
-      );
-      tracker.trackGeo(organicSnow);
+      tracker.trackGeo(snowBough);
 
-      const snowCap = shadowMesh(organicSnow, mats.snowPure);
-      snowCap.position.y = tier.y + tier.h * 0.24;
-      snowCap.rotation.y = idx * 0.72;
+      const snowCap = shadowMesh(snowBough, mats.snowPure);
+      snowCap.position.y = tier.y + tier.h * 0.25;
+      snowCap.rotation.y = idx * 0.65;
       tree.add(snowCap);
     }
   });
@@ -2910,6 +3270,8 @@ export function addPineTree(
   parent.add(tree);
   return tree;
 }
+
+export const addConiferTree = addPineTree;
 
 export function addBroadleafTree(
   parent: THREE.Group,
@@ -2928,46 +3290,64 @@ export function addBroadleafTree(
 
   const seed = Math.round((x * 53 + z * 29) * 10);
   tree.rotation.y = (seed % 10) * 0.62;
-  tree.add(createContactShadow(0.22, 0.45, tracker));
+  tree.add(createContactShadow(0.23, 0.44, tracker));
 
   const tMat = trunkMat ?? mats.oakTimber;
 
-  // Flared root collar + gnarled oak trunk + twin forked boughs
+  // Smooth root-flared LatheGeometry oak trunk + organic forked boughs (zero faceted pegs!)
+  const trunkProfile = [
+    new THREE.Vector2(0.064, 0.0),
+    new THREE.Vector2(0.044, 0.045),
+    new THREE.Vector2(0.036, 0.13),
+    new THREE.Vector2(0.028, 0.24),
+  ];
   const trunk = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.028, 0.056, 0.24, 7)),
+    tracker.trackGeo(new THREE.LatheGeometry(trunkProfile, 10)),
     tMat
   );
-  trunk.position.y = 0.11;
-  trunk.rotation.z = 0.04;
+  trunk.rotation.z = 0.035;
   tree.add(trunk);
 
   for (const side of [-1, 1] as const) {
     const fork = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.014, 0.024, 0.14, 6)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.014, 0.025, 0.15, 8)),
       tMat
     );
-    fork.position.set(side * 0.045, 0.23, side * 0.02);
-    fork.rotation.z = -side * 0.52;
+    fork.position.set(side * 0.046, 0.23, side * 0.018);
+    fork.rotation.z = -side * 0.5;
     tree.add(fork);
   }
 
-  // Sculpted organic irregular canopy clusters (displaced dodecahedrons)
+  // Lush smooth-shaded multi-lobe Studio Ghibli / Tiny Glade billowing gouache cloud canopy (ZERO faceted golf balls!)
   const blobs = [
-    { x: 0, y: 0.31, z: 0, r: 0.145 },
-    { x: -0.09, y: 0.26, z: 0.045, r: 0.11 },
-    { x: 0.095, y: 0.27, z: -0.035, r: 0.115 },
-    { x: 0.02, y: 0.26, z: 0.088, r: 0.1 },
-    { x: -0.025, y: 0.37, z: -0.04, r: 0.105 },
-    { x: 0.045, y: 0.34, z: 0.05, r: 0.09 },
+    { x: 0, y: 0.31, z: 0, r: 0.152, sx: 1.15, sy: 0.84, sz: 1.08 },
+    { x: -0.092, y: 0.265, z: 0.046, r: 0.116, sx: 1.12, sy: 0.82, sz: 1.04 },
+    { x: 0.098, y: 0.275, z: -0.036, r: 0.12, sx: 1.14, sy: 0.84, sz: 1.06 },
+    { x: 0.022, y: 0.265, z: 0.09, r: 0.106, sx: 1.1, sy: 0.8, sz: 1.08 },
+    { x: -0.026, y: 0.38, z: -0.04, r: 0.112, sx: 1.14, sy: 0.86, sz: 1.06 },
+    { x: 0.048, y: 0.35, z: 0.052, r: 0.096, sx: 1.1, sy: 0.84, sz: 1.05 },
   ];
+  const crownBotY = 0.17;
+  const crownTopY = 0.48;
+
   blobs.forEach((b, idx) => {
-    const raw = new THREE.IcosahedronGeometry(b.r, 1);
-    const organic = displaceGeometry(raw, b.r * 0.18, 11, seed + idx * 19, {
-      faceted: true,
+    const raw = new THREE.SphereGeometry(b.r, 10, 7);
+    const organic = displaceGeometry(raw, b.r * 0.14, 10.5, seed + idx * 19, {
+      faceted: false,
+      yScale: 0.55,
+    });
+    applyPainterlyVertexGradient(organic, {
+      topHex: 0xfff8e2,
+      midHex: 0xf7f6f0,
+      botHex: 0x677b98,
+      yMin: crownBotY,
+      yMax: crownTopY,
+      yOffset: b.y,
+      seed: seed + idx * 11,
     });
     tracker.trackGeo(organic);
     const crown = shadowMesh(organic, crownMat);
-    crown.scale.set(1.12, 0.82, 1.05);
+    crown.scale.set(b.sx, b.sy, b.sz);
     crown.position.set(b.x, b.y, b.z);
     tree.add(crown);
   });
@@ -2990,32 +3370,47 @@ export function addCypressTree(
   g.scale.setScalar(scale);
 
   const seed = Math.round((x * 41 + z * 83) * 10);
-  g.add(createContactShadow(0.11, 0.44, tracker));
+  g.rotation.y = (seed % 9) * 0.7;
+  g.add(createContactShadow(0.115, 0.42, tracker));
 
   const trunk = shadowMesh(
-    tracker.trackGeo(new THREE.CylinderGeometry(0.015, 0.025, 0.11, 6)),
+    tracker.trackGeo(new THREE.CylinderGeometry(0.014, 0.025, 0.115, 8)),
     mats.darkTimber
   );
-  trunk.position.y = 0.05;
+  trunk.position.y = 0.052;
   g.add(trunk);
 
-  const rawBody = new THREE.CylinderGeometry(0.046, 0.06, 0.26, 8, 3);
-  const organicBody = displaceGeometry(rawBody, 0.01, 16, seed, {
-    faceted: true,
+  // SINGLE continuous smooth-shaded flame-cypress LatheGeometry (ZERO horizontal layer seam, ZERO 6/8-sided prisms!)
+  const flameProfile = [
+    new THREE.Vector2(0.0, 0.08),
+    new THREE.Vector2(0.036, 0.095),
+    new THREE.Vector2(0.058, 0.14),
+    new THREE.Vector2(0.068, 0.21),
+    new THREE.Vector2(0.065, 0.285),
+    new THREE.Vector2(0.056, 0.36),
+    new THREE.Vector2(0.044, 0.43),
+    new THREE.Vector2(0.029, 0.49),
+    new THREE.Vector2(0.015, 0.54),
+    new THREE.Vector2(0.005, 0.575),
+    new THREE.Vector2(0.0, 0.59),
+  ];
+  const rawFlame = new THREE.LatheGeometry(flameProfile, 12);
+  const organicFlame = displaceGeometry(rawFlame, 0.0085, 16, seed, {
+    faceted: false,
+    yScale: 0.28,
   });
-  tracker.trackGeo(organicBody);
-  const lower = shadowMesh(organicBody, mats.cypressGreen);
-  lower.position.y = 0.21;
-  g.add(lower);
+  applyPainterlyVertexGradient(organicFlame, {
+    topHex: 0xfff8df,
+    midHex: 0xf4f5ee,
+    botHex: 0x5d7490,
+    yMin: 0.08,
+    yMax: 0.59,
+    seed,
+  });
+  tracker.trackGeo(organicFlame);
 
-  const rawSpire = new THREE.ConeGeometry(0.048, 0.24, 8, 2);
-  const organicSpire = displaceGeometry(rawSpire, 0.008, 18, seed + 7, {
-    faceted: true,
-  });
-  tracker.trackGeo(organicSpire);
-  const spire = shadowMesh(organicSpire, mats.cypressGreen);
-  spire.position.y = 0.44;
-  g.add(spire);
+  const foliage = shadowMesh(organicFlame, mats.cypressGreen);
+  g.add(foliage);
 
   parent.add(g);
   return g;
@@ -3200,24 +3595,29 @@ export function addBoulderCluster(
 
   cluster.add(createContactShadow(radii[0] * 1.55, 0.44, tracker));
 
+  const isCrystalFlat = Boolean((mat as THREE.MeshStandardMaterial).flatShading);
+
   radii.forEach((rad, idx) => {
     const angle = idx * 2.15;
     const dist = idx === 0 ? 0 : radii[0] * 0.68;
-    const raw = new THREE.DodecahedronGeometry(rad, 0);
+    // Smooth-beveled weathered natural stones (keep crisp mineral facets ONLY on crystalline/volcanic materials!)
+    const raw = isCrystalFlat
+      ? new THREE.DodecahedronGeometry(rad, 0)
+      : new THREE.SphereGeometry(rad, 9, 7);
     const sculpted = displaceGeometry(
       raw,
-      rad * 0.24,
-      8 / Math.max(0.05, rad),
+      rad * (isCrystalFlat ? 0.22 : 0.17),
+      7.5 / Math.max(0.05, rad),
       x * 19 + z * 31 + idx * 11,
-      { faceted: true }
+      { faceted: isCrystalFlat, yScale: 0.65 }
     );
     tracker.trackGeo(sculpted);
     const rock = shadowMesh(sculpted, mat);
-    // Crisp tall angular rock outcrops (height >= 0.85 * width — ZERO flat cookie/pancake rocks!)
-    rock.scale.set(1.02, 0.92 + (idx % 2) * 0.26, 0.92);
+    // Grounded weathered rock outcrops (ZERO flat cookie/pancake rocks!)
+    rock.scale.set(1.04, 0.88 + (idx % 2) * 0.24, 0.94);
     rock.position.set(
       Math.cos(angle) * dist,
-      rad * 0.44,
+      rad * 0.42,
       Math.sin(angle) * dist
     );
     rock.rotation.set(idx * 0.35, idx * 1.1, idx * 0.28);
@@ -3379,7 +3779,7 @@ export function addSculptedArchGate(
 }
 
 /**
- * Sculpted multi-lobe organic shrub / bush / wildflower cluster (zero plain spheres or boxes!).
+ * Sculpted multi-lobe smooth gouache shrub / bush / wildflower cluster (zero faceted polygons!).
  */
 export function addOrganicShrub(
   parent: THREE.Object3D,
@@ -3397,27 +3797,46 @@ export function addOrganicShrub(
 
   const seed = Math.round((x * 43 + z * 67) * 10);
   const lobes = [
-    { ox: 0, oy: 0.048, oz: 0, r: 0.068 },
-    { ox: -0.048, oy: 0.038, oz: 0.025, r: 0.052 },
-    { ox: 0.046, oy: 0.04, oz: -0.022, r: 0.05 },
+    { ox: 0, oy: 0.05, oz: 0, r: 0.07 },
+    { ox: -0.05, oy: 0.04, oz: 0.026, r: 0.054 },
+    { ox: 0.048, oy: 0.042, oz: -0.024, r: 0.052 },
   ];
   lobes.forEach((lb, idx) => {
-    const raw = new THREE.DodecahedronGeometry(lb.r, 0);
+    const raw = new THREE.SphereGeometry(lb.r, 9, 6);
     const geo = tracker.trackGeo(
-      displaceGeometry(raw, lb.r * 0.22, 16, seed + idx * 13, { faceted: true })
+      displaceGeometry(raw, lb.r * 0.16, 15, seed + idx * 13, {
+        faceted: false,
+        yScale: 0.55,
+      })
     );
+    applyPainterlyVertexGradient(geo, {
+      topHex: 0xfff8e2,
+      midHex: 0xf6f6ef,
+      botHex: 0x677b96,
+      yMin: 0.0,
+      yMax: 0.115,
+      yOffset: lb.oy,
+      seed: seed + idx * 5,
+    });
     const m = shadowMesh(geo, foliageMat, false, true);
-    m.scale.set(1.15, 0.76, 1.05);
+    m.scale.set(1.16, 0.78, 1.06);
     m.position.set(lb.ox, lb.oy, lb.oz);
     g.add(m);
   });
 
   if (blossomMat) {
-    const budGeo = tracker.trackGeo(new THREE.DodecahedronGeometry(0.016, 0));
+    const budGeo = tracker.trackGeo(
+      applyPainterlyVertexGradient(new THREE.SphereGeometry(0.017, 6, 5), {
+        topHex: 0xfffbe8,
+        midHex: 0xfff3d4,
+        botHex: 0xb0a496,
+        seed,
+      })
+    );
     for (let b = 0; b < 3; b++) {
       const a = b * 2.1 + seed;
       const bud = new THREE.Mesh(budGeo, blossomMat);
-      bud.position.set(Math.cos(a) * 0.048, 0.078, Math.sin(a) * 0.048);
+      bud.position.set(Math.cos(a) * 0.048, 0.08, Math.sin(a) * 0.048);
       g.add(bud);
     }
   }
@@ -4201,6 +4620,21 @@ export function mergeStaticMeshesInHex(
 ): void {
   const animatedObjects = new Set<THREE.Object3D>();
   const animatedMaterials = new Set<THREE.Material>();
+
+  // 0. Universal Painterly Vertex-Color Normalizer (#218):
+  // Any mesh (static OR animated, core OR expansion) whose material has `vertexColors: true`
+  // but lacks a `color` attribute receives automatic warm-top -> cool-shadow painterly shading
+  // so WebGL NEVER renders black and static merge buckets ALWAYS match 100%!
+  container.traverse((obj) => {
+    if (!(obj instanceof THREE.Mesh)) return;
+    if (Array.isArray(obj.material) || !obj.geometry?.attributes?.position) return;
+    const mat = obj.material as THREE.MeshStandardMaterial;
+    if (mat.vertexColors && !obj.geometry.attributes.color) {
+      applyPainterlyVertexGradient(obj.geometry, {
+        seed: obj.position.x * 13 + obj.position.z * 29,
+      });
+    }
+  });
 
   // 1. Collect explicitly marked animated objects
   container.traverse((obj) => {

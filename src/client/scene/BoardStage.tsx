@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type {
+  BlockedPlacementEvent,
+  BlockedPlacementReason,
   BoardCameraPreset,
   BoardStageProps,
   BoardTopology,
@@ -47,7 +49,8 @@ interface ActiveRoadEntry {
 
 interface PlacementIndicatorEntry {
   id: string;
-  kind: 'vertex' | 'edge' | 'robber_hex';
+  kind: 'vertex' | 'edge' | 'robber_hex' | 'blocked_vertex';
+  reason?: BlockedPlacementReason;
   visualGroup: THREE.Group;
   hitMesh: THREE.Mesh;
   baseY: number;
@@ -62,6 +65,10 @@ interface PooledIndicatorResources {
   geoCityBead: THREE.BufferGeometry;
   geoVertexHit: THREE.BufferGeometry;
   geoCityHit: THREE.BufferGeometry;
+  geoBlockedDisc: THREE.BufferGeometry;
+  geoBlockedRing: THREE.BufferGeometry;
+  geoBlockedCrossBar: THREE.BufferGeometry;
+  geoBlockedHit: THREE.BufferGeometry;
   geoEdgeSlot: THREE.BufferGeometry;
   geoEdgeCore: THREE.BufferGeometry;
   geoEdgeHit: THREE.BufferGeometry;
@@ -71,6 +78,9 @@ interface PooledIndicatorResources {
   matVertexBead: THREE.MeshBasicMaterial;
   matCityRing: THREE.MeshBasicMaterial;
   matCityBead: THREE.MeshBasicMaterial;
+  matBlockedDisc: THREE.MeshBasicMaterial;
+  matBlockedRing: THREE.MeshBasicMaterial;
+  matBlockedCross: THREE.MeshBasicMaterial;
   matEdgeSlot: THREE.MeshBasicMaterial;
   matEdgeCore: THREE.MeshBasicMaterial;
   dispose: () => void;
@@ -270,6 +280,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     lastPreset: BoardCameraPreset;
     lastTopology: BoardTopology;
     markShadowsDirty: () => void;
+    clearBlockedHover: () => void;
     applyGpuBudgetForTopology: (topology: BoardTopology) => void;
     spawnArcOrb: (
       from: THREE.Vector3,
@@ -367,13 +378,13 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     controls.maxPolarAngle = Math.PI * 0.465; // Never clip beneath Narrow Sea plane
     controls.minPolarAngle = 0.08;
 
-    // --- Refined Museum-Vitrine Lighting Rig ('citadel-day' vs 'obsidian-night') ---
-    const hemiLight = new THREE.HemisphereLight(0xfaf7f2, 0x263547, 0.56);
+    // --- Refined Hand-Painted Museum-Vitrine Lighting Rig ('citadel-day' vs 'obsidian-night') ---
+    const hemiLight = new THREE.HemisphereLight(0xfff6e8, 0x4d6280, 0.44);
     scene.add(hemiLight);
 
     // Primary sculpted key light at ~42 deg casting crisp chiseled tabletop relief shadows (on-demand 2048 / 1536 map)
     let activeShadowSize = initialHeavyMap ? 1536 : 2048;
-    const keyLight = new THREE.DirectionalLight(0xffe4b8, 1.48);
+    const keyLight = new THREE.DirectionalLight(0xffeed4, 1.48);
     keyLight.position.set(18, 22, 14);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(activeShadowSize, activeShadowSize);
@@ -419,8 +430,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     scene.add(gallerySpot);
     scene.add(gallerySpot.target);
 
-    // Cool silver-indigo back-rim light — outlines translucent Ice-Jade Night King & architectural silhouettes!
-    const rimLight = new THREE.DirectionalLight(0x7fb3e6, 0.62);
+    // Luminous cool-azure painterly back-rim light — gives shaded trees & silhouettes crisp cool-blue bounce!
+    const rimLight = new THREE.DirectionalLight(0x9bc4f0, 0.44);
     rimLight.position.set(-16, 12, -16);
     scene.add(rimLight);
 
@@ -479,13 +490,13 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const sharedVfxRingGeo = new THREE.RingGeometry(0.76, 1.0, 32);
     sharedVfxRingGeo.rotateX(-Math.PI / 2);
 
-    // Pooled & Shared Placement Socket Geometries + Materials (ZERO per-turn WebGL buffer allocations on 8P maps!)
-    const indGeoVertexRing = new THREE.RingGeometry(0.132, 0.184, 24);
+    // Pooled & Shared Placement Beacon + Blocked Prohibition Geometries & Materials (ZERO per-turn WebGL buffer churn!)
+    const indGeoVertexRing = new THREE.RingGeometry(0.145, 0.215, 28);
     indGeoVertexRing.rotateX(-Math.PI / 2);
-    const indGeoVertexBezel = new THREE.TorusGeometry(0.155, 0.015, 8, 24);
+    const indGeoVertexBezel = new THREE.TorusGeometry(0.18, 0.018, 8, 28);
     indGeoVertexBezel.rotateX(Math.PI / 2);
     const indGeoVertexBead = new THREE.SphereGeometry(
-      0.105,
+      0.115,
       14,
       8,
       0,
@@ -493,14 +504,20 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       0,
       Math.PI * 0.65
     );
-    const indGeoCityRing = new THREE.RingGeometry(0.34, 0.42, 28);
+    const indGeoCityRing = new THREE.RingGeometry(0.35, 0.44, 28);
     indGeoCityRing.rotateX(-Math.PI / 2);
-    const indGeoCityBead = new THREE.TorusGeometry(0.38, 0.018, 8, 28);
+    const indGeoCityBead = new THREE.TorusGeometry(0.395, 0.02, 8, 28);
     indGeoCityBead.rotateX(Math.PI / 2);
     const indGeoVertexHit = new THREE.CylinderGeometry(0.52, 0.52, 0.6, 10);
     const indGeoCityHit = new THREE.CylinderGeometry(0.56, 0.56, 0.82, 10);
-    const indGeoEdgeSlot = new THREE.BoxGeometry(1, 0.02, 0.092);
-    const indGeoEdgeCore = new THREE.BoxGeometry(1, 0.011, 0.038);
+    const indGeoBlockedDisc = new THREE.CircleGeometry(0.185, 24);
+    indGeoBlockedDisc.rotateX(-Math.PI / 2);
+    const indGeoBlockedRing = new THREE.RingGeometry(0.155, 0.198, 28);
+    indGeoBlockedRing.rotateX(-Math.PI / 2);
+    const indGeoBlockedCrossBar = new THREE.BoxGeometry(0.22, 0.014, 0.036);
+    const indGeoBlockedHit = new THREE.CylinderGeometry(0.46, 0.46, 0.55, 10);
+    const indGeoEdgeSlot = new THREE.BoxGeometry(1, 0.024, 0.108);
+    const indGeoEdgeCore = new THREE.BoxGeometry(1, 0.013, 0.044);
     const indGeoEdgeHit = new THREE.BoxGeometry(1, 0.4, 0.5);
     const indGeoRobberHit = new THREE.CylinderGeometry(1, 1, 0.55, 6);
 
@@ -509,40 +526,64 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       opacity: 0,
       depthWrite: false,
     });
+    // High-Contrast Valid Settlement Emerald-Jade Jewel Beacon (#10B981 / #34D399 + #ECFDF5 pearl core!)
     const indMatVertexRing = new THREE.MeshBasicMaterial({
-      color: 0x9e865c,
+      color: 0x10b981,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.9,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     const indMatVertexBead = new THREE.MeshBasicMaterial({
-      color: 0xf2e9da,
+      color: 0xecfdf5,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.95,
     });
+    // High-Contrast Valid City Upgrade Royal Sapphire-Cyan Double Halo (#38BDF8 + #E0F2FE!)
     const indMatCityRing = new THREE.MeshBasicMaterial({
-      color: 0x93c5fd,
+      color: 0x38bdf8,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.9,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
     const indMatCityBead = new THREE.MeshBasicMaterial({
       color: 0xe0f2fe,
       transparent: true,
-      opacity: 0.86,
+      opacity: 0.95,
     });
-    const indMatEdgeSlot = new THREE.MeshBasicMaterial({
-      color: 0x9e865c,
+    // Refined Crimson-Rose Prohibition Glyph for Catan Distance-Rule Blocked Intersections
+    const indMatBlockedDisc = new THREE.MeshBasicMaterial({
+      color: 0x881337,
       transparent: true,
-      opacity: 0.76,
+      opacity: 0.36,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const indMatBlockedRing = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e,
+      transparent: true,
+      opacity: 0.82,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const indMatBlockedCross = new THREE.MeshBasicMaterial({
+      color: 0xfda4af,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+    });
+    // High-Contrast Valid Road Emerald-Gold Track Bar (#34D399 + #ECFDF5 core!)
+    const indMatEdgeSlot = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.88,
       depthWrite: false,
     });
     const indMatEdgeCore = new THREE.MeshBasicMaterial({
-      color: 0xede3d2,
+      color: 0xecfdf5,
       transparent: true,
-      opacity: 0.84,
+      opacity: 0.94,
       depthWrite: false,
     });
 
@@ -554,6 +595,10 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       geoCityBead: indGeoCityBead,
       geoVertexHit: indGeoVertexHit,
       geoCityHit: indGeoCityHit,
+      geoBlockedDisc: indGeoBlockedDisc,
+      geoBlockedRing: indGeoBlockedRing,
+      geoBlockedCrossBar: indGeoBlockedCrossBar,
+      geoBlockedHit: indGeoBlockedHit,
       geoEdgeSlot: indGeoEdgeSlot,
       geoEdgeCore: indGeoEdgeCore,
       geoEdgeHit: indGeoEdgeHit,
@@ -563,6 +608,9 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       matVertexBead: indMatVertexBead,
       matCityRing: indMatCityRing,
       matCityBead: indMatCityBead,
+      matBlockedDisc: indMatBlockedDisc,
+      matBlockedRing: indMatBlockedRing,
+      matBlockedCross: indMatBlockedCross,
       matEdgeSlot: indMatEdgeSlot,
       matEdgeCore: indMatEdgeCore,
       dispose: () => {
@@ -573,6 +621,10 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         indGeoCityBead.dispose();
         indGeoVertexHit.dispose();
         indGeoCityHit.dispose();
+        indGeoBlockedDisc.dispose();
+        indGeoBlockedRing.dispose();
+        indGeoBlockedCrossBar.dispose();
+        indGeoBlockedHit.dispose();
         indGeoEdgeSlot.dispose();
         indGeoEdgeCore.dispose();
         indGeoEdgeHit.dispose();
@@ -582,6 +634,9 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         indMatVertexBead.dispose();
         indMatCityRing.dispose();
         indMatCityBead.dispose();
+        indMatBlockedDisc.dispose();
+        indMatBlockedRing.dispose();
+        indMatBlockedCross.dispose();
         indMatEdgeSlot.dispose();
         indMatEdgeCore.dispose();
       },
@@ -601,9 +656,17 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     });
 
     const ghostHaloMat = new THREE.MeshBasicMaterial({
-      color: 0xf5ecd8,
+      color: 0x34d399,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+
+    const ghostBlockedMat = new THREE.MeshBasicMaterial({
+      color: 0xf43f5e,
+      transparent: true,
+      opacity: 0.92,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
@@ -634,51 +697,51 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       scene.environmentIntensity = isNight ? 0.4 : 0.44;
 
       if (isNight) {
-        // Crisp Royal Candlelit Sapphire Map Room — rich shadow relief, luminous accents, zero haze
-        hemiLight.color.setHex(0x7ba7d6);
-        hemiLight.groundColor.setHex(0x16243a);
-        hemiLight.intensity = 0.28;
+        // Painterly Royal Candlelit Sapphire Map Room — warm golden key vs luminous cool-indigo shadow bounce, zero haze
+        hemiLight.color.setHex(0x8ab8eb);
+        hemiLight.groundColor.setHex(0x1e3252);
+        hemiLight.intensity = 0.34;
 
-        keyLight.color.setHex(0xffddb0);
+        keyLight.color.setHex(0xffdca6);
         keyLight.intensity = 1.38;
         keyLight.position.set(16, 22, 16);
 
         gallerySpot.color.setHex(0xffe2b8);
-        gallerySpot.intensity = 0.44;
+        gallerySpot.intensity = 0.42;
 
-        rimLight.color.setHex(0x7db2e8);
-        rimLight.intensity = 0.52;
+        rimLight.color.setHex(0x88bef5);
+        rimLight.intensity = 0.56;
         rimLight.position.set(-16, 12, -16);
 
         hearthLight.color.setHex(0xf59e0b);
         hearthLight.intensity = 0.3;
 
         ghostMaterial.color.setHex(0xf6f1e6);
-        ghostMaterial.emissive.setHex(0xd8c39a);
-        ghostHaloMat.color.setHex(0xf5ecd8);
+        ghostMaterial.emissive.setHex(0x10b981);
+        ghostHaloMat.color.setHex(0x34d399);
       } else {
-        // Crisp Apple Architectural Gallery Daylight — sharp optical relief shadows, zero glare, zero haze
-        hemiLight.color.setHex(0xf5efe6);
-        hemiLight.groundColor.setHex(0x4a5d73);
-        hemiLight.intensity = 0.36;
+        // Painterly Hand-Crafted Tabletop Daylight (Tiny Glade warm-ivory sun + luminous cool blue-violet shadow bounce, zero glare!)
+        hemiLight.color.setHex(0xfff6e8);
+        hemiLight.groundColor.setHex(0x4d6280);
+        hemiLight.intensity = 0.44;
 
-        keyLight.color.setHex(0xfff1dc);
+        keyLight.color.setHex(0xffeed4);
         keyLight.intensity = 1.48;
         keyLight.position.set(18, 22, 14);
 
         gallerySpot.color.setHex(0xfffaf0);
         gallerySpot.intensity = 0.0;
 
-        rimLight.color.setHex(0xbad4f5);
-        rimLight.intensity = 0.38;
+        rimLight.color.setHex(0x9bc4f0);
+        rimLight.intensity = 0.44;
         rimLight.position.set(-16, 13, -16);
 
         hearthLight.color.setHex(0xfef3c7);
         hearthLight.intensity = 0.0;
 
         ghostMaterial.color.setHex(0xfffdf8);
-        ghostMaterial.emissive.setHex(0x8c7350);
-        ghostHaloMat.color.setHex(0x334155);
+        ghostMaterial.emissive.setHex(0x10b981);
+        ghostHaloMat.color.setHex(0x10b981);
       }
 
       setHexDioramaTheme(theme);
@@ -839,6 +902,9 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       markShadowsDirty() {
         renderer.shadowMap.needsUpdate = true;
       },
+      clearBlockedHover() {
+        setBlockedHover(null);
+      },
       applyGpuBudgetForTopology,
       spawnArcOrb,
       spawnGroundRipple,
@@ -971,33 +1037,52 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       pointerNdc.y = -((ev.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
     };
 
-    const pickInteractiveTarget = (): {
-      kind: 'vertex' | 'edge' | 'harbor' | 'astrolabe' | 'hex';
-      id: string;
-    } | null => {
+    let lastBlockedHoverKey: string | null = null;
+    const setBlockedHover = (next: BlockedPlacementEvent | null) => {
+      const nextKey = next ? `${next.kind}:${next.id}:${next.reason}` : null;
+      if (nextKey === lastBlockedHoverKey) return;
+      lastBlockedHoverKey = nextKey;
+      latestPropsRef.current.onBlockedPlacementHover?.(next);
+    };
+
+    const pickInteractiveTarget = ():
+      | { kind: 'vertex' | 'edge' | 'harbor' | 'astrolabe' | 'hex'; id: string }
+      | { kind: 'blocked_vertex'; id: string; reason: BlockedPlacementReason }
+      | null => {
       raycaster.setFromCamera(pointerNdc, camera);
 
-      // Priority 1: Valid Vertex / Edge / Robber-Hex interactive hit targets
+      // Priority 1: Valid Vertex > Valid Edge > Blocked Vertex > Robber-Hex interactive hit targets
       if (hitTargetsGroup.children.length > 0) {
         const hits = raycaster.intersectObjects(hitTargetsGroup.children, false);
         if (hits.length > 0) {
+          const rankKind = (k: unknown): number => {
+            if (k === 'vertex') return 4;
+            if (k === 'edge') return 3;
+            if (k === 'blocked_vertex') return 2;
+            return 1;
+          };
           let best = hits[0].object;
-          for (const h of hits) {
-            if (h.object.userData.kind === 'vertex') {
-              best = h.object;
-              break;
-            }
-            if (
-              h.object.userData.kind === 'edge' &&
-              best.userData.kind === 'robber_hex'
-            ) {
-              best = h.object;
+          let bestRank = rankKind(best.userData.kind);
+          for (let i = 1; i < hits.length; i++) {
+            const r = rankKind(hits[i].object.userData.kind);
+            if (r > bestRank) {
+              best = hits[i].object;
+              bestRank = r;
+              if (bestRank === 4) break;
             }
           }
-          const { kind, id } = best.userData as {
-            kind: 'vertex' | 'edge' | 'robber_hex';
+          const { kind, id, reason } = best.userData as {
+            kind: 'vertex' | 'edge' | 'robber_hex' | 'blocked_vertex';
             id: string;
+            reason?: BlockedPlacementReason;
           };
+          if (kind === 'blocked_vertex') {
+            return {
+              kind: 'blocked_vertex',
+              id,
+              reason: reason ?? 'distance_rule',
+            };
+          }
           return {
             kind: kind === 'robber_hex' ? 'hex' : kind,
             id,
@@ -1094,17 +1179,26 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       const hit = pickInteractiveTarget();
       if (hit && hit.kind === 'astrolabe') {
         state.hoveredHitKey = null;
+        setBlockedHover(null);
         isHoveringBezel = true;
         oceanAstrolabe.setBezelHover(true, false);
         renderer.domElement.style.cursor = 'grab';
+      } else if (hit && hit.kind === 'blocked_vertex') {
+        isHoveringBezel = false;
+        oceanAstrolabe.setBezelHover(false, false);
+        state.hoveredHitKey = `blocked_vertex:${hit.id}`;
+        setBlockedHover({ kind: 'vertex', id: hit.id, reason: hit.reason });
+        renderer.domElement.style.cursor = 'not-allowed';
       } else if (hit) {
         isHoveringBezel = false;
         oceanAstrolabe.setBezelHover(false, false);
+        setBlockedHover(null);
         state.hoveredHitKey = `${hit.kind}:${hit.id}`;
         renderer.domElement.style.cursor = 'pointer';
       } else {
         isHoveringBezel = false;
         oceanAstrolabe.setBezelHover(false, false);
+        setBlockedHover(null);
         state.hoveredHitKey = null;
         renderer.domElement.style.cursor = 'grab';
       }
@@ -1177,9 +1271,31 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       if (!hit || hit.kind === 'astrolabe') return;
 
       const curProps = latestPropsRef.current;
-      if (hit.kind === 'vertex') {
+      if (hit.kind === 'blocked_vertex') {
+        const vNode = curProps.topology.vertexById[hit.id];
+        if (vNode) {
+          spawnGroundRipple(
+            vNode.pos.x,
+            0.052,
+            vNode.pos.z,
+            0xf43f5e,
+            0.16,
+            0.62,
+            0.42,
+            0,
+            0.88
+          );
+        }
+        curProps.onBlockedPlacementClick?.({
+          kind: 'vertex',
+          id: hit.id,
+          reason: hit.reason,
+        });
+      } else if (hit.kind === 'vertex') {
+        setBlockedHover(null);
         curProps.onSelectVertex(hit.id);
       } else if (hit.kind === 'edge') {
+        setBlockedHover(null);
         curProps.onSelectEdge(hit.id);
       } else if (hit.kind === 'harbor') {
         curProps.onSelectHarbor?.(hit.id);
@@ -1191,6 +1307,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const onPointerLeave = () => {
       if (!isGrabbingBezel) {
         state.hoveredHitKey = null;
+        setBlockedHover(null);
         isHoveringBezel = false;
         oceanAstrolabe.setBezelHover(false, false);
         renderer.domElement.style.cursor = 'default';
@@ -1386,6 +1503,18 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         ghostRoad.rotation.y = eNode.angleY;
         hoverPreviewGroup.add(ghostRoad);
         state.activeGhostPiece = ghostRoad;
+      } else if (kind === 'blocked_vertex') {
+        const vNode = curProps.topology.vertexById[id];
+        if (!vNode) return;
+
+        // Crisp Venetian rose-red prohibition hover ring clearly signaling CANNOT BUILD HERE
+        const blockedHalo = new THREE.Mesh(
+          new THREE.RingGeometry(0.22, 0.295, 32),
+          ghostBlockedMat
+        );
+        blockedHalo.rotation.x = -Math.PI / 2;
+        blockedHalo.position.set(vNode.pos.x, 0.052, vNode.pos.z);
+        hoverPreviewGroup.add(blockedHalo);
       } else if (kind === 'hex' && curProps.validRobberHexIds.includes(id)) {
         const hNode = curProps.topology.hexById[id];
         if (!hNode) return;
@@ -1561,14 +1690,14 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         state.activeGhostPiece.position.y = 0.045 + Math.sin(elapsedSec * 3.4) * 0.018;
       }
 
-      const sharedBreathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.4);
+      const sharedBreathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.6);
       const pooled = state.indicatorPool;
-      pooled.matVertexRing.opacity = 0.78 * (0.86 + sharedBreathe * 0.14);
-      pooled.matVertexBead.opacity = Math.min(1, 0.86 * (0.9 + sharedBreathe * 0.1));
-      pooled.matCityRing.opacity = 0.78 * (0.86 + sharedBreathe * 0.14);
-      pooled.matCityBead.opacity = Math.min(1, 0.86 * (0.9 + sharedBreathe * 0.1));
-      pooled.matEdgeSlot.opacity = 0.76 * (0.86 + sharedBreathe * 0.14);
-      pooled.matEdgeCore.opacity = Math.min(1, 0.84 * (0.9 + sharedBreathe * 0.1));
+      pooled.matVertexRing.opacity = 0.9 * (0.86 + sharedBreathe * 0.14);
+      pooled.matVertexBead.opacity = Math.min(1, 0.94 * (0.9 + sharedBreathe * 0.1));
+      pooled.matCityRing.opacity = 0.9 * (0.86 + sharedBreathe * 0.14);
+      pooled.matCityBead.opacity = Math.min(1, 0.94 * (0.9 + sharedBreathe * 0.1));
+      pooled.matEdgeSlot.opacity = 0.88 * (0.86 + sharedBreathe * 0.14);
+      pooled.matEdgeCore.opacity = Math.min(1, 0.94 * (0.9 + sharedBreathe * 0.1));
 
       for (let i = 0; i < state.indicators.length; i++) {
         const ind = state.indicators[i];
@@ -1578,11 +1707,19 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
             : `${ind.kind}:${ind.id}`;
         const isHovered = state.hoveredHitKey === hitKey;
 
-        // Hide the quiet resting pin underneath the materialized 3D Ghost Preview when hovered
-        ind.visualGroup.visible = !isHovered && ind.baseOpacity > 0.01;
-        if (ind.visualGroup.visible) {
-          const breathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.4 + i * 0.35);
-          ind.visualGroup.scale.setScalar(1 + breathe * 0.045);
+        if (ind.kind === 'blocked_vertex') {
+          // Keep distance-rule crimson ✕ glyphs rock-steady (scale slightly on hover; only valid emerald beacons breathe!)
+          ind.visualGroup.visible = ind.baseOpacity > 0.01;
+          if (ind.visualGroup.visible) {
+            ind.visualGroup.scale.setScalar(isHovered ? 1.14 : 1.0);
+          }
+        } else {
+          // Hide the valid resting beacon underneath the materialized 3D Ghost Preview when hovered
+          ind.visualGroup.visible = !isHovered && ind.baseOpacity > 0.01;
+          if (ind.visualGroup.visible) {
+            const breathe = 0.5 + 0.5 * Math.sin(elapsedSec * 2.6 + i * 0.35);
+            ind.visualGroup.scale.setScalar(1 + breathe * 0.075);
+          }
         }
       }
 
@@ -1698,6 +1835,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       clearHoverGhost();
       ghostMaterial.dispose();
       ghostHaloMat.dispose();
+      ghostBlockedMat.dispose();
       ghostRobberMat.dispose();
 
       for (const orb of activeOrbs) {
@@ -2191,7 +2329,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
   }, [props.productionBurst, props.game.hexes, props.game.vertices, props.game.robberHexId, props.topology]);
 
   // =========================================================================
-  // 7. SYNC POOLED QUIET PEARL DEWDROP PINS & INTERACTIVE HIT TARGETS (0 BUFFER CHURN!)
+  // 7. SYNC POOLED HIGH-CONTRAST EMERALD VALID BEACONS & CRIMSON BLOCKED MARKERS (0 BUFFER CHURN!)
   // =========================================================================
   useEffect(() => {
     const engine = engineRef.current;
@@ -2206,14 +2344,55 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       game,
     } = props;
 
-    // Only show placement sockets when actively placing (setup, road_building, move_robber, or selected build tool)
+    // Only show placement beacons when actively placing (our Setup turn, Road Building, Night King move, or selected build tool)
     const isActivelyPlacing =
-      game.phase === 'setup_round_1' ||
-      game.phase === 'setup_round_2' ||
+      ((game.phase === 'setup_round_1' || game.phase === 'setup_round_2') &&
+        (validVertexIds.length > 0 || validEdgeIds.length > 0)) ||
       game.subPhase === 'road_building_1' ||
       game.subPhase === 'road_building_2' ||
       game.subPhase === 'move_robber' ||
       hoveredBuildMode !== null;
+
+    // Show Catan Distance-Rule crimson ✕ markers ONLY when actively placing a Settlement!
+    const isPlacingSettlement =
+      hoveredBuildMode === 'settlement' ||
+      ((game.phase === 'setup_round_1' || game.phase === 'setup_round_2') &&
+        game.setupStep !== 'road' &&
+        validVertexIds.length > 0);
+
+    const validVertexSet = new Set(validVertexIds);
+    const blockedVertices: Array<{ id: string; reason: BlockedPlacementReason; showGlyph: boolean }> = [];
+
+    if (isPlacingSettlement) {
+      const isPlayingSettlementMode =
+        game.phase === 'playing' && hoveredBuildMode === 'settlement';
+
+      for (const vNode of topology.vertices) {
+        if (validVertexSet.has(vNode.id)) continue;
+
+        if (game.vertices[vNode.id]?.building) {
+          // Invisible hit target prevents misclicking an existing settlement from opening the hex inspector
+          blockedVertices.push({ id: vNode.id, reason: 'occupied', showGlyph: false });
+          continue;
+        }
+
+        // Check Catan Distance Rule: 1-edge adjacent to ANY existing Settlement or City
+        let adjacentBuilding = false;
+        for (let a = 0; a < vNode.adjacentVertexIds.length; a++) {
+          if (game.vertices[vNode.adjacentVertexIds[a]]?.building) {
+            adjacentBuilding = true;
+            break;
+          }
+        }
+
+        if (adjacentBuilding) {
+          blockedVertices.push({ id: vNode.id, reason: 'distance_rule', showGlyph: true });
+        } else if (isPlayingSettlementMode) {
+          // Unconnected intersection during playing settlement mode: invisible hit target gives 'no_road' feedback!
+          blockedVertices.push({ id: vNode.id, reason: 'no_road', showGlyph: false });
+        }
+      }
+    }
 
     const isDay = props.lightingTheme === 'citadel-day';
     const vertexSig = isActivelyPlacing
@@ -2226,8 +2405,11 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
           )
           .join(',')
       : '';
+    const blockedSig = isPlacingSettlement
+      ? blockedVertices.map((b) => `${b.id}:${b.reason[0]}`).join(',')
+      : '';
     const nextIndSig = isActivelyPlacing
-      ? `${topology.mapPreset}|${isDay ? 'D' : 'N'}|${hoveredBuildMode ?? 'none'}|V:${vertexSig}|E:${validEdgeIds.join(',')}|R:${validRobberHexIds.join(',')}`
+      ? `${topology.mapPreset}|${isDay ? 'D' : 'N'}|${hoveredBuildMode ?? 'none'}|V:${vertexSig}|B:${blockedSig}|E:${validEdgeIds.join(',')}|R:${validRobberHexIds.join(',')}`
       : 'OFF';
 
     if (nextIndSig === engine.indicatorSignature) {
@@ -2241,21 +2423,27 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       engine.hitTargetsGroup.remove(ind.hitMesh);
     }
     engine.indicators = [];
-    // Reset cached hover preview so switching modes immediately updates any hovered ghost
+    // Reset cached hover preview & stale blocked hover tooltip cleanly
     engine.renderedGhostKey = null;
+    engine.clearBlockedHover();
 
     if (!isActivelyPlacing) {
       return;
     }
 
     const pool = engine.indicatorPool;
-    // Update shared theme colors on pooled materials once
-    pool.matVertexRing.color.setHex(isDay ? 0x9e865c : 0xddd0b8);
-    pool.matVertexBead.color.setHex(isDay ? 0xf2e9da : 0xf2eadb);
-    pool.matEdgeSlot.color.setHex(isDay ? 0x9e865c : 0xddd0b8);
-    pool.matEdgeCore.color.setHex(isDay ? 0xede3d2 : 0xf0e7d6);
+    // High-contrast jewel tones clearly legible over BOTH warm beige travertine AND dark sapphire ocean!
+    pool.matVertexRing.color.setHex(isDay ? 0x10b981 : 0x34d399);
+    pool.matVertexBead.color.setHex(0xecfdf5);
+    pool.matCityRing.color.setHex(0x38bdf8);
+    pool.matCityBead.color.setHex(0xe0f2fe);
+    pool.matEdgeSlot.color.setHex(isDay ? 0x10b981 : 0x34d399);
+    pool.matEdgeCore.color.setHex(0xecfdf5);
+    pool.matBlockedDisc.color.setHex(0x881337);
+    pool.matBlockedRing.color.setHex(0xf43f5e);
+    pool.matBlockedCross.color.setHex(isDay ? 0xffe4e6 : 0xfda4af);
 
-    // 1. Valid Vertices: Pooled Satin Champagne-Platinum Socket Ring + Soft Pearl Bead
+    // 1. Valid Vertices: Luminous Emerald-Jade Jewel Beacon (Settlement) or Royal Sapphire Double Halo (City)
     for (const vId of validVertexIds) {
       const vNode = topology.vertexById[vId];
       if (!vNode) continue;
@@ -2265,7 +2453,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         game.vertices[vId]?.building?.type === 'settlement';
 
       const visualGroup = new THREE.Group();
-      const baseY = isCityUpgrade ? 0.045 : 0.044;
+      const baseY = isCityUpgrade ? 0.048 : 0.046;
       visualGroup.position.set(vNode.pos.x, baseY, vNode.pos.z);
 
       if (isCityUpgrade) {
@@ -2273,19 +2461,19 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         visualGroup.add(cityRing);
 
         const cityBead = new THREE.Mesh(pool.geoCityBead, pool.matCityBead);
-        cityBead.position.y = 0.012;
+        cityBead.position.y = 0.014;
         visualGroup.add(cityBead);
       } else {
         const socketRing = new THREE.Mesh(pool.geoVertexRing, pool.matVertexRing);
         visualGroup.add(socketRing);
 
         const socketBezel = new THREE.Mesh(pool.geoVertexBezel, pool.matVertexRing);
-        socketBezel.position.y = 0.008;
+        socketBezel.position.y = 0.009;
         visualGroup.add(socketBezel);
 
         const pearlBead = new THREE.Mesh(pool.geoVertexBead, pool.matVertexBead);
-        pearlBead.scale.set(1.0, 0.62, 1.0);
-        pearlBead.position.y = 0.005;
+        pearlBead.scale.set(1.0, 0.65, 1.0);
+        pearlBead.position.y = 0.006;
         visualGroup.add(pearlBead);
       }
 
@@ -2305,17 +2493,65 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         visualGroup,
         hitMesh,
         baseY,
-        baseOpacity: 0.78,
+        baseOpacity: 0.9,
       });
     }
 
-    // 2. Valid Edges: Pooled Satin Champagne-Platinum Road-Slot Bars
+    // 2. Blocked Settlement Vertices: Pooled Crimson-Rose ✕ Prohibition Glyphs (Distance Rule) + Misclick Guard Colliders
+    for (const blk of blockedVertices) {
+      const vNode = topology.vertexById[blk.id];
+      if (!vNode) continue;
+
+      const visualGroup = new THREE.Group();
+      const baseY = 0.045;
+      visualGroup.position.set(vNode.pos.x, baseY, vNode.pos.z);
+
+      if (blk.showGlyph) {
+        const disc = new THREE.Mesh(pool.geoBlockedDisc, pool.matBlockedDisc);
+        visualGroup.add(disc);
+
+        const ring = new THREE.Mesh(pool.geoBlockedRing, pool.matBlockedRing);
+        ring.position.y = 0.004;
+        visualGroup.add(ring);
+
+        const barA = new THREE.Mesh(pool.geoBlockedCrossBar, pool.matBlockedCross);
+        barA.rotation.y = Math.PI / 4;
+        barA.position.y = 0.01;
+        visualGroup.add(barA);
+
+        const barB = new THREE.Mesh(pool.geoBlockedCrossBar, pool.matBlockedCross);
+        barB.rotation.y = -Math.PI / 4;
+        barB.position.y = 0.01;
+        visualGroup.add(barB);
+      } else {
+        visualGroup.visible = false;
+      }
+
+      engine.indicatorsGroup.add(visualGroup);
+
+      const hitMesh = new THREE.Mesh(pool.geoBlockedHit, pool.matHitInvisible);
+      hitMesh.position.set(vNode.pos.x, 0.22, vNode.pos.z);
+      hitMesh.userData = { kind: 'blocked_vertex', id: blk.id, reason: blk.reason };
+      engine.hitTargetsGroup.add(hitMesh);
+
+      engine.indicators.push({
+        id: blk.id,
+        kind: 'blocked_vertex',
+        reason: blk.reason,
+        visualGroup,
+        hitMesh,
+        baseY,
+        baseOpacity: blk.showGlyph ? 0.86 : 0,
+      });
+    }
+
+    // 3. Valid Edges: Pooled Luminous Emerald-Gold Road-Slot Track Bars
     for (const eId of validEdgeIds) {
       const eNode = topology.edgeById[eId];
       if (!eNode) continue;
 
-      const baseY = 0.036;
-      const slotLength = eNode.length * 0.62;
+      const baseY = 0.038;
+      const slotLength = eNode.length * 0.64;
 
       const visualGroup = new THREE.Group();
       visualGroup.position.set(eNode.midpoint.x, baseY, eNode.midpoint.z);
@@ -2327,7 +2563,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
 
       const coreHighlight = new THREE.Mesh(pool.geoEdgeCore, pool.matEdgeCore);
       coreHighlight.scale.x = slotLength * 0.88;
-      coreHighlight.position.y = 0.013;
+      coreHighlight.position.y = 0.015;
       visualGroup.add(coreHighlight);
 
       engine.indicatorsGroup.add(visualGroup);
@@ -2345,11 +2581,11 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
         visualGroup,
         hitMesh,
         baseY,
-        baseOpacity: 0.76,
+        baseOpacity: 0.88,
       });
     }
 
-    // 3. Valid Night King Robber Hexes: Pooled invisible hex colliders (frosted ice perimeter appears ONLY on hover!)
+    // 4. Valid Night King Robber Hexes: Pooled invisible hex colliders (frosted ice perimeter appears ONLY on hover!)
     const robberScaleXZ = topology.hexRadius * 0.85;
     for (const hId of validRobberHexIds) {
       const hNode = topology.hexById[hId];
@@ -2382,6 +2618,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     props.topology,
     props.game.phase,
     props.game.subPhase,
+    props.game.setupStep,
     props.game.vertices,
     props.lightingTheme,
   ]);

@@ -12,6 +12,7 @@ import {
   SUPPORTED_LOCALES,
 } from '../shared/i18n';
 import type {
+  BlockedPlacementEvent,
   BoardCameraPreset,
   ClientAction,
   ClientGameView,
@@ -25,7 +26,7 @@ import type {
   ResourceType,
   TradeFxTrigger,
 } from '../shared/types';
-import { Crown, Shield, Sparkles } from 'lucide-react';
+import { Ban, Crown, Shield, Sparkles } from 'lucide-react';
 import { soundEngine } from './audio/soundEngine';
 import { useGameClient } from './net/useGameClient';
 import { BoardStage } from './scene/BoardStage';
@@ -105,6 +106,12 @@ export const App: React.FC = () => {
   const [productionBurst, setProductionBurst] =
     useState<ProductionBurstEvent | null>(null);
   const [winterFlashSeq, setWinterFlashSeq] = useState<number>(0);
+  const [hoveredBlocked, setHoveredBlocked] =
+    useState<BlockedPlacementEvent | null>(null);
+  const [clickedBlocked, setClickedBlocked] = useState<{
+    event: BlockedPlacementEvent;
+    seq: number;
+  } | null>(null);
   const [decreeBanner, setDecreeBanner] = useState<{
     id: number;
     kind: 'road' | 'army' | 'monopoly';
@@ -114,6 +121,7 @@ export const App: React.FC = () => {
   } | null>(null);
 
   const tradeFxSeqRef = useRef(0);
+  const blockedClickSeqRef = useRef(0);
   const prevLongestRoadRef = useRef<string | null>(null);
   const prevLargestArmyRef = useRef<string | null>(null);
   const prevLastLogSeqRef = useRef<number>(0);
@@ -306,10 +314,30 @@ export const App: React.FC = () => {
     game && selfPlayer && actingPlayerId === selfPlayer.id
   );
 
-  // Reset active build placement mode whenever turn / subPhase changes
+  // Reset active build placement mode & blocked whisper feedback whenever turn / subPhase changes
   useEffect(() => {
     setActiveBuildMode(null);
+    setHoveredBlocked(null);
+    setClickedBlocked(null);
   }, [game?.turnNumber, game?.phase, game?.subPhase, actingPlayerId]);
+
+  // Clear stale hover/click blocked whispers when leaving build placement mode
+  useEffect(() => {
+    if (
+      activeBuildMode === null &&
+      game?.phase !== 'setup_round_1' &&
+      game?.phase !== 'setup_round_2'
+    ) {
+      setHoveredBlocked(null);
+    }
+  }, [activeBuildMode, game?.phase]);
+
+  // Auto-dismiss clicked blocked-placement whisper pill after 2.4s (#214)
+  useEffect(() => {
+    if (!clickedBlocked) return;
+    const timer = window.setTimeout(() => setClickedBlocked(null), 2400);
+    return () => window.clearTimeout(timer);
+  }, [clickedBlocked?.seq]);
 
   // Reactive procedural sound effects on dice rolls, Night King moves, turn wakeup & 10-VP victory
   const prevRollSeqRef = useRef<number | null>(null);
@@ -489,9 +517,27 @@ export const App: React.FC = () => {
 
   const handleDispatch = useCallback(
     (action: ClientAction) => {
+      setHoveredBlocked(null);
+      setClickedBlocked(null);
       controller.dispatchAction(action);
     },
     [controller]
+  );
+
+  const handleBlockedPlacementHover = useCallback(
+    (event: BlockedPlacementEvent | null) => {
+      setHoveredBlocked(event);
+    },
+    []
+  );
+
+  const handleBlockedPlacementClick = useCallback(
+    (event: BlockedPlacementEvent) => {
+      soundEngine.playInvalidTap();
+      blockedClickSeqRef.current += 1;
+      setClickedBlocked({ event, seq: blockedClickSeqRef.current });
+    },
+    []
   );
 
   const toggleDrawer = useCallback((drawer: Exclude<RightDrawerTab, null>) => {
@@ -766,6 +812,8 @@ export const App: React.FC = () => {
     [locale, game?.players]
   );
 
+  const activeBlockedPlacement = clickedBlocked?.event ?? hoveredBlocked;
+
   return (
     <div
       className="wc-app-root"
@@ -861,6 +909,8 @@ export const App: React.FC = () => {
               onSelectEdge={handleSelectEdge}
               onSelectHex={handleSelectHex}
               onSelectHarbor={handleSelectHarbor}
+              onBlockedPlacementHover={handleBlockedPlacementHover}
+              onBlockedPlacementClick={handleBlockedPlacementClick}
               tradeFxTrigger={tradeFxTrigger}
               productionBurst={productionBurst}
             />
@@ -930,6 +980,22 @@ export const App: React.FC = () => {
               onChangeLocale={setLocale}
               onLeaveGame={controller.leaveRoom}
             />
+
+            {/* Compact Rose-Tinted Liquid-Glass Blocked Placement Whisper Pill (#214) */}
+            {activeBlockedPlacement && !zenMode && (
+              <div
+                key={clickedBlocked ? `blk-${clickedBlocked.seq}` : `blk-h-${activeBlockedPlacement.reason}`}
+                className={`wc-blocked-whisper-pill ${
+                  clickedBlocked ? 'is-pulsing' : ''
+                }`}
+                data-blocked-reason={activeBlockedPlacement.reason}
+                role="status"
+                aria-live="polite"
+              >
+                <Ban size={13} color="#fda4af" style={{ flexShrink: 0 }} />
+                <span>{exp.blockedPlacement[activeBlockedPlacement.reason]}</span>
+              </div>
+            )}
 
             {/* Floating Non-Blocking Error Toast */}
             {controller.error && !zenMode && (
