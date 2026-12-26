@@ -1240,7 +1240,7 @@ function getCachedHarborBadgeTexture(type: HarborType): THREE.CanvasTexture {
 function createHarborMedallionTexture(type: HarborType): THREE.CanvasTexture {
   const pal = HARBOR_PALETTE[type];
   const size = 512;
-  const outSize = 256;
+  const outSize = 384;
   const canvas = document.createElement('canvas');
   canvas.width = outSize;
   canvas.height = outSize;
@@ -1251,64 +1251,61 @@ function createHarborMedallionTexture(type: HarborType): THREE.CanvasTexture {
     const cx = size / 2;
     const cy = size / 2;
 
-    // Cohesive Deep Antique Bronze outer border (zero glare washout!)
-    ctx.fillStyle = '#6E593A';
+    // Deep antique-bronze perimeter band framing the calm matte parchment coin
+    ctx.fillStyle = '#6B5436';
     ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.495, 0, Math.PI * 2);
+    ctx.arc(cx, cy, size * 0.496, 0, Math.PI * 2);
     ctx.fill();
 
-    // Warm muted antique parchment heirloom seal face (#DDD1B8 -> #CBBCA0) — zero blinding white!
-    const faceGrad = ctx.createRadialGradient(cx, cy - 28, 16, cx, cy, size * 0.45);
-    faceGrad.addColorStop(0, '#DDD1B8');
-    faceGrad.addColorStop(0.72, '#D3C5A9');
-    faceGrad.addColorStop(1, '#CBBCA0');
+    // Calm matte warm antique parchment face (#D8CBB2 -> #CBBBA0) — zero glare, zero inner clutter!
+    const faceGrad = ctx.createRadialGradient(cx, cy - 22, 16, cx, cy, size * 0.46);
+    faceGrad.addColorStop(0, '#D8CBB2');
+    faceGrad.addColorStop(0.75, '#D1C2A6');
+    faceGrad.addColorStop(1, '#CBBBA0');
     ctx.fillStyle = faceGrad;
     ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.455, 0, Math.PI * 2);
+    ctx.arc(cx, cy, size * 0.462, 0, Math.PI * 2);
     ctx.fill();
 
-    // Crisp resource-tinted inlay ring inside the warm parchment face
+    // Single crisp resource-tinted rim inlay (no cluttered inner hairline rings!)
     ctx.strokeStyle = pal.accentHex;
-    ctx.lineWidth = 12;
+    ctx.lineWidth = 14;
     ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.432, 0, Math.PI * 2);
+    ctx.arc(cx, cy, size * 0.436, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(92, 74, 48, 0.52)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.402, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Bold language-neutral vector emblem in upper half
+    // Crisp bold language-neutral vector emblem cleanly seated in upper half
     ctx.save();
-    ctx.translate(cx, cy - 78);
-    ctx.scale(0.88, 0.88);
+    ctx.translate(cx, cy - 102);
+    ctx.scale(0.92, 0.92);
     drawHarborResourceEmblem(ctx, type, 0, 0);
     ctx.restore();
 
-    // Crisp antique divider rule
-    ctx.strokeStyle = 'rgba(72, 58, 38, 0.45)';
-    ctx.lineWidth = 4;
+    // Clean high-contrast divider bar separating emblem and large ratio numeral
+    ctx.strokeStyle = 'rgba(56, 44, 28, 0.48)';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(cx - 108, cy + 14);
-    ctx.lineTo(cx + 108, cy + 14);
+    ctx.moveTo(cx - 118, cy - 2);
+    ctx.lineTo(cx + 118, cy - 2);
     ctx.stroke();
 
-    // Bold high-contrast deep obsidian-navy serif ratio numerals ("3:1" or "2:1")
-    ctx.font = '900 156px Cinzel, "Cormorant Garamond", Georgia, "Times New Roman", serif';
+    // Large heavy-weight 196px obsidian-navy ratio numeral ("3:1" or "2:1") — effortlessly readable!
+    ctx.font = '900 196px Cinzel, "Cormorant Garamond", Georgia, "Times New Roman", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-    ctx.strokeText(pal.ratioText, cx, cy + 108);
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+    ctx.strokeText(pal.ratioText, cx, cy + 104);
     ctx.fillStyle = '#0F172A';
-    ctx.fillText(pal.ratioText, cx, cy + 108);
+    ctx.fillText(pal.ratioText, cx, cy + 104);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
   tex.needsUpdate = true;
   return tex;
 }
@@ -1445,6 +1442,43 @@ const NARROW_SEA_FRAG = /* glsl */ `
   }
 `;
 
+// ============================================================================
+// ATMOSPHERIC COASTAL HORIZON SKY DOME (1 Draw Call, 0 Texture VRAM — Zero White Fog Wall!)
+// ============================================================================
+
+const SKY_DOME_VERT = /* glsl */ `
+  varying vec3 vLocalDir;
+
+  void main() {
+    vLocalDir = normalize(position);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const SKY_DOME_FRAG = /* glsl */ `
+  precision mediump float;
+
+  uniform vec3 uHorizonColor;
+  uniform vec3 uMidSkyColor;
+  uniform vec3 uZenithColor;
+  uniform vec3 uHorizonSheen;
+
+  varying vec3 vLocalDir;
+
+  void main() {
+    float y = vLocalDir.y;
+    float h = clamp(y, 0.0, 1.0);
+    // Serene deep coastal gradient (zero blinding white fog sheet at front/eye-level views!)
+    vec3 col = mix(uHorizonColor, uMidSkyColor, smoothstep(0.0, 0.24, h));
+    col = mix(col, uZenithColor, smoothstep(0.20, 0.80, h));
+    // Whisper-subtle atmospheric coastal mist sheen right along the distant horizon line
+    float mistBand = exp(-pow(max(y, 0.0) / 0.085, 2.0)) * smoothstep(-0.06, 0.01, y);
+    col += uHorizonSheen * mistBand;
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
 export function createOceanAndAstrolabe(
   hexRadius: number = HEX_RADIUS
 ): OceanAndAstrolabeHandle {
@@ -1490,12 +1524,37 @@ export function createOceanAndAstrolabe(
   );
 
   const waterMesh = new THREE.Mesh(
-    trackGeo(new THREE.CircleGeometry(72 * scale, 84)),
+    trackGeo(new THREE.CircleGeometry(130 * scale, 84)),
     waterMat
   );
   waterMesh.rotation.x = -Math.PI / 2;
   waterMesh.position.y = -0.125;
   group.add(waterMesh);
+
+  // --- Atmospheric Coastal Horizon Sky Dome (eliminates white fog wall on front/low camera angles!) ---
+  const skyUniforms = {
+    uHorizonColor: { value: new THREE.Color(0x2e4d66) },
+    uMidSkyColor: { value: new THREE.Color(0x223c52) },
+    uZenithColor: { value: new THREE.Color(0x172b3d) },
+    uHorizonSheen: { value: new THREE.Color(0x1a2630) },
+  };
+  const skyMat = trackMat(
+    new THREE.ShaderMaterial({
+      vertexShader: SKY_DOME_VERT,
+      fragmentShader: SKY_DOME_FRAG,
+      uniforms: skyUniforms,
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+    })
+  );
+  const skyDomeMesh = new THREE.Mesh(
+    trackGeo(new THREE.SphereGeometry(148 * scale, 24, 16)),
+    skyMat
+  );
+  skyDomeMesh.name = 'CoastalAtmosphereSkyDome';
+  skyDomeMesh.renderOrder = -10;
+  group.add(skyDomeMesh);
 
   // =========================================================================
   // PRECISION HOROLOGICAL MUSEUM ASTROLABE BEZEL (CNC TITANIUM + ENGRAVED DIAL)
@@ -1990,21 +2049,33 @@ export function createOceanAndAstrolabe(
 
     const seaScale = Math.max(1, ringScale * 1.15);
     waterMesh.scale.set(seaScale, seaScale, 1);
+    skyDomeMesh.scale.setScalar(Math.max(1, ringScale));
   };
 
   const setTheme = (theme: LightingTheme) => {
     const isNight = theme === 'obsidian-night';
     currentThemeIsNight = isNight;
     if (isNight) {
-      // Jewel-toned Royal Midnight-Sapphire calibrated for 0.86 exposure (rich depth, never pitch-black!)
-      oceanUniforms.uShallowColor.value.setHex(0x26547f);
-      oceanUniforms.uMidColor.value.setHex(0x1c3f66);
-      oceanUniforms.uDeepColor.value.setHex(0x162e4d);
-      oceanUniforms.uHorizonColor.value.setHex(0x102036);
+      // Jewel-toned Royal Midnight-Sapphire seamlessly meeting velvety #0D1B2E -> #081222 -> #050B16 sky dome
+      oceanUniforms.uShallowColor.value.setHex(0x24507a);
+      oceanUniforms.uMidColor.value.setHex(0x18395e);
+      oceanUniforms.uDeepColor.value.setHex(0x112744);
+      // Display-space sRGB horizon value matching SKY_DOME_FRAG (#0D1B2E) pixel-for-pixel with zero seam!
+      oceanUniforms.uHorizonColor.value.setRGB(
+        0x0d / 255,
+        0x1b / 255,
+        0x2e / 255,
+        THREE.LinearSRGBColorSpace
+      );
       oceanUniforms.uSpecColor.value.setHex(0xcbe2fa);
       oceanUniforms.uFoamColor.value.setHex(0xb8dbf2);
       oceanUniforms.uSunDir.value.set(16, 22, 16).normalize();
-      oceanUniforms.uFogDensity.value = 0.0095;
+      oceanUniforms.uFogDensity.value = 0.0068;
+
+      skyUniforms.uHorizonColor.value.setHex(0x0d1b2e);
+      skyUniforms.uMidSkyColor.value.setHex(0x081222);
+      skyUniforms.uZenithColor.value.setHex(0x050b16);
+      skyUniforms.uHorizonSheen.value.setHex(0x0a1728);
 
       caseTitaniumMat.color.setHex(0x364050);
       caseTitaniumMat.metalness = 0.68;
@@ -2019,15 +2090,26 @@ export function createOceanAndAstrolabe(
       enamelDialMat.color.setHex(0xd8e2f4);
       goldInlayAtlasMat.emissiveIntensity = 0.3;
     } else {
-      // Crystal-Clear Mediterranean Aegean Sapphire-Teal calibrated for 0.88 exposure -> Airy Pale-Mist Gallery (#DDE4E8)
-      oceanUniforms.uShallowColor.value.setHex(0x4f8da6);
-      oceanUniforms.uMidColor.value.setHex(0x3b7691);
-      oceanUniforms.uDeepColor.value.setHex(0x2f637d);
-      oceanUniforms.uHorizonColor.value.setHex(0xdde4e8);
-      oceanUniforms.uSpecColor.value.setHex(0xfff8eb);
-      oceanUniforms.uFoamColor.value.setHex(0xf2f8fa);
+      // Deep calm coastal Mediterranean slate-cerulean seamlessly meeting #2E4D66 -> #223C52 -> #172B3D sky dome (zero white wall!)
+      oceanUniforms.uShallowColor.value.setHex(0x458099);
+      oceanUniforms.uMidColor.value.setHex(0x336982);
+      oceanUniforms.uDeepColor.value.setHex(0x264962);
+      // Display-space sRGB horizon value matching SKY_DOME_FRAG (#2E4D66) pixel-for-pixel with zero seam!
+      oceanUniforms.uHorizonColor.value.setRGB(
+        0x2e / 255,
+        0x4d / 255,
+        0x66 / 255,
+        THREE.LinearSRGBColorSpace
+      );
+      oceanUniforms.uSpecColor.value.setHex(0xfff5e4);
+      oceanUniforms.uFoamColor.value.setHex(0xdfedf2);
       oceanUniforms.uSunDir.value.set(18, 22, 14).normalize();
-      oceanUniforms.uFogDensity.value = 0.0085;
+      oceanUniforms.uFogDensity.value = 0.0058;
+
+      skyUniforms.uHorizonColor.value.setHex(0x2e4d66);
+      skyUniforms.uMidSkyColor.value.setHex(0x223c52);
+      skyUniforms.uZenithColor.value.setHex(0x172b3d);
+      skyUniforms.uHorizonSheen.value.setHex(0x18232c);
 
       caseTitaniumMat.color.setHex(0x8e98a6);
       caseTitaniumMat.metalness = 0.72;
@@ -2135,13 +2217,13 @@ export function createHarborsLayer(): HarborsLayerHandle {
     color: 0x855832,
     roughness: 0.68,
   });
-  // Unified Satin Champagne-Bronze Medallion Rim harmonizing with the Horological Astrolabe Bezel
+  // Deep satin antique-bronze medallion body & rim (never shows a bright white underside from eye-level views!)
   const brassMedallionMat = new THREE.MeshPhysicalMaterial({
-    color: 0xbfa577,
-    metalness: 0.85,
-    roughness: 0.24,
-    clearcoat: 0.5,
-    clearcoatRoughness: 0.2,
+    color: 0x8f774f,
+    metalness: 0.78,
+    roughness: 0.32,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.32,
   });
   const lanternGlowMat = new THREE.MeshStandardMaterial({
     color: 0xfef08a,
@@ -2158,13 +2240,13 @@ export function createHarborsLayer(): HarborsLayerHandle {
     const existing = badgeFaceMats.get(type);
     if (existing) return existing;
     const tex = getCachedHarborBadgeTexture(type);
-    // Zero-glare matte antique parchment seal (roughness: 0.92, clearcoat: 0, envMapIntensity: 0.15)
+    // Pure matte ceramic/parchment tabletop seal (roughness: 0.95, clearcoat: 0, envMapIntensity: 0.14)
     const mat = new THREE.MeshStandardMaterial({
       map: tex,
       color: 0xffffff,
-      roughness: 0.92,
+      roughness: 0.95,
       metalness: 0.0,
-      envMapIntensity: 0.15,
+      envMapIntensity: 0.14,
       emissive: 0xffffff,
       emissiveMap: tex,
       emissiveIntensity: 0.0,
@@ -2504,11 +2586,15 @@ export function createHarborsLayer(): HarborsLayerHandle {
     const pilingGeo = trackDynamicGeo(new THREE.CylinderGeometry(0.026, 0.03, 0.38, 8));
     const bollardGeo = trackDynamicGeo(new THREE.CylinderGeometry(0.038, 0.046, 0.1, 10));
     const bollardRingGeo = trackDynamicGeo(new THREE.TorusGeometry(0.056, 0.012, 8, 18));
-    const medallionBodyGeo = trackDynamicGeo(
-      new THREE.CylinderGeometry(0.39, 0.415, 0.048, 32)
+    // Sculpted grounded stone-and-bronze pedestal supporting the calm horizontal tabletop Harbor coin!
+    const pedestalCollarGeo = trackDynamicGeo(
+      new THREE.CylinderGeometry(0.455, 0.49, 0.18, 12)
     );
-    const medallionRimGeo = trackDynamicGeo(new THREE.TorusGeometry(0.402, 0.02, 10, 36));
-    const medallionFaceGeo = trackDynamicGeo(new THREE.CircleGeometry(0.386, 36));
+    const medallionBodyGeo = trackDynamicGeo(
+      new THREE.CylinderGeometry(0.464, 0.482, 0.048, 36)
+    );
+    const medallionRimGeo = trackDynamicGeo(new THREE.TorusGeometry(0.468, 0.022, 10, 36));
+    const medallionFaceGeo = trackDynamicGeo(new THREE.CircleGeometry(0.45, 36));
 
     harbors.forEach((harbor, idx) => {
       const v0 = topology.vertexById[harbor.vertexIds[0]];
@@ -2529,14 +2615,14 @@ export function createHarborsLayer(): HarborsLayerHandle {
       const nx = outDx / outLen;
       const nz = outDz / outLen;
 
-      // Central stone-and-oak quay platform at 68% toward oceanPos
-      const quayDist = outLen * 0.68;
+      // Central stone-and-oak quay platform at 60% toward oceanPos (leaves generous clear channel to moored Galley!)
+      const quayDist = outLen * 0.6;
       const quayX = edge.midpoint.x + nx * quayDist;
       const quayZ = edge.midpoint.z + nz * quayDist;
       const quayDeckY = -0.045;
 
       const quayStone = new THREE.Mesh(
-        trackDynamicGeo(new THREE.CylinderGeometry(0.34, 0.39, 0.34, 10)),
+        trackDynamicGeo(new THREE.CylinderGeometry(0.5, 0.56, 0.34, 12)),
         coastalStoneMat
       );
       quayStone.position.set(quayX, quayDeckY - 0.17, quayZ);
@@ -2545,34 +2631,36 @@ export function createHarborsLayer(): HarborsLayerHandle {
       harborGroup.add(quayStone);
 
       const quayDeck = new THREE.Mesh(
-        trackDynamicGeo(new THREE.CylinderGeometry(0.35, 0.35, 0.032, 10)),
+        trackDynamicGeo(new THREE.CylinderGeometry(0.51, 0.51, 0.03, 12)),
         oakPlankMat
       );
-      quayDeck.position.set(quayX, quayDeckY + 0.014, quayZ);
+      quayDeck.position.set(quayX, quayDeckY + 0.013, quayZ);
       quayDeck.receiveShadow = true;
       harborGroup.add(quayDeck);
 
-      // Harbor lantern post & trade cargo on the quay
-      const quayProps = new THREE.Group();
-      quayProps.position.set(quayX, quayDeckY + 0.03, quayZ);
-      quayProps.rotation.y = harbor.angleY;
-      harborGroup.add(quayProps);
+      // Solid grounded pedestal plinth rising cleanly from quay deck to seat the calm horizontal Harbor coin!
+      const pedestalCollar = new THREE.Mesh(pedestalCollarGeo, coastalStoneMat);
+      pedestalCollar.position.set(quayX, quayDeckY + 0.115, quayZ);
+      pedestalCollar.castShadow = true;
+      pedestalCollar.receiveShadow = true;
+      harborGroup.add(pedestalCollar);
 
-      buildCargoProps(quayProps, harbor.type, 0);
-
+      // Warm seaward harbor lantern post embedded solidly into the outer stone quay rim (clear of r=0.49 coin rim!)
+      const lampX = quayX + nx * 0.505 - nz * 0.1;
+      const lampZ = quayZ + nz * 0.505 + nx * 0.1;
       const lampPost = new THREE.Mesh(
-        trackDynamicGeo(new THREE.CylinderGeometry(0.014, 0.018, 0.24, 7)),
+        trackDynamicGeo(new THREE.CylinderGeometry(0.015, 0.02, 0.34, 7)),
         wetPilingMat
       );
-      lampPost.position.set(-0.16, 0.12, -0.1);
-      quayProps.add(lampPost);
+      lampPost.position.set(lampX, quayDeckY + 0.08, lampZ);
+      harborGroup.add(lampPost);
 
       const lantern = new THREE.Mesh(
-        trackDynamicGeo(new THREE.OctahedronGeometry(0.032, 0)),
+        trackDynamicGeo(new THREE.OctahedronGeometry(0.03, 0)),
         lanternGlowMat
       );
-      lantern.position.set(-0.16, 0.255, -0.1);
-      quayProps.add(lantern);
+      lantern.position.set(lampX, quayDeckY + 0.265, lampZ);
+      harborGroup.add(lantern);
 
       // =====================================================================
       // TWIN COASTAL VERTEX JETTIES (Unmistakably pointing to v0 & v1!)
@@ -2586,10 +2674,10 @@ export function createHarborsLayer(): HarborsLayerHandle {
         const ux = toQuayX / totalSpan;
         const uz = toQuayZ / totalSpan;
 
-        // Leave 0.38 radius clear right around vertex center for Settlement/City plinths
+        // Leave 0.38 radius clear right around vertex center for Settlement/City plinths; dock cleanly into r=0.50 quay
         const startOffset = 0.38;
-        const endOffset = totalSpan - 0.26;
-        const jettyLen = Math.max(0.35, endOffset - startOffset);
+        const endOffset = totalSpan - 0.44;
+        const jettyLen = Math.max(0.32, endOffset - startOffset);
 
         // Glowing brass & resource-colored Port Anchor Bollard right next to the coastal vertex!
         const anchorX = vx + ux * 0.4;
@@ -2662,7 +2750,7 @@ export function createHarborsLayer(): HarborsLayerHandle {
       // MOORED MEDIEVAL TRADE GALLEY WITH PAINTED HERALDIC SAILS
       // =====================================================================
       const { ship: shipGroup, sailMesh } = buildTradeGalley(harbor.type);
-      const shipDist = outLen + 0.16;
+      const shipDist = outLen + 0.24;
       const shipX = edge.midpoint.x + nx * shipDist;
       const shipZ = edge.midpoint.z + nz * shipDist;
       shipGroup.position.set(shipX, -0.125, shipZ);
@@ -2675,41 +2763,46 @@ export function createHarborsLayer(): HarborsLayerHandle {
       harborGroup.add(shipGroup);
 
       // =====================================================================
-      // CALM HEIRLOOM 3D HARBOR SEAL BADGE (Unified Satin Bronze + Alabaster Ivory!)
+      // CALM GROUNDED TABLETOP HARBOR COIN (Flat Face-Up, Azimuth-Only Y Tracking!)
       // =====================================================================
       const badgeGroup = new THREE.Group();
-      const badgeY = 0.56;
+      const badgeY = 0.165;
       badgeGroup.position.set(quayX, badgeY, quayZ);
       harborGroup.add(badgeGroup);
 
-      // Per-harbor satin-bronze bezel clone enables independent hover & owned champagne shimmer!
+      // Per-harbor dark satin-bronze bezel clone enables independent hover & owned champagne shimmer!
       const bezelMat = trackDynamicMat(brassMedallionMat.clone());
       bezelMat.emissive = new THREE.Color(0xdcb46c);
       bezelMat.emissiveIntensity = 0;
 
+      // Solid dark satin-bronze coin body seated directly onto the stone quay pedestal (zero blank white underside!)
       const coinBody = new THREE.Mesh(medallionBodyGeo, bezelMat);
-      coinBody.rotation.x = Math.PI / 2;
+      coinBody.position.y = 0.024;
       coinBody.castShadow = true;
+      coinBody.receiveShadow = true;
       badgeGroup.add(coinBody);
 
       const coinRim = new THREE.Mesh(medallionRimGeo, bezelMat);
-      coinRim.position.z = 0.012;
+      coinRim.rotation.x = Math.PI / 2;
+      coinRim.position.y = 0.048;
       badgeGroup.add(coinRim);
 
+      // Calm horizontal face-up 384x384 matte parchment medallion (matches hex number tokens — zero dizziness!)
       const coinFace = new THREE.Mesh(medallionFaceGeo, getBadgeFaceMat(harbor.type));
-      coinFace.position.z = 0.028;
+      coinFace.rotation.x = -Math.PI / 2;
+      coinFace.position.y = 0.05;
+      coinFace.receiveShadow = true;
       badgeGroup.add(coinFace);
 
-      // Default orientation facing camera/outward until first frame tick
-      badgeGroup.rotation.y = Math.atan2(nx, nz);
-      badgeGroup.rotation.x = -0.65;
+      // Clean vertical-Y-only orientation (zero 3D pitch swim, zero floating wobble!)
+      badgeGroup.rotation.set(0, 0, 0);
       badgeGroup.traverse((o) => {
         o.userData.harborId = harbor.id;
       });
 
       // Lightweight invisible 3D hit collider covering BOTH Harbor medallion & moored Trade Galley
       const hitMesh = new THREE.Mesh(
-        trackDynamicGeo(new THREE.CylinderGeometry(0.76, 0.8, 1.05, 12)),
+        trackDynamicGeo(new THREE.CylinderGeometry(0.84, 0.88, 0.9, 12)),
         trackDynamicMat(
           new THREE.MeshBasicMaterial({
             transparent: true,
@@ -2718,7 +2811,7 @@ export function createHarborsLayer(): HarborsLayerHandle {
           })
         )
       );
-      hitMesh.position.set((quayX + shipX) * 0.5, 0.34, (quayZ + shipZ) * 0.5);
+      hitMesh.position.set((quayX + shipX) * 0.5, 0.28, (quayZ + shipZ) * 0.5);
       hitMesh.userData = { kind: 'harbor', id: harbor.id, harborId: harbor.id };
       hitTargetsGroup.add(hitMesh);
 
@@ -2728,7 +2821,7 @@ export function createHarborsLayer(): HarborsLayerHandle {
         sailMesh,
         badgeGroup,
         bezelMat,
-        anchorPos: new THREE.Vector3(quayX, badgeY, quayZ),
+        anchorPos: new THREE.Vector3(quayX, badgeY + 0.08, quayZ),
         shipBasePos: new THREE.Vector3(shipX, -0.125, shipZ),
         forwardDir: new THREE.Vector2(Math.cos(shipYaw), -Math.sin(shipYaw)),
         baseShipY: -0.125,
@@ -2769,15 +2862,16 @@ export function createHarborsLayer(): HarborsLayerHandle {
 
   const setTheme = (theme: LightingTheme) => {
     const isNight = theme === 'obsidian-night';
-    lanternGlowMat.emissiveIntensity = isNight ? 2.6 : 0.95;
+    lanternGlowMat.emissiveIntensity = isNight ? 2.4 : 0.85;
     for (const faceMat of badgeFaceMats.values()) {
-      // Calibrated matte parchment seal — zero white blowout in Day, warm clear contrast at Night
+      // Pure matte antique parchment — 0.0 emissive in Day (zero glare), subtle 0.08 warmth at Night
       faceMat.color.setHex(0xffffff);
-      faceMat.emissiveIntensity = isNight ? 0.14 : 0.0;
+      faceMat.emissiveIntensity = isNight ? 0.08 : 0.0;
     }
   };
 
   const tempCamPos = new THREE.Vector3();
+  const tempCamDir = new THREE.Vector3();
 
   const update = (elapsedSec: number, camera?: THREE.Camera, dtSec?: number) => {
     const dt =
@@ -2788,8 +2882,16 @@ export function createHarborsLayer(): HarborsLayerHandle {
           : 1 / 60;
     lastElapsedSec = elapsedSec;
 
+    let globalCameraYaw: number | null = null;
     if (camera) {
       camera.getWorldPosition(tempCamPos);
+      camera.getWorldDirection(tempCamDir);
+      if (Math.hypot(tempCamDir.x, tempCamDir.z) > 0.02) {
+        // Align all horizontal tabletop harbor coins cleanly to camera horizontal azimuth (zero parallax skew!)
+        globalCameraYaw = Math.atan2(-tempCamDir.x, -tempCamDir.z);
+      } else if (Math.hypot(tempCamPos.x, tempCamPos.z) > 0.05) {
+        globalCameraYaw = Math.atan2(tempCamPos.x, tempCamPos.z);
+      }
     }
 
     const hoverRate = 1 - Math.exp(-dt * 11);
@@ -2823,34 +2925,18 @@ export function createHarborsLayer(): HarborsLayerHandle {
       const billow = 1 + surgeCurve * 0.32 + entry.hoverAmount * 0.08;
       entry.sailMesh.scale.set(billow, 1 + surgeCurve * 0.06, 1 + surgeCurve * 0.1);
 
-      // 2. Upright camera-facing 3D Harbor Seal Badge + Satin-Bronze Bezel Shimmer
-      const badgeScale = 1 + entry.hoverAmount * 0.15 + surgeCurve * 0.18;
-      entry.badgeGroup.scale.setScalar(badgeScale);
-      entry.badgeGroup.position.y =
-        entry.baseBadgeY +
-        Math.sin(elapsedSec * 1.8 + entry.phase) * 0.022 +
-        entry.hoverAmount * 0.068 +
-        surgeCurve * 0.1;
+      // 2. Rock-Steady Grounded Tabletop Harbor Coin — ZERO vertical bobbing, ZERO 3D pitch swim!
+      const badgeScale = 1 + entry.hoverAmount * 0.09 + surgeCurve * 0.12;
+      entry.badgeGroup.scale.set(badgeScale, 1, badgeScale);
+      entry.badgeGroup.position.y = entry.baseBadgeY;
 
-      const ownedGlow = isOwned ? 0.22 + 0.08 * Math.sin(elapsedSec * 2.4 + entry.phase) : 0;
-      const hoverGlow = entry.hoverAmount * (isOwned ? 0.68 : 0.42);
-      const surgeGlow = surgeCurve * 1.25;
+      const ownedGlow = isOwned ? 0.22 + 0.06 * Math.sin(elapsedSec * 2.0 + entry.phase) : 0;
+      const hoverGlow = entry.hoverAmount * (isOwned ? 0.62 : 0.38);
+      const surgeGlow = surgeCurve * 1.15;
       entry.bezelMat.emissiveIntensity = ownedGlow + hoverGlow + surgeGlow;
 
-      if (camera) {
-        const dx = tempCamPos.x - entry.badgeGroup.position.x;
-        const dy = tempCamPos.y - entry.badgeGroup.position.y;
-        const dz = tempCamPos.z - entry.badgeGroup.position.z;
-        const horiz = Math.hypot(dx, dz);
-
-        if (horiz > 0.25) {
-          const yaw = Math.atan2(dx, dz);
-          const pitch = -Math.min(1.28, Math.max(0.35, Math.atan2(dy, horiz) * 0.88));
-          entry.badgeGroup.rotation.order = 'YXZ';
-          entry.badgeGroup.rotation.y = yaw;
-          entry.badgeGroup.rotation.x = pitch;
-          entry.badgeGroup.rotation.z = 0;
-        }
+      if (globalCameraYaw !== null) {
+        entry.badgeGroup.rotation.set(0, globalCameraYaw, 0);
       }
     }
 

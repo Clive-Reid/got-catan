@@ -324,11 +324,11 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    // Calibrated Apple architectural gallery daylight (#DDE4E8) vs Royal Candlelit Sapphire Map Room (#102036)
-    const bgDay = new THREE.Color(0xdde4e8);
-    const bgNight = new THREE.Color(0x102036);
+    // Serene deep coastal slate-cerulean horizon (#2E4D66 Day) vs Royal Midnight Sapphire (#0D1B2E Night) — ZERO white fog wall!
+    const bgDay = new THREE.Color(0x2e4d66);
+    const bgNight = new THREE.Color(0x0d1b2e);
     scene.background = bgDay.clone();
-    scene.fog = new THREE.FogExp2(0xdde4e8, 0.0085);
+    scene.fog = new THREE.FogExp2(0x2e4d66, 0.0058);
 
     // Mandatory Studio PMREM Environment calibrated for zero glare on porcelain tokens & rich metallic bevels
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -340,7 +340,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.25, 180);
+    // Extended far plane (360) encloses the 148-radius atmospheric sky dome cleanly across 19/30/37-hex maps!
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.25, 360);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.075;
@@ -613,7 +614,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       scene.background = (isNight ? bgNight : bgDay).clone();
       if (scene.fog instanceof THREE.FogExp2) {
         scene.fog.color.copy(isNight ? bgNight : bgDay);
-        scene.fog.density = isNight ? 0.0095 : 0.0085;
+        scene.fog.density = isNight ? 0.0068 : 0.0058;
       }
 
       // Physically calibrated museum irradiance (eliminates token/harbor/rim white glare in BOTH Day & Night!)

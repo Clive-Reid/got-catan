@@ -111,9 +111,9 @@
 }
 
 [data-theme='citadel-day'] {
-  --wc-bg: #e2e8ec;
-  --wc-bg-accent: radial-gradient(circle at 50% 16%, rgba(255, 255, 255, 0.62), transparent 62%),
-    linear-gradient(180deg, #eef3f6 0%, #dce4e9 100%);
+  --wc-bg: #1e364a;
+  --wc-bg-accent: radial-gradient(circle at 50% 24%, rgba(74, 133, 156, 0.24), transparent 62%),
+    linear-gradient(180deg, #172b3d 0%, #1e364a 52%, #294961 100%);
   /* Apple visionOS Polarized Smoked-Crystal Glass + Luminous White Ink (#128)
      Preserves crystal transparency over Aegean waves while guaranteeing >= 8:1 legibility! */
   --wc-glass: rgba(14, 26, 44, 0.28);

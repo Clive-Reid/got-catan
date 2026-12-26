@@ -718,7 +718,7 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
             defer: false
         )
         win.appearance = NSAppearance(named: .aqua)
-        win.backgroundColor = NSColor(srgbRed: 0.867, green: 0.894, blue: 0.910, alpha: 1.0)
+        win.backgroundColor = NSColor(srgbRed: 0.118, green: 0.212, blue: 0.290, alpha: 1.0)
         win.titlebarAppearsTransparent = true
         win.titleVisibility = .hidden
         win.isMovableByWindowBackground = false
@@ -854,7 +854,7 @@ final class GameWindowController: NSWindowController, NSWindowDelegate, WKNaviga
         let isDay = (theme == "citadel-day")
         let appearance = NSAppearance(named: isDay ? .aqua : .darkAqua)
         let bgColor = isDay
-            ? NSColor(srgbRed: 0.867, green: 0.894, blue: 0.910, alpha: 1.0)
+            ? NSColor(srgbRed: 0.118, green: 0.212, blue: 0.290, alpha: 1.0)
             : NSColor(srgbRed: 0.055, green: 0.102, blue: 0.176, alpha: 1.0)
         window?.appearance = appearance
         window?.backgroundColor = bgColor
