@@ -32,9 +32,12 @@ import {
   createSeededRng,
   DisposableTracker,
   fbm2D,
+  getHarmonizedContinentGroundColor,
+  getSharedCoastalRockMaterial,
   getSharedCoastalSkirtMaterial,
   getSharedHexMaterials,
   SCENE_GROUND_HEX,
+  setTerrainGlobalHexField,
   shadowMesh,
   updateFlowingWaterUniforms,
 } from './materials';
@@ -467,27 +470,27 @@ function getCoastalStyleForHex(
     return {
       isSandyBeach: true,
       topCol: SCENE_GROUND_HEX[sceneId].upper,
-      cliffCol: 0xc7a876,
-      beachCol: 0xf1dfa6,
-      wetCol: 0xa6926a,
+      cliffCol: 0xd4be94,
+      beachCol: 0xf2e0a8,
+      wetCol: 0xb29e76,
     };
   }
   if (terrain === 'hills') {
     return {
       isSandyBeach: true,
       topCol: 0xc47e5a,
-      cliffCol: 0xa46248,
-      beachCol: 0xe8ce9a,
-      wetCol: 0x7a5040,
+      cliffCol: 0xc49474,
+      beachCol: 0xecd4a0,
+      wetCol: 0x986d54,
     };
   }
-  // Forest & Pasture: stratified mossy limestone cliffs cradling sunlit golden sandy crescent beaches!
+  // Forest & Pasture: warm sunlit Concept-Sheet-08 sandstone/limestone cliffs cradling bright golden crescent beaches!
   return {
     isSandyBeach: true,
     topCol: SCENE_GROUND_HEX[sceneId].upper,
-    cliffCol: 0xb6ac96,
-    beachCol: 0xf0dda4,
-    wetCol: 0x7f7968,
+    cliffCol: 0xcfbda0,
+    beachCol: 0xf2e0a8,
+    wetCol: 0x9c927d,
   };
 }
 
@@ -723,8 +726,8 @@ function buildMiniBillowTreePart(
 
   const canopy = ensureIndexed(
     isPine
-      ? new THREE.ConeGeometry(0.115 * scale, 0.29 * scale, 7, 2)
-      : new THREE.IcosahedronGeometry(0.115 * scale, 1)
+      ? new THREE.ConeGeometry(0.112 * scale, 0.29 * scale, 6, 1)
+      : new THREE.DodecahedronGeometry(0.112 * scale, 0)
   );
   if (!isPine) canopy.scale(1.12, 0.92, 1.08);
   const cy = y + (isPine ? 0.21 : 0.19) * scale;
@@ -743,6 +746,147 @@ function buildMiniBillowTreePart(
   return { trunk, foliage: canopy };
 }
 
+/**
+ * Builds an organic curved 3D golden mini-wheat plot cushion (Concept Sheet 08 patchwork look!)
+ * sitting seamlessly over border meadows without any clipped straight 60° UV stripe!
+ */
+function buildMiniWheatPatchGeo(
+  cx: number,
+  y: number,
+  cz: number,
+  len: number,
+  wid: number,
+  yaw: number,
+  seed: number
+): THREE.BufferGeometry {
+  const geo = ensureIndexed(new THREE.BoxGeometry(len, 0.046, wid, 2, 1, 2));
+  const pos = geo.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  const cTop = new THREE.Color(0xedd174);
+  const cMid = new THREE.Color(0xdcb452);
+  const cBot = new THREE.Color(0x9e8442);
+  const tmp = new THREE.Color();
+  const cosY = Math.cos(yaw);
+  const sinY = Math.sin(yaw);
+
+  for (let i = 0; i < pos.count; i++) {
+    let lx = pos.getX(i);
+    let ly = pos.getY(i);
+    let lz = pos.getZ(i);
+    const nx = lx / Math.max(0.001, len * 0.5);
+    const nz = lz / Math.max(0.001, wid * 0.5);
+    // Softly round off corners & pillow the golden wheat cushion crown
+    const cornerPull = 1.0 - 0.18 * (nx * nx * nz * nz);
+    lx *= cornerPull;
+    lz *= cornerPull;
+    const isTop = ly > 0;
+    const dome = Math.max(0, 1 - (nx * nx * 0.35 + nz * nz * 0.35));
+    const wave = isTop ? Math.sin(lx * 18 + seed) * 0.006 + Math.cos(lz * 16 - seed) * 0.005 : 0;
+    const wy = y + (isTop ? 0.018 + dome * 0.026 + wave : -0.008);
+    const wx = cx + lx * cosY - lz * sinY;
+    const wz = cz + lx * sinY + lz * cosY;
+    pos.setXYZ(i, wx, wy, wz);
+
+    tmp.copy(isTop ? cMid : cBot).lerp(cTop, isTop ? 0.35 + dome * 0.65 : 0.0);
+    col[i * 3] = tmp.r;
+    col[i * 3 + 1] = tmp.g;
+    col[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds a low rustic weathered timber post-and-rail farm fence segment (Concept Sheet 08!).
+ */
+function buildTimberRailFenceGeo(
+  cx: number,
+  y: number,
+  cz: number,
+  length: number,
+  yaw: number,
+  scale: number
+): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const postH = 0.068 * scale;
+  const postR = 0.012 * scale;
+  for (const frac of [-0.46, 0, 0.46]) {
+    const p = ensureIndexed(new THREE.CylinderGeometry(postR * 0.85, postR, postH, 5));
+    p.translate(frac * length, postH * 0.45, 0);
+    parts.push(p);
+  }
+  for (const railY of [0.028 * scale, 0.052 * scale]) {
+    const r = ensureIndexed(new THREE.BoxGeometry(length * 0.96, 0.011 * scale, 0.010 * scale));
+    r.translate(0, railY, 0);
+    parts.push(r);
+  }
+  const merged = mergeIndexedBucket(parts, false) ?? ensureIndexed(new THREE.BoxGeometry(length, 0.02, 0.02));
+  merged.rotateY(-yaw);
+  merged.translate(cx, y, cz);
+  return merged;
+}
+
+/**
+ * Builds a charming arched stone river footbridge (Concept Sheet 08 center!) spanning a stream along `yaw`.
+ */
+function buildArchedStoneBridgeGeo(
+  cx: number,
+  y: number,
+  cz: number,
+  span: number,
+  width: number,
+  yaw: number
+): THREE.BufferGeometry {
+  const segs = 8;
+  const parts: THREE.BufferGeometry[] = [];
+  const archRise = span * 0.17;
+
+  // Arched stone bridge deck
+  const deck = ensureIndexed(new THREE.BoxGeometry(span, 0.036, width, segs, 1, 1));
+  const dPos = deck.attributes.position;
+  for (let i = 0; i < dPos.count; i++) {
+    const lx = dPos.getX(i);
+    const t = lx / Math.max(0.001, span * 0.5); // -1..1
+    const arch = Math.max(0, 1 - t * t) * archRise;
+    dPos.setY(i, dPos.getY(i) + arch + 0.016);
+  }
+  parts.push(deck);
+
+  // Twin curved low stone parapets + end stone bollards
+  for (const side of [-1, 1] as const) {
+    const para = ensureIndexed(new THREE.BoxGeometry(span * 0.96, 0.044, 0.028, segs, 1, 1));
+    const pPos = para.attributes.position;
+    for (let i = 0; i < pPos.count; i++) {
+      const lx = pPos.getX(i);
+      const t = lx / Math.max(0.001, span * 0.5);
+      const arch = Math.max(0, 1 - t * t) * archRise;
+      pPos.setY(i, pPos.getY(i) + arch + 0.046);
+      pPos.setZ(i, pPos.getZ(i) + side * (width * 0.45));
+    }
+    parts.push(para);
+  }
+
+  const merged = mergeIndexedBucket(parts, false) ?? ensureIndexed(new THREE.BoxGeometry(span, 0.04, width));
+  merged.rotateY(-yaw);
+  merged.translate(cx, y, cz);
+  const pos = merged.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  const cBot = new THREE.Color(0x9a9180);
+  const cTop = new THREE.Color(0xc8beaa);
+  const tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const hT = smoothstep01(y, y + archRise + 0.06, pos.getY(i));
+    tmp.copy(cBot).lerp(cTop, hT);
+    col[i * 3] = tmp.r;
+    col[i * 3 + 1] = tmp.g;
+    col[i * 3 + 2] = tmp.b;
+  }
+  merged.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  merged.computeVertexNormals();
+  return merged;
+}
+
 // ============================================================================
 // 4. Main Builder: `buildBoardWorldConnections(hexes, topology)`
 // ============================================================================
@@ -758,6 +902,9 @@ export function buildBoardWorldConnections(
   const S = topology.hexRadius / 2.2;
   const R = topology.hexRadius;
   const hexList = Array.isArray(hexes) ? hexes : Object.values(hexes);
+
+  // Sync the global 37-hex World-Space Domain-Warped Voronoi Biome Field automatically for this board!
+  setTerrainGlobalHexField(hexList, topology);
 
   const tileById = new Map<string, HexTile>();
   for (const t of hexList) tileById.set(t.id, t);
@@ -780,8 +927,9 @@ export function buildBoardWorldConnections(
     else interiorEdges.push(edge);
   }
 
-  // Track routed river line segments so foliage/walls/spurs never spawn in rivers
+  // Track routed river & country road line segments so props avoid rivers/roads and crossings spawn arched bridges!
   const riverSegments: Array<[number, number, number, number]> = [];
+  const pathSegments: Array<[number, number, number, number]> = [];
 
   // Global collision guard ensuring 0 collisions with Vertices, Roads, Plaques, Hex Landmarks, Harbors, or Rivers!
   const isClearOfPlaques = (wx: number, wz: number, pad = 0.08): boolean => {
@@ -840,6 +988,9 @@ export function buildBoardWorldConnections(
     if (!isClearOfPlaques(wx, wz, 0.1)) return false;
     for (const [ax, az, bx, bz] of riverSegments) {
       if (distPointToSeg2D(wx, wz, ax, az, bx, bz) < 0.24 * S) return false;
+    }
+    for (const [ax, az, bx, bz] of pathSegments) {
+      if (distPointToSeg2D(wx, wz, ax, az, bx, bz) < 0.20 * S) return false;
     }
     return true;
   };
@@ -944,7 +1095,8 @@ export function buildBoardWorldConnections(
   };
 
   // Shared merged static geometry buckets (ultra-lean draw calls & GPU RAM!)
-  const coastStoneGeos: THREE.BufferGeometry[] = [];
+  const coastLandGeos: THREE.BufferGeometry[] = [];
+  const seaStackGeos: THREE.BufferGeometry[] = [];
   const sandbarGeos: THREE.BufferGeometry[] = [];
   const shoalFoamGeos: THREE.BufferGeometry[] = [];
   const deltaPlumeGeos: THREE.BufferGeometry[] = [];
@@ -954,6 +1106,7 @@ export function buildBoardWorldConnections(
   const spurRockGeos: THREE.BufferGeometry[] = [];
   const wallStoneGeos: THREE.BufferGeometry[] = [];
   const hayBaleGeos: THREE.BufferGeometry[] = [];
+  const wheatPatchGeos: THREE.BufferGeometry[] = [];
 
   // =========================================================================
   // SUBSYSTEM 1: CONTINUOUS CROSS-HEX FLOWING RIVERS + SANDY ESTUARINE DELTAS
@@ -1237,7 +1390,8 @@ export function buildBoardWorldConnections(
     }
   }
 
-  // 1C. For inland river hexes still unconnected to the sea, route 1 clean tributary across 1 neighbor apron to a harbor-safe coast!
+  // 1C. For inland river hexes still unconnected to the sea, skirt 1 clean tributary strictly around
+  //     an ADJACENT outer flank corner of a neighboring coastal hex (NEVER crossing a non-river hex's courtyard or plaque!)
   for (const hexId of riverHexIds) {
     if (connectedRiverHexes.has(hexId) || totalRiverCount >= 11) continue;
     const hNode = topology.hexById[hexId];
@@ -1251,36 +1405,43 @@ export function buildBoardWorldConnections(
         (e) => e.adjacentHexIds.includes(hexId) && e.adjacentHexIds.includes(nId)
       );
       if (!sharedEdge) continue;
+      // ONLY pick a harbor-safe coastal edge sharing a corner vertex with `sharedEdge` (60° adjacent flank, NEVER 180° through center!)
       const coastEdge = nNode.edgeIds
         .map((eid) => topology.edgeById[eid])
-        .find((e) => e && isCoastalEdgeSafeForDelta(nId, e));
+        .find(
+          (e) =>
+            e &&
+            isCoastalEdgeSafeForDelta(nId, e) &&
+            e.vertexIds.some((vid) => sharedEdge.vertexIds.includes(vid))
+        );
       if (!coastEdge) continue;
 
-      const [ax, az] = getClosestAnchorWorld(hexId, sharedEdge.midpoint.x, sharedEdge.midpoint.z);
       const smx = sharedEdge.midpoint.x;
       const smz = sharedEdge.midpoint.z;
       const cmx = coastEdge.midpoint.x;
       const cmz = coastEdge.midpoint.z;
-      // Route gently around the outer meadow apron of neighbor hex `nNode` (avoiding its center landmark & plaque!)
-      const apronDirX = (smx + cmx) * 0.5 - nNode.center.x;
-      const apronDirZ = (smz + cmz) * 0.5 - nNode.center.z;
-      const apronLen = Math.hypot(apronDirX, apronDirZ) || 1;
-      const [apX, apZ] = detourAroundPlaque(
-        nNode.center.x + (apronDirX / apronLen) * 1.48 * S,
-        nNode.center.z + (apronDirZ / apronLen) * 1.48 * S,
-        nNode.center
-      );
+      // Compute clean outer flank bend between the two adjacent edge midpoints (strictly >= 1.38 S from neighbor center!)
+      const flankDx = (smx + cmx) * 0.5 - nNode.center.x;
+      const flankDz = (smz + cmz) * 0.5 - nNode.center.z;
+      const flankLen = Math.hypot(flankDx, flankDz);
+      if (flankLen < 0.45 * S) continue;
+      const rawApX = nNode.center.x + (flankDx / flankLen) * 1.54 * S;
+      const rawApZ = nNode.center.z + (flankDz / flankLen) * 1.54 * S;
+      // Skip if this flank corner overlaps neighbor's Front-Rim Bronze Plaque zone!
+      if (!isClearOfPlaques(rawApX, rawApZ, 0.24)) continue;
+
+      const [ax, az] = getClosestAnchorWorld(hexId, smx, smz);
       const yRiv = 0.0485 * S;
       addRiverChannel(
         [
           [ax, yRiv, az],
           [smx, yRiv, smz],
-          [apX, yRiv, apZ],
+          [rawApX, yRiv, rawApZ],
         ],
         0.22 * S,
         16
       );
-      addEstuarineDeltaAtEdge(nId, coastEdge, apX, apZ);
+      addEstuarineDeltaAtEdge(nId, coastEdge, rawApX, rawApZ);
       connectedRiverHexes.add(hexId);
       routed = true;
     }
@@ -1309,6 +1470,9 @@ export function buildBoardWorldConnections(
         detourPointAroundAllPlaques
       )
     );
+    for (let i = 0; i < pts.length - 1; i++) {
+      pathSegments.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]);
+    }
   };
 
   // 2A. Connect adjacent road-bearing hexes across shared edge midpoints
@@ -1463,9 +1627,45 @@ export function buildBoardWorldConnections(
     addCountryRoadCurve([p0, p1, p2], 0.22 * S, 12);
   }
 
+  // 2D. Arched Stone Footbridges wherever a cross-hex country road meets a cross-hex river! (Concept Sheet 08!)
+  const placedBridges: Array<[number, number]> = [];
+  for (const [rax, raz, rbx, rbz] of riverSegments) {
+    if (placedBridges.length >= 6) break;
+    const rdx = rbx - rax;
+    const rdz = rbz - raz;
+    for (const [pax, paz, pbx, pbz] of pathSegments) {
+      if (placedBridges.length >= 6) break;
+      const pdx = pbx - pax;
+      const pdz = pbz - paz;
+      const denom = rdx * pdz - rdz * pdx;
+      if (Math.abs(denom) < 1e-4) continue;
+      const u = ((pax - rax) * pdz - (paz - raz) * pdx) / denom;
+      const v = ((pax - rax) * rdz - (paz - raz) * rdx) / denom;
+      if (u < 0.08 || u > 0.92 || v < 0.08 || v > 0.92) continue;
+      const ix = rax + rdx * u;
+      const iz = raz + rdz * u;
+      // Verify bridge sits safely inland, away from vertices, road edges, plaques, and Harbor basins
+      let vClear = true;
+      for (const vn of topology.vertices) {
+        if (Math.hypot(ix - vn.pos.x, iz - vn.pos.z) < 0.56 * S) {
+          vClear = false;
+          break;
+        }
+      }
+      if (!vClear || !isClearOfPlaques(ix, iz, 0.16) || !isClearOfHarbors(ix, iz, 1.85)) continue;
+      if (distToNearestEdge(ix, iz) < 0.34 * S) continue;
+      if (placedBridges.some(([bx, bz]) => Math.hypot(ix - bx, iz - bz) < 1.2 * S)) continue;
+      const roadAngle = Math.atan2(pdz, pdx);
+      wallStoneGeos.push(
+        buildArchedStoneBridgeGeo(ix, sampleWorldRiverY(ix, iz) - 0.008 * S, iz, 0.42 * S, 0.24 * S, roadAngle)
+      );
+      placedBridges.push([ix, iz]);
+    }
+  }
+
   // =========================================================================
-  // SUBSYSTEM 3: TRULY NON-HEXAGONAL ORGANIC ISLAND COASTLINES, GOLDEN CRESCENT
-  //              COVE BEACHES, SHALLOW JADE WATER SHELF & OFFSHORE SEA-STACKS!
+  // SUBSYSTEM 3: HARBOR-FUSED 360° ORGANIC ISLAND COASTLINES, GOLDEN CRESCENT
+  //              COVE BEACHES, SHALLOW JADE LAGOONS & OFFSHORE SEA-STACKS!
   // =========================================================================
   // Walk the closed coastal perimeter cycle in continuous order around the island!
   const coastalAdj = new Map<string, EdgeTopologyNode[]>();
@@ -1536,8 +1736,8 @@ export function buildBoardWorldConnections(
     }
   }
 
-  // Subdivide the closed perimeter loop into smooth coastal contour samples
-  const SUBDIV = 5;
+  // High-resolution 7x subdivided coastal perimeter loop -> completely dissolves 120° hex corners into sweeping natural headlands!
+  const SUBDIV = 7;
   interface CoastSample {
     bx: number;
     bz: number;
@@ -1562,15 +1762,15 @@ export function buildBoardWorldConnections(
       const bx = seg.vStart.x + (seg.vEnd.x - seg.vStart.x) * t;
       const bz = seg.vStart.z + (seg.vEnd.z - seg.vStart.z) * t;
 
-      // Smooth outward normal across coastal corners so peninsulas & coves curve organically!
+      // Smooth outward normal across ALL coastal corners so outer 120° hex corners round off completely!
       let nx = seg.nx;
       let nz = seg.nz;
-      if (t < 0.35) {
-        const w = (1 - t / 0.35) * 0.5;
+      if (t < 0.42) {
+        const w = (1 - t / 0.42) * 0.5;
         nx = seg.nx * (1 - w) + prevSeg.nx * w;
         nz = seg.nz * (1 - w) + prevSeg.nz * w;
-      } else if (t > 0.65) {
-        const w = ((t - 0.65) / 0.35) * 0.5;
+      } else if (t > 0.58) {
+        const w = ((t - 0.58) / 0.42) * 0.5;
         nx = seg.nx * (1 - w) + nextSeg.nx * w;
         nz = seg.nz * (1 - w) + nextSeg.nz * w;
       }
@@ -1578,53 +1778,49 @@ export function buildBoardWorldConnections(
       nx /= nLen;
       nz /= nLen;
 
-      // Harbor shelter cutout: 0.0 across harbor edges, ramping smoothly up outside harbor bays!
+      // Harbor basin clearance while WELDING coastal headlands directly into Harbor cliff shoulders (|t| ∈ [1.05, 1.48]!)
       let harborFree = seg.isHarbor ? 0.0 : 1.0;
       if (!seg.isHarbor) {
-        if (prevSeg.isHarbor) harborFree = Math.min(harborFree, smoothstep01(0.15, 0.72, t));
-        if (nextSeg.isHarbor) harborFree = Math.min(harborFree, smoothstep01(0.15, 0.72, 1 - t));
+        if (prevSeg.isHarbor) harborFree = Math.min(harborFree, smoothstep01(0.06, 0.56, t));
+        if (nextSeg.isHarbor) harborFree = Math.min(harborFree, smoothstep01(0.06, 0.56, 1 - t));
       }
-      // Also guarantee generous clearance from every Harbor slot's stone breakwater basin & moored ship!
+      // Keep open Harbor basin (n ∈ [0.52, 2.20], |t| <= 0.94) 100% open & ship-safe while wrapping right into shoulders!
       for (const hs of harborSlots) {
         const dH = Math.hypot(bx - hs.edgeMidpoint.x, bz - hs.edgeMidpoint.z);
         const dO = Math.hypot(bx - hs.oceanPos.x, bz - hs.oceanPos.z);
         harborFree = Math.min(
           harborFree,
-          smoothstep01(1.45 * S, 2.25 * S, dH),
-          smoothstep01(1.85 * S, 2.60 * S, dO)
+          smoothstep01(1.06 * S, 1.88 * S, dH),
+          smoothstep01(1.38 * S, 2.22 * S, dO)
         );
       }
 
-      // Multi-octave natural headland promontory vs crescent sandy cove beach wave!
-      const nMacro = fbm2D(bx * 0.24, bz * 0.24, 2027);
-      const nMed = fbm2D(bx * 0.56, bz * 0.56, 5193);
-      const waveVal = nMacro * 0.62 + nMed * 0.38; // ~0.18..0.82
+      // Sweeping Concept-Sheet-08 macro headland promontory vs crescent sandy cove wave!
+      const nMacro = fbm2D(bx * 0.21, bz * 0.21, 2027);
+      const nMed = fbm2D(bx * 0.52, bz * 0.52, 5193);
+      const waveVal = nMacro * 0.64 + nMed * 0.36;
 
       const tile = tileById.get(seg.hexId);
       const style = tile
         ? getCoastalStyleForHex(tile.terrain, tile.sceneId)
-        : { isSandyBeach: true, topCol: 0x8ea464, cliffCol: 0xb4aa94, beachCol: 0xead39c, wetCol: 0x7f7968 };
+        : { isSandyBeach: true, topCol: 0x8ea464, cliffCol: 0xb6ac96, beachCol: 0xf0dda4, wetCol: 0x7f7968 };
 
-      // Crescent sandy beaches nestle in gentler bays (`waveVal < 0.58`), dramatic stratified cliffs jut on headlands!
       const isDeltaEdge = usedDeltaEdges.has(seg.edge.id);
       const deltaMouthFactor = isDeltaEdge ? 1 - smoothstep01(0.15, 0.48, Math.abs(t - 0.5)) : 0;
       const isBeachCove = isDeltaEdge
-        ? Math.max(deltaMouthFactor, style.isSandyBeach ? smoothstep01(0.62, 0.30, waveVal) : 0.48)
+        ? Math.max(deltaMouthFactor, style.isSandyBeach ? smoothstep01(0.64, 0.28, waveVal) : 0.52)
         : style.isSandyBeach
-        ? smoothstep01(0.62, 0.30, waveVal)
+        ? smoothstep01(0.64, 0.28, waveVal)
         : 0.0;
 
-      // Extra outward headland/beach shelf beyond the hex perimeter:
-      // Headlands jut boldly +0.28R..+0.52R (+0.62..+1.14 units!), sandy coves sweep +0.18R..+0.34R!
-      // At active estuarine river mouths, taper headland shelf gently so river channels open cleanly into the sea!
+      // Bold organic non-hexagonal headlands (+0.38R..+0.70R!) alternating with sweeping golden sandy coves (+0.26R..+0.44R!)
       const rawProm =
         isBeachCove > 0.5
-          ? (0.18 + (0.52 - Math.min(0.52, waveVal)) * 0.45 + nMed * 0.1) * R
-          : (0.24 + Math.max(0, waveVal - 0.35) * 0.72 + nMed * 0.14) * R;
+          ? (0.26 + (0.56 - Math.min(0.56, waveVal)) * 0.46 + nMed * 0.12) * R
+          : (0.36 + Math.max(0, waveVal - 0.30) * 0.78 + nMed * 0.16) * R;
       const promOut = rawProm * harborFree * (1 - deltaMouthFactor * 0.75);
 
-      // Subtle terraced headland cliff rise strictly outside hex vertices (keeps vertices flat at y=0.045!)
-      const nearCorner = Math.min(t, 1 - t) < 0.22 ? smoothstep01(0.0, 0.22, Math.min(t, 1 - t)) : 1.0;
+      const nearCorner = Math.min(t, 1 - t) < 0.20 ? smoothstep01(0.0, 0.20, Math.min(t, 1 - t)) : 1.0;
       const cliffTopY =
         0.045 +
         harborFree *
@@ -1632,8 +1828,8 @@ export function buildBoardWorldConnections(
           (deltaMouthFactor > 0.25
             ? -0.028 * deltaMouthFactor
             : isBeachCove > 0.5
-            ? -0.008
-            : Math.max(0, waveVal - 0.42) * 0.11 * S);
+            ? -0.010
+            : Math.max(0, waveVal - 0.40) * 0.13 * S);
 
       samples.push({
         bx,
@@ -1650,25 +1846,34 @@ export function buildBoardWorldConnections(
     }
   }
 
-  // Smooth promOut & cliffTopY with 2 gentle circular passes so the coastal contour flows like hand-drawn calligraphy!
+  // 4 circular calligraphic smoothing passes -> completely erases every 120° outer hexagonal kink!
   const M = samples.length;
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < 4; pass++) {
     const nextProm = new Float32Array(M);
     const nextBeach = new Float32Array(M);
+    const nextNx = new Float32Array(M);
+    const nextNz = new Float32Array(M);
     for (let i = 0; i < M; i++) {
       const p = samples[(i - 1 + M) % M];
       const c = samples[i];
       const n = samples[(i + 1) % M];
       nextProm[i] = c.isHarbor ? 0 : p.promOut * 0.25 + c.promOut * 0.5 + n.promOut * 0.25;
       nextBeach[i] = p.isBeachCove * 0.25 + c.isBeachCove * 0.5 + n.isBeachCove * 0.25;
+      const sx = p.nx * 0.25 + c.nx * 0.5 + n.nx * 0.25;
+      const sz = p.nz * 0.25 + c.nz * 0.5 + n.nz * 0.25;
+      const sl = Math.hypot(sx, sz) || 1;
+      nextNx[i] = sx / sl;
+      nextNz[i] = sz / sl;
     }
     for (let i = 0; i < M; i++) {
       samples[i].promOut = nextProm[i];
       samples[i].isBeachCove = nextBeach[i];
+      samples[i].nx = nextNx[i];
+      samples[i].nz = nextNz[i];
     }
   }
 
-  // Build ONE continuous non-hexagonal 5-ring organic coastal shelf mesh + ONE continuous shallow pale-jade water shelf!
+  // Build ONE continuous watertight 360° Harbor-Fused 5-ring organic coastal landmass + continuous shallow pale-jade lagoon!
   if (M >= 6) {
     const cPos: number[] = [];
     const cUv: number[] = [];
@@ -1686,12 +1891,6 @@ export function buildBoardWorldConnections(
     const tmpBeach = new THREE.Color();
     const tmpWet = new THREE.Color();
 
-    // 5 cross-section rings from tucked-inward hex lip out to submerged seabed toe:
-    // Ring 0: tucked slightly inside coastal lip (-0.06 S, y=0.043) so zero gap between hex & promontory!
-    // Ring 1: headland grassy top / upper sandy cove terrace (promOut * 0.52)
-    // Ring 2: cliff rim crest / mid crescent golden sandy beach (promOut * 0.84)
-    // Ring 3: terraced lower cliff rock / wet golden shoreline kissing sea level y=-0.118 (promOut * 1.04 + 0.10 S)
-    // Ring 4: submerged seabed shelf beneath Narrow Sea y=-0.255 (promOut * 1.18 + 0.24 S)
     const RING_COUNT = 5;
 
     for (let i = 0; i <= M; i++) {
@@ -1699,31 +1898,43 @@ export function buildBoardWorldConnections(
       const tile = tileById.get(sp.hexId);
       const style = tile
         ? getCoastalStyleForHex(tile.terrain, tile.sceneId)
-        : { isSandyBeach: true, topCol: 0x8ea464, cliffCol: 0xb4aa94, beachCol: 0xead39c, wetCol: 0x7f7968 };
+        : { isSandyBeach: true, topCol: 0x8ea464, cliffCol: 0xb6ac96, beachCol: 0xf0dda4, wetCol: 0x7f7968 };
 
-      tmpTop.setHex(style.topCol);
+      // Match coastal headland turf 1:1 with the harmonized continental biome color!
+      if (tile) {
+        getHarmonizedContinentGroundColor(tile.sceneId, tmpTop);
+      } else {
+        tmpTop.setHex(style.topCol);
+      }
       tmpCliff.setHex(style.cliffCol);
       tmpBeach.setHex(style.beachCol);
       tmpWet.setHex(style.wetCol);
 
-      const uAlong = (i / M) * 16.0;
+      const uAlong = (i / M) * 18.0;
       const pOut = sp.promOut;
       const hf = sp.harborFree;
 
-      // Cross-section distances & heights (pin smoothly inside harbor bays so harbor water stays deep & open!)
-      const rDists = [
-        -0.05 * S * hf,
-        pOut * 0.54,
-        pOut * 0.86 + 0.03 * S * hf,
-        pOut * 1.04 + 0.14 * S * hf,
-        pOut * 1.18 + 0.28 * S * hf,
-      ];
+      // Harbor-Fused Slope-Blended Cross-Section (#404):
+      // - Ring 0 & Ring 1: flat sunlit coastal plateau (`y = 0.045`) evaluating 100% Global Voronoi Continental Turf
+      //   (bit-for-bit invisible join with HexTerrain_* -> ZERO straight 120° hex-to-cliff rim lines!)
+      // - Ring 2 -> Ring 3: steep sculpted Concept-Sheet-08 sea-cliff face (normal.y < 0.72 -> warm stratified sandstone!)
+      //   OR gentle curving golden crescent cove beach (`#F2E0A8`) dipping cleanly into translucent pale-jade water!
+      // - Along Harbor Landward Embankments (`hf -> 0`): tucked solid coastal land apron (`n = -0.07..+0.44 S`, `y = 0.041`)
+      //   welding 100% seamlessly beneath `@pieces`'s `HarborLandwardTerrace` (`n ∈ [-0.42, +0.54]`, `y = 0.0425`)!
+      const harborShelf = 1.0 - hf;
       const isB = sp.isBeachCove;
+      const rDists = [
+        -0.07 * S,
+        pOut * (0.60 - isB * 0.16) + 0.14 * S * harborShelf,
+        pOut * (0.86 - isB * 0.04) + 0.02 * S * hf + 0.28 * S * harborShelf,
+        pOut * (0.96 + isB * 0.12) + 0.12 * S * hf + 0.38 * S * harborShelf,
+        pOut * 1.14 + 0.26 * S * hf + 0.46 * S * harborShelf,
+      ];
       const rYs = [
-        0.043,
-        hf > 0.05 ? sp.cliffTopY * (1 - isB * 0.45) + 0.015 * isB : -0.14,
-        hf > 0.05 ? (isB > 0.45 ? -0.025 : sp.cliffTopY - 0.032) : -0.18,
-        hf > 0.05 ? -0.118 : -0.21,
+        0.045 * hf + 0.041 * harborShelf,
+        hf * (0.045 * (1 - isB * 0.55) + 0.016 * isB) + harborShelf * 0.040,
+        hf * (isB > 0.45 ? -0.024 : 0.036) + harborShelf * 0.024,
+        hf * -0.118 + harborShelf * -0.120,
         -0.255,
       ];
 
@@ -1734,18 +1945,18 @@ export function buildBoardWorldConnections(
         cUv.push(uAlong, r / (RING_COUNT - 1));
 
         if (r === 0) tmpC.copy(tmpTop);
-        else if (r === 1) tmpC.copy(tmpTop).lerp(tmpBeach, isB * 0.55);
-        else if (r === 2) tmpC.copy(tmpCliff).lerp(tmpBeach, isB * 0.88);
-        else if (r === 3) tmpC.copy(tmpCliff).lerp(tmpBeach, isB * 0.72).lerp(tmpWet, 0.38);
-        else tmpC.copy(tmpWet).multiplyScalar(0.82);
+        else if (r === 1) tmpC.copy(tmpTop).lerp(tmpBeach, isB * 0.65 * hf);
+        else if (r === 2) tmpC.copy(tmpCliff).lerp(tmpBeach, isB * 0.92 * hf);
+        else if (r === 3) tmpC.copy(tmpCliff).lerp(tmpBeach, isB * 0.80 * hf).lerp(tmpWet, 0.26);
+        else tmpC.copy(tmpWet).multiplyScalar(0.86);
 
-        const shade = 0.94 + fbm2D(px * 1.2, pz * 1.2, 8821) * 0.12;
+        const shade = 0.96 + fbm2D(px * 1.2, pz * 1.2, 8821) * 0.08;
         cCol.push(Math.min(1, tmpC.r * shade), Math.min(1, tmpC.g * shade), Math.min(1, tmpC.b * shade));
       }
 
-      // Continuous luminous shallow pale-jade coastal water shelf wrapping the irregular shoreline (y = -0.118)!
-      const shoalIn = pOut * 0.82 + 0.04 * S * hf;
-      const shoalWidth = (1.35 + isB * 0.65 + fbm2D(sp.bx * 0.4, sp.bz * 0.4, 3319) * 0.55) * S;
+      // Continuous wide luminous pale-jade shallow lagoon shelf wrapping 360° around coves, headlands & harbor approaches (y = -0.118)!
+      const shoalIn = pOut * 0.80 + 0.06 * S * hf + 0.34 * S * harborShelf;
+      const shoalWidth = (1.65 + isB * 0.72 + fbm2D(sp.bx * 0.4, sp.bz * 0.4, 3319) * 0.58) * S;
       const shoalOut = shoalIn + shoalWidth;
       sPos.push(sp.bx + sp.nx * shoalIn, -0.118, sp.bz + sp.nz * shoalIn);
       sUv.push(uAlong, 0.0);
@@ -1755,21 +1966,16 @@ export function buildBoardWorldConnections(
       sBeach.push(isB);
     }
 
+    // Emit 100% continuous 360° solid coastal landmass + shallow lagoon (ZERO missing back-of-harbor gaps!)
     for (let i = 0; i < M; i++) {
-      // Only emit solid headland triangles where at least one endpoint is outside a Harbor bay
-      const hfMax = Math.max(samples[i].harborFree, samples[(i + 1) % M].harborFree);
-      if (hfMax > 0.04) {
-        for (let r = 0; r < RING_COUNT - 1; r++) {
-          const a = i * RING_COUNT + r;
-          const b = (i + 1) * RING_COUNT + r;
-          const c = a + 1;
-          const d = b + 1;
-          // Outward + upward CCW winding verified for CW perimeter loop
-          cIdx.push(a, b, c);
-          cIdx.push(b, d, c);
-        }
+      for (let r = 0; r < RING_COUNT - 1; r++) {
+        const a = i * RING_COUNT + r;
+        const b = (i + 1) * RING_COUNT + r;
+        const c = a + 1;
+        const d = b + 1;
+        cIdx.push(a, b, c);
+        cIdx.push(b, d, c);
       }
-      // Continuous translucent shallow jade water wraps 100% around the entire island seamlessly!
       const sa = i * 2;
       const sb = (i + 1) * 2;
       sIdx.push(sa, sb, sa + 1);
@@ -1783,7 +1989,19 @@ export function buildBoardWorldConnections(
       coastGeo.setAttribute('color', new THREE.Float32BufferAttribute(cCol, 3));
       coastGeo.setIndex(cIdx);
       coastGeo.computeVertexNormals();
-      coastStoneGeos.push(coastGeo);
+      // Lock Ring 0 & headland Ring 1 normals strictly upright (0, 1, 0) so the Voronoi turf crest
+      // joins HexTerrain_* with ZERO lighting or 120° geometric crease!
+      const cNorm = coastGeo.attributes.normal;
+      for (let i = 0; i <= M; i++) {
+        const sp = samples[i % M];
+        const r0 = i * RING_COUNT;
+        cNorm.setXYZ(r0, 0, 1, 0);
+        if (sp.isBeachCove < 0.45) {
+          cNorm.setXYZ(r0 + 1, 0, 1, 0);
+        }
+      }
+      cNorm.needsUpdate = true;
+      coastLandGeos.push(coastGeo);
     }
 
     const shoalGeo = new THREE.BufferGeometry();
@@ -1794,11 +2012,10 @@ export function buildBoardWorldConnections(
     shoalGeo.computeVertexNormals();
     shoalFoamGeos.push(shoalGeo);
 
-    // Scatter 14–18 dramatic offshore sea-stacks, waterline boulders & 4–5 golden sandbar islets!
-    // Collect ALL clear coastal candidates first so harbors never starve the sea-stack ring!
+    // Scatter 16–20 dramatic offshore sea-stacks, waterline boulders & 5–6 golden sandbar islets!
     const targetTotalOffshore =
-      topology.mapPreset === 'grand_37' ? 18 : topology.mapPreset === 'extended_30' ? 16 : 14;
-    const minStackSpacing = (topology.mapPreset === 'standard_19' ? 2.4 : 2.8) * S;
+      topology.mapPreset === 'grand_37' ? 20 : topology.mapPreset === 'extended_30' ? 18 : 16;
+    const minStackSpacing = (topology.mapPreset === 'standard_19' ? 2.2 : 2.6) * S;
     const placedOffshorePts: Array<[number, number]> = [];
     let placedStacks = 0;
     let placedSandbars = 0;
@@ -1809,7 +2026,7 @@ export function buildBoardWorldConnections(
       const tile = tileById.get(sp.hexId);
       const style = tile
         ? getCoastalStyleForHex(tile.terrain, tile.sceneId)
-        : { isSandyBeach: true, topCol: 0x8ea464, cliffCol: 0xb4aa94, beachCol: 0xead39c, wetCol: 0x7f7968 };
+        : { isSandyBeach: true, topCol: 0x8ea464, cliffCol: 0xb6ac96, beachCol: 0xf0dda4, wetCol: 0x7f7968 };
 
       const outD = sp.promOut + (0.64 + rng() * 0.82) * S;
       const sx = sp.bx + sp.nx * outD;
@@ -1828,27 +2045,24 @@ export function buildBoardWorldConnections(
       const yaw = rng() * Math.PI * 2;
       const wantSandbar =
         (sp.isBeachCove > 0.45 || (placedStacks + placedSandbars) % 4 === 2) &&
-        placedSandbars < 5;
+        placedSandbars < 6;
       if (wantSandbar) {
-        // Charming golden sandy shoal islet emerging from translucent turquoise water (Concept Sheet 08!)
-        const rx = (0.34 + rng() * 0.16) * S;
-        const rz = (0.18 + rng() * 0.08) * S;
+        const rx = (0.36 + rng() * 0.16) * S;
+        const rz = (0.19 + rng() * 0.08) * S;
         sandbarGeos.push(buildSandbarIsletGeo(sx, sz, rx, rz, yaw, 0.018 * S));
         shoalFoamGeos.push(
           buildFoamCollarGeo(sx, sz, rx * 0.92, rz * 0.92, rx * 1.65, rz * 1.75, yaw, -0.115)
         );
         placedSandbars++;
       } else {
-        // Rugged sculpted coastal sea-stack + companion smaller tidal rock + lapping wave-foam collar!
-        const rx = (0.18 + rng() * 0.13) * S;
-        const rz = (0.15 + rng() * 0.11) * S;
-        const h = (0.28 + rng() * 0.26) * S;
-        coastStoneGeos.push(
+        const rx = (0.19 + rng() * 0.13) * S;
+        const rz = (0.16 + rng() * 0.11) * S;
+        const h = (0.30 + rng() * 0.28) * S;
+        seaStackGeos.push(
           buildSeaStackGeo(sx, sz, -0.22 * S, rx, h, rz, yaw, style.cliffCol, style.topCol)
         );
-        // Companion lower boulder beside main stack
         const ang2 = yaw + 1.4;
-        coastStoneGeos.push(
+        seaStackGeos.push(
           buildSeaStackGeo(
             sx + Math.cos(ang2) * rx * 1.28,
             sz + Math.sin(ang2) * rz * 1.28,
@@ -1867,27 +2081,37 @@ export function buildBoardWorldConnections(
         placedStacks++;
       }
 
-      // Bonus tiny windswept pine / bush perched atop wide grassy headland cliff promontories!
-      if (sp.isBeachCove < 0.35 && sp.promOut > 0.58 * S && tile && (tile.terrain === 'forest' || tile.terrain === 'pasture')) {
-        const hx = sp.bx + sp.nx * (sp.promOut * 0.45);
-        const hz = sp.bz + sp.nz * (sp.promOut * 0.45);
-        const tree = buildMiniBillowTreePart(
-          hx,
-          sp.cliffTopY - 0.01,
-          hz,
-          (0.68 + rng() * 0.24) * S,
-          tile.terrain === 'forest',
-          tile.sceneId === 'kingswood_hunt' ? 0xdfa23a : 0x5c8f54
+      // Windswept coastal pines & coastal bushes perched naturally atop wide headland cliffs (Concept Sheet 08!)
+      if (sp.isBeachCove < 0.40 && sp.promOut > 0.62 * S && tile && tile.terrain !== 'desert') {
+        const hx = sp.bx + sp.nx * (sp.promOut * 0.56);
+        const hz = sp.bz + sp.nz * (sp.promOut * 0.56);
+        const clearOfVertices = topology.vertices.every(
+          (vn) => Math.hypot(hx - vn.pos.x, hz - vn.pos.z) >= 0.68 * S
         );
-        woodTrunkGeos.push(tree.trunk);
-        foliageCanopyGeos.push(tree.foliage);
+        if (clearOfVertices && distToNearestEdge(hx, hz) >= 0.35 * S) {
+          const tree = buildMiniBillowTreePart(
+            hx,
+            sp.cliffTopY - 0.01,
+            hz,
+            (0.64 + rng() * 0.24) * S,
+            tile.terrain === 'forest' || tile.terrain === 'mountains',
+            tile.sceneId === 'kingswood_hunt' ? 0xdfa23a : 0x5c8f54
+          );
+          woodTrunkGeos.push(tree.trunk);
+          foliageCanopyGeos.push(tree.foliage);
+        }
       }
     }
   }
 
   // =========================================================================
-  // SUBSYSTEMS 4, 5 & 6: CROSS-HEX WOODLAND CANOPY BRIDGES, MOUNTAIN RIDGE
-  //                      SPURS & PASTORAL HEDGEROWS / DRY-STONE WALLS!
+  // SUBSYSTEMS 4, 5 & 6: LUSH DORFROMANTIK CROSS-BORDER 3D ECOSYSTEM WEAVER!
+  //   Eliminates the bare empty hex collar across EVERY interior seam with:
+  //   - Multi-height woodland copses & berry shrubs (`forest` seams)
+  //   - Curved 3D golden mini-wheat patches, timber fences & cypresses (`fields` seams)
+  //   - Stepped mossy boulder foothills & ridge spurs (`mountains`/`hills` seams)
+  //   - Weathered dry-stone walls, hedgerows & hay bales (`pasture` seams)
+  //   All strictly respecting `minVtx >= 0.48`, `minEdge >= 0.30` (solid verts >= 0.19!), `0` plaques!
   // =========================================================================
   for (const edge of interiorEdges) {
     if (edge.adjacentHexIds.length !== 2) continue;
@@ -1899,76 +2123,161 @@ export function buildBoardWorldConnections(
     const v1 = topology.vertexById[edge.vertexIds[1]].pos;
     const mx = edge.midpoint.x;
     const mz = edge.midpoint.z;
-    // Unit tangent along edge and unit perpendicular normal across the shared seam
+    const segAngle = Math.atan2(v1.z - v0.z, v1.x - v0.x);
     const tx = edge.direction.x;
     const tz = edge.direction.z;
     const nx = -tz;
     const nz = tx;
 
-    // 4. Cross-Hex Woodland Canopy Bridges (`forest <-> forest`, PLUS delicate 2-tree woodland fringe on `forest <-> pasture/fields`!)
-    // Strictly keep canopy outer radii >= 0.175 clear of road edges & Concept Sheet 09 road banners (|z| = 0.145)!
     const isForA = tileA.terrain === 'forest';
     const isForB = tileB.terrain === 'forest';
-    const isMeadowLike = (t: TerrainType) => t === 'pasture' || t === 'fields';
-    if ((isForA && isForB) || (isForA && isMeadowLike(tileB.terrain)) || (isForB && isMeadowLike(tileA.terrain))) {
+    const isFldA = tileA.terrain === 'fields';
+    const isFldB = tileB.terrain === 'fields';
+    const isMtnA = tileA.terrain === 'mountains';
+    const isMtnB = tileB.terrain === 'mountains';
+    const isHilA = tileA.terrain === 'hills';
+    const isHilB = tileB.terrain === 'hills';
+    const isPasA = tileA.terrain === 'pasture';
+    const isPasB = tileB.terrain === 'pasture';
+
+    // 4. Multi-Height Woodland Canopy Copses & Shrubs (`forest <-> any` seam!)
+    if (isForA || isForB) {
       const bothForest = isForA && isForB;
-      const slots: ReadonlyArray<readonly [number, number]> = bothForest
+      const slots: ReadonlyArray<readonly [number, number, number]> = bothForest
         ? [
-            [-0.36, 0.37],
-            [0.0, -0.38],
-            [0.36, 0.37],
-            [-0.22, -0.40],
+            [-0.42, 0.36, 0.92],
+            [-0.14, -0.37, 0.84],
+            [0.14, 0.39, 0.78],
+            [0.42, -0.36, 0.90],
+            [-0.28, -0.44, 0.68],
+            [0.28, 0.45, 0.72],
           ]
         : [
-            [-0.26, 0.36],
-            [0.24, -0.36],
+            [-0.36, 0.36, 0.82],
+            [0.02, -0.37, 0.72],
+            [0.36, 0.37, 0.78],
+            [-0.16, 0.45, 0.62],
           ];
-      for (const [alongOff, sideOff] of slots) {
+      for (const [alongOff, sideOff, sizeMult] of slots) {
         const px = mx + tx * alongOff * S + nx * sideOff * S;
         const pz = mz + tz * alongOff * S + nz * sideOff * S;
-        if (!isSafeForBoundaryProp(px, pz, 0.50, 0.32)) continue;
+        if (!isSafeForBoundaryProp(px, pz, 0.50, 0.34)) continue;
         const srcTile = bothForest ? (sideOff >= 0 ? tileA : tileB) : isForA ? tileA : tileB;
         const isAutumn = srcTile.sceneId === 'kingswood_hunt';
         const isSnowy = srcTile.sceneId === 'haunted_forest';
         const colHex = isAutumn
-          ? rng() > 0.5
+          ? rng() > 0.45
             ? 0xe4a63c
             : 0xcf6338
           : isSnowy
           ? 0x5c7f6c
           : rng() > 0.5
           ? 0x4b7e50
-          : 0x5e9454;
+          : 0x629854;
         const tree = buildMiniBillowTreePart(
           px,
           sampleBoardTerrainY(px, pz) - 0.002 * S,
           pz,
-          ((bothForest ? 0.74 : 0.62) + rng() * 0.22) * S,
-          !isAutumn,
+          sizeMult * (0.76 + rng() * 0.18) * S,
+          !isAutumn && rng() > 0.25,
           colHex
         );
         woodTrunkGeos.push(tree.trunk);
         foliageCanopyGeos.push(tree.foliage);
       }
-      continue;
+      // Companion cozy mossy shrub tucked into the woodland skirt
+      const sx = mx + tx * 0.22 * S - nx * 0.39 * S;
+      const sz = mz + tz * 0.22 * S - nz * 0.39 * S;
+      if (isSafeForBoundaryProp(sx, sz, 0.50, 0.32)) {
+        const shrub = ensureIndexed(new THREE.DodecahedronGeometry(0.062 * S, 0));
+        shrub.scale(1.35, 0.72, 1.15);
+        shrub.translate(sx, sampleBoardTerrainY(sx, sz) + 0.026 * S, sz);
+        const pos = shrub.attributes.position;
+        const col = new Float32Array(pos.count * 3);
+        const cSh = new THREE.Color(0x6b9e50);
+        for (let k = 0; k < pos.count; k++) {
+          col[k * 3] = cSh.r;
+          col[k * 3 + 1] = cSh.g;
+          col[k * 3 + 2] = cSh.b;
+        }
+        shrub.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        foliageCanopyGeos.push(shrub);
+      }
     }
 
-    // 5. Cross-Hex Mountain Ridge Spurs (`mountains <-> mountains` or `mountains <-> hills`)
-    const isMtnA = tileA.terrain === 'mountains';
-    const isMtnB = tileB.terrain === 'mountains';
-    const isHillOrMtnA = isMtnA || tileA.terrain === 'hills';
-    const isHillOrMtnB = isMtnB || tileB.terrain === 'hills';
-    if ((isMtnA || isMtnB) && isHillOrMtnA && isHillOrMtnB) {
-      const rockSlots: ReadonlyArray<readonly [number, number]> = [
-        [-0.32, 0.37],
-        [0.32, -0.37],
-        [0.06, 0.39],
-      ];
+    // 5. Organic 3D Golden Mini-Wheat Patches, Timber Post-and-Rail Fences & Cypresses (`fields <-> any` seam!)
+    if (isFldA || isFldB) {
+      for (const [alongOff, sideOff] of [
+        [-0.22, 0.42],
+        [0.24, -0.42],
+      ] as const) {
+        const px = mx + tx * alongOff * S + nx * sideOff * S;
+        const pz = mz + tz * alongOff * S + nz * sideOff * S;
+        if (!isSafeForBoundaryProp(px, pz, 0.54, 0.34)) continue;
+        const baseY = sampleBoardTerrainY(px, pz);
+        wheatPatchGeos.push(
+          buildMiniWheatPatchGeo(
+            px,
+            baseY,
+            pz,
+            (0.28 + rng() * 0.08) * S,
+            (0.14 + rng() * 0.04) * S,
+            segAngle + (rng() - 0.5) * 0.32,
+            alongOff * 17 + sideOff * 31
+          )
+        );
+        // Rustic timber post-and-rail fence bordering the wheat plot
+        const fx = px - nx * Math.sign(sideOff) * 0.095 * S;
+        const fz = pz - nz * Math.sign(sideOff) * 0.095 * S;
+        if (isSafeForBoundaryProp(fx, fz, 0.50, 0.27)) {
+          woodTrunkGeos.push(
+            buildTimberRailFenceGeo(fx, sampleBoardTerrainY(fx, fz), fz, 0.28 * S, segAngle, S)
+          );
+        }
+      }
+      // Slender cypress windbreak sapling along field edge
+      const cx = mx - tx * 0.36 * S - nx * 0.37 * S;
+      const cz = mz - tz * 0.36 * S - nz * 0.37 * S;
+      if (isSafeForBoundaryProp(cx, cz, 0.50, 0.32)) {
+        const cypress = buildMiniBillowTreePart(
+          cx,
+          sampleBoardTerrainY(cx, cz) - 0.002 * S,
+          cz,
+          0.66 * S,
+          true,
+          0x4c7c48
+        );
+        woodTrunkGeos.push(cypress.trunk);
+        foliageCanopyGeos.push(cypress.foliage);
+      }
+    }
+
+    // 6. Stepped Mossy Boulder Foothills & Rocky Ridge Spurs (`mountains` or `hills` seams!)
+    if (isMtnA || isMtnB || isHilA || isHilB) {
+      const rockSlots: ReadonlyArray<readonly [number, number]> =
+        isMtnA || isMtnB
+          ? [
+              [-0.34, 0.38],
+              [0.34, -0.38],
+              [0.04, 0.40],
+              [-0.14, -0.41],
+            ]
+          : [
+              [-0.28, 0.38],
+              [0.28, -0.38],
+            ];
       for (const [alongOff, sideOff] of rockSlots) {
         const px = mx + tx * alongOff * S + nx * sideOff * S;
         const pz = mz + tz * alongOff * S + nz * sideOff * S;
         if (!isSafeForBoundaryProp(px, pz, 0.52, 0.32)) continue;
-        const srcTile = sideOff >= 0 ? tileA : tileB;
+        const srcTile =
+          sideOff >= 0
+            ? tileA.terrain === 'mountains' || tileA.terrain === 'hills'
+              ? tileA
+              : tileB
+            : tileB.terrain === 'mountains' || tileB.terrain === 'hills'
+            ? tileB
+            : tileA;
         const isVolc =
           srcTile.sceneId === 'dragonstone_obsidian' ||
           srcTile.sceneId === 'old_valyria_volcanoes';
@@ -1976,54 +2285,47 @@ export function buildBoardWorldConnections(
           srcTile.sceneId === 'casterly_rock_mines' ||
           srcTile.sceneId === 'golden_tooth_mines';
         const baseHex = isVolc
-          ? 0x5a606e
+          ? 0x5c6370
           : isGold
-          ? 0xc7ad7c
+          ? 0xc4aa7a
           : srcTile.terrain === 'hills'
-          ? 0xb87652
-          : 0x6c7a8c;
+          ? 0xb87a56
+          : 0x73818e;
         const topHex =
           srcTile.sceneId === 'eyrie_giants_lance' ||
           srcTile.sceneId === 'the_wall_castle_black'
             ? 0xdce8f0
-            : baseHex;
+            : 0x7c9660; // Mossy foothill crown blending naturally into meadows!
         spurRockGeos.push(
           buildSeaStackGeo(
             px,
             pz,
             sampleBoardTerrainY(px, pz) - 0.01 * S,
-            (0.10 + rng() * 0.04) * S,
-            (0.14 + rng() * 0.08) * S,
-            (0.085 + rng() * 0.035) * S,
+            (0.095 + rng() * 0.038) * S,
+            (0.12 + rng() * 0.08) * S,
+            (0.082 + rng() * 0.034) * S,
             rng() * Math.PI * 2,
             baseHex,
             topHex
           )
         );
       }
-      continue;
     }
 
-    // 6. Cross-Hex Pastoral Hedgerows & Mossy Dry-Stone Farm Walls (`pasture <-> fields/pasture`)
-    const isPastA = tileA.terrain === 'pasture';
-    const isPastB = tileB.terrain === 'pasture';
-    const isAgriA = isPastA || tileA.terrain === 'fields';
-    const isAgriB = isPastB || tileB.terrain === 'fields';
-    if ((isPastA || isPastB) && isAgriA && isAgriB) {
-      const segAngle = Math.atan2(v1.z - v0.z, v1.x - v0.x);
+    // 7. Pastoral Dry-Stone Farm Walls, Flowering Hedgerows & Golden Hay Bales (`pasture` seams!)
+    if (isPasA || isPasB) {
       for (const sideSign of [-1, 1] as const) {
-        const offN = sideSign * 0.33 * S;
+        const offN = sideSign * 0.35 * S;
         const along = sideSign * 0.16 * S;
         const px = mx + tx * along + nx * offN;
         const pz = mz + tz * along + nz * offN;
-        if (!isSafeForBoundaryProp(px, pz, 0.50, 0.28)) continue;
+        if (!isSafeForBoundaryProp(px, pz, 0.50, 0.29)) continue;
         const baseY = sampleBoardTerrainY(px, pz);
 
         if (sideSign > 0) {
-          // Low weathered dry-stone farm wall segment
-          const wall = ensureIndexed(new THREE.BoxGeometry(0.30 * S, 0.052 * S, 0.046 * S));
+          const wall = ensureIndexed(new THREE.BoxGeometry(0.30 * S, 0.050 * S, 0.044 * S));
           wall.rotateY(-segAngle + (rng() - 0.5) * 0.14);
-          wall.translate(px, baseY + 0.022 * S, pz);
+          wall.translate(px, baseY + 0.021 * S, pz);
           const pos = wall.attributes.position;
           const col = new Float32Array(pos.count * 3);
           const cStone = new THREE.Color(0xb4aa98);
@@ -2035,14 +2337,13 @@ export function buildBoardWorldConnections(
           wall.setAttribute('color', new THREE.BufferAttribute(col, 3));
           wallStoneGeos.push(wall);
         } else {
-          // Flowering pastoral hedgerow puff + tiny golden hay bale!
-          const hedge = ensureIndexed(new THREE.IcosahedronGeometry(0.068 * S, 1));
-          hedge.scale(1.55, 0.65, 0.82);
+          const hedge = ensureIndexed(new THREE.DodecahedronGeometry(0.062 * S, 0));
+          hedge.scale(1.50, 0.65, 0.80);
           hedge.rotateY(-segAngle);
-          hedge.translate(px, baseY + 0.028 * S, pz);
+          hedge.translate(px, baseY + 0.026 * S, pz);
           const pos = hedge.attributes.position;
           const col = new Float32Array(pos.count * 3);
-          const cHedge = new THREE.Color(0x6c9c52);
+          const cHedge = new THREE.Color(0x6e9e54);
           for (let k = 0; k < pos.count; k++) {
             col[k * 3] = cHedge.r;
             col[k * 3 + 1] = cHedge.g;
@@ -2053,13 +2354,13 @@ export function buildBoardWorldConnections(
 
           const baleX = px + tx * 0.17 * S;
           const baleZ = pz + tz * 0.17 * S;
-          if (isSafeForBoundaryProp(baleX, baleZ, 0.50, 0.28)) {
+          if (isSafeForBoundaryProp(baleX, baleZ, 0.50, 0.29)) {
             const bale = ensureIndexed(
-              new THREE.CylinderGeometry(0.036 * S, 0.036 * S, 0.074 * S, 8)
+              new THREE.CylinderGeometry(0.035 * S, 0.035 * S, 0.072 * S, 8)
             );
             bale.rotateZ(Math.PI / 2);
             bale.rotateY(-segAngle + 0.35);
-            bale.translate(baleX, sampleBoardTerrainY(baleX, baleZ) + 0.032 * S, baleZ);
+            bale.translate(baleX, sampleBoardTerrainY(baleX, baleZ) + 0.031 * S, baleZ);
             hayBaleGeos.push(bale);
           }
         }
@@ -2070,28 +2371,37 @@ export function buildBoardWorldConnections(
   // =========================================================================
   // 5. Commit Ultra-Lean Batch-Merged Meshes & Disable Raycasting
   // =========================================================================
-  // Natural organic stratified coastal cliff rock (ZERO brick masonry grid lines! #368)
-  const coastalCliffMat = getSharedCoastalSkirtMaterial();
-  // Weathered dry-stone masonry strictly for pastoral farm walls
+  // Slope-Blended Global Voronoi Coastal Land Material (0 120° outer hex seams! #404)
+  const coastalLandMat = getSharedCoastalSkirtMaterial();
+  // Painterly craggy rock strictly for standalone sea-stacks, golden sandbars & rocky mountain spurs
+  const coastalRockMat = getSharedCoastalRockMaterial();
+  // Weathered dry-stone masonry strictly for pastoral farm walls & arched bridges
   const dryStoneWallMat = getWorldCoastStoneMaterial();
 
-  const mergedCoast = mergeIndexedBucket(coastStoneGeos, true);
+  const mergedCoast = mergeIndexedBucket(coastLandGeos, true);
   if (mergedCoast) {
-    const m = shadowMesh(tracker.trackGeo(mergedCoast), coastalCliffMat, true, true);
+    const m = shadowMesh(tracker.trackGeo(mergedCoast), coastalLandMat, true, true);
     m.name = 'OrganicIslandCoast';
+    group.add(m);
+  }
+
+  const mergedStacks = mergeIndexedBucket(seaStackGeos, true);
+  if (mergedStacks) {
+    const m = shadowMesh(tracker.trackGeo(mergedStacks), coastalRockMat, true, true);
+    m.name = 'OffshoreSeaStacks';
     group.add(m);
   }
 
   const mergedSandbars = mergeIndexedBucket(sandbarGeos, true);
   if (mergedSandbars) {
-    const m = shadowMesh(tracker.trackGeo(mergedSandbars), coastalCliffMat, false, true);
+    const m = shadowMesh(tracker.trackGeo(mergedSandbars), coastalRockMat, false, true);
     m.name = 'OffshoreSandbars';
     group.add(m);
   }
 
   const mergedSpurs = mergeIndexedBucket(spurRockGeos, true);
   if (mergedSpurs) {
-    const m = shadowMesh(tracker.trackGeo(mergedSpurs), coastalCliffMat, true, true);
+    const m = shadowMesh(tracker.trackGeo(mergedSpurs), coastalRockMat, true, true);
     m.name = 'MountainRidgeSpurs';
     group.add(m);
   }
@@ -2131,6 +2441,13 @@ export function buildBoardWorldConnections(
   if (mergedHay) {
     const m = shadowMesh(tracker.trackGeo(mergedHay), mats.thatchStraw, false, true);
     m.name = 'PastoralHayBales';
+    group.add(m);
+  }
+
+  const mergedWheat = mergeIndexedBucket(wheatPatchGeos, true);
+  if (mergedWheat) {
+    const m = shadowMesh(tracker.trackGeo(mergedWheat), getWorldFoliageMaterial(), false, true);
+    m.name = 'BorderWheatPatches';
     group.add(m);
   }
 

@@ -104,6 +104,93 @@ public struct WeatherUniforms {
     }
 }
 
+// MARK: - Global 37-Hex Domain-Warped Voronoi Field Texture (64x2 RGBA32Float, Zero Recompiles!)
+
+@MainActor
+public final class GlobalHexFieldTexture {
+    public static let shared = GlobalHexFieldTexture()
+
+    private var defaultTexture: MTLTexture?
+    private var defaultProperty: SCNMaterialProperty?
+
+    private init() {}
+
+    /// Always-valid fallback 64x2 RGBA32Float texture so SceneKit Metal never encounters an unbound `uHexFieldTex`.
+    public func fallbackProperty(device: MTLDevice? = MTLCreateSystemDefaultDevice()) -> SCNMaterialProperty? {
+        if let prop = defaultProperty { return prop }
+        guard let dev = device ?? MTLCreateSystemDefaultDevice() else { return nil }
+        guard let tex = makeEmptyTexture(device: dev) else { return nil }
+        let prop = SCNMaterialProperty(contents: tex)
+        prop.minificationFilter = .nearest
+        prop.magnificationFilter = .nearest
+        prop.mipFilter = .none
+        prop.wrapS = .clamp
+        prop.wrapT = .clamp
+        defaultTexture = tex
+        defaultProperty = prop
+        return prop
+    }
+
+    public func makeEmptyTexture(device: MTLDevice) -> MTLTexture? {
+        let desc = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: .rgba32Float,
+            width: 64,
+            height: 2,
+            mipmapped: false
+        )
+        desc.usage = .shaderRead
+        desc.storageMode = .shared
+        guard let tex = device.makeTexture(descriptor: desc) else { return nil }
+        let zeros = [SIMD4<Float>](repeating: .zero, count: 64 * 2)
+        zeros.withUnsafeBytes { raw in
+            if let base = raw.baseAddress {
+                tex.replace(
+                    region: MTLRegionMake2D(0, 0, 64, 2),
+                    mipmapLevel: 0,
+                    withBytes: base,
+                    bytesPerRow: 64 * MemoryLayout<SIMD4<Float>>.stride
+                )
+            }
+        }
+        return tex
+    }
+
+    /// Encodes all <= 37 active hexes into a 64x2 RGBA32Float Metal texture:
+    ///   row 0: (cx, cz, biomeCode, hexRadius)
+    ///   row 1: (rLinear, gLinear, bLinear, 1.0)
+    public func makeProperty(
+        positions: [SIMD4<Float>],
+        linearColors: [SIMD4<Float>],
+        device: MTLDevice? = MTLCreateSystemDefaultDevice()
+    ) -> SCNMaterialProperty? {
+        guard let dev = device ?? MTLCreateSystemDefaultDevice(),
+              let tex = makeEmptyTexture(device: dev) else { return nil }
+        var pixels = [SIMD4<Float>](repeating: .zero, count: 64 * 2)
+        let n = min(37, min(positions.count, linearColors.count))
+        for i in 0..<n {
+            pixels[i] = positions[i]
+            pixels[64 + i] = linearColors[i]
+        }
+        pixels.withUnsafeBytes { raw in
+            if let base = raw.baseAddress {
+                tex.replace(
+                    region: MTLRegionMake2D(0, 0, 64, 2),
+                    mipmapLevel: 0,
+                    withBytes: base,
+                    bytesPerRow: 64 * MemoryLayout<SIMD4<Float>>.stride
+                )
+            }
+        }
+        let prop = SCNMaterialProperty(contents: tex)
+        prop.minificationFilter = .nearest
+        prop.magnificationFilter = .nearest
+        prop.mipFilter = .none
+        prop.wrapS = .clamp
+        prop.wrapT = .clamp
+        return prop
+    }
+}
+
 // MARK: - Runtime Metal Shader Library Manager
 
 @MainActor
@@ -910,81 +997,150 @@ public enum WatercolorShaderModifiers {
         let ink = String(format: "%.4f", p.inkStrength)
         let sil = String(format: "%.4f", p.silStrength)
         let extraArgs = isTerrain ? """
+        float uHexCount;
         float4 uHexCenterRadius;
         float4 uSelfGroundCol;
-        float4 uNbr0;
-        float4 uNbr1;
-        float4 uNbr2;
-        float4 uNbr3;
-        float4 uNbr4;
-        float4 uNbr5;
+        texture2d<float> uHexFieldTex;
         """ : ""
         let terrainSeamlessBlend = isTerrain ? """
-            // Crisp Dorfromantik Organic Biome Contours (ZERO muddy Gaussian blur between contrasting biomes!)
+            // TRUE GLOBAL WORLD-SPACE DOMAIN-WARPED VORONOI BIOME FIELD (#390/#392/#399 — 0.000% visible 60° hex borders!)
+            // Mode 1 (uHexCenterRadius.w ≈ 1.0): Interior Hex Terrain Disks
+            // Mode 2 (uHexCenterRadius.w ≈ 2.0): Land-Fused Harbor Terraces & 360° Organic Coastal Headlands (turf-top only!)
             float wcBorderInkFade = 1.0f;
             if (uHexCenterRadius.w > 0.5f) {
-                float2 wcRel = wcWorldPos.xz - uHexCenterRadius.xy;
-                float wcApothem = max(0.5f, uHexCenterRadius.z * 0.8660254f);
-                // Deterministic world-space organic meandering contour wave (identical on BOTH sides of every edge!)
-                float wcMeander = (wcNoise3(float3(wcWorldPos.x * 0.92f, 0.35f, wcWorldPos.z * 0.92f)) - 0.5f) * 0.085f
-                                + (wcNoise3(float3(wcWorldPos.x * 2.35f, 1.10f, wcWorldPos.z * 2.35f)) - 0.5f) * 0.032f;
+                bool wcIsCoastalTurfMode = (uHexCenterRadius.w > 1.5f);
+                float wcHexD = 0.0f;
+                if (!wcIsCoastalTurfMode) {
+                    float2 wcRel = wcWorldPos.xz - uHexCenterRadius.xy;
+                    float wcApothem = max(0.5f, uHexCenterRadius.z * 0.8660254f);
+                    const float2 wcEdgeNormals[6] = {
+                        float2( 0.5000000f,  0.8660254f),
+                        float2(-0.5000000f,  0.8660254f),
+                        float2(-1.0000000f,  0.0000000f),
+                        float2(-0.5000000f, -0.8660254f),
+                        float2( 0.5000000f, -0.8660254f),
+                        float2( 1.0000000f,  0.0000000f)
+                    };
+                    for (int e = 0; e < 6; ++e) {
+                        wcHexD = max(wcHexD, dot(wcRel, wcEdgeNormals[e]) / wcApothem);
+                    }
+                    // Fade pen-and-ink terrain creases cleanly to 0 before every shared interior edge!
+                    wcBorderInkFade = smoothstep(0.86f, 0.64f, wcHexD);
+                }
 
-                const float2 wcEdgeNormals[6] = {
-                    float2( 0.5000000f,  0.8660254f), // e=0: SE -> S  (q: 0, r:+1)
-                    float2(-0.5000000f,  0.8660254f), // e=1: S  -> SW (q:-1, r:+1)
-                    float2(-1.0000000f,  0.0000000f), // e=2: SW -> NW (q:-1, r: 0)
-                    float2(-0.5000000f, -0.8660254f), // e=3: NW -> N  (q: 0, r:-1)
-                    float2( 0.5000000f, -0.8660254f), // e=4: N  -> NE (q:+1, r:-1)
-                    float2( 1.0000000f,  0.0000000f)  // e=5: NE -> SE (q:+1, r: 0)
-                };
-                float4 wcNbrs[6] = { uNbr0, uNbr1, uNbr2, uNbr3, uNbr4, uNbr5 };
+                int hexCount = int(uHexCount + 0.5f);
+                if (hexCount > 0) {
+                    float2 wp2 = wcWorldPos.xz;
+                    // Sweeping 3-octave world-space FBM domain warp (±32–42% of hex radius -> ZERO 60° straight lines!)
+                    float2 warp1 = float2(
+                        wcNoise3(float3(wp2 * 0.38f, 11.3f)) - 0.5f,
+                        wcNoise3(float3(wp2 * 0.38f, 37.9f)) - 0.5f
+                    );
+                    float2 warp2 = float2(
+                        wcNoise3(float3(wp2 * 1.08f, 73.1f)) - 0.5f,
+                        wcNoise3(float3(wp2 * 1.08f, 97.7f)) - 0.5f
+                    );
+                    float2 warp3 = float2(
+                        wcNoise3(float3(wp2 * 3.15f, 141.7f)) - 0.5f,
+                        wcNoise3(float3(wp2 * 3.15f, 193.3f)) - 0.5f
+                    );
+                    float2 pWarp = wp2 + warp1 * 1.48f + warp2 * 0.48f + warp3 * 0.16f;
 
-                float3 wcBlendAccum = float3(0.0f);
-                float wcWeightSum = 0.0f;
-                float wcMaxInteriorD = 0.0f;
-                float wcContourInk = 0.0f;
+                    // Pass 1: global minimum warped distance (gently protecting inner landmark sanctuary < 0.44 R)
+                    float dMin = 1e9f;
+                    for (int i = 0; i < 37; ++i) {
+                        if (i >= hexCount) break;
+                        float4 hp = uHexFieldTex.read(uint2(uint(i), 0u));
+                        float rTrue = length(wp2 - hp.xy);
+                        float rWarp = length(pWarp - hp.xy);
+                        float corePull = smoothstep(hp.w * 0.56f, hp.w * 0.24f, rTrue);
+                        float d = mix(rWarp, rTrue, corePull * 0.88f);
+                        dMin = min(dMin, d);
+                    }
 
-                for (int e = 0; e < 6; ++e) {
-                    float dE = dot(wcRel, wcEdgeNormals[e]) / wcApothem;
-                    if (wcNbrs[e].w > 0.5f) {
-                        wcMaxInteriorD = max(wcMaxInteriorD, dE);
-                        float colDist = length(uSelfGroundCol.rgb - wcNbrs[e].rgb);
-                        float contourD = dE + wcMeander;
-                        if (colDist < 0.24f) {
-                            // Harmonious / matching biomes (Forest<->Pasture, Meadow<->Meadow): crisp natural moss fusion
-                            float wE = smoothstep(0.84f, 1.00f, contourD);
-                            if (wE > 0.001f) {
-                                float3 midCol = 0.5f * (uSelfGroundCol.rgb + wcNbrs[e].rgb);
-                                wcBlendAccum += midCol * wE;
-                                wcWeightSum += wE;
-                            }
-                        } else {
-                            // Contrasting biomes (Winter<->Dorne, Mountains<->Fields): RAZOR-CRISP organic contour switch (ZERO grey mud!)
-                            float wSharp = smoothstep(0.962f, 1.00f, contourD);
-                            if (wSharp > 0.001f) {
-                                float3 midCol = 0.5f * (uSelfGroundCol.rgb + wcNbrs[e].rgb);
-                                wcBlendAccum += midCol * wSharp;
-                                wcWeightSum += wSharp;
-                            }
-                            // Delicate hand-inked warm-sepia cartographic contour line right along the organic meeting edge!
-                            float lineHit = 1.0f - smoothstep(0.0f, 0.018f, abs(contourD - 0.992f));
-                            wcContourInk = max(wcContourInk, lineHit * 0.26f);
+                    // Pass 2: C∞ smooth watercolor softmax across nearby warped Voronoi cells (0 seams at 2-way & 3-way corners!)
+                    float3 wcVorCol = float3(0.0f);
+                    float wcVorW = 0.0f;
+                    float wForest = 0.0f;
+                    float wPasture = 0.0f;
+                    float wField = 0.0f;
+                    float wHill = 0.0f;
+                    float wMtn = 0.0f;
+                    float wSnow = 0.0f;
+
+                    for (int i = 0; i < 37; ++i) {
+                        if (i >= hexCount) break;
+                        float4 hp = uHexFieldTex.read(uint2(uint(i), 0u));
+                        float rTrue = length(wp2 - hp.xy);
+                        float rWarp = length(pWarp - hp.xy);
+                        float corePull = smoothstep(hp.w * 0.56f, hp.w * 0.24f, rTrue);
+                        float d = mix(rWarp, rTrue, corePull * 0.88f);
+                        float dd = d - dMin;
+                        if (dd > 0.72f) continue;
+                        float4 hc = uHexFieldTex.read(uint2(uint(i), 1u));
+                        float w = exp(-dd / 0.132f);
+                        wcVorCol += hc.rgb * w;
+                        wcVorW += w;
+                        float bCode = hp.z;
+                        if (bCode < 1.5f) wForest += w;
+                        else if (bCode < 2.5f) wPasture += w;
+                        else if (bCode < 3.5f) wField += w;
+                        else if (bCode < 4.5f) wHill += w;
+                        else if (bCode < 5.5f) wMtn += w;
+                        else if (bCode < 6.5f) wSnow += w;
+                    }
+
+                    float invW = 1.0f / max(wcVorW, 0.0001f);
+                    float3 globalBiomeCol = wcVorCol * invW;
+                    wForest *= invW; wPasture *= invW; wField *= invW;
+                    wHill *= invW; wMtn *= invW; wSnow *= invW;
+
+                    // 100% Continuous World-Space Procedural Biome Micro-Detail (ZERO clipped directional UV stripes!)
+                    float mMed = wcNoise3(float3(wp2 * 2.9f, 13.7f));
+                    float mFine = wcNoise3(float3(wp2 * 7.4f, 4.1f));
+                    float mSpec = wcNoise3(float3(wp2 * 14.8f, 29.3f));
+
+                    float3 forestDetail = mix(float3(0.90f, 0.94f, 0.88f), float3(1.08f, 1.07f, 0.92f), mMed)
+                                        * (0.96f + 0.08f * smoothstep(0.62f, 0.86f, mFine));
+                    float3 pastureDetail = mix(float3(0.94f, 0.97f, 0.90f), float3(1.07f, 1.08f, 0.94f), mMed)
+                                         + float3(0.065f, 0.058f, 0.022f) * smoothstep(0.85f, 0.96f, mSpec);
+                    float3 fieldDetail = mix(float3(0.93f, 0.90f, 0.82f), float3(1.09f, 1.05f, 0.89f), mMed * 0.6f + mFine * 0.4f);
+                    float3 hillDetail = mix(float3(0.90f, 0.86f, 0.82f), float3(1.08f, 1.03f, 0.95f), mFine);
+                    float3 mtnDetail = mix(float3(0.88f, 0.90f, 0.92f), float3(1.08f, 1.08f, 1.05f), mFine * 0.7f + mSpec * 0.3f);
+                    float3 snowDetail = mix(float3(0.94f, 0.96f, 1.00f), float3(1.05f, 1.06f, 1.08f), mMed)
+                                      + float3(0.035f, 0.052f, 0.072f) * smoothstep(0.83f, 0.96f, mSpec);
+                    float wRest = max(0.0f, 1.0f - (wForest + wPasture + wField + wHill + wMtn + wSnow));
+
+                    float3 microMul = float3(1.0f) * wRest
+                                    + forestDetail * wForest + pastureDetail * wPasture + fieldDetail * wField
+                                    + hillDetail * wHill + mtnDetail * wMtn + snowDetail * wSnow;
+                    globalBiomeCol *= microMul;
+
+                    // Recover exact pre-albedo PBR lighting + 4096px shadows + 0.22 SSAO scalar directly from `_surface.diffuse.rgb`!
+                    // Cancels out ANY baked vertex-color difference across hex rims, HarborLandwardTerrace & OrganicIslandCoast 100%!
+                    float baseAlbedoLuma = max(0.03f, dot(_surface.diffuse.rgb, float3(0.2126f, 0.7152f, 0.0722f)));
+                    float curShadedLuma = dot(_output.color.rgb, float3(0.2126f, 0.7152f, 0.0722f));
+                    float exactLightScalar = clamp(curShadedLuma / baseAlbedoLuma, 0.25f, 2.40f);
+                    float3 pureGlobalShaded = globalBiomeCol * exactLightScalar;
+
+                    if (wcIsCoastalTurfMode) {
+                        // Slope-blended Global Voronoi turf crest (#404/#407): 100% pixel-identical continental turf on
+                        // flat/gentle headland tops & HarborLandwardTerrace aprons, transitioning organically along the
+                        // noisy cliff lip into warm sunlit stratified sandstone sea-cliffs & golden cove beaches!
+                        float coastLipNoise = (wcNoise3(float3(wp2 * 2.4f, 19.7f)) - 0.5f) * 0.014f;
+                        float turfMask = smoothstep(0.55f, 0.80f, wcN.y) * smoothstep(0.012f, 0.032f, wcWorldPos.y + coastLipNoise);
+                        if (turfMask > 0.005f) {
+                            _output.color.rgb = mix(_output.color.rgb, pureGlobalShaded, turfMask);
+                            wcBorderInkFade = mix(1.0f, 0.0f, turfMask);
                         }
+                    } else {
+                        // Preserve subtle inner landmark color modulation (< 0.56 R) while converging 100% bit-for-bit across all seams!
+                        float3 selfLin = max(uSelfGroundCol.rgb, float3(0.025f));
+                        float3 ratioShaded = _output.color.rgb * clamp(globalBiomeCol / selfLin, float3(0.14f), float3(9.0f));
+                        float seamNormT = smoothstep(0.52f, 0.86f, wcHexD);
+                        _output.color.rgb = mix(ratioShaded, pureGlobalShaded, seamNormT);
                     }
                 }
-                if (wcWeightSum > 0.001f) {
-                    float3 targetLinear = pow(max(wcBlendAccum / wcWeightSum, float3(0.0001f)), float3(2.2f));
-                    float selfLuma = max(0.08f, dot(pow(max(uSelfGroundCol.rgb, float3(0.0001f)), float3(2.2f)), float3(0.2126f, 0.7152f, 0.0722f)));
-                    float curLuma = dot(_output.color.rgb, float3(0.2126f, 0.7152f, 0.0722f));
-                    float shadeRatio = clamp(curLuma / selfLuma, 0.50f, 1.40f);
-                    float mixAmt = clamp(wcWeightSum, 0.0f, 1.0f);
-                    _output.color.rgb = mix(_output.color.rgb, targetLinear * shadeRatio, mixAmt * 0.88f);
-                }
-                if (wcContourInk > 0.005f) {
-                    float3 contourSepia = mix(float3(0.095f, 0.068f, 0.046f), float3(0.032f, 0.036f, 0.056f), uPaintNight);
-                    _output.color.rgb = mix(_output.color.rgb, contourSepia, wcContourInk);
-                }
-                wcBorderInkFade = 1.0f - smoothstep(0.86f, 0.96f, wcMaxInteriorD);
             }
         """ : "float wcBorderInkFade = 1.0f;"
         let foliageCrownBoost = isFoliage ? """

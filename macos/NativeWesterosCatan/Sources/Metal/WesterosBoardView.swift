@@ -330,7 +330,10 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
 
     private var hexEntries: [String: HexEntry] = [:]
     private var perHexDynamicMaterials: [SCNMaterial] = []
+    private var harborDynamicMaterials: [SCNMaterial] = []
     private var worldConnectionsDynamicMaterials: [SCNMaterial] = []
+    private var currentHexFieldProp: SCNMaterialProperty?
+    private var currentHexCount: Float = 0
     private var harborEntries: [HarborEntry] = []
     private var buildingEntries: [String: PieceEntry] = [:]
     private var roadEntries: [String: PieceEntry] = [:]
@@ -589,12 +592,12 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
             rebuildHexDioramas(tiles: resolvedTiles, topology: topology)
         }
 
-        // 3. Harbors
+        // 3. Harbors (rebuilt whenever harbors OR host coastal hex biomes change so HarborLandwardTerrace binds the live Global Voronoi Field!)
         let resolvedHarbors = resolveHarbors(topology: topology, game: newProps.game)
-        let harborSig = resolvedHarbors.map { "\($0.id):\($0.type.rawValue):\($0.portId.rawValue)" }.joined(separator: "|")
+        let harborSig = "\(hexSig)#" + resolvedHarbors.map { "\($0.id):\($0.type.rawValue):\($0.portId.rawValue)" }.joined(separator: "|")
         if harborSig != currentHarborsSignature {
             currentHarborsSignature = harborSig
-            rebuildHarbors(harbors: resolvedHarbors, topology: topology)
+            rebuildHarbors(harbors: resolvedHarbors, tiles: resolvedTiles, topology: topology)
         }
 
         // 3B. Concept Sheet 08 6-Way Seamless World Connections (Watertight Organic Coastlines, Golden Crescent Cove Beaches,
@@ -682,6 +685,9 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
         for mat in perHexDynamicMaterials {
             mat.setValue(nightVal, forKey: "uPaintNight")
         }
+        for mat in harborDynamicMaterials {
+            mat.setValue(nightVal, forKey: "uPaintNight")
+        }
         for mat in worldConnectionsDynamicMaterials {
             mat.setValue(nightVal, forKey: "uPaintNight")
         }
@@ -745,18 +751,28 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
 
         let device = scnView?.device ?? MTLCreateSystemDefaultDevice()
 
-        // Axial coordinate lookup for exact 6-neighbor seamless biome feathering & coastal cliff placement
-        var coordToTile: [AxialCoord: HexTile] = [:]
+        // Encode ALL active hexes (<= 37) into a single global 64x2 RGBA32Float Metal texture for the
+        // Dorfromantik World-Space Domain-Warped Voronoi Biome Field (0.000% visible 60° hex borders!)
+        var fieldPos: [SIMD4<Float>] = []
+        var fieldCol: [SIMD4<Float>] = []
+        fieldPos.reserveCapacity(tiles.count)
+        fieldCol.reserveCapacity(tiles.count)
         for t in tiles {
-            coordToTile[AxialCoord(q: t.q, r: t.r)] = t
+            guard let ht = topology.hexById[t.id] else { continue }
+            let srgb = Self.groundColorRGB(for: t.sceneId)
+            let lin = Self.srgbToLinearRGB(srgb)
+            let bCode = Self.biomeShaderCode(terrain: t.terrain, sceneId: t.sceneId)
+            fieldPos.append(SIMD4(Float(ht.center.x), Float(ht.center.z), bCode, Float(topology.hexRadius)))
+            fieldCol.append(SIMD4(lin.x, lin.y, lin.z, 1.0))
         }
-
-        // Exact e = 0..5 pointy-top edge neighbor axial offsets (matching #332 aMid = pi/3 + e * pi/3):
-        //   e=0: SE->S (0,+1) | e=1: S->SW (-1,+1) | e=2: SW->NW (-1,0)
-        //   e=3: NW->N (0,-1) | e=4: N->NE (+1,-1) | e=5: NE->SE (+1,0)
-        let edgeAxialOffsets: [(Int, Int)] = [
-            (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1), (1, 0),
-        ]
+        let hexFieldProp = GlobalHexFieldTexture.shared.makeProperty(
+            positions: fieldPos,
+            linearColors: fieldCol,
+            device: device
+        ) ?? GlobalHexFieldTexture.shared.fallbackProperty(device: device)
+        currentHexFieldProp = hexFieldProp
+        currentHexCount = Float(fieldPos.count)
+        let hexCountVal = NSNumber(value: currentHexCount)
 
         for tile in tiles {
             guard let topoHex = topology.hexById[tile.id] else { continue }
@@ -764,31 +780,20 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
             holder.name = "HexHolder_\(tile.id)"
             holder.position = SCNVector3(Float(topoHex.center.x), 0, Float(topoHex.center.z))
 
-            let selfGround = Self.groundColorRGB(for: tile.sceneId)
-            var nbrUniforms: [SCNVector4] = []
-            nbrUniforms.reserveCapacity(6)
-
-            for e in 0..<6 {
-                let (dq, dr) = edgeAxialOffsets[e]
-                if let nbr = coordToTile[AxialCoord(q: tile.q + dq, r: tile.r + dr)] {
-                    let c = Self.groundColorRGB(for: nbr.sceneId)
-                    nbrUniforms.append(SCNVector4(CGFloat(c.x), CGFloat(c.y), CGFloat(c.z), 1.0))
-                } else {
-                    nbrUniforms.append(SCNVector4(0, 0, 0, 0))
-                }
-            }
+            let selfGroundLin = Self.srgbToLinearRGB(Self.groundColorRGB(for: tile.sceneId))
 
             var animBindings: [(SCNNode, WCAnimatedPartMeta)] = []
             if let asset = try? WCMeshLoader.shared.loadHexDiorama(sceneId: tile.sceneId) {
                 asset.rootNode.categoryBitMask = Self.hitMaskHex
                 asset.rootNode.enumerateChildNodes { child, _ in
                     child.categoryBitMask = Self.hitMaskHex
-                    // Bind per-hex dynamic GPU neighbor-biome feathering uniforms on terrain submeshes
+                    // Bind global 37-hex domain-warped Voronoi biome field onto terrain submeshes
                     if let geo = child.geometry,
                        let origMat = geo.firstMaterial,
                        let frag = origMat.shaderModifiers?[.fragment],
-                       frag.contains("uHexCenterRadius") {
+                       frag.contains("uHexFieldTex") {
                         let instMat = origMat.copy() as! SCNMaterial
+                        instMat.setValue(hexCountVal, forKey: "uHexCount")
                         instMat.setValue(
                             NSValue(scnVector4: SCNVector4(
                                 CGFloat(topoHex.center.x),
@@ -800,19 +805,21 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
                         )
                         instMat.setValue(
                             NSValue(scnVector4: SCNVector4(
-                                CGFloat(selfGround.x),
-                                CGFloat(selfGround.y),
-                                CGFloat(selfGround.z),
+                                CGFloat(selfGroundLin.x),
+                                CGFloat(selfGroundLin.y),
+                                CGFloat(selfGroundLin.z),
                                 1.0
                             )),
                             forKey: "uSelfGroundCol"
                         )
-                        for e in 0..<6 {
-                            instMat.setValue(NSValue(scnVector4: nbrUniforms[e]), forKey: "uNbr\(e)")
+                        if let hexFieldProp {
+                            instMat.setValue(hexFieldProp, forKey: "uHexFieldTex")
                         }
                         instMat.setValue(NSNumber(value: currentTheme == .obsidianNight ? Float(1.0) : Float(0.0)), forKey: "uPaintNight")
                         perHexDynamicMaterials.append(instMat)
                         geo.materials = [instMat]
+                        // Tiny 0.35% XZ overlap eliminates 1-ULP MSAA subpixel hairlines along shared interior hex edges!
+                        child.scale = SCNVector3(1.0035, 1.0, 1.0035)
                     }
                 }
                 holder.addChildNode(asset.rootNode)
@@ -905,8 +912,41 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
         return node
     }
 
-    // MARK: - Seamless Continent Biome Ground Colors, Dynamic Coastal Headland Skirts & Build Guidelines
+    // MARK: - Dorfromantik Harmonized Continent Ground Colors, Biome Codes & Build Guidelines
 
+    private static func srgbToLinear(_ c: Float) -> Float {
+        let v = max(0, min(1, c))
+        return v <= 0.04045 ? (v / 12.92) : pow((v + 0.055) / 1.055, 2.4)
+    }
+
+    private static func srgbToLinearRGB(_ v: SIMD3<Float>) -> SIMD3<Float> {
+        SIMD3(srgbToLinear(v.x), srgbToLinear(v.y), srgbToLinear(v.z))
+    }
+
+    private static func biomeShaderCode(terrain: TerrainType, sceneId: SceneId) -> Float {
+        switch sceneId {
+        case .landsOfAlwaysWinter, .hauntedForest, .theWallCastleBlack:
+            return 6.0
+        case .redWasteVaesTolorro:
+            return 7.0
+        case .kingswoodHunt:
+            return 1.0
+        default:
+            break
+        }
+        switch terrain {
+        case .forest: return 0.0
+        case .pasture: return 2.0
+        case .fields: return 3.0
+        case .hills: return 4.0
+        case .mountains: return 5.0
+        case .desert: return 6.0
+        }
+    }
+
+    /// Exact 1:1 mirror of `getHarmonizedContinentGroundColor` in `materials.ts` (#390/#394):
+    /// softens outer coaster extremes into a cohesive sunlit Dorfromantik continental palette
+    /// while preserving instant resource readability!
     private static func groundColorRGB(for sceneId: SceneId) -> SIMD3<Float> {
         func rgb(_ hex: UInt32) -> SIMD3<Float> {
             SIMD3(
@@ -915,50 +955,74 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
                 Float(hex & 0xFF) / 255.0
             )
         }
+        let pair: (upper: UInt32, lower: UInt32)
         switch sceneId {
-        // Forests
-        case .wolfswoodGodswood: return rgb(0x748F64)
-        case .hauntedForest: return rgb(0xD8E4EC)
-        case .kingswoodHunt: return rgb(0x7E975A)
-        case .deepwoodMotte: return rgb(0x6D8A5E)
-        case .rainwoodStormlands: return rgb(0x6C915E)
-        case .whisperingWood: return rgb(0x84A25D)
-        case .isleOfFaces: return rgb(0x769464)
-        // Pastures
-        case .dothrakiSea: return rgb(0xC9B46B)
-        case .highgardenMeadows: return rgb(0x88AD62)
-        case .valeAlyssasTears: return rgb(0x7FA368)
-        case .tarthSapphireDowns: return rgb(0x8DB06A)
-        case .bearIslandMoors: return rgb(0x799667)
-        case .hornHillDowns: return rgb(0x8FB166)
-        case .lhazarLambValleys: return rgb(0x9BB068)
-        // Fields
-        case .reachGoldengrove: return rgb(0xCEB467)
-        case .riverrunWatermills: return rgb(0x88A760)
-        case .arborTerraces: return rgb(0xC5B26E)
-        case .blackwaterGranaries: return rgb(0xC9B26C)
-        case .tumbletonMarket: return rgb(0xC6B26B)
-        case .castleDarryPlowlands: return rgb(0xA4A863)
-        case .pentosVelvetEstates: return rgb(0xB8AD6A)
-        // Hills
-        case .dornePrincesPass: return rgb(0xC88A56)
-        case .lannisportKilns: return rgb(0xBA7C52)
-        case .harrenhalGodseye: return rgb(0xA9795E)
-        case .sunspearWaterGardens: return rgb(0xCF9D64)
-        case .astaporRedPyramids: return rgb(0xC98D59)
-        case .meereenGreatPyramid: return rgb(0xBF8F60)
-        case .redKeepCrimsonCliffs: return rgb(0xBC7B56)
-        // Mountains
-        case .casterlyRockMines: return rgb(0xC2AA7D)
-        case .dragonstoneObsidian: return rgb(0x6D727E)
-        case .eyrieGiantsLance: return rgb(0xD4E0EA)
-        case .theWallCastleBlack: return rgb(0xDAE8F2)
-        case .goldenToothMines: return rgb(0xAE9B78)
-        case .greatWykIronCrags: return rgb(0x76838E)
-        case .oldValyriaVolcanoes: return rgb(0x706972)
-        // Deserts / Wastelands
-        case .landsOfAlwaysWinter: return rgb(0xDCEAF4)
-        case .redWasteVaesTolorro: return rgb(0xD2A96D)
+        // Core Forest
+        case .wolfswoodGodswood: pair = (0x768552, 0x4D5D3E)
+        case .hauntedForest: pair = (0xDDE8F0, 0x8EA6BA)
+        case .kingswoodHunt: pair = (0x98964E, 0x686E3B)
+        case .deepwoodMotte: pair = (0x6D8B4B, 0x435E3A)
+        // Core Pasture
+        case .dothrakiSea: pair = (0xC8B26A, 0x988248)
+        case .highgardenMeadows: pair = (0x8EA95C, 0x5C7D46)
+        case .valeAlyssasTears: pair = (0x88A45C, 0x5C7352)
+        case .tarthSapphireDowns: pair = (0x92AD60, 0xD6DFE4)
+        // Core Fields
+        case .reachGoldengrove: pair = (0xD8B870, 0xA48244)
+        case .riverrunWatermills: pair = (0x8FA65A, 0x5C7344)
+        case .arborTerraces: pair = (0xDCC27C, 0xA88A50)
+        case .blackwaterGranaries: pair = (0xCAB06C, 0x927844)
+        // Core Hills
+        case .dornePrincesPass: pair = (0xDCA068, 0xA8643C)
+        case .lannisportKilns: pair = (0xCC8052, 0x924F34)
+        case .harrenhalGodseye: pair = (0xC27658, 0x844E44)
+        // Core Mountains
+        case .casterlyRockMines: pair = (0xBEA476, 0x7E6D54)
+        case .dragonstoneObsidian: pair = (0x6C6E7E, 0x4A4D5C)
+        case .eyrieGiantsLance: pair = (0xB4C6D6, 0x687E96)
+        // Core Desert
+        case .landsOfAlwaysWinter: pair = (0xC4DDEB, 0x668CA8)
+        // Expansion 18
+        case .rainwoodStormlands: pair = (0x6F9660, 0x486E52)
+        case .whisperingWood: pair = (0x84A45E, 0x56784E)
+        case .isleOfFaces: pair = (0x689056, 0x3B7688)
+        case .bearIslandMoors: pair = (0x7E965E, 0x54684A)
+        case .hornHillDowns: pair = (0x90AB5E, 0x5D7D48)
+        case .lhazarLambValleys: pair = (0xC6B66C, 0x928A4A)
+        case .tumbletonMarket: pair = (0xD4B672, 0x9C7E46)
+        case .castleDarryPlowlands: pair = (0xC4A25E, 0x8A6A3C)
+        case .pentosVelvetEstates: pair = (0xDCC480, 0xA48C56)
+        case .sunspearWaterGardens: pair = (0xDEC088, 0xA68052)
+        case .astaporRedPyramids: pair = (0xD09264, 0x98563A)
+        case .meereenGreatPyramid: pair = (0xD8A068, 0x9E643E)
+        case .redKeepCrimsonCliffs: pair = (0xC67652, 0x8A4C38)
+        case .theWallCastleBlack: pair = (0xC4D8E6, 0x6C8AA4)
+        case .goldenToothMines: pair = (0xB6A47E, 0x786C58)
+        case .greatWykIronCrags: pair = (0x788870, 0x4A5A68)
+        case .oldValyriaVolcanoes: pair = (0x645B68, 0x443F4D)
+        case .redWasteVaesTolorro: pair = (0xDC9460, 0xA45E3A)
+        }
+        let base = simd_mix(rgb(pair.lower), rgb(pair.upper), SIMD3<Float>(repeating: 0.66))
+        let continentMeadow = rgb(0x9CA968)
+        let continentOchre = rgb(0xB09F6D)
+        let alpineMoss = rgb(0x8E9A7C)
+        let frost = rgb(0xD2E4EC)
+
+        switch sceneId {
+        case .landsOfAlwaysWinter, .hauntedForest, .theWallCastleBlack:
+            return simd_mix(base, frost, SIMD3<Float>(repeating: 0.14))
+        case .reachGoldengrove, .arborTerraces, .blackwaterGranaries, .tumbletonMarket, .castleDarryPlowlands, .pentosVelvetEstates:
+            return simd_mix(base, continentMeadow, SIMD3<Float>(repeating: 0.28))
+        case .riverrunWatermills:
+            return simd_mix(base, continentMeadow, SIMD3<Float>(repeating: 0.16))
+        case .dornePrincesPass, .lannisportKilns, .harrenhalGodseye, .sunspearWaterGardens, .astaporRedPyramids, .meereenGreatPyramid, .redKeepCrimsonCliffs:
+            return simd_mix(base, continentOchre, SIMD3<Float>(repeating: 0.28))
+        case .casterlyRockMines, .dragonstoneObsidian, .eyrieGiantsLance, .goldenToothMines, .greatWykIronCrags, .oldValyriaVolcanoes:
+            return simd_mix(base, alpineMoss, SIMD3<Float>(repeating: 0.26))
+        case .redWasteVaesTolorro:
+            return simd_mix(base, continentOchre, SIMD3<Float>(repeating: 0.22))
+        default:
+            return simd_mix(base, continentMeadow, SIMD3<Float>(repeating: 0.10))
         }
     }
 
@@ -995,6 +1059,8 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
             harbors: harbors,
             topology: topology,
             isNight: currentTheme == .obsidianNight,
+            hexFieldProp: currentHexFieldProp,
+            hexCount: currentHexCount,
             groundColorProvider: Self.groundColorRGB(for:),
             cliffColorProvider: Self.coastalCliffColorRGB(for:)
         )
@@ -1088,15 +1154,23 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
         }
     }
 
-    private func rebuildHarbors(harbors: [HarborSite], topology: BoardTopology) {
+    private func rebuildHarbors(harbors: [HarborSite], tiles: [HexTile], topology: BoardTopology) {
         harborsGroup.childNodes.forEach { $0.removeFromParentNode() }
         harborEntries.removeAll()
+        harborDynamicMaterials.removeAll()
+
+        var tileById: [String: HexTile] = [:]
+        for t in tiles { tileById[t.id] = t }
+        let nightVal = NSNumber(value: currentTheme == .obsidianNight ? Float(1.0) : Float(0.0))
 
         for (idx, harbor) in harbors.enumerated() {
             guard let edge = topology.edgeById[harbor.coastalEdgeId] else { continue }
             let outDx = harbor.oceanPos.x - edge.midpoint.x
             let outDz = harbor.oceanPos.z - edge.midpoint.z
             let rotY = Float(atan2(outDx, outDz))
+
+            let hostTile = edge.adjacentHexIds.first.flatMap { tileById[$0] }
+            let hostLin = hostTile.map { Self.srgbToLinearRGB(Self.groundColorRGB(for: $0.sceneId)) } ?? SIMD3<Float>(0.36, 0.42, 0.18)
 
             let holder = SCNNode()
             holder.name = "Harbor_\(harbor.id)"
@@ -1106,6 +1180,31 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
             let style = harborStyleName(for: harbor, index: idx)
             var animBindings: [(SCNNode, WCAnimatedPartMeta)] = []
             if let asset = try? WCMeshLoader.shared.loadHarbor(styleName: style) {
+                // Bind our Global 37-Hex Domain-Warped Voronoi Biome Shader (Mode 2) onto HarborLandwardTerrace
+                // so the coastal hex's swirling biome flows 100% seamlessly onto the Harbor terrace & cliff flanks!
+                asset.rootNode.enumerateChildNodes { child, _ in
+                    if let geo = child.geometry,
+                       let origMat = geo.firstMaterial,
+                       let frag = origMat.shaderModifiers?[.fragment],
+                       frag.contains("uHexFieldTex") {
+                        let instMat = origMat.copy() as! SCNMaterial
+                        instMat.setValue(NSNumber(value: currentHexCount), forKey: "uHexCount")
+                        instMat.setValue(
+                            NSValue(scnVector4: SCNVector4(0, 0, CGFloat(topology.hexRadius), 2.0)),
+                            forKey: "uHexCenterRadius"
+                        )
+                        instMat.setValue(
+                            NSValue(scnVector4: SCNVector4(CGFloat(hostLin.x), CGFloat(hostLin.y), CGFloat(hostLin.z), 1.0)),
+                            forKey: "uSelfGroundCol"
+                        )
+                        if let prop = currentHexFieldProp ?? GlobalHexFieldTexture.shared.fallbackProperty() {
+                            instMat.setValue(prop, forKey: "uHexFieldTex")
+                        }
+                        instMat.setValue(nightVal, forKey: "uPaintNight")
+                        harborDynamicMaterials.append(instMat)
+                        geo.materials = [instMat]
+                    }
+                }
                 holder.addChildNode(asset.rootNode)
                 for meta in asset.animatedParts {
                     if let sub = asset.rootNode.childNode(withName: meta.nodeName, recursively: true) {
@@ -1114,25 +1213,25 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
                 }
             }
 
-            // Petite Jewel-Like 0.255R Antique-Bronze Harbor Crest seated dead-center in @pieces's quiet quay pocket!
+            // Harmonious Weathered Sandstone 0.24R Inlaid Harbor Trade Seal seated flush in the quiet quay apron!
             let bp = WCMeshLoader.shared.harborBadgePosition(styleName: style)
             let badgeHolder = SCNNode()
-            badgeHolder.position = SCNVector3(bp.x, bp.y + 0.018, bp.z)
+            badgeHolder.position = SCNVector3(bp.x, bp.y + 0.014, bp.z)
             badgeHolder.eulerAngles = SCNVector3(0, -rotY, 0)
 
-            let badgeRim = SCNCylinder(radius: 0.268, height: 0.022)
+            let badgeRim = SCNCylinder(radius: 0.252, height: 0.020)
             let rimMat = SCNMaterial()
             rimMat.lightingModel = .physicallyBased
-            rimMat.diffuse.contents = NSColor(srgbRed: 0.50, green: 0.37, blue: 0.20, alpha: 1.0)
-            rimMat.metalness.contents = NSNumber(value: 0.65)
-            rimMat.roughness.contents = NSNumber(value: 0.45)
+            rimMat.diffuse.contents = NSColor(srgbRed: 0.43, green: 0.34, blue: 0.21, alpha: 1.0)
+            rimMat.metalness.contents = NSNumber(value: 0.58)
+            rimMat.roughness.contents = NSNumber(value: 0.50)
             badgeRim.materials = [rimMat]
             let rimNode = SCNNode(geometry: badgeRim)
             rimNode.castsShadow = false
             badgeHolder.addChildNode(rimNode)
 
-            let badgeFace = SCNPlane(width: 0.51, height: 0.51)
-            badgeFace.cornerRadius = 0.255
+            let badgeFace = SCNPlane(width: 0.48, height: 0.48)
+            badgeFace.cornerRadius = 0.24
             let topMat = SCNMaterial()
             topMat.lightingModel = .physicallyBased
             topMat.diffuse.contents = PlaqueTextureGenerator.shared.harborBadgeImage(type: harbor.type)
@@ -1142,7 +1241,7 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
             badgeFace.materials = [topMat]
             let faceNode = SCNNode(geometry: badgeFace)
             faceNode.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
-            faceNode.position = SCNVector3(0, 0.013, 0)
+            faceNode.position = SCNVector3(0, 0.012, 0)
             faceNode.castsShadow = false
             badgeHolder.addChildNode(faceNode)
             holder.addChildNode(badgeHolder)
@@ -1292,7 +1391,9 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
         let showRobber = game.subPhase == .moveRobber
 
         // Show whisper-faint cartographic grid ONLY during active Road/Settlement/City placement (0 grid lines at rest!)
-        buildGridGroup.isHidden = !(showSettlements || showCities || showRoads)
+        // Keep 60° wireframe grid strictly hidden so Dorfromantik living continent stays 100% seamless;
+        // organic Tiny Glade wooden surveyor-stake building plots & stepping-stone footpaths already mark every site!
+        buildGridGroup.isHidden = true
 
         // Compute Distance-Rule Blocked Vertices when placing Settlements!
         var blockedVertices: [(String, BlockedPlacementReason)] = []

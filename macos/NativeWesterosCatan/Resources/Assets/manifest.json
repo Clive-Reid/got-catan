@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-26T17:01:28.704Z",
+  "generatedAt": "2026-12-26T18:17:29.305Z",
   "totals": {
     "assetCount": 74,
-    "vertices": 1060822,
-    "triangles": 1061645,
-    "rawBytes": 44863740,
-    "compressedBytes": 18003694
+    "vertices": 1080145,
+    "triangles": 1070969,
+    "rawBytes": 45637776,
+    "compressedBytes": 18152475
   },
   "assets": [
     {
@@ -15,7 +15,7 @@
       "vertices": 24199,
       "triangles": 30055,
       "rawBytes": 1054596,
-      "compressedBytes": 553511
+      "compressedBytes": 553287
     },
     {
       "path": "hexes/haunted_forest.wcmesh.gz",
@@ -23,7 +23,7 @@
       "vertices": 27105,
       "triangles": 30651,
       "rawBytes": 1162680,
-      "compressedBytes": 574202
+      "compressedBytes": 573950
     },
     {
       "path": "hexes/kingswood_hunt.wcmesh.gz",
@@ -31,7 +31,7 @@
       "vertices": 29582,
       "triangles": 33188,
       "rawBytes": 1267264,
-      "compressedBytes": 617379
+      "compressedBytes": 617164
     },
     {
       "path": "hexes/deepwood_motte.wcmesh.gz",
@@ -39,7 +39,7 @@
       "vertices": 24341,
       "triangles": 28086,
       "rawBytes": 1047112,
-      "compressedBytes": 496955
+      "compressedBytes": 496661
     },
     {
       "path": "hexes/rainwood_stormlands.wcmesh.gz",
@@ -47,7 +47,7 @@
       "vertices": 26421,
       "triangles": 33784,
       "rawBytes": 1156756,
-      "compressedBytes": 610687
+      "compressedBytes": 610461
     },
     {
       "path": "hexes/whispering_wood.wcmesh.gz",
@@ -55,7 +55,7 @@
       "vertices": 23505,
       "triangles": 29376,
       "rawBytes": 1024948,
-      "compressedBytes": 543242
+      "compressedBytes": 542988
     },
     {
       "path": "hexes/isle_of_faces.wcmesh.gz",
@@ -63,7 +63,7 @@
       "vertices": 23748,
       "triangles": 29996,
       "rawBytes": 1037224,
-      "compressedBytes": 503700
+      "compressedBytes": 503355
     },
     {
       "path": "hexes/dothraki_sea.wcmesh.gz",
@@ -71,7 +71,7 @@
       "vertices": 31236,
       "triangles": 36454,
       "rawBytes": 1346788,
-      "compressedBytes": 599373
+      "compressedBytes": 599188
     },
     {
       "path": "hexes/highgarden_meadows.wcmesh.gz",
@@ -79,7 +79,7 @@
       "vertices": 32503,
       "triangles": 37952,
       "rawBytes": 1400044,
-      "compressedBytes": 593133
+      "compressedBytes": 592798
     },
     {
       "path": "hexes/vale_alyssas_tears.wcmesh.gz",
@@ -87,7 +87,7 @@
       "vertices": 41911,
       "triangles": 42644,
       "rawBytes": 1769188,
-      "compressedBytes": 768365
+      "compressedBytes": 768031
     },
     {
       "path": "hexes/tarth_sapphire_downs.wcmesh.gz",
@@ -95,7 +95,7 @@
       "vertices": 28702,
       "triangles": 31612,
       "rawBytes": 1226224,
-      "compressedBytes": 548388
+      "compressedBytes": 547894
     },
     {
       "path": "hexes/bear_island_moors.wcmesh.gz",
@@ -103,7 +103,7 @@
       "vertices": 38491,
       "triangles": 46130,
       "rawBytes": 1666792,
-      "compressedBytes": 786345
+      "compressedBytes": 785844
     },
     {
       "path": "hexes/horn_hill_downs.wcmesh.gz",
@@ -111,7 +111,7 @@
       "vertices": 41985,
       "triangles": 46016,
       "rawBytes": 1792180,
-      "compressedBytes": 793750
+      "compressedBytes": 793568
     },
     {
       "path": "hexes/lhazar_lamb_valleys.wcmesh.gz",
@@ -119,7 +119,7 @@
       "vertices": 36502,
       "triangles": 41032,
       "rawBytes": 1566136,
-      "compressedBytes": 684182
+      "compressedBytes": 683979
     },
     {
       "path": "hexes/reach_goldengrove.wcmesh.gz",
@@ -127,7 +127,7 @@
       "vertices": 19515,
       "triangles": 20108,
       "rawBytes": 826468,
-      "compressedBytes": 303870
+      "compressedBytes": 303719
     },
     {
       "path": "hexes/riverrun_watermills.wcmesh.gz",
@@ -135,7 +135,7 @@
       "vertices": 25127,
       "triangles": 21653,
       "rawBytes": 1038444,
-      "compressedBytes": 366622
+      "compressedBytes": 366383
     },
     {
       "path": "hexes/arbor_terraces.wcmesh.gz",
@@ -143,7 +143,7 @@
       "vertices": 24338,
       "triangles": 26446,
       "rawBytes": 1037836,
-      "compressedBytes": 404994
+      "compressedBytes": 404863
     },
     {
       "path": "hexes/blackwater_granaries.wcmesh.gz",
@@ -151,7 +151,7 @@
       "vertices": 16057,
       "triangles": 17260,
       "rawBytes": 684700,
-      "compressedBytes": 249447
+      "compressedBytes": 249290
     },
     {
       "path": "hexes/tumbleton_market.wcmesh.gz",
@@ -159,7 +159,7 @@
       "vertices": 21091,
       "triangles": 21782,
       "rawBytes": 894208,
-      "compressedBytes": 349590
+      "compressedBytes": 349415
     },
     {
       "path": "hexes/castle_darry_plowlands.wcmesh.gz",
@@ -167,7 +167,7 @@
       "vertices": 29423,
       "triangles": 26886,
       "rawBytes": 1224784,
-      "compressedBytes": 414561
+      "compressedBytes": 414375
     },
     {
       "path": "hexes/pentos_velvet_estates.wcmesh.gz",
@@ -175,7 +175,7 @@
       "vertices": 23186,
       "triangles": 25176,
       "rawBytes": 988744,
-      "compressedBytes": 390312
+      "compressedBytes": 390225
     },
     {
       "path": "hexes/dorne_princes_pass.wcmesh.gz",
@@ -183,7 +183,7 @@
       "vertices": 19993,
       "triangles": 16737,
       "rawBytes": 823068,
-      "compressedBytes": 321882
+      "compressedBytes": 321920
     },
     {
       "path": "hexes/lannisport_kilns.wcmesh.gz",
@@ -191,7 +191,7 @@
       "vertices": 16952,
       "triangles": 15882,
       "rawBytes": 709420,
-      "compressedBytes": 288887
+      "compressedBytes": 288641
     },
     {
       "path": "hexes/harrenhal_godseye.wcmesh.gz",
@@ -199,7 +199,7 @@
       "vertices": 18663,
       "triangles": 15685,
       "rawBytes": 768588,
-      "compressedBytes": 329935
+      "compressedBytes": 329685
     },
     {
       "path": "hexes/sunspear_water_gardens.wcmesh.gz",
@@ -207,7 +207,7 @@
       "vertices": 23603,
       "triangles": 27316,
       "rawBytes": 1018132,
-      "compressedBytes": 441041
+      "compressedBytes": 440755
     },
     {
       "path": "hexes/astapor_red_pyramids.wcmesh.gz",
@@ -215,7 +215,7 @@
       "vertices": 22870,
       "triangles": 20806,
       "rawBytes": 951052,
-      "compressedBytes": 353708
+      "compressedBytes": 353501
     },
     {
       "path": "hexes/meereen_great_pyramid.wcmesh.gz",
@@ -223,7 +223,7 @@
       "vertices": 16836,
       "triangles": 16540,
       "rawBytes": 708904,
-      "compressedBytes": 290071
+      "compressedBytes": 290006
     },
     {
       "path": "hexes/red_keep_crimson_cliffs.wcmesh.gz",
@@ -231,7 +231,7 @@
       "vertices": 21783,
       "triangles": 15838,
       "rawBytes": 882880,
-      "compressedBytes": 304081
+      "compressedBytes": 303865
     },
     {
       "path": "hexes/casterly_rock_mines.wcmesh.gz",
@@ -239,7 +239,7 @@
       "vertices": 16197,
       "triangles": 12462,
       "rawBytes": 660760,
-      "compressedBytes": 245141
+      "compressedBytes": 244934
     },
     {
       "path": "hexes/dragonstone_obsidian.wcmesh.gz",
@@ -247,7 +247,7 @@
       "vertices": 15787,
       "triangles": 6676,
       "rawBytes": 610996,
-      "compressedBytes": 175161
+      "compressedBytes": 174868
     },
     {
       "path": "hexes/eyrie_giants_lance.wcmesh.gz",
@@ -255,7 +255,7 @@
       "vertices": 18209,
       "triangles": 17508,
       "rawBytes": 762892,
-      "compressedBytes": 337482
+      "compressedBytes": 337310
     },
     {
       "path": "hexes/the_wall_castle_black.wcmesh.gz",
@@ -263,7 +263,7 @@
       "vertices": 30120,
       "triangles": 28716,
       "rawBytes": 1260088,
-      "compressedBytes": 526316
+      "compressedBytes": 526025
     },
     {
       "path": "hexes/golden_tooth_mines.wcmesh.gz",
@@ -271,7 +271,7 @@
       "vertices": 18591,
       "triangles": 18584,
       "rawBytes": 783676,
-      "compressedBytes": 346015
+      "compressedBytes": 345923
     },
     {
       "path": "hexes/great_wyk_iron_crags.wcmesh.gz",
@@ -279,7 +279,7 @@
       "vertices": 15967,
       "triangles": 16154,
       "rawBytes": 674632,
-      "compressedBytes": 295764
+      "compressedBytes": 295532
     },
     {
       "path": "hexes/old_valyria_volcanoes.wcmesh.gz",
@@ -287,7 +287,7 @@
       "vertices": 12549,
       "triangles": 6728,
       "rawBytes": 495412,
-      "compressedBytes": 138479
+      "compressedBytes": 138187
     },
     {
       "path": "hexes/lands_of_always_winter.wcmesh.gz",
@@ -295,7 +295,7 @@
       "vertices": 14164,
       "triangles": 6458,
       "rawBytes": 551452,
-      "compressedBytes": 172672
+      "compressedBytes": 172383
     },
     {
       "path": "hexes/red_waste_vaes_tolorro.wcmesh.gz",
@@ -303,7 +303,7 @@
       "vertices": 13841,
       "triangles": 16812,
       "rawBytes": 601468,
-      "compressedBytes": 307475
+      "compressedBytes": 307032
     },
     {
       "path": "pieces/house_stark_road.wcmesh.gz",
@@ -507,119 +507,119 @@
     },
     {
       "path": "harbors/harbor_generic_braavos.wcmesh.gz",
-      "submeshes": 57,
-      "vertices": 3967,
-      "triangles": 3666,
-      "rawBytes": 170296,
-      "compressedBytes": 32692,
+      "submeshes": 83,
+      "vertices": 6114,
+      "triangles": 4702,
+      "rawBytes": 256300,
+      "compressedBytes": 50030,
       "badgePos": [
-        -0.34,
+        -0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_grain_oldtown_arbor.wcmesh.gz",
-      "submeshes": 49,
-      "vertices": 3063,
-      "triangles": 2436,
-      "rawBytes": 129604,
-      "compressedBytes": 28528,
+      "submeshes": 75,
+      "vertices": 5210,
+      "triangles": 3472,
+      "rawBytes": 215608,
+      "compressedBytes": 46052,
       "badgePos": [
-        0.34,
+        0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_ore_pyke_ironborn.wcmesh.gz",
-      "submeshes": 74,
-      "vertices": 3985,
-      "triangles": 2780,
-      "rawBytes": 167260,
-      "compressedBytes": 31668,
+      "submeshes": 100,
+      "vertices": 6132,
+      "triangles": 3816,
+      "rawBytes": 253264,
+      "compressedBytes": 49257,
       "badgePos": [
-        -0.34,
+        -0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_generic_kings_landing.wcmesh.gz",
-      "submeshes": 61,
-      "vertices": 3146,
-      "triangles": 2132,
-      "rawBytes": 131920,
-      "compressedBytes": 26373,
+      "submeshes": 87,
+      "vertices": 5293,
+      "triangles": 3168,
+      "rawBytes": 217924,
+      "compressedBytes": 43875,
       "badgePos": [
-        -0.34,
+        -0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_wool_highgarden.wcmesh.gz",
-      "submeshes": 51,
-      "vertices": 3977,
-      "triangles": 3984,
-      "rawBytes": 171988,
-      "compressedBytes": 45432,
+      "submeshes": 77,
+      "vertices": 6124,
+      "triangles": 5020,
+      "rawBytes": 257992,
+      "compressedBytes": 62548,
       "badgePos": [
-        -0.34,
+        -0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_generic_pentos.wcmesh.gz",
-      "submeshes": 46,
-      "vertices": 3026,
-      "triangles": 2410,
-      "rawBytes": 127828,
-      "compressedBytes": 28549,
+      "submeshes": 72,
+      "vertices": 5173,
+      "triangles": 3446,
+      "rawBytes": 213832,
+      "compressedBytes": 46050,
       "badgePos": [
-        0.34,
+        0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_generic_driftmark.wcmesh.gz",
-      "submeshes": 60,
-      "vertices": 4062,
-      "triangles": 2488,
-      "rawBytes": 166936,
-      "compressedBytes": 33779,
+      "submeshes": 86,
+      "vertices": 6209,
+      "triangles": 3524,
+      "rawBytes": 252940,
+      "compressedBytes": 51146,
       "badgePos": [
-        0.34,
+        0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_brick_dorne_lannisport.wcmesh.gz",
-      "submeshes": 51,
-      "vertices": 3361,
-      "triangles": 2942,
-      "rawBytes": 143560,
-      "compressedBytes": 30290,
+      "submeshes": 77,
+      "vertices": 5508,
+      "triangles": 3978,
+      "rawBytes": 229564,
+      "compressedBytes": 48222,
       "badgePos": [
-        0.34,
+        0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {
       "path": "harbors/harbor_lumber_white_harbor.wcmesh.gz",
-      "submeshes": 78,
-      "vertices": 4175,
-      "triangles": 2918,
-      "rawBytes": 175312,
-      "compressedBytes": 31925,
+      "submeshes": 104,
+      "vertices": 6322,
+      "triangles": 3954,
+      "rawBytes": 261316,
+      "compressedBytes": 49550,
       "badgePos": [
-        0.34,
+        0.31,
         0.038,
-        0.34
+        0.29
       ]
     },
     {

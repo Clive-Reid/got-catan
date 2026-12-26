@@ -319,6 +319,21 @@ function classifyMaterial(mat, mesh, sharedLookup, contextHint, terrainHint = nu
     } else if (m.emissive && m.emissiveIntensity > 0.5) {
       presetKey = 'emissive';
     }
+  } else if (contextHint === 'harbor' && (mesh.userData?.isGroundTerrace || nameLower.includes('harborlandwardterrace'))) {
+    // Land-fused Harbor coastal terrace apron (#391/#399): route through Global Domain-Warped Voronoi Terrain Shader!
+    const col = m.color || new THREE.Color(0xffffff);
+    return {
+      preset: PRESET_MAP.terrain,
+      textureId: TEXTURE_MAP.none,
+      rgba: [linearToSrgb(col.r), linearToSrgb(col.g), linearToSrgb(col.b), 1.0],
+      emissive: [0, 0, 0],
+      roughness: 0.90,
+      metalness: 0.0,
+      doubleSided: m.side === THREE.DoubleSide,
+      transparent: false,
+      flatShaded: false,
+      skip: false,
+    };
   } else if (contextHint === 'harbor' && m.isMeshBasicMaterial && m.transparent && opacity <= 0.45 && m.depthWrite === false) {
     // Calm translucent pale-jade inner sheltered harbor basin water (#361 Embracing U-Shaped Harbors!)
     const col = m.color || new THREE.Color(0x76cac4);

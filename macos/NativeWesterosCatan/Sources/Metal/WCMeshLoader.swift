@@ -636,7 +636,10 @@ public final class WCMeshLoader {
             return mat
         }
 
-        if let texImg = ProceduralTextureLibrary.shared.texture(for: textureId) {
+        // For hex ground terrain (`preset == .terrain`), skip directional UV-striped maps (wheat furrows, brick sand)
+        // so 100% of ground texture comes from our continuous world-space Voronoi biome micro-detail with ZERO 60° UV seams!
+        let skipDirectionalTerrainUV = (preset == .terrain && textureId != .coastline)
+        if !skipDirectionalTerrainUV, let texImg = ProceduralTextureLibrary.shared.texture(for: textureId) {
             mat.diffuse.contents = texImg
             mat.diffuse.wrapS = .repeat
             mat.diffuse.wrapT = .repeat
@@ -677,6 +680,14 @@ public final class WCMeshLoader {
         if let modifiers = WatercolorShaderModifiers.modifiers(for: preset) {
             mat.shaderModifiers = modifiers
             mat.setValue(NSNumber(value: currentNightFactor), forKey: "uPaintNight")
+            if preset == .terrain {
+                mat.setValue(NSNumber(value: Float(0.0)), forKey: "uHexCount")
+                mat.setValue(NSValue(scnVector4: SCNVector4(0, 0, 2.2, 0)), forKey: "uHexCenterRadius")
+                mat.setValue(NSValue(scnVector4: SCNVector4(0.5, 0.5, 0.5, 1)), forKey: "uSelfGroundCol")
+                if let fallbackProp = GlobalHexFieldTexture.shared.fallbackProperty() {
+                    mat.setValue(fallbackProp, forKey: "uHexFieldTex")
+                }
+            }
             materialPool.append(mat)
         }
 

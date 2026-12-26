@@ -34,12 +34,17 @@ import {
   addFullCircleRimLandscaping,
   buildHexMuseumBase,
   DisposableTracker,
+  getHarmonizedContinentGroundColor,
+  getSharedCoastalRockMaterial,
+  getSharedCoastalSkirtMaterial,
+  GlobalHexFieldTile,
   HEX_EDGE_AXIAL_OFFSETS,
   HEX_EDGE_OUTWARD_ANGLES,
   HexNeighborEdgeInfo,
   mergeStaticMeshesInHex,
   pruneUnusedTrackedGeometries,
   setHexDioramaTheme as setMaterialsHexTheme,
+  setTerrainGlobalHexField,
   updateFlowingWaterUniforms,
 } from './materials';
 import {
@@ -57,8 +62,20 @@ export function setHexDioramaTheme(theme: LightingTheme): void {
   setHexWeatherTheme(theme);
   setWorldConnectionsTheme(theme);
 }
-export { HEX_EDGE_AXIAL_OFFSETS, HEX_EDGE_OUTWARD_ANGLES };
-export type { HexNeighborEdgeInfo, LightingTheme, TerrainHeightSampler };
+export {
+  getHarmonizedContinentGroundColor,
+  getSharedCoastalRockMaterial,
+  getSharedCoastalSkirtMaterial,
+  HEX_EDGE_AXIAL_OFFSETS,
+  HEX_EDGE_OUTWARD_ANGLES,
+  setTerrainGlobalHexField,
+};
+export type {
+  GlobalHexFieldTile,
+  HexNeighborEdgeInfo,
+  LightingTheme,
+  TerrainHeightSampler,
+};
 
 export type ExpansionSceneBuilderFn = (
   sceneId: ExpansionSceneId,

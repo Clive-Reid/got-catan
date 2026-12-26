@@ -20,6 +20,7 @@ import {
   HEX_EDGE_AXIAL_OFFSETS,
   HexNeighborEdgeInfo,
   setHexDioramaTheme,
+  setTerrainGlobalHexField,
 } from './hexes/hexFactory';
 import {
   buildBoardWorldConnections,
@@ -1998,15 +1999,20 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       engine.markShadowsDirty();
     }
 
-    // 2. Only sync Harbors, upgrade harbor anisotropy & refresh shadows when harbor layout ACTUALLY changes!
+    // 2. Only sync Harbors, upgrade harbor anisotropy & refresh shadows when harbor layout or host coastal biomes change!
     const nextHarborsSig =
       `${nextTopologySig}|` +
       game.harbors
-        .map((h) => `${h.id}:${h.type}:${h.coastalEdgeId}:${h.vertexIds[0]}:${h.vertexIds[1]}`)
+        .map((h) => {
+          const edge = topology.edgeById[h.coastalEdgeId];
+          const adjHexId = edge?.adjacentHexIds[0];
+          const hostScene = adjHexId && game.hexes[adjHexId]?.sceneId ? game.hexes[adjHexId].sceneId : 'default';
+          return `${h.id}:${h.type}:${h.coastalEdgeId}:${h.vertexIds[0]}:${h.vertexIds[1]}:${hostScene}`;
+        })
         .join(';');
     if (nextHarborsSig !== engine.harborsSignature) {
       engine.harborsSignature = nextHarborsSig;
-      engine.harborsLayer.syncHarbors(game.harbors, topology, 0.0);
+      engine.harborsLayer.syncHarbors(game.harbors, topology, 0.0, game.hexes);
       upgradeTexturesAnisotropy(engine.harborsLayer.group, engine.maxAnisotropy);
       engine.markShadowsDirty();
     }
@@ -2022,6 +2028,8 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       .join('|');
 
     if (nextSig !== engine.hexSignature) {
+      // Update global 37-hex domain-warped Voronoi biome field BEFORE building dioramas & worldConnections!
+      setTerrainGlobalHexField(game.hexes, topology);
       for (const h of engine.hexHandles.values()) {
         engine.hexGroup.remove(h.group);
         h.dispose();

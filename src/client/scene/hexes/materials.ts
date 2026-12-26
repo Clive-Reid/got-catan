@@ -8,7 +8,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
+  BoardTopology,
   HEX_CORNER_ANGLES_RAD,
+  HexTile,
   LightingTheme,
   SceneId,
   TerrainType,
@@ -1897,13 +1899,178 @@ interface TerrainBiomeContourData {
   selfBiomeCol: THREE.Color;
   neighborCols: THREE.Color[];
   neighborMask: number[];
+  coastSlopeBlend?: number;
 }
 
-const DEFAULT_NEIGHBOR_COLS: THREE.Color[] = Array.from(
-  { length: 6 },
-  () => new THREE.Color(0x888888)
-);
-const DEFAULT_NEIGHBOR_MASK: number[] = [0, 0, 0, 0, 0, 0];
+export interface GlobalHexFieldTile {
+  x: number;
+  z: number;
+  terrain: TerrainType;
+  sceneId: SceneId;
+  radius?: number;
+}
+
+const MAX_GLOBAL_HEXES = 37;
+const sharedGlobalHexPosUniform = {
+  value: Array.from({ length: MAX_GLOBAL_HEXES }, () => new THREE.Vector4(0, 0, 0, 2.2)),
+};
+const sharedGlobalHexColUniform = {
+  value: Array.from({ length: MAX_GLOBAL_HEXES }, () => new THREE.Vector4(0.5, 0.55, 0.3, 0)),
+};
+const sharedGlobalHexCountUniform = { value: 0 };
+
+function getBiomeShaderCode(terrain: TerrainType, sceneId: SceneId): number {
+  if (
+    sceneId === 'lands_of_always_winter' ||
+    sceneId === 'haunted_forest' ||
+    sceneId === 'the_wall_castle_black'
+  ) {
+    return 6.0; // Glacial snow & northern frost
+  }
+  if (sceneId === 'red_waste_vaes_tolorro') {
+    return 7.0; // Arid sunlit sand-ochre desert
+  }
+  if (sceneId === 'kingswood_hunt') {
+    return 1.0; // Golden-russet autumn woodland
+  }
+  switch (terrain) {
+    case 'forest':
+      return 0.0;
+    case 'pasture':
+      return 2.0;
+    case 'fields':
+      return 3.0;
+    case 'hills':
+      return 4.0;
+    case 'mountains':
+      return 5.0;
+    case 'desert':
+      return 6.0;
+  }
+}
+
+/**
+ * Returns the Dorfromantik-harmonized continental ground color for any Westeros/Essos scene:
+ * softens outer coaster extremes gently toward a sunlit continental meadow-ochre harmony while
+ * preserving instant resource readability (matches Concept Sheet 08!). Shared across hex terrain,
+ * global Voronoi shader, OrganicIslandCoast turf, and Harbor landward embankments!
+ */
+export function getHarmonizedContinentGroundColor(
+  sceneId: SceneId,
+  target = new THREE.Color()
+): THREE.Color {
+  const sc = SCENE_GROUND_HEX[sceneId];
+  const low = new THREE.Color(sc.lower);
+  const up = new THREE.Color(sc.upper);
+  target.copy(low).lerp(up, 0.66);
+
+  const continentMeadow = new THREE.Color(0x9ca968);
+  const continentOchre = new THREE.Color(0xb09f6d);
+  const alpineMoss = new THREE.Color(0x8e9a7c);
+
+  if (
+    sceneId === 'lands_of_always_winter' ||
+    sceneId === 'haunted_forest' ||
+    sceneId === 'the_wall_castle_black'
+  ) {
+    // Crisp luminous frost/snow that sweeps organically via domain-warped Voronoi
+    return target.lerp(new THREE.Color(0xd2e4ec), 0.14);
+  }
+  if (
+    sceneId === 'reach_goldengrove' ||
+    sceneId === 'arbor_terraces' ||
+    sceneId === 'blackwater_granaries' ||
+    sceneId === 'tumbleton_market' ||
+    sceneId === 'castle_darry_plowlands' ||
+    sceneId === 'pentos_velvet_estates'
+  ) {
+    // Sunlit golden harvest meadow (warm wheat-olive harmony, zero harsh canary coaster!)
+    return target.lerp(continentMeadow, 0.28);
+  }
+  if (sceneId === 'riverrun_watermills') {
+    return target.lerp(continentMeadow, 0.16);
+  }
+  if (
+    sceneId === 'dorne_princes_pass' ||
+    sceneId === 'lannisport_kilns' ||
+    sceneId === 'harrenhal_godseye' ||
+    sceneId === 'sunspear_water_gardens' ||
+    sceneId === 'astapor_red_pyramids' ||
+    sceneId === 'meereen_great_pyramid' ||
+    sceneId === 'red_keep_crimson_cliffs'
+  ) {
+    // Warm sun-baked terracotta/ochre earth harmonizing naturally with neighboring meadows
+    return target.lerp(continentOchre, 0.28);
+  }
+  if (
+    sceneId === 'casterly_rock_mines' ||
+    sceneId === 'dragonstone_obsidian' ||
+    sceneId === 'eyrie_giants_lance' ||
+    sceneId === 'golden_tooth_mines' ||
+    sceneId === 'great_wyk_iron_crags' ||
+    sceneId === 'old_valyria_volcanoes'
+  ) {
+    // Mountain foothills rising organically from mossy alpine limestone/slate meadows
+    return target.lerp(alpineMoss, 0.26);
+  }
+  if (sceneId === 'red_waste_vaes_tolorro') {
+    return target.lerp(continentOchre, 0.22);
+  }
+  // Forest & Pasture: rich sunlit sage/emerald/steppe with subtle continental cohesion
+  return target.lerp(continentMeadow, 0.10);
+}
+
+/**
+ * Updates the shared global 37-hex World-Space Domain-Warped Voronoi Biome Field uniforms
+ * evaluated identically on BOTH sides of every shared interior hex seam (eliminating 100%
+ * of visible 60° straight hexagon boundaries without recompiling any shader program!).
+ */
+export function setTerrainGlobalHexField(
+  tiles: HexTile[] | Record<string, HexTile> | ReadonlyArray<GlobalHexFieldTile>,
+  topology?: BoardTopology
+): void {
+  const posArr = sharedGlobalHexPosUniform.value;
+  const colArr = sharedGlobalHexColUniform.value;
+  const tmpCol = new THREE.Color();
+  let count = 0;
+
+  if (topology) {
+    const tileMap = new Map<string, HexTile>();
+    const list = Array.isArray(tiles)
+      ? (tiles as HexTile[])
+      : Object.values(tiles as Record<string, HexTile>);
+    for (const t of list) {
+      if (t && 'id' in t) tileMap.set(t.id, t);
+    }
+    const R = topology.hexRadius || 2.2;
+    for (const hNode of topology.hexes) {
+      if (count >= MAX_GLOBAL_HEXES) break;
+      const tile = tileMap.get(hNode.id);
+      if (!tile) continue;
+      const bCode = getBiomeShaderCode(tile.terrain, tile.sceneId);
+      getHarmonizedContinentGroundColor(tile.sceneId, tmpCol);
+      posArr[count].set(hNode.center.x, hNode.center.z, bCode, R);
+      colArr[count].set(tmpCol.r, tmpCol.g, tmpCol.b, 1.0);
+      count++;
+    }
+  } else if (Array.isArray(tiles)) {
+    for (const entry of tiles as unknown as ReadonlyArray<GlobalHexFieldTile>) {
+      if (count >= MAX_GLOBAL_HEXES) break;
+      if (typeof entry.x !== 'number' || typeof entry.z !== 'number') continue;
+      const bCode = getBiomeShaderCode(entry.terrain, entry.sceneId);
+      getHarmonizedContinentGroundColor(entry.sceneId, tmpCol);
+      posArr[count].set(entry.x, entry.z, bCode, entry.radius ?? 2.2);
+      colArr[count].set(tmpCol.r, tmpCol.g, tmpCol.b, 1.0);
+      count++;
+    }
+  }
+
+  for (let i = count; i < MAX_GLOBAL_HEXES; i++) {
+    posArr[i].set(0, 0, 0, 2.2);
+    colArr[i].set(0, 0, 0, 0);
+  }
+  sharedGlobalHexCountUniform.value = count;
+}
 
 /**
  * Injects our unmistakable Hand-Inked Watercolor / Gouache Maquette shader (matching Concept Sheets 01–06)
@@ -1947,12 +2114,12 @@ export function applyPainterlyStyle<T extends THREE.Material>(
       shader.uniforms.uSelfBiomeCol = {
         value: tc ? tc.selfBiomeCol : new THREE.Color(0x88aa66),
       };
-      shader.uniforms.uNeighborCols = {
-        value: tc ? tc.neighborCols : DEFAULT_NEIGHBOR_COLS,
+      shader.uniforms.uCoastSlopeBlend = {
+        value: tc?.coastSlopeBlend ?? 0.0,
       };
-      shader.uniforms.uNeighborMask = {
-        value: tc ? tc.neighborMask : DEFAULT_NEIGHBOR_MASK,
-      };
+      shader.uniforms.uAllHexPos = sharedGlobalHexPosUniform;
+      shader.uniforms.uAllHexCol = sharedGlobalHexColUniform;
+      shader.uniforms.uHexCount = sharedGlobalHexCountUniform;
     }
 
     // 1. Vertex shader: pass world position, world normal & view-space normal (`transformedNormal`) cleanly
@@ -2008,49 +2175,144 @@ export function applyPainterlyStyle<T extends THREE.Material>(
         uniform float uHexApothem;
         uniform float uHexRadius;
         uniform vec3 uSelfBiomeCol;
-        uniform vec3 uNeighborCols[6];
-        uniform float uNeighborMask[6];
+        uniform float uCoastSlopeBlend;
+        uniform vec4 uAllHexPos[37];
+        uniform vec4 uAllHexCol[37];
+        uniform int uHexCount;
         `
         : '';
 
     const terrainContourBlock =
       preset === 'terrain'
         ? /* glsl */ `
-          // 0. Crisp Per-Pixel Dorfromantik Organic Meandering Biome Contours (#346 — ZERO muddy Gaussian vertex blur!)
-          float wcContourInk = 0.0;
+          // 0. TRUE GLOBAL WORLD-SPACE DOMAIN-WARPED VORONOI BIOME FIELD (#390 — 0% visible 60° hex borders!)
+          float wcInteriorInkFade = 1.0;
           {
-            vec2 wcLp = vPaintWorldPos.xz - uHexCenter;
-            float wcSelfLuma = max( dot( uSelfBiomeCol, vec3( 0.299, 0.587, 0.114 ) ), 0.08 );
-            float wcPixelLight = dot( gl_FragColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) / wcSelfLuma;
-            float wcBaseWave = ( wcPaintNoise( vec3( vPaintWorldPos.xz * 1.25, 3.7 ) ) - 0.5 ) * 0.26
-                             + ( wcPaintNoise( vec3( vPaintWorldPos.xz * 2.85, 9.1 ) ) - 0.5 ) * 0.10;
-            for ( int e = 0; e < 6; e++ ) {
-              float mVal = uNeighborMask[e];
-              if ( abs( mVal ) < 0.5 ) continue;
-              float aMid = 1.04719755 + float( e ) * 1.04719755;
-              vec2 nE = vec2( cos( aMid ), sin( aMid ) );
-              float distToEdge = uHexApothem - dot( wcLp, nE );
-              if ( distToEdge > 0.28 ) continue;
-              vec2 tE = vec2( -nE.y, nE.x );
-              float alongE = abs( dot( wcLp, tE ) );
-              float edgePin = smoothstep( uHexRadius * 0.49, uHexRadius * 0.33, alongE );
-              float signLex = mVal > 0.0 ? 1.0 : -1.0;
-              float signedD = distToEdge + signLex * wcBaseWave * edgePin;
-              bool isHarmonious = abs( mVal ) > 1.5;
-              float halfW = isHarmonious ? 0.072 : 0.024;
-              float spill = 1.0 - smoothstep( -halfW, halfW, signedD );
-              if ( spill > 0.001 ) {
-                vec3 neighborLit = uNeighborCols[e] * wcPixelLight;
-                gl_FragColor.rgb = mix( gl_FragColor.rgb, neighborLit, spill );
+            // Compute local hex distance ONLY to fade terrain pen-and-ink cleanly to 0 near shared interior seams
+            if ( uCoastSlopeBlend > 0.5 ) {
+              // On OrganicIslandCoast & HarborLandwardTerrace: 0 ink on flat turf seams, crisp Concept-08 ink on steep cliffs!
+              wcInteriorInkFade = smoothstep( 0.84, 0.48, vPaintWorldNormal.y ) * 0.72;
+            } else {
+              vec2 wcLp = vPaintWorldPos.xz - uHexCenter;
+              float wcHexD = 0.0;
+              for ( int e = 0; e < 6; e++ ) {
+                float aMid = 1.04719755 + float( e ) * 1.04719755;
+                float dE = dot( wcLp, vec2( cos( aMid ), sin( aMid ) ) ) / max( uHexApothem, 0.1 );
+                wcHexD = max( wcHexD, dE );
               }
-              if ( !isHarmonious ) {
-                float stroke = exp( -( signedD * signedD ) / ( 0.020 * 0.020 ) ) * 0.25 * ( 0.45 + 0.55 * edgePin );
-                wcContourInk = max( wcContourInk, stroke );
+              wcInteriorInkFade = smoothstep( 0.86, 0.66, wcHexD );
+            }
+
+            if ( uHexCount > 0 ) {
+              vec2 wp2 = vPaintWorldPos.xz;
+              // Sweeping 3-octave world-space FBM domain warp (±32–42% of hex radius -> ZERO 60° lines!)
+              vec2 warp1 = vec2(
+                wcPaintNoise( vec3( wp2 * 0.38, 11.3 ) ) - 0.5,
+                wcPaintNoise( vec3( wp2 * 0.38, 37.9 ) ) - 0.5
+              );
+              vec2 warp2 = vec2(
+                wcPaintNoise( vec3( wp2 * 1.08, 73.1 ) ) - 0.5,
+                wcPaintNoise( vec3( wp2 * 1.08, 97.7 ) ) - 0.5
+              );
+              vec2 warp3 = vec2(
+                wcPaintNoise( vec3( wp2 * 3.15, 141.7 ) ) - 0.5,
+                wcPaintNoise( vec3( wp2 * 3.15, 193.3 ) ) - 0.5
+              );
+              vec2 pWarp = wp2 + warp1 * 1.48 + warp2 * 0.48 + warp3 * 0.16;
+
+              // Pass 1: find true global minimum warped distance (protecting inner landmark sanctuary < 0.44 R!)
+              float dMin = 1e9;
+              for ( int i = 0; i < 37; i++ ) {
+                if ( i >= uHexCount ) break;
+                vec4 hp = uAllHexPos[i];
+                float rTrue = length( wp2 - hp.xy );
+                float rWarp = length( pWarp - hp.xy );
+                float corePull = smoothstep( hp.w * 0.56, hp.w * 0.24, rTrue );
+                float d = mix( rWarp, rTrue, corePull * 0.88 );
+                dMin = min( dMin, d );
+              }
+
+              // Pass 2: C∞ smooth watercolor softmax across nearby warped Voronoi cells (0 seams at 2-way & 3-way corners!)
+              vec3 wcVorCol = vec3( 0.0 );
+              float wcVorW = 0.0;
+              float wForest = 0.0;
+              float wPasture = 0.0;
+              float wField = 0.0;
+              float wHill = 0.0;
+              float wMtn = 0.0;
+              float wSnow = 0.0;
+              for ( int i = 0; i < 37; i++ ) {
+                if ( i >= uHexCount ) break;
+                vec4 hp = uAllHexPos[i];
+                float rTrue = length( wp2 - hp.xy );
+                float rWarp = length( pWarp - hp.xy );
+                float corePull = smoothstep( hp.w * 0.56, hp.w * 0.24, rTrue );
+                float d = mix( rWarp, rTrue, corePull * 0.88 );
+                float dd = d - dMin;
+                if ( dd > 0.72 ) continue;
+                float w = exp( -dd / 0.132 );
+                wcVorCol += uAllHexCol[i].rgb * w;
+                wcVorW += w;
+                float bCode = hp.z;
+                if ( bCode < 1.5 ) wForest += w;
+                else if ( bCode < 2.5 ) wPasture += w;
+                else if ( bCode < 3.5 ) wField += w;
+                else if ( bCode < 4.5 ) wHill += w;
+                else if ( bCode < 5.5 ) wMtn += w;
+                else if ( bCode < 6.5 ) wSnow += w;
+              }
+              float invW = 1.0 / max( wcVorW, 0.0001 );
+              vec3 globalBiomeCol = wcVorCol * invW;
+              wForest *= invW; wPasture *= invW; wField *= invW;
+              wHill *= invW; wMtn *= invW; wSnow *= invW;
+
+              // 100% Continuous World-Space Procedural Biome Micro-Detail (ZERO clipped UV stripes!)
+              float mMed = wcPaintNoise( vec3( wp2 * 2.9, 13.7 ) );
+              float mFine = wcPaintNoise( vec3( wp2 * 7.4, 4.1 ) );
+              float mSpec = wcPaintNoise( vec3( wp2 * 14.8, 29.3 ) );
+
+              vec3 forestDetail = mix( vec3( 0.90, 0.94, 0.88 ), vec3( 1.08, 1.07, 0.92 ), mMed )
+                                * ( 0.96 + 0.08 * smoothstep( 0.62, 0.86, mFine ) );
+              vec3 pastureDetail = mix( vec3( 0.94, 0.97, 0.90 ), vec3( 1.07, 1.08, 0.94 ), mMed )
+                                 + vec3( 0.085, 0.075, 0.030 ) * smoothstep( 0.85, 0.96, mSpec );
+              vec3 fieldDetail = mix( vec3( 0.93, 0.90, 0.82 ), vec3( 1.09, 1.05, 0.89 ), mMed * 0.6 + mFine * 0.4 );
+              vec3 hillDetail = mix( vec3( 0.90, 0.86, 0.82 ), vec3( 1.08, 1.03, 0.95 ), mFine );
+              vec3 mtnDetail = mix( vec3( 0.88, 0.90, 0.92 ), vec3( 1.08, 1.08, 1.05 ), mFine * 0.7 + mSpec * 0.3 );
+              vec3 snowDetail = mix( vec3( 0.94, 0.96, 1.00 ), vec3( 1.05, 1.06, 1.08 ), mMed )
+                              + vec3( 0.045, 0.065, 0.085 ) * smoothstep( 0.83, 0.96, mSpec );
+              float wRest = max( 0.0, 1.0 - ( wForest + wPasture + wField + wHill + wMtn + wSnow ) );
+
+              vec3 microMul = vec3( 1.0 ) * wRest
+                            + forestDetail * wForest + pastureDetail * wPasture + fieldDetail * wField
+                            + hillDetail * wHill + mtnDetail * wMtn + snowDetail * wSnow;
+              globalBiomeCol *= microMul;
+
+              if ( uCoastSlopeBlend > 0.5 ) {
+                // Slope-Blended Global Voronoi Turf Crest (#404):
+                // Flat/gentle upper turf (normal.y >= 0.76, y >= 0.028) -> 100% EXACT Global Voronoi Continental Turf
+                // Steep coastal sea-cliffs (normal.y < 0.74) & sandy cove bays (y < 0.025) -> warm stratified sandstone cliff / golden sand!
+                float coastLipNoise = ( wcPaintNoise( vec3( wp2 * 2.1, 5.5 ) ) - 0.5 ) * 0.016;
+                float turfFactor = smoothstep( 0.55, 0.80, vPaintWorldNormal.y )
+                                 * smoothstep( 0.010, 0.030, vPaintWorldPos.y + coastLipNoise );
+                #ifdef USE_COLOR
+                  vec3 baseSrc = max( vColor.rgb, vec3( 0.025 ) );
+                #else
+                  vec3 baseSrc = max( uSelfBiomeCol, vec3( 0.025 ) );
+                #endif
+                vec3 voronoiLit = gl_FragColor.rgb * clamp( globalBiomeCol / baseSrc, vec3( 0.12 ), vec3( 12.0 ) );
+                // Subtle organic horizontal sedimentary cliff-strata grain strictly on exposed cliff rock / beach slopes!
+                float cliffStrata = 0.92 + 0.16 * wcPaintNoise( vec3( wp2 * 2.6, vPaintWorldPos.y * 18.0 ) );
+                vec3 cliffLit = gl_FragColor.rgb * mix( cliffStrata, 1.0, turfFactor );
+                gl_FragColor.rgb = mix( cliffLit, voronoiLit, turfFactor );
+              } else {
+                // Exact bit-for-bit replacement of self hex color with global Voronoi color while preserving 100% of PBR lighting & real-time shadows!
+                vec3 ratio = clamp( globalBiomeCol / max( uSelfBiomeCol, vec3( 0.025 ) ), vec3( 0.12 ), vec3( 12.0 ) );
+                gl_FragColor.rgb *= ratio;
               }
             }
           }
         `
-        : 'float wcContourInk = 0.0;';
+        : 'float wcInteriorInkFade = 1.0;';
 
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -2142,13 +2404,13 @@ export function applyPainterlyStyle<T extends THREE.Material>(
           float wcLuma = dot( gl_FragColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
           gl_FragColor.rgb = max( vec3( 0.0 ), mix( vec3( wcLuma ), gl_FragColor.rgb, 1.0 + ${vibStr} ) );
 
-          // 6. Real-Time Warm-Sepia Pen-and-Ink Crease & Silhouette Linework (crisp even at full-board 4P/8P zoom!)
+          // 6. Real-Time Warm-Sepia Pen-and-Ink Crease & Silhouette Linework (crisp on landmarks; 0 along interior hex seams!)
           float wcNGrad = length( fwidth( wcNV ) );
-          float wcCreaseInk = smoothstep( 0.21, 0.62, wcNGrad ) * ${inkStr};
+          float wcCreaseInk = smoothstep( 0.21, 0.62, wcNGrad ) * ${inkStr} * wcInteriorInkFade;
           float wcNdotV = clamp( abs( dot( wcNV, wcViewDir ) ), 0.0, 1.0 );
           float wcSilInk = smoothstep( 0.62, 0.84, 1.0 - wcNdotV ) * ${silStr};
           float wcInkFade = clamp( 1.25 - length( vViewPosition ) * 0.011, 0.68, 1.0 );
-          float wcInkAmt = clamp( max( max( wcCreaseInk, wcSilInk ) * wcInkFade, wcContourInk ), 0.0, 0.82 );
+          float wcInkAmt = clamp( max( wcCreaseInk, wcSilInk ) * wcInkFade, 0.0, 0.82 );
           vec3 wcSepiaInk = mix( vec3( 0.048, 0.028, 0.017 ), vec3( 0.022, 0.022, 0.038 ), uPaintNight );
           vec3 wcFinalInk = min( gl_FragColor.rgb * 0.44, wcSepiaInk );
           gl_FragColor.rgb = mix( gl_FragColor.rgb, wcFinalInk, wcInkAmt );
@@ -3092,10 +3354,7 @@ const FOREST_OR_PASTURE_SCENES = new Set<SceneId>([
 ]);
 
 function getCanonicalBiomeGroundColor(sceneId: SceneId, target: THREE.Color): THREE.Color {
-  const sc = SCENE_GROUND_HEX[sceneId];
-  const low = new THREE.Color(sc.lower);
-  const up = new THREE.Color(sc.upper);
-  return target.copy(low).lerp(up, 0.62);
+  return getHarmonizedContinentGroundColor(sceneId, target);
 }
 
 function getCoastalGeologyColors(
@@ -3143,23 +3402,65 @@ function getCoastalGeologyColors(
 }
 
 let cachedCoastalSkirtMat: THREE.MeshStandardMaterial | null = null;
+let cachedCoastalRockMat: THREE.MeshStandardMaterial | null = null;
+
+/**
+ * Shared Slope-Blended Global Voronoi Coastal Land Material (#404) used by Hex `CoastalSkirt_*`,
+ * `OrganicIslandCoast`, AND `@pieces`'s `HarborLandwardTerrace`!
+ * Shares the exact same `wc_gouache_v1_terrain` compiled shader program (0 extra compiles!),
+ * rendering 100% pixel-identical Global Voronoi Continental Turf on flat/gentle tops (`ny >= 0.76, y >= 0.028`)
+ * and warm stratified sandstone coastal cliffs / golden crescent beaches on steep slopes & coves!
+ */
 export function getSharedCoastalSkirtMaterial(): THREE.MeshStandardMaterial {
   if (cachedCoastalSkirtMat) return cachedCoastalSkirtMat;
   const pbr = getProceduralTextures();
-  cachedCoastalSkirtMat = applyPainterlyStyle(
+  const rawMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    vertexColors: true,
+    map: null,
+    bumpMap: pbr?.meadowGrass.bumpMap ?? null,
+    bumpScale: 0.009,
+    roughness: 0.88,
+    metalness: 0.0,
+    envMapIntensity: 0.24,
+  });
+  rawMat.userData = {
+    ...rawMat.userData,
+    terrainContour: {
+      hexCenter: new THREE.Vector2(0, 0),
+      hexApothem: 2.2 * Math.sqrt(3) * 0.5,
+      hexRadius: 2.2,
+      selfBiomeCol: new THREE.Color(1, 1, 1),
+      neighborCols: [],
+      neighborMask: [],
+      coastSlopeBlend: 1.0,
+    } satisfies TerrainBiomeContourData,
+  };
+  cachedCoastalSkirtMat = applyPainterlyStyle(rawMat, 'terrain');
+  return cachedCoastalSkirtMat;
+}
+
+/**
+ * Shared painterly craggy rock material for standalone offshore sea-stacks, golden sandbars,
+ * and rocky mountain ridge spurs (non-Voronoi so crag peaks stay crisp stone!).
+ */
+export function getSharedCoastalRockMaterial(): THREE.MeshStandardMaterial {
+  if (cachedCoastalRockMat) return cachedCoastalRockMat;
+  const pbr = getProceduralTextures();
+  cachedCoastalRockMat = applyPainterlyStyle(
     new THREE.MeshStandardMaterial({
       color: 0xffffff,
       vertexColors: true,
       map: pbr?.craggyRock.map ?? null,
       bumpMap: pbr?.craggyRock.bumpMap ?? null,
-      bumpScale: 0.02,
+      bumpScale: 0.018,
       roughness: 0.86,
       metalness: 0.02,
       envMapIntensity: 0.28,
     }),
     'stone'
   );
-  return cachedCoastalSkirtMat;
+  return cachedCoastalRockMat;
 }
 
 const COASTAL_SURF_FOAM_VERT = /* glsl */ `
@@ -3301,13 +3602,13 @@ export function createHexTerrainHeightSampler(
   return (x: number, z: number): number => {
     const hexD = computeHexDist(x, z);
     const normR = Math.min(1, hexD);
-    // Exact hexagonal taper to watertight y = 0.045 along ALL 6 edges & vertices (0 seams, 0 Z-fighting!)
+    // Exact flat-tangent taper to watertight y = 0.045 across outer rings (hexD >= 0.84 -> 0 geometric/SSAO seam!)
     const edgeMask =
-      hexD >= 0.94
+      hexD >= 0.84
         ? 0
-        : hexD <= 0.72
+        : hexD <= 0.62
         ? 1
-        : Math.pow(1 - (hexD - 0.72) / 0.22, 1.7);
+        : Math.pow(1 - (hexD - 0.62) / 0.22, 1.8);
 
     // Gently level front-south inner rim Number Plaque pocket around (0, +0.715 R)
     // leaving 100% of the diorama interior foreground naturally sculpted!
@@ -3565,10 +3866,18 @@ export function createSculptedHexTerrain(
   geo.setIndex(indices);
   geo.computeVertexNormals();
 
-  // Lock perimeter normals smoothly upright (0, 1, 0) on ring 9 so shared interior seams have ZERO lighting crease!
+  // Lock outer perimeter normals smoothly upright (0, 1, 0) on rings k=6 & k=7 so shared interior seams have ZERO lighting/SSAO crease!
   const normals = geo.attributes.normal;
   const vCount = positions.length / 3;
   const outerRingStart = ringStartIndex[rings];
+  const prevRingStart = ringStartIndex[rings - 1];
+  for (let i = prevRingStart; i < outerRingStart; i++) {
+    const nx = normals.getX(i) * 0.15;
+    const ny = normals.getY(i) * 0.15 + 0.85;
+    const nz = normals.getZ(i) * 0.15;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    normals.setXYZ(i, nx / len, ny / len, nz / len);
+  }
   for (let i = outerRingStart; i < vCount; i++) {
     normals.setXYZ(i, 0, 1, 0);
   }
@@ -3643,23 +3952,13 @@ export function createSculptedHexTerrain(
     const mottleBlend = smoothstep01(0.74, 0.96, hexD);
     const mottle = localMottle * (1 - mottleBlend) + worldMottle * mottleBlend;
 
-    // Stabilize outer edge cleanly to canonical self-biome tone so fragment contour shader stays 100% crisp & seamless!
-    const edgeStabilize = smoothstep01(0.84, 0.99, hexD);
+    // Stabilize outer apron (hexD >= 0.72) cleanly to canonical harmonized biome tone so global Voronoi
+    // replacement cancels bit-for-bit identically across EVERY shared 60° interior seam!
+    const edgeStabilize = smoothstep01(0.68, 0.84, hexD);
     tmpColor.lerp(cSelfCanonical, edgeStabilize);
 
-    // Gently warm/mineral-tint ocean-facing coastal edges into the coastal headland cliff/beach shoulder!
-    let coastalP = 0;
-    for (let e = 0; e < 6; e++) {
-      if (edgeNeighbors[e] !== null) continue;
-      const d = (vx * edgeNormals[e][0] + vz * edgeNormals[e][1]) / apothem;
-      const p = smoothstep01(0.78, 1.0, d);
-      if (p > coastalP) coastalP = p;
-    }
-    if (coastalP > 0) {
-      tmpColor.lerp(cCoastalShoulder, coastalP * 0.42);
-    }
-
-    tmpColor.multiplyScalar(mottle);
+    // Subtle interior-only mottle (tapers to 1.000 at hexD >= 0.74 so seam ratios stay exact!)
+    tmpColor.multiplyScalar(1.0 + (mottle - 1.0) * (1.0 - edgeStabilize));
 
     colors[i * 3] = tmpColor.r;
     colors[i * 3 + 1] = tmpColor.g;
@@ -3668,15 +3967,19 @@ export function createSculptedHexTerrain(
 
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
-  const texPair = getTerrainTextureForScene(terrain, sceneId);
+  // UNIFIED ISOTROPIC CONTINENTAL WATERCOLOR PAPER SURFACE across ALL 37 hexes:
+  // ZERO directional wheat-furrow / clay-brick / ice-crack UV stripes clipping across 60° borders!
+  // Identical matte PBR roughness/metalness + world-space procedural per-biome micro-detail in wc_gouache_v1_terrain!
+  const pbr = getProceduralTextures();
   const rawGroundMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     vertexColors: true,
-    map: texPair?.map ?? null,
-    bumpMap: texPair?.bumpMap ?? null,
-    bumpScale: 0.017,
-    roughness: terrain === 'desert' ? 0.64 : 0.87,
-    metalness: terrain === 'mountains' ? 0.05 : 0.02,
+    map: null,
+    bumpMap: pbr?.meadowGrass.bumpMap ?? null,
+    bumpScale: 0.009,
+    roughness: 0.88,
+    metalness: 0.0,
+    envMapIntensity: 0.24,
   });
   rawGroundMat.userData = {
     ...rawGroundMat.userData,
