@@ -1,28 +1,38 @@
 # Realm of Westeros: Catan · 七大王國：卡坦島
 
-> **Apple-Grade Native macOS & WebGL 2.0 Multiplayer Strategy Board Game (4–8 Players)**  
-> **37 Non-Repeating 3D *Game of Thrones* Architectural Dioramas × Official *CATAN* 5th Edition & Extension Rules**  
+> **100% Pure Native Swift 6 + SwiftUI + Apple Silicon Metal Universal macOS App (`WesterosCatan.app`) & WebGL 2.0 Multiplayer Strategy Board Game (4–8 Players)**  
+> **37 Non-Repeating 3D *Game of Thrones* Hand-Inked Watercolor Dioramas × 6-Way Seamless Living-Continent Connections × Official *CATAN* 5th Edition & 5–8P Extension Rules**  
 > **5 Full Languages (`繁體中文` · `简体中文` · `English` · `日本語` · `한국어`)**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-d4a857.svg)](./LICENSE)
-[![Platform: macOS & Web](https://img.shields.io/badge/Platform-macOS%2013%2B%20%7C%20WebGL%202.0-111827.svg)](#1-native-macos-flagship-experience-westeroscatanapp)
+[![Platform: Pure Native macOS Metal & Web](https://img.shields.io/badge/Platform-macOS%2013%2B%20Swift%206%20%2B%20Metal%20Universal%20%7C%20WebGL%202.0-111827.svg)](#1-pure-native-swift-6--swiftui--apple-metal-macos-app-westeroscatanapp)
 [![Players: 4-8](https://img.shields.io/badge/Players-4%20to%208%20%2819%20%2F%2030%20%2F%2037%20Hexes%29-7c3aed.svg)](#2-selectable-48-player-adaptive-map-scales)
-[![Languages: 5](https://img.shields.io/badge/i18n-%E7%B9%81%E4%B8%AD%20%7C%20%E7%AE%80%E4%B8%AD%20%7C%20EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4-2563eb.svg)](#6-five-language-localization--zero-obstruction-spatial-hud)
+[![Languages: 5](https://img.shields.io/badge/i18n-%E7%B9%81%E4%B8%AD%20%7C%20%E7%AE%80%E4%B8%AD%20%7C%20EN%20%7C%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4-2563eb.svg)](#6-five-language-localization--frosted-alabaster-vellum-liquid-glass-ui)
 
-**Realm of Westeros: Catan（七大王國：卡坦島）** unites the tournament-accurate ruleset of **CATAN (5th Edition & 5–8 Player Extension)** with **37 individually sculpted, non-repeating 3D miniature dioramas** drawn from iconic landmarks across Westeros and Essos in *A Song of Ice and Fire* and *Game of Thrones*—crafted with luxury heirloom materials, a translucent glacier-jade Night King statue, brushed celestial brass, and unobstructed Apple frosted-glass UI.
+**Realm of Westeros: Catan（七大王國：卡坦島）** unites the tournament-accurate ruleset of **CATAN (5th Edition & 5–8 Player Extension)** with **37 individually sculpted, non-repeating 3D hand-inked watercolor dioramas** woven into one seamless, non-hexagonal living continent—featuring **6-way cross-hex world connections**, **9 Embracing U-Shaped Sheltered Harbor Basins**, **Concept Sheet 09 organic country roads, 2-cottage storybook settlement hamlets & fortified Castle-Town Cities**, **30 bespoke Westeros watercolor Resource & Tarot Development Card paintings**, per-hex GPU micro-weather, and native `2×` Retina Apple Silicon Metal rendering.
 
-Play natively in the **self-contained macOS application (`WesterosCatan.app`)** or across any modern browser over **real-time Wi-Fi LAN / WebSocket multiplayer**, **Solo vs. Strategic AI Great House Lords**, or **Pass-and-Play Hotseat**.
+Play in the **100% Pure Native Swift 6 + SwiftUI + Apple Metal Universal (`arm64` + `x86_64`) macOS application (`WesterosCatan.app`)** — with **zero `WKWebView`, zero Electron, and zero Node.js runtime** — or across any browser via the companion WebGL 2.0 multiplayer server.
 
 ---
 
 ## Highlights · 核心特色
 
-### 1. Native macOS Flagship Experience (`WesterosCatan.app`)
-- **Pure AppKit + Metal `WKWebView` Universal Binary**: Compiled directly via `/usr/bin/swiftc` into a crisp, self-contained macOS Universal bundle (`arm64` + `x86_64`)—no bloated Electron runtime.
-- **Borderless Full-Bleed Chrome + Subtle Hover-Revealed Native Drag Bar**: Full-bleed edge-to-edge `.fullSizeContentView` window with transparent hidden titlebar so the 3D ocean fills 100% of the frame, paired with an invisible-at-rest native AppKit `FloatingDragBarView` (`30px` top strip above `WKWebView`) that softly fades in a frosted grab pill on hover for 100% native WindowServer dragging (zero conflict with the 3D canvas/Astrolabe), auto-syncing `.aqua`/`.darkAqua` appearances, automatic WebKit process recovery, and a minimalist Apple Liquid-Glass **Iron Throne** squircle `AppIcon.icns`.
-- **Automatic Embedded Multiplayer Server**: Automatically spawns and supervises the bundled WebSocket multiplayer server (`http://127.0.0.1:3456` + `0.0.0.0` LAN) on launch—or attaches seamlessly if a server is already running—with deterministic zero-orphan cleanup on `⌘Q` and POSIX `SIGTERM` / `SIGINT`.
-- **Instant Multi-Window Multiplayer on One Mac (`⌘N`)**: Press **`⌘N`** repeatedly to open independent **Player #2, #3, … #8** windows backed by isolated `WKWebsiteDataStore.nonPersistent()` sessions—allowing multiple human seats to play or test side-by-side on one Mac with private hands hidden.
-- **One-Click Wi-Fi LAN Invite (`⇧⌘C`)**: Copies your Mac's live LAN URL (`http://192.168.x.x:3456`) so friends on other Macs, iPads, iPhones, or PCs on the same Wi-Fi network can join immediately in Safari or Chrome.
+### 1. Pure Native Swift 6 + SwiftUI + Apple Metal macOS App (`WesterosCatan.app`)
+- **Zero `WKWebView` · Zero Node.js · Universal Binary (`arm64` + `x86_64`)**: Built cleanly with SwiftPM (`macos/NativeWesterosCatan`, ~29 MB self-contained `.app`), combining pure **SwiftUI Liquid Glass (`.ultraThinMaterial` / `.regularMaterial`)**, **SceneKit + Apple Metal Shaders**, **Apple `Network.framework` (`NWListener` + `NWProtocolWebSocket` + Bonjour `_westeroscatan._tcp`)**, **Apple `Compression`**, and **`AVFoundation` (`AVAudioEngine`)** procedural acoustic tabletop Foley.
+- **Apple Silicon M-Series `2×` Retina Metal Visual Quality**:
+  - **Khronos `AgX` Pastel Watercolor Calibration + Gentle `0.22` Hardware Metal SSAO**: Soft storybook crevice depth (`radius = 0.30, bias = 0.045`) with zero harsh dark rings, paired with `2×` Retina `2880×1800` backing scale, `4× MSAA`, and **`4096×4096` Tight Island-Fitted Soft Sun Shadows** (`16×` shadow sampling, cool slate-periwinkle shadow fill).
+  - **Crisp Per-Pixel *Dorfromantik* Scalloped Biome Contours + *Tiny Glade* Ground Plots**: Razor-crisp organic wavy biome seams with warm-sepia ink hairlines (zero muddy Gaussian blur), wooden surveyor-stake Settlement plots, golden flagstone City halos, stepping-stone Road trails, and hover-only muted terracotta distance-rule markers.
+  - **6-Way Seamless Living-Continent World Connections (`BoardWorldConnections.swift`)**: Dynamically built for ANY randomized `19` / `30` / `37`-hex board:
+    1. **Continuous Cross-Hex Flowing Rivers & Harbor-Safe Bifurcated Estuarine Deltas**
+    2. **Continuous Cross-Hex Country Roads** (Vaes Dothrak Horse-Gate Godsway, regional trails & landward trade access roads inland from every coastal Harbor)
+    3. **Watertight Non-Hexagonal Organic Island Coastlines** (golden crescent sandy cove beaches `#EAD39C`, stratified coastal sea-cliffs, translucent pale-jade shallow cove water `#68BEB8` with 3 animated white curling wave arcs, and rugged offshore sea-stacks)
+    4. **Cross-Hex Woodland Canopy Bridges** (`forest ↔ forest` & forest-meadow fringes)
+    5. **Cross-Hex Mountain Ridge Spurs** (`mountains ↔ mountains / hills`)
+    6. **Cross-Hex Pastoral Hedgerows, Mossy Dry-Stone Farm Walls & Miniature Hay Bales** (`pasture ↔ fields / pasture`)
+  - **Lossless Full-`Float32` 3D Asset Pipeline (`WCM2`)**: All 74 sculpted 3D meshes (`37` unique GoT hex dioramas, `24` heirloom house pieces, Ice-Jade Night King statue, `9` Embracing U-Shaped Harbor Basins & Ships, and `3` organic Westeros/Essos coastlines — `1.06M` vertices) decoded natively via Apple `Compression`.
+  - **Runtime-Compiled Metal Watercolor Shaders (`8/8` GPU functions, zero `metallib` CLI dependency)**: Warm-sepia pen-and-ink crease & silhouette linework (`dfdx`/`dfdy`), 3-band velvety gouache lighting, wet-on-wet Narrow Sea bathymetry with 4-quadrant 8-point cartographic Compass Roses, and per-hex GPU micro-weather (Rainwood fog + rain, Weirwood falling leaves, northern snow, volcanic embers, waterfall spray, desert sand wisps).
+- **Borderless Full-Bleed Window + Hover-Revealed `30pt` Drag Pill**: Native `.fullSizeContentView` window with live `.aqua` / `.darkAqua` appearance sync, minimalist Apple Liquid-Glass **Iron Throne** squircle `AppIcon.icns`, and multi-window **`⌘N`** local multiplayer support (each window runs an independent `GameSessionController`).
+- **Solo AI, Pass & Play Hotseat, and Zero-Config Bonjour LAN Multiplayer**: Hosting an Online room automatically boots the embedded Apple `Network.framework` (`NWListener`) WebSocket server and advertises on your local Wi-Fi via Bonjour (`_westeroscatan._tcp`), so other Macs on the same Wi-Fi see and join your table with **1 click** (or via direct `host:port` + 4-letter Westeros room code).
 
 ### 2. Selectable 4–8 Player Adaptive Map Scales · 四至八人自選沙盤規模
 
@@ -33,7 +43,7 @@ Play natively in the **self-contained macOS application (`WesterosCatan.app`)** 
 | **Grand Westeros & Essos (`grand_37`)** | **7 – 8** | **37** | 96 vertices · 132 edges | **12** (`6×3:1 + 6×2:1`) | 30/res · 44 Dev | Official **Special Building Phase (`特殊建造階段`)** |
 
 ### 3. 37 Non-Repeating 3D *Game of Thrones* Architectural Dioramas · 三十七座不重複微縮場景
-Even on the maximum **37-hex 8-player Grand Map**, **zero terrain tiles ever repeat a scene**—every hex is a distinct procedural 3D architectural diorama:
+Even on the maximum **37-hex 8-player Grand Map**, **zero terrain tiles ever repeat a scene**—every hex is a distinct procedural 3D diorama with its own localized GPU micro-weather profile and recessed Front-Rim Engraved Antique-Bronze Number Plaque (`2..12`, auto-fading smoothly on close-up inspection or **`N`** Pure Diorama Mode):
 
 | Terrain / Resource | Max Hexes | Core Westeros Scenes (19-Hex) | Grand Expansion Scenes (30-Hex & 37-Hex) |
 | :--- | :---: | :--- | :--- |
@@ -44,76 +54,68 @@ Even on the maximum **37-hex 8-player Grand Map**, **zero terrain tiles ever rep
 | **Mountains → Ore (礦石)** | **7** | • **Casterly Rock Mines** (`casterly_rock_mines`)<br>• **Dragonmount Obsidian Peaks** (`dragonstone_obsidian`)<br>• **The Eyrie & Giant's Lance** (`eyrie_giants_lance`) | • **The Wall & Castle Black** (`the_wall_castle_black`)<br>• **The Golden Tooth** (`golden_tooth_mines`)<br>• **Great Wyk & Nagga's Hill** (`great_wyk_iron_crags`)<br>• **Fourteen Flames of Old Valyria** (`old_valyria_volcanoes`) |
 | **Wasteland → Barren** | **2** | • **Lands of Always Winter** (`lands_of_always_winter`) | • **The Red Waste & Vaes Tolorro** (`red_waste_vaes_tolorro`) |
 
-### 4. Luxury Heirloom Materials & Eight Great Houses · 八大家族傳世棋具與寒玉夜王
-- **Translucent Ice-Jade Night King Statue (`冰種寒玉夜王雕像`)**: Sculpted with physically-based translucent glacier nephrite jade (`IOR 1.62`, subsurface cyan light attenuation, waxy clearcoat polish) atop a carved black-obsidian spiral plinth.
-- **8 Faction-Unique Great House Piece Sets** (custom 3D Roads, Settlements & Cities):
-  1. **House Stark (史塔克家族)** — Mutton-fat white alabaster, brushed pewter & crimson weirwood (*"Winter Is Coming"*).
-  2. **House Lannister (蘭尼斯特家族)** — Cinnabar crimson lacquer & 24K burnished gold (*"Hear Me Roar!"*).
-  3. **House Targaryen (坦格利安家族)** — Smoked volcanic dragonglass obsidian & glowing ember veins (*"Fire and Blood"*).
-  4. **House Baratheon (拜拉席恩家族)** — Forged honey-brass & blackened storm-iron (*"Ours Is the Fury"*).
-  5. **House Tyrell (提利爾家族)** — Translucent emerald jadeite, veined marble & golden roses (*"Growing Strong"*).
-  6. **House Greyjoy (葛雷喬伊家族)** — Deep-sea aquamarine & patinated antique bronze (*"We Do Not Sow"*).
-  7. **House Martell (馬泰爾家族)** — Sunstone terracotta & gilded Dornish spear-domes (*"Unbowed, Unbent, Unbroken"*).
-  8. **House Arryn (艾林家族)** — Celestial lapis-sapphire & moon-ivory sky-towers (*"As High as Honor"*).
+### 4. Concept Sheet 09 House Suites, 9 Embracing Sheltered Harbor Basins & 30 Watercolor Cards
+- **Translucent Ice-Jade Night King Statue (`冰種寒玉夜王雕像`)** with smooth parabolic glide between robbed hexes and frosted bronze-plaque glaze.
+- **8 Great House Suites (`Stark`, `Lannister`, `Targaryen`, `Baratheon`, `Tyrell`, `Greyjoy`, `Martell`, `Arryn`)**:
+  - **Organic Stripe-Free Country Roads**: Ground-flush alpha-feathered warm-ochre dirt & irregular pale-sandstone cobble lanes with authentic regional roadside accents (Stark/Greyjoy split-rail timber fences, Lannister/Arryn mossy dry-stone verge walls, Targaryen/Baratheon glowing wrought-iron street lanterns, Tyrell/Martell flowering hedgerows) + upright heraldic House banner standards.
+  - **Cozy 2-Cottage Storybook Settlement Hamlets**: Main Cottage + flanking angled Annex Cottage rising directly out of ground-flush feathered earthen clearings with glowing amber windows, hearth chimneys, garden walls, and House gate banners.
+  - **Fortified Westeros Castle-Town Cities**: Iconic Great House Citadels wrapped by snug flanking town-houses, low crenellated town walls, and courtyard torches.
+- **9 Embracing U-Shaped Sheltered Harbor Basins & Ships**: White Harbor Timber Mole, Sunspear Sandstone Quay, Gulltown Stone Breakwater, Oldtown Hightower Harbor, Pyke Basalt Sea-Walls, Braavos 5-Arch Marble Arcade, King's Landing Fortified Basin, Pentos Stepped Terrace, and Driftmark Curved Beacon Basin — each cradling its bespoke GoT vessel snugly **inside calm sheltered breakwater arms** with twin pierhead beacons and petite `0.255R` flush-inset medallions (auto-fading in Pure Mode `N`).
+- **30 Non-Repeating Westeros Watercolor Paintings**: 15 regional Resource cards (stacked 1–3 deep with fan-on-hover in your hand!) + 15 double-bronze framed Tarot Development cards with 3D flip reveal and full 15-Card Deck Gallery.
 
 ### 5. Tournament-Accurate CATAN Rules Engine & Strategic AI Lords
-- **Red-Number Invariant**: High-probability **`6`** and **`8`** ivory-enamel medallions (`•••••`) never sit on adjacent hexes across 19-, 30-, and 37-hex boards.
-- **Official Piece & Bank Scarcity Caps**: `5 Settlements`, `4 Cities` (upgrading returns the Settlement to your pool), `15 Roads` per player, and official bank-shortage payout rules.
-- **Complete Development Deck**: `Knight`, `Hidden Victory Point` (instant win upon reaching `10 VP` on your turn), `Road Building`, `Year of Plenty`, and `Monopoly` (max 1 non-VP card per turn; newly bought cards locked until next turn; pre-roll Knight play supported).
-- **Exact Longest Road & Largest Army**: Full DFS backtracking simple-path Longest Road solver (`≥ 5` continuous roads, **accurately broken when an opponent places a Settlement on an intermediate vertex**) and Largest Army (`≥ 3` Knights, transferring only on strictly higher count).
-- **5–8 Player Special Building Phase**: Between turns on 5–8 player tables, eligible houses with affordable builds may construct Roads, Settlements, Cities, or buy Development Cards in clockwise order (automatically skipping players who cannot afford any build so turns stay brisk).
+- Implemented in **both** pure Swift 6 (`Sources/Engine/CatanEngine.swift`, `11/11` native tests passing, full 8P 37-hex AI match in `< 45 ms`) and TypeScript (`src/engine/`, `15/15` Vitest suites):
+  - Red-Number Invariant (no adjacent `6`/`8`), Snake Draft setup, strict Distance Rule (hover-only muted terracotta markers & whisper), piece/bank scarcity caps, all 5 Dev Cards, bitmask DFS Longest Road (properly broken by opponent settlements), Largest Army, Maritime/Domestic trading, and 5–8P **Special Building Phase**.
 
-### 6. Five-Language Localization & Transparent Liquid-Glass Whisper HUD
-- **5 Complete Idiomatic Localizations**: Instant live switching across **`繁體中文`**, **`简体中文`**, **`English`**, **`日本語`**, and **`한국어`** (via Landing pill, macOS Control Center popover, or native macOS Menu Bar), using canon *A Song of Ice and Fire* / HBO *Game of Thrones* and official *CATAN* terminology.
-- **Script-Tailored Engraved Serif Fonts**: Pairs *Cinzel* & *Cormorant Garamond* with *Noto Serif TC*, *Noto Serif SC*, *Shippori Mincho*, and *Noto Serif KR* (with offline macOS serif fallbacks).
-- **Apple visionOS Polarized Crystal Liquid-Glass HUD (>95% Open 3D Viewport)**: Borderless transparent polarized smoked-crystal glass with directional prism rim refraction and crisp luminous typography (`1` slim Turn Whisper capsule, `3` circular Control Center / Camera / Chronicle glass buttons, `56px` borderless House Medallion ribbon with hover popovers, setup-hidden context-aware Bottom Dock, Collector Tarot 3D-tilt Development Card Fan, direct 3D Harbor clicking with golden caravan trade arcs, a **grabbable full-board 1:1 turntable enameled-gold HBO Astrolabe bezel** with mechanical watch-detent audio, and 1-key **`H`** Zen Mode).
+### 6. Five-Language Localization & Frosted Alabaster-Vellum Liquid Glass UI
+- Instant live switching across **`繁體中文`**, **`简体中文`**, **`English`**, **`日本語`**, and **`한국어`**.
+- Dual **Sunlit Frosted Alabaster-Vellum Day** (`citadelDay`) and **Moonlit Smoked-Sapphire Night** (`obsidianNight`) pure SwiftUI Liquid Glass (`.ultraThinMaterial` / `.regularMaterial`) interfaces.
 
 ---
 
 ## Quick Start · 快速開始
 
-### Prerequisites
-- **macOS 13.0+** (Apple Silicon `arm64` or Intel `x86_64`) with Xcode Command Line Tools (`swiftc`, `iconutil`, `codesign`) for building `WesterosCatan.app`
-- **Node.js 20+** and `npm`
-
-### Option A: Build & Launch the Native macOS App (`WesterosCatan.app`) — Flagship
+### Option A: Launch or Build the Pure Native macOS App (`WesterosCatan.app`) — Flagship
 
 ```bash
 git clone https://github.com/Clive-Reid/got-catan.git
 cd got-catan
 
-# 1. Install dependencies & build production client + WebSocket server
-npm install
-npm run build
-
-# 2. Package & ad-hoc sign the self-contained Universal macOS application bundle
+# Build & ad-hoc sign the 100% Pure Native Universal (arm64 + x86_64) Swift + Metal app
+# (Pass --skip-export if you don't have Node/tsx installed and want to use the pre-exported .wcmesh.gz assets!)
 bash macos/build_mac_app.sh
 
-# 3. Launch WesterosCatan.app (or drag WesterosCatan.app into /Applications!)
+# Launch WesterosCatan.app (zero Node.js / zero browser required!)
 open WesterosCatan.app
 ```
 
-> **Tip — Instant Multi-Player on One Mac or Across Wi-Fi:**
-> - Inside `WesterosCatan.app`, create a 4–8 Player Multiplayer Room (e.g., room code `WOLF`), then press **`⌘N`** to open an independent **Player #2 Window** right beside it and join room `WOLF`!
-> - Or press **`⇧⌘C`** (*Multiplayer → Copy LAN Multiplayer URL…*) and share the `http://192.168.x.x:3456` link with friends on the same Wi-Fi (Mac, iPad, iPhone, Windows, Android).
+> **Instant Local or Wi-Fi Multiplayer:**
+> - **Solo vs AI**: Pick your Great House, 4–8 seats, and launch immediately.
+> - **Pass & Play Hotseat**: Built-in hand-privacy shield locks between human turns.
+> - **Same-Mac Multi-Window (`⌘N`)**: Create a LAN room in Window #1, press **`⌘N`** to open Window #2, and join with 1 click via Bonjour discovery!
+> - **Wi-Fi LAN**: Friends on other Macs on the same Wi-Fi see your room automatically in the LAN Discovery list or join via room code & LAN address.
 
-### Option B: Run as a Web Multiplayer Server & Browser App
+### Option B: Run the Companion WebGL 2.0 Multiplayer Server & Browser App
 
 ```bash
-# Production multiplayer server (serves built WebGL app + WebSocket rooms on 0.0.0.0:3456)
+npm install
 npm run build
 npm start
 # Open http://127.0.0.1:3456 (or your LAN IP printed in the console)
-
-# Development mode (hot-reloading Vite client + tsx WebSocket server)
-npm run dev
 ```
 
 ### Verification & Automated Tests
 
 ```bash
-npm run typecheck   # TypeScript strict verification (client + server + shared + i18n)
-npm test            # Vitest suite (19/30/37 topology, Catan rules, Longest Road, AI games, WS server)
+# Pure Swift Engine Suite (11/11 tests including 4P/6P/8P full simulated matches)
+cd macos/NativeWesterosCatan
+swiftc -O -swift-version 6 -target arm64-apple-macosx13.0 -parse-as-library \
+  Sources/Core/*.swift Sources/Engine/*.swift Tests/EngineTests.swift -o /tmp/wc_engine_tests \
+  && /tmp/wc_engine_tests
+
+# TypeScript / Web Engine & Server Verification
+npm run typecheck
+npm test
 ```
 
 ---
@@ -122,15 +124,13 @@ npm test            # Vitest suite (19/30/37 topology, Catan rules, Longest Road
 
 | Shortcut | Action | Description |
 | :---: | :--- | :--- |
-| **`⌘N`** | **Open Second Player Window** | Opens a new `NSWindow` with isolated `WKWebsiteDataStore.nonPersistent()` (preserves `?room=CODE` for 1-click seat join) |
-| **`⇧⌘N`** | **New Clean Lobby Window** | Opens a fresh isolated player window at the main lobby |
-| **`⇧⌘C`** | **Copy LAN Multiplayer URL…** | Copies Wi-Fi LAN multiplayer URL to clipboard & displays all network addresses |
-| **`⇧⌘O`** | **Open in Default Browser** | Opens the active table/room URL in Safari or Chrome |
-| **`⌘I`** | **Server & LAN Status…** | Shows embedded/attached Node server health, port, and active room count |
-| **`⌘R`** | **Reload Table** | Refreshes the active game view (automatically reconnects to your seat) |
+| **`⌘N`** | **New Player Window** | Opens an independent window with its own `GameSessionController` for instant side-by-side LAN multiplayer |
+| **`N`** | **Rim Plaques / Pure Diorama** | Toggles Front-Rim Engraved Bronze Number Plaques vs unobstructed Pure Diorama mode |
+| **`Space` (Hold)** | **Quick Plaque Peek** | Temporarily reveals all hex number plaques while held in Pure Diorama or close-up mode |
+| **`⇧⌘L`** | **Day / Night Lighting** | Toggles Sunlit Alabaster-Vellum Day & Moonlit Sapphire Night across 3D Metal & SwiftUI glass |
+| **`⌘1` / `⌘2` / `⌘3`** | **Camera Presets** | Switches between Diorama, Tactical Top, and Cinematic Orbit views |
+| **`⇧⌘M`** | **Mute / Unmute Audio** | Toggles procedural `AVAudioEngine` tabletop Foley SFX |
 | **`⌃⌘F`** | **Toggle Full Screen** | Enters or exits native macOS Full Screen space |
-| **`⌘0` / `⌘+` / `⌘-`** | **UI Zoom Reset / In / Out** | Adjusts interface scale cleanly |
-| **`H`** | **Toggle Zen Mode (In-Game)** | Collapses/restores floating HUD panels for pure 3D diorama inspection |
 
 ---
 
@@ -138,22 +138,28 @@ npm test            # Vitest suite (19/30/37 topology, Catan rules, Longest Road
 
 ```text
 got-catan/
-├── src/
-│   ├── shared/           # Shared TypeScript contracts, 19/30/37-hex topologies, GoT lore & 5-locale i18n
-│   │   └── i18n/         # Complete zh-TW, zh-CN, en, ja, ko dictionaries & dynamic log formatters
-│   ├── engine/           # Pure deterministic Catan 5e + 5–8p rules engine, DFS Longest Road & AI Lords
-│   ├── server/           # HTTP + WebSocket (/ws) room server, state sanitization & LAN discovery (/api/server-info)
-│   └── client/
-│       ├── net/          # Multi-mode game hook (LAN WebSocket rooms, Solo vs AI, Local Hotseat)
-│       ├── scene/        # Three.js PBR BoardStage, 37 unique GoT hex dioramas, Ice-Jade Night King & 8 House sets
-│       ├── ui/           # Apple frosted-glass spatial HUD, 4–8p Lobby, Trade Drawer, Diorama Inspector & Victory view
-│       └── audio/        # Procedural Web Audio API tactile tabletop sound synthesizer
 ├── macos/
-│   ├── WesterosCatanApp.swift  # Native AppKit + WKWebView macOS app, embedded server supervisor & menu bar
-│   ├── generate_icon.swift     # CoreGraphics 1024x1024 Liquid-Glass Iron Throne squircle renderer -> AppIcon.icns
-│   ├── Info.plist              # macOS bundle metadata, 5-locale declarations & local LAN ATS policy
-│   └── build_mac_app.sh        # Reproducible Universal binary + self-contained WesterosCatan.app builder
-└── tests/                # Vitest unit & WebSocket multi-client integration test suites
+│   ├── NativeWesterosCatan/        # 100% Pure Native Swift + SwiftUI + Apple Metal Package
+│   │   ├── Package.swift           # SwiftPM manifest (WesterosCatanKit + WesterosCatan executable)
+│   │   ├── Sources/
+│   │   │   ├── Core/               # Models, 19/30/37 HexTopology, 37-Hex GotLore, 5-Language Localization
+│   │   │   ├── Engine/             # Pure Swift CatanEngine (4-8P, DFS Longest Road, Special Build) & CatanAI
+│   │   │   ├── Network/            # Network.framework NWListener WebSocket Server, Bonjour & GameSessionController
+│   │   │   ├── Metal/              # WCMeshLoader (WCM2), WatercolorShaders.metal, BoardWorldConnections, SSAO/4096px Shadows, Plaques, Weather
+│   │   │   ├── Audio/              # AVFoundation AVAudioEngine procedural tabletop Foley synthesizer
+│   │   │   ├── UI/                 # 10 SwiftUI Liquid Glass views (Lobby, Spatial HUD, Tarot Cards, Trade, Almanac)
+│   │   │   └── App/                # Native macOS App entrypoint, Menu Bar & borderless hover drag chrome
+│   │   ├── Resources/
+│   │   │   ├── Assets/             # 74 lossless Float32 .wcmesh.gz binary 3D dioramas, pieces, harbors & coastlines
+│   │   │   └── Cards/              # 30 bundled Westeros watercolor Resource & Tarot Development card paintings
+│   │   └── Tests/EngineTests.swift # Standalone Swift 6 11-suite Catan rules & 8P AI benchmark
+│   ├── generate_icon.swift         # CoreGraphics 1024x1024 Liquid-Glass Iron Throne squircle renderer -> AppIcon.icns
+│   ├── Info.plist                  # macOS 13.0+ bundle metadata, 5-locale declarations & Bonjour LAN permissions
+│   └── build_mac_app.sh            # Universal (arm64 + x86_64) Pure Native WesterosCatan.app builder & codesigner
+├── scripts/
+│   └── export_native_assets.mjs    # Headless Three.js -> lossless Float32 WCM2 raw-DEFLATE `.wcmesh.gz` exporter
+├── src/                            # Companion TypeScript / Three.js WebGL 2.0 Web Multiplayer Edition
+└── tests/                          # Vitest web engine & server integration test suites
 ```
 
 ---
@@ -162,6 +168,6 @@ got-catan/
 
 Released under the **[MIT License](./LICENSE)**.
 
-All source code, procedural 3D geometry generators, materials, game rules logic, localization dictionaries, WebAudio synthesizers, and native macOS Swift wrapper code in this repository are original open-source software.
+All source code, procedural 3D geometry generators, Metal shaders, game rules logic, localization dictionaries, procedural audio synthesizers, and native SwiftUI macOS application code in this repository are original open-source software.
 
 *Game of Thrones*, *A Song of Ice and Fire*, and related names are trademarks of Home Box Office, Inc. (HBO) and/or George R. R. Martin. *CATAN* is a trademark of Catan GmbH and Catan Studio. This non-commercial, educational open-source fan tribute contains zero ripped or copyrighted third-party media assets and is not affiliated with or endorsed by HBO, George R. R. Martin, or Catan GmbH.

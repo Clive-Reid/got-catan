@@ -27,9 +27,9 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
-    <string>100</string>
+    <string>200</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.board-games</string>
     <key>LSMinimumSystemVersion</key>
@@ -42,10 +42,14 @@
     <string>NSApplication</string>
     <key>NSHumanReadableCopyright</key>
     <string>MIT License · Open-Source Fan Tribute to A Song of Ice and Fire &amp; CATAN</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Realm of Westeros: Catan uses your local Wi-Fi network to host and discover nearby LAN multiplayer matches.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_westeroscatan._tcp</string>
+    </array>
     <key>NSAppTransportSecurity</key>
     <dict>
-        <key>NSAllowsArbitraryLoads</key>
-        <true/>
         <key>NSAllowsLocalNetworking</key>
         <true/>
     </dict>

@@ -1,0 +1,650 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-26T17:01:28.704Z",
+  "totals": {
+    "assetCount": 74,
+    "vertices": 1060822,
+    "triangles": 1061645,
+    "rawBytes": 44863740,
+    "compressedBytes": 18003694
+  },
+  "assets": [
+    {
+      "path": "hexes/wolfswood_godswood.wcmesh.gz",
+      "submeshes": 32,
+      "vertices": 24199,
+      "triangles": 30055,
+      "rawBytes": 1054596,
+      "compressedBytes": 553511
+    },
+    {
+      "path": "hexes/haunted_forest.wcmesh.gz",
+      "submeshes": 31,
+      "vertices": 27105,
+      "triangles": 30651,
+      "rawBytes": 1162680,
+      "compressedBytes": 574202
+    },
+    {
+      "path": "hexes/kingswood_hunt.wcmesh.gz",
+      "submeshes": 33,
+      "vertices": 29582,
+      "triangles": 33188,
+      "rawBytes": 1267264,
+      "compressedBytes": 617379
+    },
+    {
+      "path": "hexes/deepwood_motte.wcmesh.gz",
+      "submeshes": 24,
+      "vertices": 24341,
+      "triangles": 28086,
+      "rawBytes": 1047112,
+      "compressedBytes": 496955
+    },
+    {
+      "path": "hexes/rainwood_stormlands.wcmesh.gz",
+      "submeshes": 30,
+      "vertices": 26421,
+      "triangles": 33784,
+      "rawBytes": 1156756,
+      "compressedBytes": 610687
+    },
+    {
+      "path": "hexes/whispering_wood.wcmesh.gz",
+      "submeshes": 26,
+      "vertices": 23505,
+      "triangles": 29376,
+      "rawBytes": 1024948,
+      "compressedBytes": 543242
+    },
+    {
+      "path": "hexes/isle_of_faces.wcmesh.gz",
+      "submeshes": 24,
+      "vertices": 23748,
+      "triangles": 29996,
+      "rawBytes": 1037224,
+      "compressedBytes": 503700
+    },
+    {
+      "path": "hexes/dothraki_sea.wcmesh.gz",
+      "submeshes": 37,
+      "vertices": 31236,
+      "triangles": 36454,
+      "rawBytes": 1346788,
+      "compressedBytes": 599373
+    },
+    {
+      "path": "hexes/highgarden_meadows.wcmesh.gz",
+      "submeshes": 23,
+      "vertices": 32503,
+      "triangles": 37952,
+      "rawBytes": 1400044,
+      "compressedBytes": 593133
+    },
+    {
+      "path": "hexes/vale_alyssas_tears.wcmesh.gz",
+      "submeshes": 47,
+      "vertices": 41911,
+      "triangles": 42644,
+      "rawBytes": 1769188,
+      "compressedBytes": 768365
+    },
+    {
+      "path": "hexes/tarth_sapphire_downs.wcmesh.gz",
+      "submeshes": 34,
+      "vertices": 28702,
+      "triangles": 31612,
+      "rawBytes": 1226224,
+      "compressedBytes": 548388
+    },
+    {
+      "path": "hexes/bear_island_moors.wcmesh.gz",
+      "submeshes": 45,
+      "vertices": 38491,
+      "triangles": 46130,
+      "rawBytes": 1666792,
+      "compressedBytes": 786345
+    },
+    {
+      "path": "hexes/horn_hill_downs.wcmesh.gz",
+      "submeshes": 48,
+      "vertices": 41985,
+      "triangles": 46016,
+      "rawBytes": 1792180,
+      "compressedBytes": 793750
+    },
+    {
+      "path": "hexes/lhazar_lamb_valleys.wcmesh.gz",
+      "submeshes": 61,
+      "vertices": 36502,
+      "triangles": 41032,
+      "rawBytes": 1566136,
+      "compressedBytes": 684182
+    },
+    {
+      "path": "hexes/reach_goldengrove.wcmesh.gz",
+      "submeshes": 34,
+      "vertices": 19515,
+      "triangles": 20108,
+      "rawBytes": 826468,
+      "compressedBytes": 303870
+    },
+    {
+      "path": "hexes/riverrun_watermills.wcmesh.gz",
+      "submeshes": 41,
+      "vertices": 25127,
+      "triangles": 21653,
+      "rawBytes": 1038444,
+      "compressedBytes": 366622
+    },
+    {
+      "path": "hexes/arbor_terraces.wcmesh.gz",
+      "submeshes": 31,
+      "vertices": 24338,
+      "triangles": 26446,
+      "rawBytes": 1037836,
+      "compressedBytes": 404994
+    },
+    {
+      "path": "hexes/blackwater_granaries.wcmesh.gz",
+      "submeshes": 32,
+      "vertices": 16057,
+      "triangles": 17260,
+      "rawBytes": 684700,
+      "compressedBytes": 249447
+    },
+    {
+      "path": "hexes/tumbleton_market.wcmesh.gz",
+      "submeshes": 44,
+      "vertices": 21091,
+      "triangles": 21782,
+      "rawBytes": 894208,
+      "compressedBytes": 349590
+    },
+    {
+      "path": "hexes/castle_darry_plowlands.wcmesh.gz",
+      "submeshes": 44,
+      "vertices": 29423,
+      "triangles": 26886,
+      "rawBytes": 1224784,
+      "compressedBytes": 414561
+    },
+    {
+      "path": "hexes/pentos_velvet_estates.wcmesh.gz",
+      "submeshes": 31,
+      "vertices": 23186,
+      "triangles": 25176,
+      "rawBytes": 988744,
+      "compressedBytes": 390312
+    },
+    {
+      "path": "hexes/dorne_princes_pass.wcmesh.gz",
+      "submeshes": 30,
+      "vertices": 19993,
+      "triangles": 16737,
+      "rawBytes": 823068,
+      "compressedBytes": 321882
+    },
+    {
+      "path": "hexes/lannisport_kilns.wcmesh.gz",
+      "submeshes": 40,
+      "vertices": 16952,
+      "triangles": 15882,
+      "rawBytes": 709420,
+      "compressedBytes": 288887
+    },
+    {
+      "path": "hexes/harrenhal_godseye.wcmesh.gz",
+      "submeshes": 27,
+      "vertices": 18663,
+      "triangles": 15685,
+      "rawBytes": 768588,
+      "compressedBytes": 329935
+    },
+    {
+      "path": "hexes/sunspear_water_gardens.wcmesh.gz",
+      "submeshes": 47,
+      "vertices": 23603,
+      "triangles": 27316,
+      "rawBytes": 1018132,
+      "compressedBytes": 441041
+    },
+    {
+      "path": "hexes/astapor_red_pyramids.wcmesh.gz",
+      "submeshes": 30,
+      "vertices": 22870,
+      "triangles": 20806,
+      "rawBytes": 951052,
+      "compressedBytes": 353708
+    },
+    {
+      "path": "hexes/meereen_great_pyramid.wcmesh.gz",
+      "submeshes": 37,
+      "vertices": 16836,
+      "triangles": 16540,
+      "rawBytes": 708904,
+      "compressedBytes": 290071
+    },
+    {
+      "path": "hexes/red_keep_crimson_cliffs.wcmesh.gz",
+      "submeshes": 38,
+      "vertices": 21783,
+      "triangles": 15838,
+      "rawBytes": 882880,
+      "compressedBytes": 304081
+    },
+    {
+      "path": "hexes/casterly_rock_mines.wcmesh.gz",
+      "submeshes": 30,
+      "vertices": 16197,
+      "triangles": 12462,
+      "rawBytes": 660760,
+      "compressedBytes": 245141
+    },
+    {
+      "path": "hexes/dragonstone_obsidian.wcmesh.gz",
+      "submeshes": 27,
+      "vertices": 15787,
+      "triangles": 6676,
+      "rawBytes": 610996,
+      "compressedBytes": 175161
+    },
+    {
+      "path": "hexes/eyrie_giants_lance.wcmesh.gz",
+      "submeshes": 24,
+      "vertices": 18209,
+      "triangles": 17508,
+      "rawBytes": 762892,
+      "compressedBytes": 337482
+    },
+    {
+      "path": "hexes/the_wall_castle_black.wcmesh.gz",
+      "submeshes": 36,
+      "vertices": 30120,
+      "triangles": 28716,
+      "rawBytes": 1260088,
+      "compressedBytes": 526316
+    },
+    {
+      "path": "hexes/golden_tooth_mines.wcmesh.gz",
+      "submeshes": 30,
+      "vertices": 18591,
+      "triangles": 18584,
+      "rawBytes": 783676,
+      "compressedBytes": 346015
+    },
+    {
+      "path": "hexes/great_wyk_iron_crags.wcmesh.gz",
+      "submeshes": 30,
+      "vertices": 15967,
+      "triangles": 16154,
+      "rawBytes": 674632,
+      "compressedBytes": 295764
+    },
+    {
+      "path": "hexes/old_valyria_volcanoes.wcmesh.gz",
+      "submeshes": 34,
+      "vertices": 12549,
+      "triangles": 6728,
+      "rawBytes": 495412,
+      "compressedBytes": 138479
+    },
+    {
+      "path": "hexes/lands_of_always_winter.wcmesh.gz",
+      "submeshes": 29,
+      "vertices": 14164,
+      "triangles": 6458,
+      "rawBytes": 551452,
+      "compressedBytes": 172672
+    },
+    {
+      "path": "hexes/red_waste_vaes_tolorro.wcmesh.gz",
+      "submeshes": 24,
+      "vertices": 13841,
+      "triangles": 16812,
+      "rawBytes": 601468,
+      "compressedBytes": 307475
+    },
+    {
+      "path": "pieces/house_stark_road.wcmesh.gz",
+      "submeshes": 21,
+      "vertices": 1304,
+      "triangles": 612,
+      "rawBytes": 52648,
+      "compressedBytes": 10365
+    },
+    {
+      "path": "pieces/house_stark_settlement.wcmesh.gz",
+      "submeshes": 50,
+      "vertices": 3008,
+      "triangles": 1298,
+      "rawBytes": 120892,
+      "compressedBytes": 22178
+    },
+    {
+      "path": "pieces/house_stark_city.wcmesh.gz",
+      "submeshes": 88,
+      "vertices": 6216,
+      "triangles": 3410,
+      "rawBytes": 252700,
+      "compressedBytes": 48285
+    },
+    {
+      "path": "pieces/house_lannister_road.wcmesh.gz",
+      "submeshes": 22,
+      "vertices": 1964,
+      "triangles": 792,
+      "rawBytes": 77584,
+      "compressedBytes": 14219
+    },
+    {
+      "path": "pieces/house_lannister_settlement.wcmesh.gz",
+      "submeshes": 42,
+      "vertices": 3337,
+      "triangles": 1298,
+      "rawBytes": 131968,
+      "compressedBytes": 24020
+    },
+    {
+      "path": "pieces/house_lannister_city.wcmesh.gz",
+      "submeshes": 89,
+      "vertices": 5675,
+      "triangles": 2610,
+      "rawBytes": 228520,
+      "compressedBytes": 37379
+    },
+    {
+      "path": "pieces/house_targaryen_road.wcmesh.gz",
+      "submeshes": 20,
+      "vertices": 1210,
+      "triangles": 576,
+      "rawBytes": 48952,
+      "compressedBytes": 9608
+    },
+    {
+      "path": "pieces/house_targaryen_settlement.wcmesh.gz",
+      "submeshes": 44,
+      "vertices": 3332,
+      "triangles": 1318,
+      "rawBytes": 132100,
+      "compressedBytes": 24252
+    },
+    {
+      "path": "pieces/house_targaryen_city.wcmesh.gz",
+      "submeshes": 92,
+      "vertices": 6071,
+      "triangles": 3534,
+      "rawBytes": 248608,
+      "compressedBytes": 49972
+    },
+    {
+      "path": "pieces/house_baratheon_road.wcmesh.gz",
+      "submeshes": 22,
+      "vertices": 1248,
+      "triangles": 592,
+      "rawBytes": 50608,
+      "compressedBytes": 9911
+    },
+    {
+      "path": "pieces/house_baratheon_settlement.wcmesh.gz",
+      "submeshes": 44,
+      "vertices": 3199,
+      "triangles": 1278,
+      "rawBytes": 127072,
+      "compressedBytes": 23862
+    },
+    {
+      "path": "pieces/house_baratheon_city.wcmesh.gz",
+      "submeshes": 92,
+      "vertices": 5312,
+      "triangles": 2630,
+      "rawBytes": 215860,
+      "compressedBytes": 40751
+    },
+    {
+      "path": "pieces/house_tyrell_road.wcmesh.gz",
+      "submeshes": 22,
+      "vertices": 1735,
+      "triangles": 732,
+      "rawBytes": 68980,
+      "compressedBytes": 12687
+    },
+    {
+      "path": "pieces/house_tyrell_settlement.wcmesh.gz",
+      "submeshes": 43,
+      "vertices": 3236,
+      "triangles": 1270,
+      "rawBytes": 128260,
+      "compressedBytes": 24022
+    },
+    {
+      "path": "pieces/house_tyrell_city.wcmesh.gz",
+      "submeshes": 94,
+      "vertices": 6501,
+      "triangles": 4192,
+      "rawBytes": 268228,
+      "compressedBytes": 51513
+    },
+    {
+      "path": "pieces/house_greyjoy_road.wcmesh.gz",
+      "submeshes": 20,
+      "vertices": 1280,
+      "triangles": 604,
+      "rawBytes": 51640,
+      "compressedBytes": 10154
+    },
+    {
+      "path": "pieces/house_greyjoy_settlement.wcmesh.gz",
+      "submeshes": 49,
+      "vertices": 2976,
+      "triangles": 1314,
+      "rawBytes": 119740,
+      "compressedBytes": 21721
+    },
+    {
+      "path": "pieces/house_greyjoy_city.wcmesh.gz",
+      "submeshes": 86,
+      "vertices": 5997,
+      "triangles": 3346,
+      "rawBytes": 244240,
+      "compressedBytes": 51498
+    },
+    {
+      "path": "pieces/house_martell_road.wcmesh.gz",
+      "submeshes": 22,
+      "vertices": 1800,
+      "triangles": 748,
+      "rawBytes": 71416,
+      "compressedBytes": 12984
+    },
+    {
+      "path": "pieces/house_martell_settlement.wcmesh.gz",
+      "submeshes": 41,
+      "vertices": 3327,
+      "triangles": 1538,
+      "rawBytes": 132952,
+      "compressedBytes": 25537
+    },
+    {
+      "path": "pieces/house_martell_city.wcmesh.gz",
+      "submeshes": 84,
+      "vertices": 5457,
+      "triangles": 3354,
+      "rawBytes": 224656,
+      "compressedBytes": 49072
+    },
+    {
+      "path": "pieces/house_arryn_road.wcmesh.gz",
+      "submeshes": 22,
+      "vertices": 1964,
+      "triangles": 792,
+      "rawBytes": 77584,
+      "compressedBytes": 14256
+    },
+    {
+      "path": "pieces/house_arryn_settlement.wcmesh.gz",
+      "submeshes": 43,
+      "vertices": 3379,
+      "triangles": 1350,
+      "rawBytes": 133888,
+      "compressedBytes": 24588
+    },
+    {
+      "path": "pieces/house_arryn_city.wcmesh.gz",
+      "submeshes": 90,
+      "vertices": 6496,
+      "triangles": 3602,
+      "rawBytes": 264124,
+      "compressedBytes": 50857
+    },
+    {
+      "path": "pieces/night_king.wcmesh.gz",
+      "submeshes": 90,
+      "vertices": 9921,
+      "triangles": 15468,
+      "rawBytes": 458620,
+      "compressedBytes": 176711
+    },
+    {
+      "path": "harbors/harbor_generic_braavos.wcmesh.gz",
+      "submeshes": 57,
+      "vertices": 3967,
+      "triangles": 3666,
+      "rawBytes": 170296,
+      "compressedBytes": 32692,
+      "badgePos": [
+        -0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_grain_oldtown_arbor.wcmesh.gz",
+      "submeshes": 49,
+      "vertices": 3063,
+      "triangles": 2436,
+      "rawBytes": 129604,
+      "compressedBytes": 28528,
+      "badgePos": [
+        0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_ore_pyke_ironborn.wcmesh.gz",
+      "submeshes": 74,
+      "vertices": 3985,
+      "triangles": 2780,
+      "rawBytes": 167260,
+      "compressedBytes": 31668,
+      "badgePos": [
+        -0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_generic_kings_landing.wcmesh.gz",
+      "submeshes": 61,
+      "vertices": 3146,
+      "triangles": 2132,
+      "rawBytes": 131920,
+      "compressedBytes": 26373,
+      "badgePos": [
+        -0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_wool_highgarden.wcmesh.gz",
+      "submeshes": 51,
+      "vertices": 3977,
+      "triangles": 3984,
+      "rawBytes": 171988,
+      "compressedBytes": 45432,
+      "badgePos": [
+        -0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_generic_pentos.wcmesh.gz",
+      "submeshes": 46,
+      "vertices": 3026,
+      "triangles": 2410,
+      "rawBytes": 127828,
+      "compressedBytes": 28549,
+      "badgePos": [
+        0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_generic_driftmark.wcmesh.gz",
+      "submeshes": 60,
+      "vertices": 4062,
+      "triangles": 2488,
+      "rawBytes": 166936,
+      "compressedBytes": 33779,
+      "badgePos": [
+        0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_brick_dorne_lannisport.wcmesh.gz",
+      "submeshes": 51,
+      "vertices": 3361,
+      "triangles": 2942,
+      "rawBytes": 143560,
+      "compressedBytes": 30290,
+      "badgePos": [
+        0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "harbors/harbor_lumber_white_harbor.wcmesh.gz",
+      "submeshes": 78,
+      "vertices": 4175,
+      "triangles": 2918,
+      "rawBytes": 175312,
+      "compressedBytes": 31925,
+      "badgePos": [
+        0.34,
+        0.038,
+        0.34
+      ]
+    },
+    {
+      "path": "coastlines/coast_standard_19.wcmesh.gz",
+      "submeshes": 11,
+      "vertices": 15674,
+      "triangles": 20814,
+      "rawBytes": 690220,
+      "compressedBytes": 282390
+    },
+    {
+      "path": "coastlines/coast_extended_30.wcmesh.gz",
+      "submeshes": 11,
+      "vertices": 15674,
+      "triangles": 20814,
+      "rawBytes": 690220,
+      "compressedBytes": 282589
+    },
+    {
+      "path": "coastlines/coast_grand_37.wcmesh.gz",
+      "submeshes": 11,
+      "vertices": 15674,
+      "triangles": 20814,
+      "rawBytes": 690220,
+      "compressedBytes": 282359
+    }
+  ]
+}
