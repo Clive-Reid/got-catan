@@ -1,17 +1,17 @@
 /**
  * 3 Collector-Grade Sculpted Game of Thrones Mountains Dioramas (`ore`):
  * 1. `casterly_rock_mines` — Towering sculpted sunlit gold-and-limestone coastal cliff headland
- *    with stratified rocky ledges, multi-turret crimson-and-gold Lannister fortress crown &
- *    battlements, turquoise Sunset Sea cove with crisp cream surf foam at SW cliff toe,
- *    terraced timber mine adit portal with iron rails, riveted ore carts, lantern glow & gold veins.
+ *    with stratified rocky ledges feathering into unified alpine meadow, multi-turret crimson-and-gold
+ *    Lannister fortress crown & battlements, terraced SW gold-mine quarry & timber ore-sorting crib,
+ *    terraced timber mine adit portal with iron rails, riveted ore carts, lantern glow & packed-earth yard.
  * 2. `dragonstone_obsidian` — Readable smoky slate-indigo volcanic peak & stratified basalt cliffs
- *    with open glowing molten caldera, branching upper magma fissures, curling ash puffs strictly
- *    above the crater, gleaming amethyst-sheened obsidian crystal spire clusters, and a sweeping
- *    sunlit pale-stone arched viaduct bridge hugging the volcanic flank up to the dragon-spired citadel.
- * 3. `eyrie_giants_lance` — Dramatic steep faceted alpine granite-and-snow peaks with sharp sunlit
- *    snow crests, soaring delicate multi-spire white-marble Eyrie palace with cobalt-blue slate
- *    roofs, vaulted stone sky-bridge, glowing amber lancet windows, and lush snow-dusted
- *    dark-emerald alpine Ghibli fir groves.
+ *    feathering smoothly into unified alpine foothills, open glowing molten caldera, branching upper
+ *    magma fissures, curling ash puffs strictly above the crater, gleaming amethyst-sheened obsidian
+ *    crystal spire clusters, and a sweeping sunlit pale-stone arched viaduct bridge welcoming world roads.
+ * 3. `eyrie_giants_lance` — Dramatic steep faceted alpine granite-and-snow peaks rising organically out
+ *    of sunlit olive-sage alpine foothills with sharp sunlit summit snow crests, soaring delicate
+ *    multi-spire white-marble Eyrie palace with cobalt-blue slate roofs, vaulted stone sky-bridge,
+ *    glowing amber lancet windows, and lush alpine Ghibli fir groves.
  */
 
 import * as THREE from 'three';
@@ -23,12 +23,10 @@ import {
   addCratesAndBarrels,
   addPineTree,
   addSculptedArchGate,
-  addShorelineReedsAndFoam,
   addTowerCrenellations,
   applyPainterlyStyle,
   applyPainterlyVertexGradient,
   createContactShadow,
-  createFlowingWaterMaterial,
   createSmoothMound,
   displaceGeometry,
   DisposableTracker,
@@ -102,8 +100,10 @@ function createStratifiedGoldenCliff(
 
   const norm = sculpted.attributes.normal;
   const colors = new Float32Array(pos.count * 3);
-  const cToe = new THREE.Color(0x887254);
-  const cShadowOchre = new THREE.Color(0xb69056);
+  // Feather mountain toe smoothly into Concept Sheet 08 unified alpine olive-sage meadow (#9EA97E)!
+  const cMeadowToe = new THREE.Color(0x9ca77c);
+  const cToe = new THREE.Color(0x96805c);
+  const cShadowOchre = new THREE.Color(0xbc9860);
   const cWarmGold = new THREE.Color(0xdcb878);
   const cSunCrest = new THREE.Color(0xf2dfb2);
   const tmp = new THREE.Color();
@@ -116,16 +116,18 @@ function createStratifiedGoldenCliff(
     const hNorm = Math.max(0, Math.min(1, (vy + height * 0.5) / height));
     const strata = 0.5 + 0.5 * Math.sin(hNorm * 18.0 + vx * 3.2 - vz * 2.6);
 
-    if (hNorm < 0.24) {
-      tmp.copy(cToe).lerp(cShadowOchre, hNorm / 0.24);
+    if (hNorm < 0.14) {
+      tmp.copy(cMeadowToe).lerp(cToe, hNorm / 0.14);
+    } else if (hNorm < 0.3) {
+      tmp.copy(cToe).lerp(cShadowOchre, (hNorm - 0.14) / 0.16);
     } else {
-      tmp.copy(cShadowOchre).lerp(cWarmGold, Math.min(1, (hNorm - 0.2) * 1.15));
+      tmp.copy(cShadowOchre).lerp(cWarmGold, Math.min(1, (hNorm - 0.26) * 1.15));
     }
-    if (ny > 0.48 || (hNorm > 0.72 && strata > 0.45)) {
+    if (hNorm > 0.25 && (ny > 0.48 || (hNorm > 0.72 && strata > 0.45))) {
       const lift = Math.min(0.85, Math.max(ny - 0.42, (hNorm - 0.68) * 0.9));
       tmp.lerp(cSunCrest, Math.max(0, lift));
-    } else if (strata < 0.35) {
-      tmp.lerp(cToe, 0.22);
+    } else if (hNorm > 0.2 && strata < 0.35) {
+      tmp.lerp(cToe, 0.2);
     }
     colors[i * 3] = tmp.r;
     colors[i * 3 + 1] = tmp.g;
@@ -197,9 +199,12 @@ function createVolcanicBasaltCrag(
 
   const norm = sculpted.attributes.normal;
   const colors = new Float32Array(pos.count * 3);
-  const cDeepSlate = new THREE.Color(0x414658);
-  const cMidIndigo = new THREE.Color(0x5e6378);
-  const cSunRidge = new THREE.Color(0x8488a0);
+  // Feather volcanic basalt foot cleanly into Concept Sheet 08 unified alpine meadow (#9EA97E)!
+  const cMeadowFoot = new THREE.Color(0x9aa47b);
+  const cAshSkirt = new THREE.Color(0x707578);
+  const cDeepSlate = new THREE.Color(0x4b5063);
+  const cMidIndigo = new THREE.Color(0x63687d);
+  const cSunRidge = new THREE.Color(0x888ca4);
   const cEmberRim = new THREE.Color(0xc9612c);
   const tmp = new THREE.Color();
 
@@ -212,9 +217,19 @@ function createVolcanicBasaltCrag(
     const hNorm = Math.max(0, Math.min(1, (vy + height * 0.5) / height));
     const sunFace = Math.max(0, Math.min(1, 0.45 + ny * 0.55 + nx * 0.28));
 
-    tmp.copy(cDeepSlate).lerp(cMidIndigo, Math.min(1, 0.25 + hNorm * 0.72));
+    tmp.copy(cDeepSlate).lerp(cMidIndigo, Math.min(1, 0.28 + hNorm * 0.7));
     if (sunFace > 0.58) {
       tmp.lerp(cSunRidge, Math.min(0.75, (sunFace - 0.52) * 1.45));
+    }
+    // Soft alpine olive-slate meadow feathering across the bottom 22% mountain skirt (zero harsh dark ring!)
+    if (hNorm < 0.22) {
+      const footT = Math.max(0, Math.min(1, hNorm / 0.22));
+      if (footT < 0.45) {
+        tmp.copy(cMeadowFoot).lerp(cAshSkirt, footT / 0.45);
+      } else {
+        const rockCopy = tmp.clone();
+        tmp.copy(cAshSkirt).lerp(rockCopy, (footT - 0.45) / 0.55);
+      }
     }
     if (options?.craterRimGlow && hNorm > 0.84) {
       const rimT = Math.min(1, (hNorm - 0.84) / 0.16);
@@ -336,9 +351,12 @@ function createSnowCappedCrag(
 
   const norm = sculpted.attributes.normal;
   const colors = new Float32Array(pos.count * 3);
-  const cGraniteDeep = new THREE.Color(0x46566a);
-  const cGraniteMid = new THREE.Color(0x697c92);
-  const cSnowShadow = new THREE.Color(0xc0d5e8);
+  // Feather mountain foot directly into Concept Sheet 08 unified alpine olive-sage meadow (#9EA97E)!
+  const cAlpineMeadow = new THREE.Color(0x9ea97e);
+  const cMossyRock = new THREE.Color(0x738274);
+  const cGraniteDeep = new THREE.Color(0x526274);
+  const cGraniteMid = new THREE.Color(0x72859a);
+  const cSnowShadow = new THREE.Color(0xc4d8ea);
   const cSnowSun = new THREE.Color(0xf0f6fc);
   const tmp = new THREE.Color();
 
@@ -352,28 +370,36 @@ function createSnowCappedCrag(
     const hNorm = Math.max(0, Math.min(1, (vy + height * 0.5) / height));
     const ang = Math.atan2(vz, vx);
 
-    // Crisp alpine snow clings to gentler slopes, sunlit ridge crests, and high shoulders,
-    // while steep near-vertical cliff faces expose crisp dark blue-slate alpine granite!
-    const ridgeMask = Math.sin(ang * ridgeCount + sSeed) * 0.14;
+    // Crisp alpine snow lives on the upper peaks & sunlit high ridges (matching Concept Sheet 08 top-left!),
+    // while lower mountain skirts feather seamlessly into sunlit olive-sage alpine foothills!
+    const ridgeMask = Math.sin(ang * ridgeCount + sSeed) * 0.13;
     const sunDot = Math.max(0, ny * 0.72 + nx * 0.22 + nz * 0.26);
     const snowScore =
-      ny * 0.85 +
-      (hNorm - snowStartFrac) * 0.95 +
+      ny * 0.72 +
+      (hNorm - snowStartFrac) * 1.05 +
       ridgeMask +
-      (sunDot - 0.45) * 0.22;
+      (sunDot - 0.45) * 0.2;
 
-    if (snowScore > 0.42) {
-      // Crisp sunlit alpine snow with cool glacial-blue shaded facets
+    if (hNorm > 0.28 && snowScore > 0.44) {
       const sunLift = Math.max(0, Math.min(1, (sunDot - 0.34) * 1.9));
       tmp.copy(cSnowShadow).lerp(cSnowSun, sunLift);
-    } else if (snowScore > 0.28) {
-      // Narrow crisp rocky-frost transition seam
-      const t = (snowScore - 0.28) / 0.14;
+    } else if (hNorm > 0.26 && snowScore > 0.31) {
+      const t = (snowScore - 0.31) / 0.13;
       tmp.copy(cGraniteMid).lerp(cSnowShadow, t);
     } else {
-      // Exposed faceted alpine slate-granite cliff rock
       const rockLift = Math.max(0, Math.min(1, 0.25 + sunDot * 0.9));
       tmp.copy(cGraniteDeep).lerp(cGraniteMid, rockLift);
+    }
+
+    // Smooth grassy alpine foothill skirt across bottom 24% of every peak (zero stark white/grey disk!)
+    if (hNorm < 0.24) {
+      const footT = Math.max(0, Math.min(1, hNorm / 0.24));
+      if (footT < 0.48) {
+        tmp.copy(cAlpineMeadow).lerp(cMossyRock, footT / 0.48);
+      } else {
+        const rockCopy = tmp.clone();
+        tmp.copy(cMossyRock).lerp(rockCopy, (footT - 0.48) / 0.52);
+      }
     }
 
     colors[i * 3] = tmp.r;
@@ -771,108 +797,97 @@ function buildCasterlyRockMines(
     group.add(seam);
   }
 
-  // --- Turquoise Sunset Sea Cove at SW Cliff Toe with Crisp Cream Surf Foam (Cleanly ABOVE SW Terrain!) ---
-  // Remember rotateX(-PI/2) maps Shape (x, y) -> World (x, 0, -y), so y = -z!
-  // Footprint stays strictly within x <= -0.44 S, z <= 1.26 S, r <= 1.62 S (ZERO plaque overlap, ZERO props inside!)
-  const coveWaterY = 0.096 * S;
-  const sunsetCoveShape = new THREE.Shape();
-  sunsetCoveShape.moveTo(-1.38 * S, -0.36 * S);
-  sunsetCoveShape.quadraticCurveTo(-1.46 * S, -0.74 * S, -1.24 * S, -1.04 * S);
-  sunsetCoveShape.quadraticCurveTo(-0.92 * S, -1.28 * S, -0.48 * S, -1.26 * S);
-  sunsetCoveShape.quadraticCurveTo(-0.42 * S, -0.92 * S, -0.56 * S, -0.64 * S);
-  sunsetCoveShape.quadraticCurveTo(-0.82 * S, -0.42 * S, -1.12 * S, -0.34 * S);
-  sunsetCoveShape.quadraticCurveTo(-1.26 * S, -0.32 * S, -1.38 * S, -0.36 * S);
-  sunsetCoveShape.closePath();
+  // --- Terraced Golden-Limestone SW Mine Quarry Ledge & Ore-Sorting Deck (ZERO isolated cyan puddle!) ---
+  // Replaces the disconnected inland turquoise bathtub with an authentic terraced gold-mine quarry,
+  // weathered limestone arch outcrop, stacked mine shoring timbers, and flush Outlanders packed-earth yard!
+  for (const [qx, qz, rT, rB, qh, seed] of [
+    [-0.94, 0.28, 0.18, 0.34, 0.34, 'cr_quarry_w1'],
+    [-0.78, 0.58, 0.14, 0.28, 0.22, 'cr_quarry_sw'],
+  ] as const) {
+    const qy = yAt(qx * S, qz * S);
+    const qLedge = createStratifiedGoldenCliff(
+      rT * S,
+      rB * S,
+      qh * S,
+      6,
+      3,
+      0.032 * S,
+      seed,
+      goldenCliffMat,
+      tracker,
+      { terrace: true, ridgeCount: 4 }
+    );
+    qLedge.position.set(qx * S, qy + qh * 0.44 * S, qz * S);
+    group.add(qLedge);
+  }
 
-  // Solid turquoise sub-water volume extending cleanly below outer terrain slope so 0 edges float!
-  const coveDepth = 0.062 * S;
-  const coveBedGeo = tracker.trackGeo(
-    new THREE.ExtrudeGeometry(sunsetCoveShape, {
-      depth: coveDepth,
-      bevelEnabled: false,
-      curveSegments: 14,
-    })
-  );
-  coveBedGeo.rotateX(-Math.PI / 2);
-  const coveBed = new THREE.Mesh(coveBedGeo, mats.turquoiseCove);
-  coveBed.position.y = coveWaterY - coveDepth - 0.002 * S;
-  coveBed.receiveShadow = true;
-  group.add(coveBed);
+  // Timber ore-sorting trestle deck & stacked shoring logs tucked cleanly at the SW quarry bench
+  const cribPos = { x: -0.46 * S, z: 0.52 * S };
+  const cribY = yAt(cribPos.x, cribPos.z);
+  const cribGroup = new THREE.Group();
+  cribGroup.position.set(cribPos.x, cribY, cribPos.z);
+  cribGroup.rotation.y = 0.42;
+  group.add(cribGroup);
 
-  // Luminous animated turquoise Sunset Sea surface sitting cleanly at y = 0.096 S
-  const sunsetCoveGeo = tracker.trackGeo(new THREE.ShapeGeometry(sunsetCoveShape, 16));
-  sunsetCoveGeo.rotateX(-Math.PI / 2);
-  const sunsetCoveMat = tracker.trackMat(
-    createFlowingWaterMaterial('cove', {
-      deep: 0x2c7a94,
-      shallow: 0x62bcc8,
-      foam: 0xfbf7eb,
-      opacity: 0.96,
-    })
+  const cribDeck = shadowMesh(
+    tracker.trackGeo(new THREE.BoxGeometry(0.24 * S, 0.036 * S, 0.16 * S)),
+    mats.oakTimber
   );
-  const sunsetCove = new THREE.Mesh(sunsetCoveGeo, sunsetCoveMat);
-  sunsetCove.position.y = coveWaterY;
-  sunsetCove.userData.animated = true;
-  group.add(sunsetCove);
+  cribDeck.position.y = 0.022 * S;
+  cribGroup.add(cribDeck);
 
-  // Crisp layered creamy-white surf foam kissing the SW cliff toe & sandy cove shore!
-  addShorelineReedsAndFoam(
-    group,
-    tracker,
-    [
-      [-1.32 * S, 0.39 * S],
-      [-1.08 * S, 0.37 * S],
-      [-0.82 * S, 0.47 * S],
-      [-0.58 * S, 0.66 * S],
-      [-0.47 * S, 0.95 * S],
-      [-0.52 * S, 1.2 * S],
-    ],
-    coveWaterY,
-    S,
-    { foam: true, reeds: false, foamWidth: 0.056 * S }
-  );
-  // Secondary gentle rolling wave-foam crest inside the bay (pure water foam, zero solid props!)
-  addShorelineReedsAndFoam(
-    group,
-    tracker,
-    [
-      [-1.24 * S, 0.56 * S],
-      [-0.96 * S, 0.62 * S],
-      [-0.72 * S, 0.8 * S],
-      [-0.64 * S, 1.06 * S],
-    ],
-    coveWaterY + 0.002 * S,
-    S,
-    { foam: true, reeds: false, foamWidth: 0.036 * S }
-  );
+  const logGeo = tracker.trackGeo(new THREE.CylinderGeometry(0.018 * S, 0.02 * S, 0.19 * S, 6));
+  for (let l = 0; l < 3; l++) {
+    const log = shadowMesh(logGeo, mats.darkTimber);
+    log.rotation.z = Math.PI / 2;
+    log.position.set(-0.01 * S, (0.056 + (l === 2 ? 0.026 : 0)) * S, (-0.024 + (l % 2) * 0.044) * S);
+    cribGroup.add(log);
+  }
+  const quarryNugGeo = tracker.trackGeo(new THREE.OctahedronGeometry(0.032 * S, 0));
+  for (const [nx, nz, gold] of [
+    [0.06, -0.02, true],
+    [0.08, 0.03, true],
+    [0.04, 0.04, false],
+  ] as const) {
+    const orePile = shadowMesh(quarryNugGeo, gold ? mats.goldLeaf : mats.silverSteel);
+    orePile.position.set(nx * S, 0.058 * S, nz * S);
+    cribGroup.add(orePile);
+  }
 
-  // Warm sunlit golden-sand beach apron framing the east edge of the cove & mine rail yard
-  // Top surface sits cleanly at y = 0.098 S (strictly east of SW cove x >= -0.39 S and beneath rails!)
-  const beachShape = new THREE.Shape();
-  beachShape.moveTo(-0.38 * S, -0.58 * S);
-  beachShape.quadraticCurveTo(-0.32 * S, -0.92 * S, -0.36 * S, -1.14 * S);
-  beachShape.quadraticCurveTo(0.08 * S, -1.14 * S, 0.46 * S, -0.94 * S);
-  beachShape.quadraticCurveTo(0.74 * S, -0.66 * S, 0.6 * S, -0.26 * S);
-  beachShape.quadraticCurveTo(0.18 * S, -0.22 * S, -0.38 * S, -0.58 * S);
-  beachShape.closePath();
-  const beachGeo = tracker.trackGeo(
-    new THREE.ExtrudeGeometry(beachShape, {
-      depth: 0.022 * S,
-      bevelEnabled: true,
-      bevelSize: 0.012 * S,
-      bevelThickness: 0.008 * S,
-      bevelSegments: 1,
-      curveSegments: 8,
-    })
+  // Flush warm Outlanders packed-earth mine-yard apron (#B99669) meeting road anchor (0.02, 0.92)!
+  // Thin smoothly-sloped earth pad sitting flush on terrain (zero thick raised cookie slab!)
+  const packedEarthMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xb99669,
+        map: mats.dornishAdobe.map,
+        bumpMap: mats.dornishAdobe.bumpMap,
+        bumpScale: 0.012,
+        roughness: 0.9,
+        metalness: 0.02,
+        envMapIntensity: 0.24,
+      }),
+      'terrain'
+    )
   );
-  beachGeo.rotateX(-Math.PI / 2);
-  const beachApron = shadowMesh(beachGeo, mats.dornishAdobe, false, true);
-  beachApron.position.y = 0.068 * S;
-  group.add(beachApron);
+  const mineYardApron = createSmoothMound(
+    0.34 * S,
+    0.56 * S,
+    0.02 * S,
+    12,
+    1,
+    0.004 * S,
+    'cr_packed_earth_yard',
+    packedEarthMat,
+    tracker
+  );
+  const yardY = yAt(0.14 * S, 0.64 * S);
+  mineYardApron.position.set(0.14 * S, yardY + 0.003 * S, 0.64 * S);
+  group.add(mineYardApron);
 
   // --- Terraced Timber Mine Adit Portal, Iron Rails, Riveted Ore Carts & Lantern Glow ---
   const portalPos = { x: 0.36 * S, z: 0.16 * S };
-  const portalY = Math.max(yAt(portalPos.x, portalPos.z), 0.102 * S);
+  const portalY = Math.max(yAt(portalPos.x, portalPos.z), yardY + 0.012 * S);
   const portal = new THREE.Group();
   portal.position.set(portalPos.x, portalY, portalPos.z);
   portal.rotation.y = -0.46; // Aimed diagonally SW/S onto the golden mine yard clear of both cove & plaque!
@@ -1207,18 +1222,17 @@ function buildDragonstoneObsidian(
     group.add(tooth);
   }
 
-  // Stratified flanking basalt ridges & volcanic caldera buttresses (leaving SE/E viaduct open!)
+  // Stratified flanking basalt ridges & volcanic caldera buttresses (feathered neatly inside r <= 1.12 S!)
   for (const [rx, rz, rT, rB, rh, tilt, seed] of [
-    [-0.62, -0.34, 0.06, 0.44, 0.72, 0.12, 'dm_flank_w'],
-    [-0.3, -0.84, 0.06, 0.4, 0.78, 0.06, 'dm_flank_nw'],
-    [0.34, -0.84, 0.06, 0.38, 0.72, -0.08, 'dm_flank_ne'],
-    [0.64, -0.44, 0.08, 0.4, 0.62, -0.12, 'dm_flank_e'],
-    [-0.96, -0.02, 0.08, 0.34, 0.44, 0.15, 'dm_spur_w'],
-    [-0.98, -0.58, 0.08, 0.34, 0.5, 0.1, 'dm_spur_wnw'],
-    [0.98, -0.6, 0.08, 0.32, 0.46, -0.1, 'dm_spur_ene'],
-    [-0.96, 0.52, 0.09, 0.3, 0.28, 0.14, 'dm_spur_sw'],
-    [1.04, 0.16, 0.08, 0.3, 0.3, -0.12, 'dm_spur_ese'],
-    [0.92, 0.62, 0.08, 0.28, 0.22, -0.1, 'dm_spur_se'],
+    [-0.6, -0.32, 0.06, 0.42, 0.72, 0.12, 'dm_flank_w'],
+    [-0.28, -0.8, 0.06, 0.38, 0.78, 0.06, 'dm_flank_nw'],
+    [0.32, -0.8, 0.06, 0.36, 0.72, -0.08, 'dm_flank_ne'],
+    [0.62, -0.42, 0.08, 0.38, 0.62, -0.12, 'dm_flank_e'],
+    [-0.88, -0.04, 0.08, 0.3, 0.4, 0.15, 'dm_spur_w'],
+    [-0.86, -0.54, 0.08, 0.3, 0.46, 0.1, 'dm_spur_wnw'],
+    [0.88, -0.54, 0.08, 0.28, 0.42, -0.1, 'dm_spur_ene'],
+    [-0.84, 0.44, 0.08, 0.26, 0.24, 0.14, 'dm_spur_sw'],
+    [0.92, 0.14, 0.08, 0.26, 0.26, -0.12, 'dm_spur_ese'],
   ] as const) {
     const ry = yAt(rx * S, rz * S);
     const ridge = createVolcanicBasaltCrag(
@@ -1367,17 +1381,46 @@ function buildDragonstoneObsidian(
   addObsidianCluster(0.92, 0.52, 0.82, 0.9, 0.6, 0.0);
 
   // --- Sweeping Sunlit Pale-Stone Arched Viaduct Bridge Hugging Dragonmount's Flank ---
-  // Sweeps gracefully from SW-center-front ramp -> SE curve -> East flank -> Upper Flank Portal
+  // Sweeps gracefully from SW-center-front ramp (-0.38, 0.88) -> SE curve -> East flank -> Upper Flank Portal
   // Strictly clear of Front-Rim Bronze Plaque box (|x| < 0.36 S && z > 1.32 S) and r <= 1.62 S!
+  // Exact Outlanders country road anchor sits flush at (-0.42, 0.90) leading directly onto the viaduct ramp!
   const viaductControlPts = [
-    new THREE.Vector3(-0.34 * S, yAt(-0.34 * S, 0.88 * S) + 0.04 * S, 0.88 * S),
-    new THREE.Vector3(0.2 * S, y0 + 0.14 * S, 0.8 * S),
+    new THREE.Vector3(-0.38 * S, yAt(-0.38 * S, 0.88 * S) + 0.022 * S, 0.88 * S),
+    new THREE.Vector3(0.18 * S, y0 + 0.14 * S, 0.8 * S),
     new THREE.Vector3(0.68 * S, y0 + 0.26 * S, 0.52 * S),
     new THREE.Vector3(0.86 * S, y0 + 0.38 * S, 0.08 * S),
     new THREE.Vector3(0.66 * S, y0 + 0.49 * S, -0.22 * S),
     new THREE.Vector3(0.38 * S, y0 + 0.55 * S, -0.24 * S),
   ];
   const viaductCurve = new THREE.CatmullRomCurve3(viaductControlPts);
+
+  // Flush warm Outlanders packed-earth trailhead pad (#B99669) welding world road anchor (-0.42, 0.90) into viaduct ramp
+  const dsTrailMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xb99669,
+        map: mats.dornishAdobe.map,
+        bumpMap: mats.dornishAdobe.bumpMap,
+        bumpScale: 0.012,
+        roughness: 0.9,
+        metalness: 0.02,
+      }),
+      'terrain'
+    )
+  );
+  const viaductApproach = createSmoothMound(
+    0.11 * S,
+    0.2 * S,
+    0.016 * S,
+    10,
+    1,
+    0.003 * S,
+    'ds_viaduct_approach',
+    dsTrailMat,
+    tracker
+  );
+  viaductApproach.position.set(-0.42 * S, yAt(-0.42 * S, 0.9 * S) + 0.004 * S, 0.9 * S);
+  group.add(viaductApproach);
 
   // Flat paved stone viaduct causeway deck + twin raised pale-stone parapet walls
   const viaductDeckGroup = buildCurvedStoneViaductDeck(
@@ -1600,49 +1643,48 @@ function buildEyrieGiantsLance(
     )
   );
 
-  // --- Sweeping Sunlit Alpine Snow-Blanketed Valley Slopes (matching Concept Sheet 05 #3!) ---
-  // Softly undulating snowdrifts flanking the W/E valleys & central snowy saddle (strictly clear of plaque!)
-  const snowValleyMat = tracker.trackMat(
+  // --- Sunlit Alpine Olive-Meadow Foothill Swells (matching Concept Sheet 08 top-left — ZERO white snow disk!) ---
+  // Mountain peaks rise organically out of unified olive-sage alpine grass (#9EA97E) with crisp snow high on ridges!
+  const alpineFoothillMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
         color: 0xffffff,
         vertexColors: true,
-        map: mats.snowPure.map,
-        bumpMap: mats.snowPure.bumpMap,
+        map: mats.meadowEmerald.map,
+        bumpMap: mats.meadowEmerald.bumpMap,
         bumpScale: 0.014,
-        roughness: 0.74,
+        roughness: 0.84,
         metalness: 0.02,
-        envMapIntensity: 0.28,
+        envMapIntensity: 0.26,
       }),
-      'stone'
+      'terrain'
     )
   );
   for (const [sx, sz, rT, rB, sh, seed] of [
-    [-0.12, 0.32, 0.36, 0.68, 0.1, 'ey_snow_mid'],
-    [-0.78, 0.38, 0.28, 0.52, 0.14, 'ey_snow_sw'],
-    [0.76, 0.34, 0.28, 0.52, 0.13, 'ey_snow_se'],
-    [-0.06, 0.72, 0.24, 0.44, 0.065, 'ey_snow_front'],
+    [-0.1, 0.24, 0.28, 0.56, 0.085, 'ey_foot_mid'],
+    [-0.64, 0.28, 0.22, 0.42, 0.09, 'ey_foot_sw'],
+    [0.64, 0.24, 0.22, 0.42, 0.085, 'ey_foot_se'],
   ] as const) {
     const sy = yAt(sx * S, sz * S);
-    const drift = createSmoothMound(
+    const swell = createSmoothMound(
       rT * S,
       rB * S,
       sh * S,
       10,
       2,
-      0.016 * S,
+      0.014 * S,
       seed,
-      snowValleyMat,
+      alpineFoothillMat,
       tracker
     );
-    applyPainterlyVertexGradient(drift.geometry, {
-      topHex: 0xf4f9fd,
-      midHex: 0xddeaf5,
-      botHex: 0x9bb5cc,
+    applyPainterlyVertexGradient(swell.geometry, {
+      topHex: 0xa4b282,
+      midHex: 0x9ea97e,
+      botHex: 0x8b9970,
       seed: sx * 11 + sz * 17,
     });
-    drift.position.set(sx * S, sy + sh * 0.26 * S, sz * S);
-    group.add(drift);
+    swell.position.set(sx * S, sy + sh * 0.24 * S, sz * S);
+    group.add(swell);
   }
 
   // --- Dramatic Steep Faceted Alpine Granite-and-Snow Peaks of Giant's Lance ---
@@ -1657,13 +1699,13 @@ function buildEyrieGiantsLance(
   // Citadel summit massif (`rTop = 0.30 S` cleanly cradles the Eyrie palace with 0% overhang!)
   const eastNeedle = createSnowCappedCrag(
     0.3 * S,
-    0.72 * S,
+    0.7 * S,
     eastPeakH,
     9,
     4,
     0.044 * S,
     'eyrie_east_massif',
-    0.4,
+    0.46,
     alpineSnowRockMat,
     tracker,
     5
@@ -1672,23 +1714,23 @@ function buildEyrieGiantsLance(
   group.add(eastNeedle);
 
   // Dramatic Western Sharp Alpine Peak across the snowy pass (matching Concept 05 #3 left peak!)
-  const westPeakPos = { x: -0.58 * S, z: -0.28 * S };
+  const westPeakPos = { x: -0.56 * S, z: -0.28 * S };
   const westBaseY = yAt(westPeakPos.x, westPeakPos.z);
   const westPeakH = 0.96 * S;
 
-  const westShadow = createContactShadow(0.68 * S, 0.5, tracker);
+  const westShadow = createContactShadow(0.66 * S, 0.5, tracker);
   westShadow.position.set(westPeakPos.x, westBaseY + 0.005 * S, westPeakPos.z);
   group.add(westShadow);
 
   const westNeedle = createSnowCappedCrag(
     0.055 * S,
-    0.64 * S,
+    0.62 * S,
     westPeakH,
     8,
     4,
     0.055 * S,
     'eyrie_west_crest',
-    0.34,
+    0.42,
     alpineSnowRockMat,
     tracker,
     4
@@ -1708,7 +1750,7 @@ function buildEyrieGiantsLance(
     3,
     0.032 * S,
     'eyrie_sky_shoulder',
-    0.42,
+    0.48,
     alpineSnowRockMat,
     tracker,
     4
@@ -1721,31 +1763,31 @@ function buildEyrieGiantsLance(
   group.add(gateShoulder);
 
   // Rear Towering Giant's Lance Needle Spire soaring majestically behind the Eyrie
-  const lanceBaseY = yAt(-0.12 * S, -0.88 * S);
+  const lanceBaseY = yAt(-0.12 * S, -0.84 * S);
   const lanceSpire = createSnowCappedCrag(
     0.025 * S,
-    0.54 * S,
+    0.52 * S,
     1.34 * S,
     8,
     5,
     0.058 * S,
     'giants_lance_needle',
-    0.32,
+    0.38,
     alpineSnowRockMat,
     tracker,
     5
   );
-  lanceSpire.position.set(-0.12 * S, lanceBaseY + 0.64 * S, -0.88 * S);
+  lanceSpire.position.set(-0.12 * S, lanceBaseY + 0.64 * S, -0.84 * S);
   group.add(lanceSpire);
 
-  // Flanking Faceted Alpine Ridge Buttresses sweeping organically across W, E, NW & NE flanks
+  // Flanking Faceted Alpine Ridge Buttresses tapering smoothly inside r <= 1.05 S into alpine meadow!
   for (const [fx, fz, rT, rB, fh, seed, snowStart] of [
-    [-0.98, -0.18, 0.06, 0.44, 0.56, 'ey_ridge_w', 0.36],
-    [0.92, -0.34, 0.06, 0.44, 0.62, 'ey_ridge_e', 0.36],
-    [0.54, -0.86, 0.05, 0.38, 0.78, 'ey_ridge_ne', 0.34],
-    [-0.66, -0.84, 0.05, 0.38, 0.72, 'ey_ridge_nw', 0.34],
-    [0.98, 0.14, 0.08, 0.36, 0.36, 'ey_ridge_ese', 0.42],
-    [-0.96, 0.28, 0.08, 0.34, 0.32, 'ey_ridge_wsw', 0.42],
+    [-0.88, -0.18, 0.06, 0.4, 0.54, 'ey_ridge_w', 0.48],
+    [0.86, -0.32, 0.06, 0.4, 0.58, 'ey_ridge_e', 0.48],
+    [0.5, -0.82, 0.05, 0.36, 0.74, 'ey_ridge_ne', 0.44],
+    [-0.62, -0.8, 0.05, 0.36, 0.68, 'ey_ridge_nw', 0.44],
+    [0.86, 0.12, 0.07, 0.32, 0.32, 'ey_ridge_ese', 0.54],
+    [-0.84, 0.24, 0.07, 0.3, 0.28, 'ey_ridge_wsw', 0.54],
   ] as const) {
     const fy = yAt(fx * S, fz * S);
     const buttress = createSnowCappedCrag(
@@ -1951,36 +1993,36 @@ function buildEyrieGiantsLance(
     false
   );
 
-  // --- Lush Snow-Dusted Dark-Emerald Alpine Ghibli Fir Groves (Concept Sheet 05 #3!) ---
-  // Grouped into crisp natural alpine clusters framing W/SW & E/SE snow valleys (0 in plaque box!)
-  for (const [px, pz, sc, dark] of [
-    // Western snowy valley fir grove
-    [-1.16, 0.18, 0.8, true],
-    [-0.96, 0.46, 0.86, false],
-    [-0.74, 0.72, 0.72, true],
-    [-1.1, -0.58, 0.78, true],
-    // Eastern snowy valley fir grove
-    [1.12, 0.18, 0.78, true],
-    [0.94, 0.46, 0.86, false],
-    [0.7, 0.76, 0.72, true],
-    [1.06, -0.62, 0.78, true],
+  // --- Lush Alpine Ghibli Fir Groves (Concept Sheet 08 top-left: green foothill pines + snow-dusted upper shoulder firs!) ---
+  // Grouped naturally along W/SW & E/SE foothills (0 in plaque box!)
+  for (const [px, pz, sc, dark, snowy] of [
+    // Western alpine foothill fir grove
+    [-1.1, 0.18, 0.78, true, false],
+    [-0.9, 0.46, 0.84, false, false],
+    [-0.68, 0.7, 0.72, true, false],
+    [-1.04, -0.54, 0.76, true, true],
+    // Eastern alpine foothill fir grove
+    [1.06, 0.18, 0.78, true, false],
+    [0.88, 0.46, 0.84, false, false],
+    [0.66, 0.74, 0.72, true, false],
+    [1.0, -0.58, 0.76, true, true],
   ] as const) {
     addPineTree(group, tracker, px * S, yAt(px * S, pz * S), pz * S, sc * S, {
-      snowCapped: true,
+      snowCapped: snowy,
       foliageMat: dark ? mats.pineDark : mats.pineEmerald,
     });
   }
 
-  // Exposed Sculpted Metallic Vale Iron Ore Outcrops & Snowy Slate Boulders
+  // Exposed Sculpted Metallic Vale Iron Ore Outcrops & Mossy Alpine Granite Boulders
   const rawOre = new THREE.DodecahedronGeometry(0.062 * S, 0);
   const ironOreGeo = tracker.trackGeo(
     displaceGeometry(rawOre, 0.014 * S, 16, 'eyrie_vale_iron', { faceted: true })
   );
   for (const [ox, oz] of [
-    [-0.66, 0.18],
-    [0.64, 0.14],
-    [0.32, 0.56],
-    [-0.44, 0.66],
+    [-0.62, 0.18],
+    [0.6, 0.14],
+    [0.3, 0.52],
+    [-0.4, 0.62],
   ] as const) {
     const seam = shadowMesh(ironOreGeo, mats.silverSteel);
     seam.scale.set(1.25, 0.72, 0.9);
@@ -1988,13 +2030,13 @@ function buildEyrieGiantsLance(
     seam.rotation.set(ox, oz * 2, ox * 0.5);
     group.add(seam);
   }
-  addBoulderCluster(group, tracker, -0.46 * S, yAt(-0.46 * S, 0.96 * S), 0.96 * S, mats.frostBoulder, [
-    0.095 * S,
-    0.062 * S,
-  ]);
-  addBoulderCluster(group, tracker, 0.52 * S, yAt(0.52 * S, 0.64 * S), 0.64 * S, mats.frostBoulder, [
+  addBoulderCluster(group, tracker, -0.44 * S, yAt(-0.44 * S, 0.84 * S), 0.84 * S, mats.northernGranite, [
     0.09 * S,
     0.058 * S,
+  ]);
+  addBoulderCluster(group, tracker, 0.48 * S, yAt(0.48 * S, 0.6 * S), 0.6 * S, mats.northernGranite, [
+    0.088 * S,
+    0.056 * S,
   ]);
 
   // Soaring White Arryn Falcon with swept curved wings circling high above Giant's Lance!

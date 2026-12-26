@@ -21,7 +21,6 @@ import { SceneBuildResult, TerrainHeightSampler } from './forestScenes';
 import {
   addArchedWindow,
   addBoulderCluster,
-  addCobbledFootpath,
   addCratesAndBarrels,
   addDryStoneWall,
   addOrganicShrub,
@@ -141,6 +140,8 @@ function createWorldXZShape(
 
 /**
  * Builds an organically weathered, beveled stratified rock/clay terrace slab in exact world `(x, z)`.
+ * Optional `featherColors` paints a Concept-Sheet-08 bottom-skirt-to-crest vertex gradient so core
+ * clay/sandstone earth cushions melt seamlessly into the unified olive-ochre continental meadow!
  */
 function addStratifiedSlab(
   parent: THREE.Object3D,
@@ -151,7 +152,8 @@ function addStratifiedSlab(
   bevel: number,
   displaceAmp: number,
   seed: string,
-  mat: THREE.Material
+  mat: THREE.Material,
+  featherColors?: { topHex: number; midHex: number; botHex: number }
 ): THREE.Mesh {
   const shape = createWorldXZShape(worldPts, false);
   const rawGeo = new THREE.ExtrudeGeometry(shape, {
@@ -173,6 +175,16 @@ function addStratifiedSlab(
       })
     )
   );
+  if (featherColors) {
+    applyPainterlyVertexGradient(sculpted, {
+      topHex: featherColors.topHex,
+      midHex: featherColors.midHex,
+      botHex: featherColors.botHex,
+      yMin: 0,
+      yMax: height,
+      seed: seed.length * 3.7,
+    });
+  }
   const mesh = shadowMesh(sculpted, mat, true, true);
   mesh.position.y = baseY;
   parent.add(mesh);
@@ -543,11 +555,26 @@ function buildDornePrincesPass(
   const group = new THREE.Group();
   group.name = 'Scene_dorne_princes_pass';
 
-  // Warm sunlit golden-ochre stratified canyon stone material (matching Concept Sheet 04 #1!)
+  // Concept-Sheet-08 meadow-feathered mesa rock material (base skirts melt seamlessly into #C2B57E steppe meadow!)
+  const dorneMesaFeatheredMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: mats.ochreClay.map,
+        bumpMap: mats.ochreClay.bumpMap,
+        bumpScale: 0.024,
+        roughness: 0.85,
+        metalness: 0.02,
+        envMapIntensity: 0.28,
+        vertexColors: true,
+      }),
+      'stone'
+    )
+  );
   const goldenOchreMesaMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xd9985c,
+        color: 0xd69f68,
         map: mats.ochreClay.map,
         bumpMap: mats.ochreClay.bumpMap,
         bumpScale: 0.024,
@@ -558,65 +585,80 @@ function buildDornePrincesPass(
       'stone'
     )
   );
+  // Smooth Outlanders packed-earth canyon road (#C4A474) matching worldConnections.ts country roads!
   const sandyPassRoadMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xe6c894,
+        color: 0xc4a474,
         map: mats.dornishAdobe.map,
         bumpMap: mats.dornishAdobe.bumpMap,
-        bumpScale: 0.018,
+        bumpScale: 0.015,
+        roughness: 0.89,
+        metalness: 0.02,
+        envMapIntensity: 0.25,
+      }),
+      'stone'
+    )
+  );
+  const oasisBankMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xc0b07a,
+        map: mats.dornishAdobe.map,
+        bumpMap: mats.dornishAdobe.bumpMap,
+        bumpScale: 0.016,
         roughness: 0.88,
         metalness: 0.02,
-        envMapIntensity: 0.26,
       }),
       'stone'
     )
   );
 
-  // --- 1. Dramatic Stepped Terracotta & Golden-Ochre Stratified Canyon Mesas ---
+  // --- 1. Dramatic Stepped Terracotta & Golden-Ochre Stratified Canyon Mesas (Tightly Feathered <= 0.95*S!) ---
   // NW / North commanding terraced sandstone cliff massif supporting the Martell Watchtower
   const nwBaseY = Math.min(
-    yAt(-0.56 * S, -0.58 * S),
-    yAt(-1.12 * S, -0.26 * S),
-    yAt(-0.14 * S, -0.92 * S)
+    yAt(-0.52 * S, -0.5 * S),
+    yAt(-0.88 * S, -0.24 * S),
+    yAt(-0.18 * S, -0.82 * S)
   ) - 0.03 * S;
 
   addStratifiedSlab(
     group,
     tracker,
     [
-      [-1.34 * S, -0.14 * S],
-      [-1.18 * S, -0.78 * S],
-      [-0.64 * S, -1.16 * S],
-      [0.02 * S, -1.04 * S],
-      [0.08 * S, -0.52 * S],
-      [-0.18 * S, -0.12 * S],
-      [-0.58 * S, 0.08 * S],
-      [-1.12 * S, 0.14 * S],
+      [-0.86 * S, -0.14 * S],
+      [-0.76 * S, -0.44 * S],
+      [-0.5 * S, -0.72 * S],
+      [-0.12 * S, -0.78 * S],
+      [-0.02 * S, -0.44 * S],
+      [-0.2 * S, -0.14 * S],
+      [-0.52 * S, 0.04 * S],
+      [-0.82 * S, 0.06 * S],
     ],
     nwBaseY,
     0.2 * S,
-    0.024 * S,
-    0.032 * S,
+    0.022 * S,
+    0.022 * S,
     'dorne_nw_strata_1',
-    mats.redSandstone
+    dorneMesaFeatheredMat,
+    { topHex: 0xc97b54, midHex: 0xc69668, botHex: 0xc2b57e }
   );
   addStratifiedSlab(
     group,
     tracker,
     [
-      [-1.18 * S, -0.24 * S],
-      [-1.02 * S, -0.74 * S],
-      [-0.54 * S, -1.04 * S],
-      [-0.08 * S, -0.88 * S],
-      [-0.08 * S, -0.42 * S],
-      [-0.38 * S, -0.12 * S],
-      [-0.9 * S, -0.04 * S],
+      [-0.86 * S, -0.22 * S],
+      [-0.76 * S, -0.54 * S],
+      [-0.48 * S, -0.76 * S],
+      [-0.14 * S, -0.72 * S],
+      [-0.12 * S, -0.38 * S],
+      [-0.38 * S, -0.14 * S],
+      [-0.74 * S, -0.08 * S],
     ],
     nwBaseY + 0.175 * S,
     0.165 * S,
-    0.022 * S,
-    0.028 * S,
+    0.02 * S,
+    0.024 * S,
     'dorne_nw_strata_2',
     goldenOchreMesaMat
   );
@@ -624,89 +666,101 @@ function buildDornePrincesPass(
     group,
     tracker,
     [
-      [-0.96 * S, -0.34 * S],
-      [-0.84 * S, -0.74 * S],
-      [-0.48 * S, -0.92 * S],
-      [-0.18 * S, -0.72 * S],
-      [-0.2 * S, -0.38 * S],
-      [-0.48 * S, -0.22 * S],
+      [-0.78 * S, -0.3 * S],
+      [-0.68 * S, -0.62 * S],
+      [-0.42 * S, -0.74 * S],
+      [-0.2 * S, -0.58 * S],
+      [-0.22 * S, -0.32 * S],
+      [-0.46 * S, -0.2 * S],
     ],
     nwBaseY + 0.315 * S,
     0.14 * S,
-    0.02 * S,
-    0.02 * S,
+    0.018 * S,
+    0.018 * S,
     'dorne_nw_strata_3',
     mats.terracottaBrick
   );
 
-  // Rugged canyon cliff buttress spires hugging the NW escarpment & SW flank
-  for (const [cx, cz, rT, rB, h, seed, mat] of [
-    [-1.18, -0.44, 0.14, 0.28, 0.44, 'dorne_butt_nw1', mats.terracottaBrick],
-    [-0.96, 0.04, 0.13, 0.25, 0.3, 'dorne_butt_w1', goldenOchreMesaMat],
-    [-1.24, 0.24, 0.15, 0.29, 0.28, 'dorne_butt_w2', mats.redSandstone],
-    [-0.12, -1.04, 0.16, 0.3, 0.36, 'dorne_butt_n1', goldenOchreMesaMat],
+  // Compact canyon cliff buttress spires hugging the core escarpment (<= 0.94*S!)
+  for (const [cx, cz, rT, rB, h, seed, topH] of [
+    [-0.86, -0.36, 0.12, 0.22, 0.42, 'dorne_butt_nw1', 0xc8744e],
+    [-0.82, 0.04, 0.11, 0.2, 0.28, 'dorne_butt_w1', 0xd29760],
+    [-0.24, -0.86, 0.12, 0.22, 0.34, 'dorne_butt_n1', 0xd29760],
   ] as const) {
     const cy = yAt(cx * S, cz * S) - 0.03 * S;
-    const crag = createSculptedCrag(rT * S, rB * S, h * S, 9, 3, 0.034 * S, seed, mat, tracker);
+    const crag = createSculptedCrag(rT * S, rB * S, h * S, 9, 3, 0.03 * S, seed, dorneMesaFeatheredMat, tracker);
+    applyPainterlyVertexGradient(crag.geometry, {
+      topHex: topH,
+      midHex: 0xc99a6a,
+      botHex: 0xc2b57e,
+      seed: cx * 19 + cz * 31,
+    });
     crag.position.set(cx * S, cy + h * 0.48 * S, cz * S);
     group.add(crag);
   }
 
-  // NE / East Red Mountains Canyon Wall (dramatic stratified twin sandstone cliff spires framing the pass!)
+  // NE / East Red Mountains Canyon Wall (tightened inside r <= 0.95*S, clearing North pass entry [0.28,-0.96]!)
   const neBaseY = Math.min(
-    yAt(0.86 * S, -0.36 * S),
-    yAt(1.18 * S, -0.18 * S),
-    yAt(0.56 * S, -0.76 * S)
+    yAt(0.68 * S, -0.32 * S),
+    yAt(0.86 * S, -0.18 * S),
+    yAt(0.52 * S, -0.62 * S)
   ) - 0.03 * S;
   addStratifiedSlab(
     group,
     tracker,
     [
-      [0.44 * S, -0.84 * S],
-      [0.92 * S, -0.92 * S],
-      [1.32 * S, -0.44 * S],
-      [1.34 * S, 0.06 * S],
-      [0.92 * S, 0.12 * S],
-      [0.54 * S, -0.16 * S],
-      [0.36 * S, -0.52 * S],
+      [0.44 * S, -0.7 * S],
+      [0.7 * S, -0.54 * S],
+      [0.86 * S, -0.2 * S],
+      [0.84 * S, 0.08 * S],
+      [0.58 * S, 0.08 * S],
+      [0.42 * S, -0.18 * S],
+      [0.36 * S, -0.46 * S],
     ],
     neBaseY,
-    0.2 * S,
+    0.19 * S,
+    0.02 * S,
     0.022 * S,
-    0.03 * S,
     'dorne_ne_strata_1',
-    mats.redSandstone
+    dorneMesaFeatheredMat,
+    { topHex: 0xc97b54, midHex: 0xc69668, botHex: 0xc2b57e }
   );
   addStratifiedSlab(
     group,
     tracker,
     [
-      [0.62 * S, -0.74 * S],
-      [1.04 * S, -0.68 * S],
-      [1.22 * S, -0.28 * S],
-      [1.02 * S, -0.02 * S],
-      [0.64 * S, -0.24 * S],
+      [0.52 * S, -0.62 * S],
+      [0.78 * S, -0.5 * S],
+      [0.86 * S, -0.2 * S],
+      [0.7 * S, -0.02 * S],
+      [0.48 * S, -0.22 * S],
     ],
-    neBaseY + 0.175 * S,
-    0.18 * S,
-    0.02 * S,
-    0.028 * S,
+    neBaseY + 0.165 * S,
+    0.17 * S,
+    0.018 * S,
+    0.024 * S,
     'dorne_ne_strata_2',
     goldenOchreMesaMat
   );
-  for (const [cx, cz, rT, rB, h, seed, mat] of [
-    [0.92, -0.44, 0.14, 0.28, 0.56, 'dorne_ne_spire1', mats.terracottaBrick],
-    [1.14, -0.24, 0.12, 0.24, 0.42, 'dorne_ne_spire2', mats.redSandstone],
-    [0.68, -0.68, 0.12, 0.23, 0.36, 'dorne_ne_spire3', goldenOchreMesaMat],
+  for (const [cx, cz, rT, rB, h, seed, topH] of [
+    [0.72, -0.34, 0.12, 0.22, 0.54, 'dorne_ne_spire1', 0xc8704a],
+    [0.84, -0.14, 0.1, 0.19, 0.4, 'dorne_ne_spire2', 0xc97b54],
+    [0.56, -0.58, 0.1, 0.19, 0.34, 'dorne_ne_spire3', 0xd69e66],
   ] as const) {
     const cy = yAt(cx * S, cz * S) - 0.02 * S;
-    const spire = createSculptedCrag(rT * S, rB * S, h * S, 9, 3, 0.036 * S, seed, mat, tracker);
+    const spire = createSculptedCrag(rT * S, rB * S, h * S, 9, 3, 0.032 * S, seed, dorneMesaFeatheredMat, tracker);
+    applyPainterlyVertexGradient(spire.geometry, {
+      topHex: topH,
+      midHex: 0xc99a6a,
+      botHex: 0xc2b57e,
+      seed: cx * 23 + cz * 17,
+    });
     spire.position.set(cx * S, cy + h * 0.48 * S, cz * S);
     group.add(spire);
   }
 
   // --- 2. Sun-Bleached Domed Dornish Martell Watchtower with Arched Amber Doorway & Spear Banner ---
-  const towerPos = { x: -0.56 * S, z: -0.56 * S };
+  const towerPos = { x: -0.5 * S, z: -0.48 * S };
   const towerBaseY = nwBaseY + 0.445 * S;
   const tower = new THREE.Group();
   tower.position.set(towerPos.x, towerBaseY, towerPos.z);
@@ -881,25 +935,18 @@ function buildDornePrincesPass(
   bannerFlag.add(crimsonStripe);
   tower.add(bannerFlag);
 
-  // --- 3. Winding Terrain-Conforming Cobbled Switchback Pass Road, Gate Arch & Milestone Cairns ---
+  // --- 3. Smooth Outlanders Packed-Earth Switchback Pass Road (0.000-Gap Weld to SCENE_WORLD_ANCHORS!) ---
+  // Exact N anchor: [0.28,-0.96] -> [0.18,-0.68]; exact S anchor: [-0.14,0.74] -> [-0.20,1.02]!
   const passPts: ReadonlyArray<readonly [number, number]> = [
-    [-0.14 * S, -0.88 * S],
-    [0.14 * S, -0.52 * S],
-    [0.24 * S, -0.12 * S],
-    [-0.08 * S, 0.22 * S],
-    [-0.32 * S, 0.64 * S],
-    [-0.46 * S, 1.06 * S],
+    [0.28 * S, -0.96 * S],
+    [0.18 * S, -0.68 * S],
+    [0.16 * S, -0.34 * S],
+    [0.12 * S, -0.04 * S],
+    [-0.08 * S, 0.28 * S],
+    [-0.14 * S, 0.74 * S],
+    [-0.2 * S, 1.02 * S],
   ];
-  addTerrainConformingRoad(group, tracker, passPts, 0.145 * S, yAt, S, sandyPassRoadMat, 28);
-  addCobbledFootpath(
-    group,
-    tracker,
-    passPts.map(([x, z]) => [x, z] as [number, number]),
-    0.115 * S,
-    yAt,
-    S,
-    mats.dornishAdobe
-  );
+  addTerrainConformingRoad(group, tracker, passPts, 0.125 * S, yAt, S, sandyPassRoadMat, 28);
 
   // Sculpted Pointed Dornish Sandstone Gateway Arch spanning the upper canyon saddle
   const archPos = { x: 0.16 * S, z: -0.44 * S };
@@ -909,8 +956,8 @@ function buildDornePrincesPass(
     archPos.x,
     yAt(archPos.x, archPos.z) - 0.025 * S,
     archPos.z,
-    -0.36,
-    0.42 * S,
+    -0.14,
+    0.4 * S,
     0.31 * S,
     0.1 * S,
     mats.redSandstone,
@@ -923,9 +970,9 @@ function buildDornePrincesPass(
     group,
     tracker,
     [
-      [-0.24 * S, -0.02 * S],
-      [-0.42 * S, 0.14 * S],
-      [-0.56 * S, 0.36 * S],
+      [-0.26 * S, 0.02 * S],
+      [-0.42 * S, 0.18 * S],
+      [-0.5 * S, 0.36 * S],
     ],
     0.068 * S,
     0.042 * S,
@@ -934,28 +981,27 @@ function buildDornePrincesPass(
     mats.dornishAdobe
   );
 
-  // Carved sandstone milestone cairns marking the switchback pass bends
+  // Carved sandstone milestone cairns marking the switchback pass bends (strictly clear of road!)
   for (const [cx, cz] of [
-    [0.36, -0.14],
-    [-0.22, 0.08],
-    [0.06, 0.36],
-    [-0.52, 0.86],
+    [0.32, -0.06],
+    [-0.24, 0.14],
+    [0.06, 0.42],
+    [-0.36, 0.84],
   ] as const) {
     addMilestoneCairn(group, tracker, cx * S, yAt(cx * S, cz * S) - 0.008 * S, cz * S, S);
   }
 
-  // --- 4. Lush Emerald Date-Palm Oasis Framed by Reeds & Sandstone Boulders (SE Hollow!) ---
-  const oasisCenter = { x: 0.46 * S, z: 0.56 * S };
-  // Organic kidney-shaped turquoise desert spring strictly clear of front-rim plaque (z_max = 0.80 << 1.32!)
+  // --- 4. Lush Emerald Date-Palm Oasis Framed by Reeds & Sandstone Boulders (SE Hollow <= 0.92*S!) ---
+  const oasisCenter = { x: 0.46 * S, z: 0.48 * S };
   const oasisRimWorld: ReadonlyArray<readonly [number, number]> = [
-    [0.14 * S, 0.54 * S],
-    [0.24 * S, 0.38 * S],
-    [0.48 * S, 0.34 * S],
-    [0.74 * S, 0.42 * S],
-    [0.82 * S, 0.6 * S],
-    [0.64 * S, 0.78 * S],
-    [0.34 * S, 0.78 * S],
-    [0.16 * S, 0.68 * S],
+    [0.18 * S, 0.48 * S],
+    [0.26 * S, 0.32 * S],
+    [0.48 * S, 0.28 * S],
+    [0.72 * S, 0.36 * S],
+    [0.78 * S, 0.52 * S],
+    [0.62 * S, 0.68 * S],
+    [0.36 * S, 0.68 * S],
+    [0.2 * S, 0.6 * S],
   ];
   let oasisMinY = Infinity;
   let oasisMaxY = -Infinity;
@@ -964,18 +1010,18 @@ function buildDornePrincesPass(
     if (oy < oasisMinY) oasisMinY = oy;
     if (oy > oasisMaxY) oasisMaxY = oy;
   }
-  const oasisWaterY = oasisMaxY + 0.012 * S;
+  const oasisWaterY = oasisMaxY + 0.01 * S;
 
-  // Natural raised warm-sand oasis basin bank built from 8 perimeter wedges strictly outside the water polygon
+  // Compact meadow-blended sand bank wedges hugging the oasis rim tightly (r <= 0.94*S, zero geometry in water!)
   const oasisBermOuter = oasisRimWorld.map(([ox, oz]) => [
-    oasisCenter.x + (ox - oasisCenter.x) * 1.32,
-    oasisCenter.z + (oz - oasisCenter.z) * 1.34,
+    oasisCenter.x + (ox - oasisCenter.x) * 1.15,
+    oasisCenter.z + (oz - oasisCenter.z) * 1.16,
   ] as [number, number]);
   const oasisBermInner = oasisRimWorld.map(([ox, oz]) => [
     oasisCenter.x + (ox - oasisCenter.x) * 1.02,
     oasisCenter.z + (oz - oasisCenter.z) * 1.02,
   ] as [number, number]);
-  const bermH = oasisWaterY - oasisMinY + 0.03 * S;
+  const bermH = oasisWaterY - oasisMinY + 0.026 * S;
   for (let i = 0; i < oasisRimWorld.length; i++) {
     const j = (i + 1) % oasisRimWorld.length;
     addStratifiedSlab(
@@ -985,9 +1031,9 @@ function buildDornePrincesPass(
       oasisMinY - 0.025 * S,
       bermH,
       0.01 * S,
-      0.008 * S,
+      0.007 * S,
       `dorne_oasis_berm_${i}`,
-      sandyPassRoadMat
+      oasisBankMat
     );
   }
 
@@ -1012,26 +1058,26 @@ function buildDornePrincesPass(
 
   // Shoreline white foam collar + reeds placed cleanly outside the water edge!
   const reedRimPts: [number, number][] = [
-    [0.1 * S, 0.56 * S],
-    [0.24 * S, 0.34 * S],
-    [0.54 * S, 0.3 * S],
-    [0.84 * S, 0.44 * S],
-    [0.84 * S, 0.66 * S],
-    [0.62 * S, 0.83 * S],
-    [0.26 * S, 0.82 * S],
+    [0.14 * S, 0.5 * S],
+    [0.26 * S, 0.28 * S],
+    [0.52 * S, 0.24 * S],
+    [0.8 * S, 0.38 * S],
+    [0.8 * S, 0.58 * S],
+    [0.6 * S, 0.73 * S],
+    [0.28 * S, 0.72 * S],
   ];
   addShorelineReedsAndFoam(group, tracker, reedRimPts, oasisWaterY + 0.006 * S, S, {
     foam: true,
     reeds: true,
-    foamWidth: 0.024 * S,
+    foamWidth: 0.022 * S,
   });
 
   // Rounded sandstone boulders & lush green oasis shrubs framing the dry bank perimeter
   for (const [bx, bz, rads] of [
-    [0.92, 0.36, [0.11, 0.075]],
-    [0.88, 0.72, [0.1, 0.068]],
-    [0.12, 0.76, [0.09, 0.06]],
-    [0.36, 0.24, [0.095, 0.062]],
+    [0.88, 0.3, [0.1, 0.07]],
+    [0.84, 0.64, [0.095, 0.064]],
+    [0.16, 0.68, [0.085, 0.056]],
+    [0.36, 0.2, [0.09, 0.058]],
   ] as const) {
     addBoulderCluster(
       group,
@@ -1044,10 +1090,10 @@ function buildDornePrincesPass(
     );
   }
   for (const [sx, sz] of [
-    [0.2, 0.32],
-    [0.74, 0.26],
-    [0.72, 0.88],
-    [0.24, 0.86],
+    [0.22, 0.28],
+    [0.72, 0.22],
+    [0.7, 0.78],
+    [0.26, 0.78],
   ] as const) {
     addOrganicShrub(
       group,
@@ -1055,7 +1101,7 @@ function buildDornePrincesPass(
       sx * S,
       yAt(sx * S, sz * S),
       sz * S,
-      0.86 * S,
+      0.84 * S,
       mats.meadowEmerald
     );
   }
@@ -1063,12 +1109,12 @@ function buildDornePrincesPass(
   // 6 Graceful Sculpted Emerald Date Palms firmly rooted on dry banks around the oasis & canyon cleft
   const sharedFrondGeo = createArchedPalmFrondGeometry(tracker);
   for (const [px, pz, lean, rot, sc] of [
-    [-0.04, 0.58, 0.85, 2.9, 1.04],
-    [0.98, 0.56, 0.85, -0.1, 1.0],
-    [0.82, 0.16, 0.88, -1.2, 0.92],
-    [0.44, 0.96, 0.82, 1.55, 0.9],
-    [1.02, 0.02, 0.88, 0.4, 0.88],
-    [0.44, -0.82, 0.85, -0.5, 0.86],
+    [0.06, 0.54, 0.85, 2.9, 1.02],
+    [0.92, 0.48, 0.85, -0.1, 0.98],
+    [0.78, 0.14, 0.88, -1.2, 0.9],
+    [0.44, 0.9, 0.82, 1.55, 0.88],
+    [0.96, -0.02, 0.86, 0.4, 0.86],
+    [0.44, -0.78, 0.84, -0.5, 0.84],
   ] as const) {
     addOasisPalm(
       group,
@@ -1084,7 +1130,7 @@ function buildDornePrincesPass(
   }
 
   // --- 5. Crimson Merchant Caravan Awning, Spice Crates & Sun-Baked Brick Stacks (SW Canyon Foot) ---
-  const tentPos = { x: -0.86 * S, z: 0.44 * S };
+  const tentPos = { x: -0.72 * S, z: 0.36 * S };
   const tentY = yAt(tentPos.x, tentPos.z);
   const awning = new THREE.Group();
   awning.position.set(tentPos.x, tentY, tentPos.z);
@@ -1094,7 +1140,7 @@ function buildDornePrincesPass(
 
   // Sloped crimson silk pavilion canopy with warm golden ridge bar
   const canopy = shadowMesh(
-    tracker.trackGeo(new THREE.ConeGeometry(0.25 * S, 0.13 * S, 4)),
+    tracker.trackGeo(new THREE.ConeGeometry(0.24 * S, 0.13 * S, 4)),
     mats.crimsonCloth
   );
   canopy.rotation.y = Math.PI / 4;
@@ -1122,19 +1168,19 @@ function buildDornePrincesPass(
   }
   addCratesAndBarrels(awning, tracker, -0.02 * S, 0, 0.01 * S, 0.3, S * 0.95);
 
-  // Sun-baked Dornish brick stacks tucked beside the caravan rest & eastern pass rim
+  // Sun-baked Dornish brick stacks tucked tightly beside the caravan rest & eastern edge (<= 1.0*S)
   const sharedDorneBrickGeo = tracker.trackGeo(
     new THREE.BoxGeometry(0.056 * S, 0.028 * S, 0.044 * S)
   );
-  addBrickPallet(group, tracker, -0.74 * S, yAt(-0.74 * S, 0.78 * S), 0.78 * S, 0.38, S, sharedDorneBrickGeo);
-  addBrickPallet(group, tracker, -1.08 * S, yAt(-1.08 * S, 0.64 * S), 0.64 * S, -0.22, S, sharedDorneBrickGeo);
-  addBrickPallet(group, tracker, 1.12 * S, yAt(1.12 * S, 0.3 * S), 0.3 * S, 0.45, S, sharedDorneBrickGeo);
+  addBrickPallet(group, tracker, -0.62 * S, yAt(-0.62 * S, 0.68 * S), 0.68 * S, 0.38, S, sharedDorneBrickGeo);
+  addBrickPallet(group, tracker, -0.92 * S, yAt(-0.92 * S, 0.48 * S), 0.48 * S, -0.22, S, sharedDorneBrickGeo);
+  addBrickPallet(group, tracker, 0.96 * S, yAt(0.96 * S, 0.24 * S), 0.24 * S, 0.45, S, sharedDorneBrickGeo);
 
   // Arid desert scrub tufts along rocky footings
   for (const [dx, dz] of [
-    [-1.12, 0.04],
-    [-0.36, 0.98],
-    [1.16, 0.52],
+    [-0.94, 0.08],
+    [-0.42, 0.88],
+    [0.98, 0.64],
   ] as const) {
     addOrganicShrub(group, tracker, dx * S, yAt(dx * S, dz * S), dz * S, 0.74 * S, mats.steppeGrass);
   }
@@ -1233,28 +1279,43 @@ function buildLannisportKilns(
     new THREE.BoxGeometry(0.054 * S, 0.026 * S, 0.042 * S)
   );
 
-  // Warm terracotta-clay bench tones matching Concept Sheet 04 #2
+  // Concept-Sheet-08 meadow-feathered terracotta clay quarry bench material (skirts melt into #B8AC79 olive-ochre meadow!)
+  const lannisClayBenchMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: mats.ochreClay.map,
+        bumpMap: mats.ochreClay.bumpMap,
+        bumpScale: 0.024,
+        roughness: 0.87,
+        metalness: 0.02,
+        vertexColors: true,
+      }),
+      'stone'
+    )
+  );
   const clayPitFloorMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xa45436,
+        color: 0xa46246,
         map: mats.ochreClay.map,
         bumpMap: mats.ochreClay.bumpMap,
-        bumpScale: 0.026,
+        bumpScale: 0.024,
         roughness: 0.9,
         metalness: 0.02,
       }),
       'stone'
     )
   );
+  // Smooth Outlanders packed-earth kiln yard road (#C2A476) matching worldConnections.ts country roads!
   const courtyardSandMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xdcb484,
+        color: 0xc2a476,
         map: mats.dornishAdobe.map,
         bumpMap: mats.dornishAdobe.bumpMap,
-        bumpScale: 0.018,
-        roughness: 0.88,
+        bumpScale: 0.015,
+        roughness: 0.89,
         metalness: 0.02,
       }),
       'stone'
@@ -1293,8 +1354,8 @@ function buildLannisportKilns(
   const beehiveGeo = tracker.trackGeo(new THREE.LatheGeometry(beehiveProfile, 16));
 
   for (const kp of [
-    { x: -0.62, z: -0.34, sc: 1.02, rotY: 0.62 },
-    { x: -0.02, z: -0.64, sc: 1.1, rotY: 0.22 },
+    { x: -0.48, z: -0.28, sc: 0.98, rotY: 0.58 },
+    { x: 0.04, z: -0.54, sc: 1.05, rotY: 0.22 },
   ]) {
     const kx = kp.x * S;
     const kz = kp.z * S;
@@ -1417,143 +1478,150 @@ function buildLannisportKilns(
     });
   }
 
-  // --- 2. Terraced Red-Clay Quarry Pit & Benches with Wooden Ramp (SE/East Quadrant!) ---
+  // --- 2. Terraced Red-Clay Quarry Pit & Benches Tightly Feathered inside r <= 0.94*S (Concept Sheet 08!) ---
   const pitBaseY = Math.min(
-    yAt(0.24 * S, 0.34 * S),
-    yAt(0.76 * S, 0.42 * S),
-    yAt(0.52 * S, 0.66 * S)
+    yAt(0.18 * S, 0.26 * S),
+    yAt(0.62 * S, 0.34 * S),
+    yAt(0.42 * S, 0.54 * S)
   );
 
-  // Recessed deep terracotta clay quarry floor slab
+  // Recessed muted terracotta clay quarry pit floor (strictly r <= 0.72*S)
   addStratifiedSlab(
     group,
     tracker,
     [
-      [0.24 * S, 0.24 * S],
-      [0.54 * S, 0.14 * S],
-      [0.84 * S, 0.26 * S],
-      [0.82 * S, 0.54 * S],
-      [0.54 * S, 0.66 * S],
-      [0.28 * S, 0.54 * S],
+      [0.18 * S, 0.18 * S],
+      [0.44 * S, 0.1 * S],
+      [0.64 * S, 0.22 * S],
+      [0.62 * S, 0.44 * S],
+      [0.42 * S, 0.54 * S],
+      [0.22 * S, 0.44 * S],
     ],
-    pitBaseY - 0.015 * S,
-    0.03 * S,
+    pitBaseY - 0.014 * S,
+    0.028 * S,
     0.008 * S,
-    0.008 * S,
+    0.007 * S,
     'lk_pit_floor',
     clayPitFloorMat
   );
 
-  // 3 stepped angular clay quarry terrace benches stepping up around the N, E & S pit walls
-  // (leaving the W/SW courtyard access clear for the wooden quarry ramp!)
+  // 3 stepped angular clay quarry benches strictly inside r <= 0.94*S with sage-ochre meadow skirt feathering!
   addStratifiedSlab(
     group,
     tracker,
     [
-      [0.14 * S, 0.14 * S],
-      [0.52 * S, -0.02 * S],
-      [1.06 * S, 0.04 * S],
-      [1.24 * S, 0.42 * S],
-      [1.02 * S, 0.78 * S],
-      [0.54 * S, 0.86 * S],
-      [0.36 * S, 0.7 * S],
-      [0.74 * S, 0.6 * S],
-      [0.86 * S, 0.34 * S],
-      [0.64 * S, 0.16 * S],
-      [0.3 * S, 0.22 * S],
+      [0.12 * S, 0.1 * S],
+      [0.44 * S, -0.02 * S],
+      [0.78 * S, 0.06 * S],
+      [0.86 * S, 0.32 * S],
+      [0.72 * S, 0.58 * S],
+      [0.42 * S, 0.64 * S],
+      [0.3 * S, 0.54 * S],
+      [0.56 * S, 0.46 * S],
+      [0.64 * S, 0.28 * S],
+      [0.48 * S, 0.14 * S],
+      [0.24 * S, 0.18 * S],
     ],
-    pitBaseY - 0.02 * S,
-    0.105 * S,
-    0.016 * S,
-    0.018 * S,
+    pitBaseY - 0.018 * S,
+    0.092 * S,
+    0.014 * S,
+    0.014 * S,
     'lk_bench_1',
-    mats.ochreClay
+    lannisClayBenchMat,
+    { topHex: 0xc2845c, midHex: 0xbd986a, botHex: 0xb8ac79 }
   );
   addStratifiedSlab(
     group,
     tracker,
     [
-      [0.42 * S, -0.1 * S],
-      [1.08 * S, -0.14 * S],
-      [1.36 * S, 0.24 * S],
-      [1.22 * S, 0.68 * S],
-      [0.76 * S, 0.92 * S],
-      [0.58 * S, 0.8 * S],
-      [0.98 * S, 0.66 * S],
-      [1.1 * S, 0.34 * S],
-      [0.92 * S, 0.06 * S],
-      [0.48 * S, 0.04 * S],
+      [0.36 * S, -0.08 * S],
+      [0.76 * S, -0.08 * S],
+      [0.86 * S, 0.18 * S],
+      [0.75 * S, 0.48 * S],
+      [0.5 * S, 0.64 * S],
+      [0.4 * S, 0.56 * S],
+      [0.64 * S, 0.44 * S],
+      [0.72 * S, 0.24 * S],
+      [0.64 * S, 0.06 * S],
+      [0.4 * S, 0.04 * S],
     ],
-    pitBaseY + 0.045 * S,
-    0.115 * S,
-    0.018 * S,
-    0.022 * S,
+    pitBaseY + 0.04 * S,
+    0.1 * S,
+    0.014 * S,
+    0.014 * S,
     'lk_bench_2',
-    mats.redSandstone
+    lannisClayBenchMat,
+    { topHex: 0xc47752, midHex: 0xc09266, botHex: 0xb8ac79 }
   );
   addStratifiedSlab(
     group,
     tracker,
     [
-      [0.78 * S, -0.22 * S],
-      [1.28 * S, -0.12 * S],
-      [1.42 * S, 0.32 * S],
-      [1.16 * S, 0.74 * S],
-      [1.0 * S, 0.64 * S],
-      [1.2 * S, 0.32 * S],
-      [1.08 * S, 0.02 * S],
-      [0.74 * S, -0.06 * S],
+      [0.58 * S, -0.14 * S],
+      [0.84 * S, -0.04 * S],
+      [0.86 * S, 0.22 * S],
+      [0.72 * S, 0.5 * S],
+      [0.62 * S, 0.44 * S],
+      [0.75 * S, 0.22 * S],
+      [0.7 * S, 0.02 * S],
+      [0.54 * S, -0.02 * S],
     ],
-    pitBaseY + 0.115 * S,
-    0.11 * S,
-    0.018 * S,
-    0.022 * S,
+    pitBaseY + 0.1 * S,
+    0.095 * S,
+    0.014 * S,
+    0.014 * S,
     'lk_bench_3',
-    mats.terracottaBrick
+    lannisClayBenchMat,
+    { topHex: 0xc66e4a, midHex: 0xc28a5e, botHex: 0xb8ac79 }
   );
 
-  // Rear northern clay quarry face cradling the twin kilns
-  for (const [qx, qz, rT, rB, qh, seed, mat] of [
-    [-1.08, -0.58, 0.18, 0.32, 0.28, 'lk_q_nw', mats.redSandstone],
-    [-0.56, -1.04, 0.2, 0.36, 0.3, 'lk_q_nnw', mats.ochreClay],
-    [0.52, -0.96, 0.2, 0.36, 0.28, 'lk_q_nne', mats.redSandstone],
-    [1.18, -0.44, 0.18, 0.34, 0.26, 'lk_q_ne', mats.ochreClay],
+  // Compact meadow-feathered clay outcrops tightly behind the kilns (r <= 0.90*S, ZERO outer orange blobs!)
+  for (const [qx, qz, rT, rB, qh, seed] of [
+    [-0.78, -0.44, 0.12, 0.22, 0.2, 'lk_q_nw'],
+    [-0.36, -0.78, 0.13, 0.24, 0.22, 'lk_q_nnw'],
+    [0.48, -0.68, 0.12, 0.22, 0.19, 'lk_q_nne'],
   ] as const) {
     const qy = yAt(qx * S, qz * S) - 0.025 * S;
-    const bank = createSculptedCrag(rT * S, rB * S, qh * S, 9, 2, 0.026 * S, seed, mat, tracker);
+    const bank = createSculptedCrag(rT * S, rB * S, qh * S, 9, 2, 0.022 * S, seed, lannisClayBenchMat, tracker);
+    applyPainterlyVertexGradient(bank.geometry, {
+      topHex: 0xc27e56,
+      midHex: 0xbd9568,
+      botHex: 0xb8ac79,
+      seed: qx * 17 + qz * 23,
+    });
     bank.position.set(qx * S, qy + qh * 0.45 * S, qz * S);
     group.add(bank);
   }
 
   // Cleated Wooden Quarry Ramp climbing cleanly from the clay pit floor onto the SW/front yard
   const rampGroup = new THREE.Group();
-  const rampAnchor = { x: 0.2 * S, z: 0.56 * S };
+  const rampAnchor = { x: 0.16 * S, z: 0.46 * S };
   rampGroup.position.set(rampAnchor.x, yAt(rampAnchor.x, rampAnchor.z) + 0.005 * S, rampAnchor.z);
   rampGroup.rotation.y = 0.88; // angled cleanly from pit down-inward to yard edge!
   group.add(rampGroup);
-  for (const sx of [-0.062, 0.062]) {
+  for (const sx of [-0.058, 0.058]) {
     const rail = shadowMesh(
-      tracker.trackGeo(new THREE.BoxGeometry(0.02 * S, 0.024 * S, 0.34 * S)),
+      tracker.trackGeo(new THREE.BoxGeometry(0.018 * S, 0.022 * S, 0.3 * S)),
       mats.darkTimber
     );
-    rail.position.set(sx * S, 0.048 * S, 0);
+    rail.position.set(sx * S, 0.044 * S, 0);
     rail.rotation.x = 0.24;
     rampGroup.add(rail);
   }
-  const plankGeo = tracker.trackGeo(new THREE.BoxGeometry(0.145 * S, 0.016 * S, 0.036 * S));
+  const plankGeo = tracker.trackGeo(new THREE.BoxGeometry(0.135 * S, 0.015 * S, 0.034 * S));
   for (let p = 0; p < 7; p++) {
     const t = p / 6 - 0.5;
     const plank = shadowMesh(plankGeo, mats.oakTimber);
-    plank.position.set(0, (0.056 - t * 0.074) * S, t * 0.29 * S);
+    plank.position.set(0, (0.052 - t * 0.068) * S, t * 0.26 * S);
     plank.rotation.x = 0.24;
     rampGroup.add(plank);
   }
-  for (const sx of [-0.068, 0.068]) {
+  for (const sx of [-0.064, 0.064]) {
     const endPost = shadowMesh(
-      tracker.trackGeo(new THREE.CylinderGeometry(0.011 * S, 0.013 * S, 0.14 * S, 6)),
+      tracker.trackGeo(new THREE.CylinderGeometry(0.011 * S, 0.013 * S, 0.13 * S, 6)),
       mats.darkTimber
     );
-    endPost.position.set(sx * S, 0.055 * S, -0.15 * S);
+    endPost.position.set(sx * S, 0.052 * S, -0.13 * S);
     rampGroup.add(endPost);
   }
 
@@ -1561,16 +1629,16 @@ function buildLannisportKilns(
   addWoodenRailFence(
     group,
     tracker,
-    0.14 * S,
-    yAt(0.14 * S, 0.02 * S),
-    0.02 * S,
-    0.34 * S,
+    0.1 * S,
+    yAt(0.1 * S, 0.0 * S),
+    0.0 * S,
+    0.32 * S,
     0.58,
     S
   );
 
-  // --- 3. Timber Pulley Crane / Quarry Derrick overlooking the Terraced Clay Pit (NE Rim!) ---
-  const cranePos = { x: 0.78 * S, z: -0.34 * S };
+  // --- 3. Timber Pulley Crane / Quarry Derrick overlooking the Terraced Clay Pit (NE Rim <= 0.72*S!) ---
+  const cranePos = { x: 0.64 * S, z: -0.24 * S };
   const craneY = yAt(cranePos.x, cranePos.z);
   const crane = new THREE.Group();
   crane.position.set(cranePos.x, craneY, cranePos.z);
@@ -1656,44 +1724,30 @@ function buildLannisportKilns(
   suspendedBricks.position.y = -0.24 * S;
   hoistPivot.add(suspendedBricks);
 
-  // --- 4. Wooden Brick-Drying Racks, Brick Pallets & Terracotta-Tile Courtyard Details ---
-  // Sun-warmed clay & terracotta-tile courtyard workyard linking kilns, drying racks & quarry
+  // --- 4. Wooden Brick-Drying Racks, Brick Pallets & Smooth Outlanders Yard Track (S anchor [-0.24, 0.98]!) ---
   addTerrainConformingRoad(
     group,
     tracker,
     [
-      [-0.48 * S, -0.02 * S],
-      [-0.14 * S, 0.16 * S],
-      [-0.36 * S, 0.58 * S],
-      [-0.08 * S, 0.86 * S],
+      [-0.36 * S, 0.02 * S],
+      [-0.14 * S, 0.2 * S],
+      [-0.2 * S, 0.66 * S],
+      [-0.24 * S, 0.98 * S],
     ],
-    0.16 * S,
+    0.125 * S,
     yAt,
     S,
     courtyardSandMat,
-    18
+    20
   );
-  addCobbledFootpath(
-    group,
-    tracker,
-    [
-      [-0.44 * S, -0.04 * S],
-      [-0.12 * S, 0.12 * S],
-      [0.08 * S, 0.44 * S],
-    ],
-    0.11 * S,
-    yAt,
-    S,
-    mats.terracottaTile
-  );
-  // Terracotta-tiled drying yard patio flagstones right beside the kilns
+  // Subtle terracotta-tiled hearth apron flagstones tightly beside the twin kilns (<= 0.56*S)
   for (const [tx, tz, rot] of [
-    [-0.36, 0.12, 0.2],
-    [-0.18, -0.12, -0.15],
-    [-0.56, 0.22, 0.42],
+    [-0.3, 0.08, 0.2],
+    [-0.12, -0.14, -0.15],
+    [-0.46, 0.18, 0.42],
   ] as const) {
     const tileSlab = shadowMesh(
-      tracker.trackGeo(new THREE.BoxGeometry(0.15 * S, 0.016 * S, 0.12 * S)),
+      tracker.trackGeo(new THREE.BoxGeometry(0.14 * S, 0.016 * S, 0.11 * S)),
       mats.terracottaTile,
       false,
       true
@@ -1703,13 +1757,13 @@ function buildLannisportKilns(
     group.add(tileSlab);
   }
 
-  // 3 Wooden Brick-Drying Racks packed with crimson bricks on the SW yard (Concept Sheet 04 #2!)
+  // 3 Wooden Brick-Drying Racks packed with crimson bricks on the SW yard (<= 0.88*S, clear of S road!)
   addBrickDryingRack(
     group,
     tracker,
-    -0.86 * S,
-    yAt(-0.86 * S, 0.26 * S),
-    0.26 * S,
+    -0.72 * S,
+    yAt(-0.72 * S, 0.2 * S),
+    0.2 * S,
     0.42,
     S,
     sharedBrickGeo,
@@ -1718,9 +1772,9 @@ function buildLannisportKilns(
   addBrickDryingRack(
     group,
     tracker,
-    -0.64 * S,
-    yAt(-0.64 * S, 0.54 * S),
-    0.54 * S,
+    -0.56 * S,
+    yAt(-0.56 * S, 0.48 * S),
+    0.48 * S,
     0.42,
     S,
     sharedBrickGeo,
@@ -1729,26 +1783,25 @@ function buildLannisportKilns(
   addBrickDryingRack(
     group,
     tracker,
-    -1.08 * S,
-    yAt(-1.08 * S, -0.02 * S),
-    -0.02 * S,
+    -0.84 * S,
+    yAt(-0.84 * S, -0.08 * S),
+    -0.08 * S,
     0.72,
     S,
     sharedBrickGeo,
     true
   );
 
-  // Neat pallets of freshly fired crimson bricks around kilns, ramp & drying yard (clear of plaque!)
-  addBrickPallet(group, tracker, -0.96 * S, yAt(-0.96 * S, -0.26 * S), -0.26 * S, 0.3, S, sharedBrickGeo);
-  addBrickPallet(group, tracker, -0.34 * S, yAt(-0.34 * S, 0.78 * S), 0.78 * S, -0.25, S, sharedBrickGeo);
-  addBrickPallet(group, tracker, 0.04 * S, yAt(0.04 * S, 0.86 * S), 0.86 * S, 0.35, S, sharedBrickGeo);
-  addBrickPallet(group, tracker, 0.4 * S, yAt(0.4 * S, -0.62 * S), -0.62 * S, -0.4, S, sharedBrickGeo);
-  addBrickPallet(group, tracker, -0.84 * S, yAt(-0.84 * S, 0.68 * S), 0.68 * S, 0.15, S, sharedBrickGeo);
+  // Neat pallets of freshly fired crimson bricks tucked tightly inside r <= 0.92*S (clear of S road & plaque!)
+  addBrickPallet(group, tracker, -0.82 * S, yAt(-0.82 * S, -0.32 * S), -0.32 * S, 0.3, S, sharedBrickGeo);
+  addBrickPallet(group, tracker, -0.52 * S, yAt(-0.52 * S, 0.72 * S), 0.72 * S, -0.25, S, sharedBrickGeo);
+  addBrickPallet(group, tracker, 0.1 * S, yAt(0.1 * S, 0.74 * S), 0.74 * S, 0.35, S, sharedBrickGeo);
+  addBrickPallet(group, tracker, 0.38 * S, yAt(0.38 * S, -0.52 * S), -0.52 * S, -0.4, S, sharedBrickGeo);
 
   // Brickmaker supply crates, clay-mixing water barrels & stacked kiln firewood cord
-  addCratesAndBarrels(group, tracker, -0.26 * S, yAt(-0.26 * S, 0.32 * S), 0.32 * S, 0.5, S);
+  addCratesAndBarrels(group, tracker, -0.34 * S, yAt(-0.34 * S, 0.32 * S), 0.32 * S, 0.5, S);
   const logGeo = tracker.trackGeo(new THREE.CylinderGeometry(0.017 * S, 0.018 * S, 0.18 * S, 6));
-  const woodPos = { x: 0.24 * S, z: -0.34 * S };
+  const woodPos = { x: 0.24 * S, z: -0.28 * S };
   const woodY = yAt(woodPos.x, woodPos.z);
   for (let l = 0; l < 5; l++) {
     const row = l < 3 ? 0 : 1;
@@ -1764,12 +1817,12 @@ function buildLannisportKilns(
     group.add(log);
   }
 
-  // Sunlit scrub tufts & 3 modest framing pines tucked cleanly along the rear northern rim
+  // Sunlit olive-meadow shrubs & 3 framing cypress pines nestled organically into the continental meadow
   for (const [sx, sz] of [
-    [-1.16, 0.42],
-    [0.98, 0.88],
-    [0.44, -0.96],
-    [-0.92, -0.78],
+    [-0.96, 0.34],
+    [0.84, 0.72],
+    [0.34, -0.86],
+    [-0.76, -0.68],
   ] as const) {
     addOrganicShrub(
       group,
@@ -1782,9 +1835,9 @@ function buildLannisportKilns(
     );
   }
   for (const [px, pz, sc] of [
-    [-0.78, -0.98, 0.72],
-    [0.58, -1.04, 0.74],
-    [1.16, -0.58, 0.68],
+    [-0.72, -0.84, 0.72],
+    [0.54, -0.92, 0.74],
+    [0.98, -0.48, 0.68],
   ] as const) {
     addPineTree(group, tracker, px * S, yAt(px * S, pz * S), pz * S, sc * S, {
       foliageMat: mats.cypressGreen,
@@ -2025,15 +2078,47 @@ function buildHarrenhalGodseye(
       'stone'
     )
   );
+  // Concept-Sheet-08 meadow-feathered core clay knoll material (skirts fade smoothly into #B8AC79 olive-ochre!)
+  const harrenKnollMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: mats.ochreClay.map,
+        bumpMap: mats.ochreClay.bumpMap,
+        bumpScale: 0.024,
+        roughness: 0.87,
+        metalness: 0.02,
+        vertexColors: true,
+      }),
+      'stone'
+    )
+  );
+  const harrenTrailMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xc2a476,
+        map: mats.dornishAdobe.map,
+        bumpMap: mats.dornishAdobe.bumpMap,
+        bumpScale: 0.015,
+        roughness: 0.89,
+        metalness: 0.02,
+      }),
+      'stone'
+    )
+  );
 
-  // --- 1. Misty Atmospheric Watercolor Gods Eye Cove (Exact World XZ Polygon inside Eastern Bay!) ---
+  // --- 1. Misty Atmospheric Watercolor Gods Eye Cove (Exact 0.000-Gap Weld to SCENE_WORLD_ANCHORS!) ---
+  // Calibrated to match worldConnections.ts outlets:
+  //   East: inside [1.20, 0.00] -> exit [1.48, 0.02]
+  //   NE:   inside [0.96,-0.58] -> exit [1.22,-0.72]
+  //   SE:   inside [0.96, 0.58] -> exit [1.22, 0.72]
   const coveWorldPts: ReadonlyArray<readonly [number, number]> = [
     [0.32 * S, -0.78 * S],
-    [0.76 * S, -0.84 * S],
-    [1.2 * S, -0.66 * S],
-    [1.46 * S, -0.24 * S],
-    [1.48 * S, 0.24 * S],
-    [1.24 * S, 0.68 * S],
+    [0.78 * S, -0.86 * S],
+    [1.3 * S, -0.74 * S],
+    [1.51 * S, -0.26 * S],
+    [1.52 * S, 0.26 * S],
+    [1.3 * S, 0.74 * S],
     [0.84 * S, 0.9 * S],
     [0.44 * S, 0.8 * S],
     [0.24 * S, 0.48 * S],
@@ -2045,18 +2130,20 @@ function buildHarrenhalGodseye(
   const coveGeo = tracker.trackGeo(new THREE.ShapeGeometry(coveShape, 18));
   coveGeo.rotateX(-Math.PI / 2);
 
-  const waterY = y0 + 0.008 * S;
-  const cove = new THREE.Mesh(
-    coveGeo,
-    tracker.trackMat(
-      createFlowingWaterMaterial('cove', {
-        deep: 0x34586a,
-        shallow: 0x678f9e,
-        foam: 0xe5eee8,
-        opacity: 0.93,
-      })
-    )
+  // Exact `0.053 * S` surface elevation (`y0 - 0.003*S` at y0=0.056) matching `worldConnections.ts`!
+  const waterY = y0 - 0.003 * S;
+  const coveWaterMat = tracker.trackMat(
+    createFlowingWaterMaterial('cove', {
+      deep: 0x3b748f,
+      shallow: 0x5b9bb2,
+      foam: 0xebe6d6,
+      opacity: 0.94,
+    })
   );
+  coveWaterMat.uniforms.uDeepColor.value.setRGB(0.24, 0.43, 0.51);
+  coveWaterMat.uniforms.uShallowColor.value.setRGB(0.35, 0.56, 0.64);
+  coveWaterMat.uniforms.uFoamColor.value.setRGB(0.86, 0.85, 0.79);
+  const cove = new THREE.Mesh(coveGeo, coveWaterMat);
   cove.position.y = waterY;
   cove.userData.animated = true;
   group.add(cove);
@@ -2131,16 +2218,14 @@ function buildHarrenhalGodseye(
     { foam: true, reeds: false, foamWidth: 0.026 * S }
   );
 
-  // Dry-shoreline reed tufts & mossy slate boulders hugging the outer cove perimeter (ZERO props in deep water!)
+  // Dry-shoreline reed tufts hugging the western/southern/northern cove perimeter (100% CLEAR of East/NE/SE river outlets!)
   const reedPts: ReadonlyArray<readonly [number, number]> = [
     [0.14, -0.44],
     [0.12, -0.06],
     [0.14, 0.54],
     [0.36, 0.88],
-    [0.78, 1.0],
-    [1.16, 0.84],
+    [0.74, 0.98],
     [0.62, -0.94],
-    [1.16, -0.78],
   ];
   const reedGeo = tracker.trackGeo(
     applyPainterlyVertexGradient(new THREE.ConeGeometry(0.011 * S, 0.125 * S, 5), {
@@ -2165,14 +2250,14 @@ function buildHarrenhalGodseye(
     }
   });
 
-  // Mossy weathered slate shoreline boulders + nestled emerald moss tufts
+  // Mossy weathered slate shoreline boulders + nestled emerald moss tufts (100% CLEAR of NE/E/SE river outlets!)
   for (const [bx, bz, rads, hasMoss] of [
     [0.12, -0.68, [0.12, 0.08, 0.055], true],
     [0.06, 0.44, [0.11, 0.072], true],
     [0.48, 0.96, [0.12, 0.08], true],
-    [1.26, -0.74, [0.11, 0.075], true],
-    [-0.94, 0.56, [0.13, 0.085], false],
-    [-1.12, -0.26, [0.14, 0.095], false],
+    [0.74, -0.96, [0.1, 0.068], true],
+    [-0.92, 0.56, [0.12, 0.08], false],
+    [-1.08, -0.26, [0.13, 0.088], false],
   ] as const) {
     const by = yAt(bx * S, bz * S) - 0.006 * S;
     addBoulderCluster(
@@ -2197,55 +2282,56 @@ function buildHarrenhalGodseye(
     }
   }
 
-  // --- 4. Sculpted Natural Rust-Clay & Slate Rocky Knoll (Seamless Grounded Citadel Footing!) ---
+  // --- 4. Sculpted Core Rust-Clay & Slate Rocky Knoll Tightly Feathered inside r <= 0.92*S ---
   const knollBaseY = Math.min(
-    yAt(-0.36 * S, -0.52 * S),
-    yAt(-0.78 * S, -0.28 * S),
-    yAt(0.02 * S, -0.42 * S)
+    yAt(-0.34 * S, -0.48 * S),
+    yAt(-0.7 * S, -0.24 * S),
+    yAt(0.02 * S, -0.38 * S)
   ) - 0.025 * S;
 
-  // Low organic stepped rust-clay hillside rise (replaces flat artificial orange cake!)
+  // Compact organic weathered clay hillside rise (strictly r <= 0.90*S, skirts blended into #B8AC79 sage-ochre!)
   addStratifiedSlab(
     group,
     tracker,
     [
-      [-1.02 * S, -0.14 * S],
-      [-0.94 * S, -0.64 * S],
-      [-0.44 * S, -0.92 * S],
-      [0.12 * S, -0.74 * S],
-      [0.18 * S, -0.3 * S],
-      [-0.08 * S, -0.02 * S],
-      [-0.64 * S, 0.04 * S],
+      [-0.84 * S, -0.14 * S],
+      [-0.72 * S, -0.48 * S],
+      [-0.38 * S, -0.76 * S],
+      [0.08 * S, -0.64 * S],
+      [0.14 * S, -0.26 * S],
+      [-0.08 * S, -0.04 * S],
+      [-0.58 * S, 0.02 * S],
     ],
     knollBaseY,
-    0.115 * S,
-    0.026 * S,
-    0.024 * S,
+    0.105 * S,
+    0.022 * S,
+    0.018 * S,
     'harren_knoll_1',
-    mats.ochreClay
+    harrenKnollMat,
+    { topHex: 0xb67b5b, midHex: 0xb7966b, botHex: 0xb8ac79 }
   );
-  // Protruding weathered slate bedrock spurs anchoring the ruins into the red clay
+  // Protruding weathered slate bedrock spurs anchoring the ruins tightly inside r <= 0.88*S
   for (const [rx, rz, rT, rB, rh, seed] of [
-    [-0.86, -0.44, 0.12, 0.24, 0.16, 'harren_rock_w'],
-    [-0.14, -0.78, 0.14, 0.26, 0.17, 'harren_rock_n'],
-    [0.08, -0.24, 0.11, 0.2, 0.13, 'harren_rock_e'],
+    [-0.78, -0.4, 0.11, 0.21, 0.15, 'harren_rock_w'],
+    [-0.14, -0.74, 0.12, 0.22, 0.16, 'harren_rock_n'],
+    [0.06, -0.22, 0.1, 0.18, 0.12, 'harren_rock_e'],
   ] as const) {
     const ry = yAt(rx * S, rz * S) - 0.02 * S;
-    const spur = createSculptedCrag(rT * S, rB * S, rh * S, 8, 2, 0.024 * S, seed, mats.darkSlate, tracker);
+    const spur = createSculptedCrag(rT * S, rB * S, rh * S, 8, 2, 0.022 * S, seed, mats.darkSlate, tracker);
     spur.position.set(rx * S, ry + rh * 0.45 * S, rz * S);
     group.add(spur);
   }
 
-  const ruinFloorY = knollBaseY + 0.105 * S;
+  const ruinFloorY = knollBaseY + 0.095 * S;
 
   // --- 5. Sculpted Weathered Smoky-Slate Gothic Ruined Towers & Broken Pointed-Arch Curtain Walls ---
   // Central Soaring Kingspyre Ruined Keep
   addGothicRuinedTower(
     group,
     tracker,
-    -0.36 * S,
+    -0.34 * S,
     ruinFloorY,
-    -0.54 * S,
+    -0.48 * S,
     0.34 * S,
     0.3 * S,
     0.9 * S,
@@ -2260,9 +2346,9 @@ function buildHarrenhalGodseye(
   addGothicRuinedTower(
     group,
     tracker,
-    -0.78 * S,
+    -0.7 * S,
     ruinFloorY - 0.015 * S,
-    -0.28 * S,
+    -0.24 * S,
     0.27 * S,
     0.25 * S,
     0.66 * S,
@@ -2277,9 +2363,9 @@ function buildHarrenhalGodseye(
   addGothicRuinedTower(
     group,
     tracker,
-    0.04 * S,
+    0.02 * S,
     ruinFloorY - 0.015 * S,
-    -0.42 * S,
+    -0.38 * S,
     0.25 * S,
     0.24 * S,
     0.6 * S,
@@ -2357,12 +2443,12 @@ function buildHarrenhalGodseye(
   };
 
   // West-to-Center & Center-to-East Ruined Pointed-Arch Curtain Walls
-  addRuinedCurtainWall(-0.56 * S, ruinFloorY, -0.4 * S, 0.56, 0.44 * S, 0.34 * S, 0.11 * S, 51.2);
-  addRuinedCurtainWall(-0.15 * S, ruinFloorY, -0.47 * S, -0.32, 0.4 * S, 0.32 * S, 0.1 * S, 63.8);
+  addRuinedCurtainWall(-0.52 * S, ruinFloorY, -0.36 * S, 0.56, 0.42 * S, 0.34 * S, 0.11 * S, 51.2);
+  addRuinedCurtainWall(-0.15 * S, ruinFloorY, -0.43 * S, -0.32, 0.38 * S, 0.32 * S, 0.1 * S, 63.8);
   // Iconic Front Shattered Pointed-Arch Barbican Gateway opening toward the Gods Eye jetty!
-  addRuinedCurtainWall(-0.3 * S, ruinFloorY - 0.01 * S, -0.14 * S, 0.32, 0.46 * S, 0.31 * S, 0.11 * S, 79.4);
-  // Broken Western Outer Curtain Ruin Spur
-  addRuinedCurtainWall(-0.92 * S, yAt(-0.92 * S, 0.1 * S), 0.1 * S, 1.32, 0.34 * S, 0.24 * S, 0.095 * S, 91.7);
+  addRuinedCurtainWall(-0.28 * S, ruinFloorY - 0.01 * S, -0.12 * S, 0.32, 0.44 * S, 0.31 * S, 0.11 * S, 79.4);
+  // Broken Western Outer Curtain Ruin Spur (tightened <= 0.86*S)
+  addRuinedCurtainWall(-0.84 * S, yAt(-0.84 * S, 0.08 * S), 0.08 * S, 1.32, 0.32 * S, 0.24 * S, 0.095 * S, 91.7);
 
   // Subtle fallen ashlar masonry rubble & weathered stone blocks scattered around the shattered gate
   const rubbleGeo = tracker.trackGeo(
@@ -2374,10 +2460,10 @@ function buildHarrenhalGodseye(
     })
   );
   for (const [rx, rz, ry] of [
-    [-0.54, 0.06, 0.4],
-    [-0.12, 0.02, -0.6],
-    [-0.68, 0.24, 1.1],
-    [-0.98, 0.32, -0.3],
+    [-0.5, 0.08, 0.4],
+    [-0.1, 0.04, -0.6],
+    [-0.64, 0.24, 1.1],
+    [-0.92, 0.3, -0.3],
   ] as const) {
     const block = shadowMesh(rubbleGeo, harrenhalSlateMat);
     block.position.set(rx * S, yAt(rx * S, rz * S) + 0.018 * S, rz * S);
@@ -2385,25 +2471,41 @@ function buildHarrenhalGodseye(
     group.add(block);
   }
 
-  // Winding dusty ochre-stone path connecting Harrenhal's ruined pointed-arch gate directly to the wooden jetty
-  addCobbledFootpath(
+  // Smooth Outlanders packed-earth track connecting Harrenhal's gate to the wooden jetty AND SW road anchor [-0.42, 0.98]
+  addTerrainConformingRoad(
     group,
     tracker,
     [
       [-0.24 * S, -0.02 * S],
-      [-0.08 * S, 0.14 * S],
-      [0.08 * S, 0.26 * S],
+      [-0.12 * S, 0.18 * S],
+      [0.1 * S, 0.28 * S],
     ],
-    0.1 * S,
+    0.095 * S,
     yAt,
     S,
-    mats.dornishAdobe
+    harrenTrailMat,
+    12
   );
-  addCratesAndBarrels(group, tracker, 0.02 * S, yAt(0.02 * S, 0.18 * S), 0.18 * S, 0.4, S * 0.88);
+  addTerrainConformingRoad(
+    group,
+    tracker,
+    [
+      [-0.12 * S, 0.18 * S],
+      [-0.22 * S, 0.44 * S],
+      [-0.3 * S, 0.64 * S],
+      [-0.42 * S, 0.98 * S],
+    ],
+    0.11 * S,
+    yAt,
+    S,
+    harrenTrailMat,
+    14
+  );
+  addCratesAndBarrels(group, tracker, 0.02 * S, yAt(0.02 * S, 0.16 * S), 0.16 * S, 0.4, S * 0.88);
 
-  // Subtle salvaged crimson-brick stack & clay digging niche tucked along the SW red-clay slope
+  // Subtle salvaged crimson-brick stack tucked along the SW red-clay slope (clear of SW road anchor!)
   const harrenBrickGeo = tracker.trackGeo(new THREE.BoxGeometry(0.052 * S, 0.026 * S, 0.04 * S));
-  addBrickPallet(group, tracker, -0.64 * S, yAt(-0.64 * S, 0.46 * S), 0.46 * S, 0.36, S * 0.94, harrenBrickGeo);
+  addBrickPallet(group, tracker, -0.66 * S, yAt(-0.66 * S, 0.44 * S), 0.44 * S, 0.36, S * 0.94, harrenBrickGeo);
 
   // --- 6. Windswept Dark Coastal Pines & Gnarled Scorched Dead Trees (Strictly Dry Land!) ---
   for (const [px, pz, sc, lean] of [

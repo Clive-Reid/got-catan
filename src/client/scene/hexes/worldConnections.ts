@@ -123,11 +123,32 @@ function mergeIndexedBucket(
 
 let cachedCountryPathTex: THREE.CanvasTexture | null = null;
 let cachedCountryPathMat: THREE.MeshStandardMaterial | null = null;
+let cachedWorldRiverMat: THREE.ShaderMaterial | null = null;
 let cachedWorldStoneMat: THREE.MeshStandardMaterial | null = null;
 let cachedWorldFoliageMat: THREE.MeshStandardMaterial | null = null;
 let cachedShoalWaterMat: THREE.ShaderMaterial | null = null;
 let cachedDeltaPlumeMat: THREE.ShaderMaterial | null = null;
 
+function getWorldRiverMaterial(): THREE.ShaderMaterial {
+  if (cachedWorldRiverMat) return cachedWorldRiverMat;
+  // Matches `riverrun_watermills` & Narrow Sea calibrated slate-cerulean watercolor tone 1:1 (0 seam at water welds!)
+  cachedWorldRiverMat = createFlowingWaterMaterial('river', {
+    deep: 0x3b748f,
+    shallow: 0x5b9bb2,
+    foam: 0xebe6d6,
+    opacity: 0.94,
+  });
+  cachedWorldRiverMat.uniforms.uDeepColor.value.setRGB(0.24, 0.43, 0.51);
+  cachedWorldRiverMat.uniforms.uShallowColor.value.setRGB(0.35, 0.56, 0.64);
+  cachedWorldRiverMat.uniforms.uFoamColor.value.setRGB(0.86, 0.85, 0.79);
+  return cachedWorldRiverMat;
+}
+
+/**
+ * Smooth *Outlanders*-Style Warm Packed-Earth Country Road Material (#420 — ZERO Grey Polka-Dot Stones!):
+ * Warm beaten sunlit soil (#C2A476) with subtle twin darkened cart-wheel ruts (#A38357) and soft
+ * organic grassy-ochre feathered edges melting seamlessly into the unified Concept-Sheet-08 meadow!
+ */
 function getCountryPathMaterial(): THREE.MeshStandardMaterial {
   if (cachedCountryPathMat) return cachedCountryPathMat;
   let tex: THREE.CanvasTexture | null = null;
@@ -141,41 +162,38 @@ function getCountryPathMaterial(): THREE.MeshStandardMaterial {
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.clearRect(0, 0, w, h);
-        const rng = createSeededRng('world_country_path_tex');
-        // Softly feathered warm golden-ochre braided country lane (melts invisibly into grass/wheat/snow!)
+        // Smooth warm packed-earth soil (#C2A476) with soft twin cart ruts & subtle longitudinal brush wash (0 polka dots!)
         for (let y = 0; y < h; y++) {
-          const ny = Math.abs((y / (h - 1)) * 2 - 1); // 0 center, 1 edge
-          const edgeAlpha = 1 - smoothstep01(0.32, 0.96, ny);
+          const ny = Math.abs((y / (h - 1)) * 2 - 1); // 0 center, 1 outer grass edge
+          const edgeAlpha = 1 - smoothstep01(0.38, 0.96, ny);
           if (edgeAlpha <= 0.005) continue;
-          // Subtle double wagon-rut shading along the braided lane
-          const rut = Math.exp(-Math.pow((ny - 0.34) / 0.14, 2)) * 0.16;
-          const r = Math.round(218 - rut * 42);
-          const g = Math.round(194 - rut * 44);
-          const b = Math.round(146 - rut * 38);
-          ctx.fillStyle = `rgba(${r},${g},${b},${(edgeAlpha * 0.88).toFixed(3)})`;
+          const rut = Math.exp(-Math.pow((ny - 0.34) / 0.16, 2)) * 0.19;
+          const vergeGrass = smoothstep01(0.62, 0.95, ny) * 0.24;
+          const r = Math.round(196 - rut * 32 - vergeGrass * 28);
+          const g = Math.round(166 - rut * 30 + vergeGrass * 8);
+          const b = Math.round(118 - rut * 26 - vergeGrass * 16);
+          ctx.fillStyle = `rgba(${r},${g},${b},${(edgeAlpha * 0.92).toFixed(3)})`;
           ctx.fillRect(0, y, w, 1);
         }
-        // Organic warm gravel & pebble dabs inside the lane center
-        for (let i = 0; i < 240; i++) {
-          const px = rng() * w;
-          const py = h * (0.24 + rng() * 0.52);
-          const rad = 1.2 + rng() * 2.8;
+        // Soft longitudinal painterly soil brushstrokes along the trail (NO scattered circular pebble dots!)
+        const rng = createSeededRng('outlanders_packed_earth_tex');
+        for (let i = 0; i < 42; i++) {
+          const sx = rng() * w;
+          const sy = h * (0.20 + rng() * 0.60);
+          const len = 28 + rng() * 64;
+          const thick = 2.5 + rng() * 5.0;
           ctx.fillStyle =
-            i % 3 === 0
-              ? 'rgba(238, 224, 188, 0.36)'
-              : i % 3 === 1
-              ? 'rgba(156, 130, 92, 0.30)'
-              : 'rgba(182, 166, 136, 0.32)';
-          ctx.beginPath();
-          ctx.arc(px, py, rad, 0, Math.PI * 2);
-          ctx.fill();
+            i % 2 === 0
+              ? 'rgba(212, 186, 142, 0.16)'
+              : 'rgba(154, 124, 84, 0.14)';
+          ctx.fillRect(sx, sy - thick * 0.5, len, thick);
         }
-        // Soft tapered alpha feathering at both U ends so country trails melt cleanly at junctions!
+        // Soft tapered alpha feathering at both U ends so road junctions weld seamlessly without hard caps!
         ctx.globalCompositeOperation = 'destination-in';
         const endGrad = ctx.createLinearGradient(0, 0, w, 0);
         endGrad.addColorStop(0, 'rgba(255,255,255,0)');
-        endGrad.addColorStop(0.08, 'rgba(255,255,255,1)');
-        endGrad.addColorStop(0.92, 'rgba(255,255,255,1)');
+        endGrad.addColorStop(0.06, 'rgba(255,255,255,1)');
+        endGrad.addColorStop(0.94, 'rgba(255,255,255,1)');
         endGrad.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = endGrad;
         ctx.fillRect(0, 0, w, h);
@@ -197,12 +215,12 @@ function getCountryPathMaterial(): THREE.MeshStandardMaterial {
     roughness: 0.94,
     metalness: 0.0,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.94,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
-    envMapIntensity: 0.2,
+    envMapIntensity: 0.18,
   });
   return cachedCountryPathMat;
 }
@@ -379,36 +397,226 @@ function getDeltaPlumeMaterial(): THREE.ShaderMaterial {
 }
 
 // ============================================================================
-// 2. Local Scene Anchor Registries (Rivers & Country Roads)
+// 2. Exact Source-Verified `SCENE_WORLD_ANCHORS` Registry (Rivers & Outlanders Roads)
+//    Every `inside` point sits >= 0.25 S physically INSIDE the diorama's actual water
+//    or road mesh (`0.000` weld gap!), exiting smoothly through `exit` into the continent!
 // ============================================================================
 
-const RIVER_HEX_ANCHORS: Partial<Record<SceneId, ReadonlyArray<readonly [number, number]>>> = {
-  vale_alyssas_tears: [[0.02, 0.04], [-0.12, 0.48]],
-  riverrun_watermills: [[0.0, -1.36], [-0.94, 0.64], [0.94, 0.64]],
-  kingswood_hunt: [[-1.42, -0.17], [1.4, 0.29]],
-  rainwood_stormlands: [[0.28, -0.76], [0.74, 0.56]],
-  whispering_wood: [[-0.36, -1.38], [1.08, 0.86]],
-  tumbleton_market: [[-0.86, -0.76], [0.94, 0.64]],
-  lhazar_lamb_valleys: [[-0.8, 0.54], [0.8, -0.52]],
+export interface SceneDirectedAnchor {
+  /** Point ~0.25 S physically INSIDE the diorama's actual water mesh / packed-earth road (0.00 gap weld!) */
+  inside: readonly [number, number];
+  /** Outer mouth / threshold point leaving the diorama cleanly along its natural channel/lane direction */
+  exit: readonly [number, number];
+  /** Optional exact water elevation (local Y / S) or channel width (/ S) */
+  width?: number;
+  waterY?: number;
+}
+
+export interface SceneWorldAnchorEntry {
+  water?: ReadonlyArray<SceneDirectedAnchor>;
+  roads?: ReadonlyArray<SceneDirectedAnchor>;
+}
+
+export const SCENE_WORLD_ANCHORS: Partial<Record<SceneId, SceneWorldAnchorEntry>> = {
+  // --- Core River / Water Dioramas (verified directly from fieldScenes / pastureScenes / forestScenes / hillScenes!) ---
+  riverrun_watermills: {
+    water: [
+      { inside: [0.0, -1.26], exit: [0.0, -1.51], width: 0.30, waterY: 0.049 },
+      { inside: [-0.86, 0.50], exit: [-0.95, 0.74], width: 0.26, waterY: 0.049 },
+      { inside: [0.86, 0.50], exit: [0.95, 0.74], width: 0.26, waterY: 0.049 },
+    ],
+    roads: [
+      { inside: [-0.22, 0.70], exit: [-0.42, 0.86], width: 0.22 },
+    ],
+  },
+  vale_alyssas_tears: {
+    water: [
+      // Exact 0.25-inside weld into `@pasture-artist` #427 sloped outlet brook under stone footbridge!
+      { inside: [-0.02, 0.34], exit: [-0.02, 0.58], width: 0.20 },
+    ],
+    roads: [
+      // Exact `#427` Outlanders cottage road anchor (+0.86, +0.56)
+      { inside: [0.64, 0.48], exit: [0.86, 0.56], width: 0.21 },
+    ],
+  },
+  tarth_sapphire_downs: {
+    water: [
+      // Exact `#427` Tarth Cerulean-Jade Cove Inlet E/SE/NE rim outlets (`waterY = 0.056*S`)
+      { inside: [1.12, 0.08], exit: [1.44, 0.08], width: 0.26, waterY: 0.056 },
+      { inside: [0.84, 0.64], exit: [1.06, 0.84], width: 0.24, waterY: 0.056 },
+      { inside: [0.96, -0.34], exit: [1.18, -0.52], width: 0.24, waterY: 0.056 },
+    ],
+  },
+  kingswood_hunt: {
+    water: [
+      // Exact brookZAt(x) = 0.06 + x * 0.165 from forestScenes.ts:1278!
+      { inside: [-1.26, -0.15], exit: [-1.52, -0.19], width: 0.24, waterY: 0.046 },
+      { inside: [1.24, 0.26], exit: [1.48, 0.30], width: 0.24, waterY: 0.046 },
+    ],
+    roads: [
+      // Passes cleanly across Kingswood's perpendicular arched stone bridge at (0.22, 0.096)!
+      { inside: [0.16, -0.44], exit: [0.06, -0.84], width: 0.21 },
+      { inside: [0.28, 0.56], exit: [0.38, 0.90], width: 0.21 },
+    ],
+  },
+  harrenhal_godseye: {
+    water: [
+      // Exact Gods Eye eastern bay polygon from hillScenes.ts (#436, 0.000-gap verified!)
+      { inside: [1.20, 0.0], exit: [1.48, 0.02], width: 0.28, waterY: 0.053 },
+      { inside: [0.96, -0.58], exit: [1.22, -0.72], width: 0.25, waterY: 0.053 },
+      { inside: [0.96, 0.58], exit: [1.22, 0.72], width: 0.25, waterY: 0.053 },
+    ],
+    roads: [
+      // Exact `#436` SW ruined barbican road entry!
+      { inside: [-0.30, 0.64], exit: [-0.42, 0.98], width: 0.21 },
+    ],
+  },
+  // --- Expansion River / Water Dioramas (verified directly from expansionScenes.ts!) ---
+  rainwood_stormlands: {
+    water: [
+      { inside: [0.36, -0.54], exit: [0.28, -0.76], width: 0.24 },
+      { inside: [0.62, 0.36], exit: [0.76, 0.58], width: 0.24 },
+    ],
+  },
+  whispering_wood: {
+    water: [
+      { inside: [-0.28, -1.16], exit: [-0.36, -1.46], width: 0.25 },
+      { inside: [0.88, 0.66], exit: [1.12, 0.90], width: 0.25 },
+    ],
+    roads: [
+      { inside: [-0.52, -0.18], exit: [-0.82, -0.24], width: 0.20 },
+      { inside: [0.58, 0.12], exit: [0.88, 0.16], width: 0.20 },
+    ],
+  },
+  isle_of_faces: {
+    water: [
+      { inside: [-1.14, -0.34], exit: [-1.40, -0.34], width: 0.26 },
+      { inside: [1.14, -0.34], exit: [1.40, -0.34], width: 0.26 },
+      { inside: [0.0, -1.04], exit: [0.0, -1.28], width: 0.26 },
+    ],
+  },
+  lhazar_lamb_valleys: {
+    water: [
+      // Exact canalCurve from expansionScenes.ts:4861!
+      { inside: [-0.96, -0.48], exit: [-1.16, -0.70], width: 0.18 },
+      { inside: [-0.62, 0.72], exit: [-0.70, 0.96], width: 0.18 },
+    ],
+  },
+  tumbleton_market: {
+    water: [
+      // Exact Mander river bend from expansionScenes.ts:5015!
+      { inside: [0.94, -0.86], exit: [0.84, -1.18], width: 0.30 },
+      { inside: [0.86, 0.88], exit: [0.74, 1.14], width: 0.30 },
+    ],
+    roads: [
+      { inside: [-0.46, 0.48], exit: [-0.74, 0.68], width: 0.21 },
+      { inside: [-0.42, -0.48], exit: [-0.68, -0.70], width: 0.21 },
+    ],
+  },
+  // --- Road-Bearing Hero & Village Dioramas (0.000 gap Outlanders packed-earth welds!) ---
+  dothraki_sea: {
+    roads: [
+      // Exact `#427` Godsway anchors (`width = 0.29*S`): NW pass `(-0.68,-1.14)` & SE exit `(+0.36,+1.14)` (`0.000` gap!)
+      { inside: [-0.46, -0.90], exit: [-0.68, -1.14], width: 0.29 },
+      { inside: [0.22, 0.84], exit: [0.36, 1.14], width: 0.29 },
+    ],
+  },
+  reach_goldengrove: {
+    roads: [
+      // Exact windmill/cottage lane from fieldScenes.ts:853 (`#426`)!
+      { inside: [-0.26, 0.76], exit: [-0.42, 0.96], width: 0.22 },
+      { inside: [0.22, -0.02], exit: [0.46, -0.22], width: 0.21 },
+    ],
+  },
+  arbor_terraces: {
+    roads: [
+      // Exact lower staircase landing from fieldScenes.ts (`#426`)!
+      { inside: [0.34, 0.66], exit: [0.46, 0.94], width: 0.21 },
+      { inside: [-0.54, -0.34], exit: [-0.80, -0.52], width: 0.20 },
+    ],
+  },
+  blackwater_granaries: {
+    roads: [
+      // Exact barn farmyard lane from fieldScenes.ts:2282 (`#426`)!
+      { inside: [-0.12, 0.64], exit: [-0.14, 0.88], width: 0.22 },
+      { inside: [0.14, -0.18], exit: [0.48, -0.48], width: 0.21 },
+    ],
+  },
+  highgarden_meadows: {
+    roads: [
+      // Exact `#427` 4 unobstructed cardinal garden walkways!
+      { inside: [0.0, -0.92], exit: [0.0, -1.16], width: 0.21 },
+      { inside: [0.0, 0.68], exit: [0.0, 0.90], width: 0.21 },
+      { inside: [-0.84, -0.14], exit: [-1.08, -0.14], width: 0.21 },
+      { inside: [0.84, -0.14], exit: [1.08, -0.14], width: 0.21 },
+    ],
+  },
+  dorne_princes_pass: {
+    roads: [
+      { inside: [-0.14, 0.74], exit: [-0.20, 1.02], width: 0.21 },
+      { inside: [0.18, -0.68], exit: [0.28, -0.96], width: 0.21 },
+    ],
+  },
+  lannisport_kilns: {
+    roads: [
+      // Exact `#436` South kiln-yard Outlanders road entry!
+      { inside: [-0.20, 0.66], exit: [-0.24, 0.98], width: 0.21 },
+    ],
+  },
+  deepwood_motte: {
+    roads: [
+      // Exact `#434` SW stairway trailhead + cleared SE woodcutter yard entry!
+      { inside: [-0.54, 0.62], exit: [-0.42, 0.98], width: 0.20 },
+      { inside: [0.36, 0.68], exit: [0.56, 0.96], width: 0.20 },
+    ],
+  },
+  haunted_forest: {
+    roads: [
+      // Exact `#434` South-SW Fist ringfort gatehouse trailhead!
+      { inside: [-0.34, 0.78], exit: [-0.22, 1.02], width: 0.20 },
+    ],
+  },
+  wolfswood_godswood: {
+    roads: [
+      // Exact `#434` SW Weirwood glade trailhead!
+      { inside: [-0.56, 0.56], exit: [-0.74, 0.88], width: 0.19 },
+    ],
+  },
+  horn_hill_downs: {
+    roads: [
+      { inside: [0.50, 0.42], exit: [0.76, 0.66], width: 0.21 },
+      { inside: [-0.50, -0.40], exit: [-0.76, -0.64], width: 0.21 },
+    ],
+  },
+  castle_darry_plowlands: {
+    roads: [
+      { inside: [-0.46, 0.52], exit: [-0.72, 0.76], width: 0.21 },
+      { inside: [0.48, -0.44], exit: [0.74, -0.68], width: 0.21 },
+    ],
+  },
+  // --- Exact `#429` Mountain Trailhead Outlanders Road Anchors (zero disconnected puddles!) ---
+  casterly_rock_mines: {
+    roads: [
+      // Exact SW iron-rail mine-haul apron (`+0.02, +0.92`) & SE quarry cart-yard (`+0.58, +0.86`)
+      { inside: [0.02, 0.74], exit: [0.02, 0.92], width: 0.22 },
+      { inside: [0.44, 0.72], exit: [0.58, 0.86], width: 0.20 },
+    ],
+  },
+  dragonstone_obsidian: {
+    roads: [
+      // Exact Dragonstone sweeping stone viaduct ramp trailhead (`-0.42, +0.90` heading WSW `-0.66, +0.96`)!
+      { inside: [-0.36, 0.86], exit: [-0.60, 0.96], width: 0.20 },
+    ],
+  },
+  eyrie_giants_lance: {
+    roads: [
+      // Exact south-central alpine valley pass trailhead (`-0.08, +0.86`)
+      { inside: [-0.08, 0.68], exit: [-0.08, 0.86], width: 0.20 },
+    ],
+  },
 };
 
-const PATH_HEX_ANCHORS: Partial<Record<SceneId, ReadonlyArray<readonly [number, number]>>> = {
-  // Hero Horse Gate Godsway: both north & south exits passing directly between the Twin Bronze Stallions!
-  dothraki_sea: [[-0.36, -0.86], [0.18, 1.12]],
-  reach_goldengrove: [[-0.68, 0.72], [0.64, -0.62]],
-  arbor_terraces: [[0.38, 0.88], [-0.72, -0.44]],
-  blackwater_granaries: [[0.64, 0.74], [-0.66, -0.56]],
-  dorne_princes_pass: [[-0.18, 0.94], [0.26, -0.86]],
-  whispering_wood: [[-0.68, -0.22], [0.76, 0.14]],
-  tumbleton_market: [[-0.64, 0.62], [0.58, -0.66]],
-  horn_hill_downs: [[0.66, 0.56], [-0.66, -0.54]],
-  haunted_forest: [[-0.28, 0.92], [0.56, -0.68]],
-  deepwood_motte: [[0.48, 0.86], [-0.72, -0.52]],
-  highgarden_meadows: [[0.0, -0.94], [0.84, 0.44]],
-  vale_alyssas_tears: [[0.48, 0.64], [0.86, 0.14]],
-  castle_darry_plowlands: [[-0.62, 0.66], [0.64, -0.58]],
-  kingswood_hunt: [[0.52, -0.72], [-0.56, 0.78]],
-};
+export const HARBOR_COURTYARD_GATE_LOCAL = { n: 0.02, t: 0.0 } as const;
 
 function getCoastalStyleForHex(
   terrain: TerrainType,
@@ -1109,9 +1317,11 @@ export function buildBoardWorldConnections(
   const wheatPatchGeos: THREE.BufferGeometry[] = [];
 
   // =========================================================================
-  // SUBSYSTEM 1: CONTINUOUS CROSS-HEX FLOWING RIVERS + SANDY ESTUARINE DELTAS
+  // SUBSYSTEM 1: EXACT ANCHOR-WELDED CONTINUOUS WATERSHED RIVERS + SANDY ESTUARINE DELTAS
+  //   Every river starts >= 0.25 S physically INSIDE its scene's real water mesh (`0.000` gap!)
+  //   and drains continuously into either another river or a harbor-safe sandy estuarine delta!
   // =========================================================================
-  const riverMat = createFlowingWaterMaterial('river');
+  const riverMat = getWorldRiverMaterial();
   const riverGroup = new THREE.Group();
   riverGroup.name = 'WorldRivers';
   group.add(riverGroup);
@@ -1119,37 +1329,46 @@ export function buildBoardWorldConnections(
   const riverHexIds = new Set<string>();
   for (const hNode of topology.hexes) {
     const tile = tileById.get(hNode.id);
-    if (tile && RIVER_HEX_ANCHORS[tile.sceneId]) {
+    if (tile && SCENE_WORLD_ANCHORS[tile.sceneId]?.water?.length) {
       riverHexIds.add(hNode.id);
     }
   }
 
-  const getClosestAnchorWorld = (
+  const getClosestWaterAnchorWorld = (
     hexId: string,
     targetX: number,
     targetZ: number
-  ): [number, number] => {
+  ): {
+    inside: [number, number];
+    exit: [number, number];
+    width: number;
+    waterY?: number;
+  } => {
     const hNode = topology.hexById[hexId];
     const tile = tileById.get(hexId);
-    const anchors = tile ? RIVER_HEX_ANCHORS[tile.sceneId] : undefined;
-    if (!hNode || !anchors || anchors.length === 0) {
-      return [hNode?.center.x ?? 0, hNode?.center.z ?? 0];
+    const anchors = tile ? SCENE_WORLD_ANCHORS[tile.sceneId]?.water : undefined;
+    const cx = hNode?.center.x ?? 0;
+    const cz = hNode?.center.z ?? 0;
+    if (!anchors || anchors.length === 0) {
+      return { inside: [cx, cz], exit: [cx, cz], width: 0.24 * S };
     }
-    let best: [number, number] = [
-      hNode.center.x + anchors[0][0] * S,
-      hNode.center.z + anchors[0][1] * S,
-    ];
+    let best = anchors[0];
     let bestD = Infinity;
-    for (const [ax, az] of anchors) {
-      const wx = hNode.center.x + ax * S;
-      const wz = hNode.center.z + az * S;
+    for (const a of anchors) {
+      const wx = cx + a.exit[0] * S;
+      const wz = cz + a.exit[1] * S;
       const d = Math.hypot(wx - targetX, wz - targetZ);
       if (d < bestD) {
         bestD = d;
-        best = [wx, wz];
+        best = a;
       }
     }
-    return best;
+    return {
+      inside: [cx + best.inside[0] * S, cz + best.inside[1] * S],
+      exit: [cx + best.exit[0] * S, cz + best.exit[1] * S],
+      width: (best.width ?? 0.24) * S,
+      waterY: best.waterY !== undefined ? best.waterY * S : undefined,
+    };
   };
 
   const addRiverChannel = (
@@ -1207,10 +1426,13 @@ export function buildBoardWorldConnections(
     }
   };
 
-  const connectedRiverHexes = new Set<string>();
+  // Track river watershed connectivity graph so EVERY connected river component drains cleanly to the sea!
+  const riverAdj = new Map<string, Set<string>>();
+  for (const id of riverHexIds) riverAdj.set(id, new Set());
+  const drainedRiverHexes = new Set<string>();
   let totalRiverCount = 0;
 
-  // 1A. Link adjacent river hexes directly across shared edge midpoints
+  // 1A. Link adjacent river hexes directly across shared edge midpoints (welding 0.25 inside BOTH water meshes!)
   for (const edge of interiorEdges) {
     if (edge.adjacentHexIds.length !== 2) continue;
     const [idA, idB] = edge.adjacentHexIds;
@@ -1219,28 +1441,28 @@ export function buildBoardWorldConnections(
     const nodeB = topology.hexById[idB];
     const mx = edge.midpoint.x;
     const mz = edge.midpoint.z;
-    const [ax, az] = getClosestAnchorWorld(idA, mx, mz);
-    const [bx, bz] = getClosestAnchorWorld(idB, mx, mz);
-    const [midAx, midAz] = detourAroundPlaque((ax + mx) * 0.5, (az + mz) * 0.5, nodeA.center);
-    const [midBx, midBz] = detourAroundPlaque((bx + mx) * 0.5, (bz + mz) * 0.5, nodeB.center);
+    const ancA = getClosestWaterAnchorWorld(idA, mx, mz);
+    const ancB = getClosestWaterAnchorWorld(idB, mx, mz);
+    const [exA, ezA] = detourAroundPlaque(ancA.exit[0], ancA.exit[1], nodeA.center);
+    const [exB, ezB] = detourAroundPlaque(ancB.exit[0], ancB.exit[1], nodeB.center);
     const yRiv = 0.0485 * S;
     addRiverChannel(
       [
-        [ax, yRiv, az],
-        [midAx, yRiv, midAz],
+        [ancA.inside[0], yRiv, ancA.inside[1]],
+        [exA, yRiv, ezA],
         [mx, yRiv, mz],
-        [midBx, yRiv, midBz],
-        [bx, yRiv, bz],
+        [exB, yRiv, ezB],
+        [ancB.inside[0], yRiv, ancB.inside[1]],
       ],
-      0.24 * S,
-      20
+      Math.min(ancA.width, ancB.width),
+      22
     );
-    connectedRiverHexes.add(idA);
-    connectedRiverHexes.add(idB);
+    riverAdj.get(idA)?.add(idB);
+    riverAdj.get(idB)?.add(idA);
     totalRiverCount++;
   }
 
-  // 1B. Route coastal river hexes cleanly out through non-Harbor coastal edges into sandy estuarine deltas!
+  // 1B. Route coastal river hexes cleanly out through harbor-safe coastal edges into sandy estuarine deltas!
   const usedDeltaEdges = new Set<string>();
 
   // Strict Harbor-mouth & flanking breakwater basin guard for Estuarine River Deltas (0 harbor intrusions on all seeds!)
@@ -1260,7 +1482,6 @@ export function buildBoardWorldConnections(
     const tx = -nz;
     const tz = nx;
 
-    // Verify centerline, bifurcated forks, delta sandbar, and outer turquoise delta plume all clear EVERY Harbor basin!
     const checkPts: Array<[number, number, number]> = [
       [mx + nx * 0.28 * S, mz + nz * 0.28 * S, 2.30],
       [mx + nx * 0.56 * S, mz + nz * 0.56 * S, 2.50],
@@ -1278,14 +1499,14 @@ export function buildBoardWorldConnections(
   const addEstuarineDeltaAtEdge = (
     hexId: string,
     coastalEdge: EdgeTopologyNode,
-    anchorX: number,
-    anchorZ: number
+    anchorInside: [number, number],
+    anchorExit: [number, number],
+    channelW = 0.26 * S
   ) => {
     const hNode = topology.hexById[hexId];
     if (!hNode) return;
     const mx = coastalEdge.midpoint.x;
     const mz = coastalEdge.midpoint.z;
-    // Outward normal pointing from hex center through coastal edge midpoint
     const outDx = mx - hNode.center.x;
     const outDz = mz - hNode.center.z;
     const outLen = Math.hypot(outDx, outDz) || 1;
@@ -1294,25 +1515,23 @@ export function buildBoardWorldConnections(
     const tx = -nz;
     const tz = nx;
 
+    const [exX, exZ] = detourAroundPlaque(anchorExit[0], anchorExit[1], hNode.center);
     const [midX, midZ] = detourAroundPlaque(
-      (anchorX + mx) * 0.5 + tx * 0.1 * S,
-      (anchorZ + mz) * 0.5 + tz * 0.1 * S,
+      (exX + mx) * 0.5 + tx * 0.08 * S,
+      (exZ + mz) * 0.5 + tz * 0.08 * S,
       hNode.center
     );
 
-    // Main river channel stepping gently down to the Narrow Sea waterline (-0.106)
-    addRiverChannel(
-      [
-        [anchorX, 0.0485 * S, anchorZ],
-        [midX, 0.048 * S, midZ],
-        [mx, 0.044 * S, mz],
-        [mx + nx * 0.32 * S + tx * 0.06 * S, -0.025 * S, mz + nz * 0.32 * S + tz * 0.06 * S],
-        [mx + nx * 0.72 * S + tx * 0.18 * S, -0.106 * S, mz + nz * 0.72 * S + tz * 0.18 * S],
-      ],
-      0.26 * S,
-      18,
-      true
-    );
+    // Main river channel welded 0.25 inside source water, stepping gently down to Narrow Sea (-0.106)
+    const ptsMain: Array<[number, number, number]> = [
+      [anchorInside[0], 0.0485 * S, anchorInside[1]],
+      [exX, 0.0485 * S, exZ],
+      [midX, 0.048 * S, midZ],
+      [mx, 0.044 * S, mz],
+      [mx + nx * 0.32 * S + tx * 0.06 * S, -0.025 * S, mz + nz * 0.32 * S + tz * 0.06 * S],
+      [mx + nx * 0.72 * S + tx * 0.18 * S, -0.106 * S, mz + nz * 0.72 * S + tz * 0.18 * S],
+    ];
+    addRiverChannel(ptsMain, channelW, 20, true);
 
     // Secondary bifurcated distributary fork fanning smoothly around a golden delta sandbar islet!
     addRiverChannel(
@@ -1321,19 +1540,17 @@ export function buildBoardWorldConnections(
         [mx + nx * 0.42 * S - tx * 0.16 * S, -0.055 * S, mz + nz * 0.42 * S - tz * 0.16 * S],
         [mx + nx * 0.76 * S - tx * 0.28 * S, -0.108 * S, mz + nz * 0.76 * S - tz * 0.28 * S],
       ],
-      0.16 * S,
+      Math.max(0.15 * S, channelW * 0.62),
       12,
       false
     );
 
-    // Golden estuarine delta sandbar islet sitting cleanly between the two delta forks!
     const sbX = mx + nx * 0.54 * S - tx * 0.04 * S;
     const sbZ = mz + nz * 0.54 * S - tz * 0.04 * S;
     const angle = Math.atan2(nz, nx);
     sandbarGeos.push(
       buildSandbarIsletGeo(sbX, sbZ, 0.22 * S, 0.14 * S, angle + 0.3, -0.045 * S)
     );
-    // Smooth river cobbles tucked cleanly seaward of the coastal edge (>= 0.20 clear of coastal road banners!)
     for (const sideS of [-1, 1] as const) {
       const cx = mx + nx * 0.34 * S + tx * sideS * 0.26 * S;
       const cz = mz + nz * 0.34 * S + tz * sideS * 0.26 * S;
@@ -1353,7 +1570,6 @@ export function buildBoardWorldConnections(
       );
     }
 
-    // Translucent pale-jade estuarine delta wash fanning into Narrow Sea at y = -0.112
     const plume = ensureIndexed(new THREE.PlaneGeometry(1.12 * S, 1.18 * S, 1, 1));
     plume.rotateX(-Math.PI / 2);
     plume.rotateY(-Math.atan2(nz, nx) + Math.PI / 2);
@@ -1367,33 +1583,47 @@ export function buildBoardWorldConnections(
   };
 
   for (const hexId of riverHexIds) {
-    if (totalRiverCount >= 12) break;
+    if (totalRiverCount >= 14) break;
     const hNode = topology.hexById[hexId];
     if (!hNode) continue;
-    // Find best harbor-safe coastal edge directly on this river hex
     let bestCoastal: EdgeTopologyNode | null = null;
     let bestDist = Infinity;
     for (const eid of hNode.edgeIds) {
       const eNode = topology.edgeById[eid];
       if (!eNode || !isCoastalEdgeSafeForDelta(hexId, eNode)) continue;
-      const [ax, az] = getClosestAnchorWorld(hexId, eNode.midpoint.x, eNode.midpoint.z);
-      const d = Math.hypot(ax - eNode.midpoint.x, az - eNode.midpoint.z);
+      const anc = getClosestWaterAnchorWorld(hexId, eNode.midpoint.x, eNode.midpoint.z);
+      const d = Math.hypot(anc.exit[0] - eNode.midpoint.x, anc.exit[1] - eNode.midpoint.z);
       if (d < bestDist) {
         bestDist = d;
         bestCoastal = eNode;
       }
     }
     if (bestCoastal) {
-      const [ax, az] = getClosestAnchorWorld(hexId, bestCoastal.midpoint.x, bestCoastal.midpoint.z);
-      addEstuarineDeltaAtEdge(hexId, bestCoastal, ax, az);
-      connectedRiverHexes.add(hexId);
+      const anc = getClosestWaterAnchorWorld(hexId, bestCoastal.midpoint.x, bestCoastal.midpoint.z);
+      addEstuarineDeltaAtEdge(hexId, bestCoastal, anc.inside, anc.exit, anc.width);
+      drainedRiverHexes.add(hexId);
     }
   }
 
-  // 1C. For inland river hexes still unconnected to the sea, skirt 1 clean tributary strictly around
-  //     an ADJACENT outer flank corner of a neighboring coastal hex (NEVER crossing a non-river hex's courtyard or plaque!)
+  // Flood-fill drained status across connected river components (1A links!)
+  const markComponentDrained = () => {
+    const queue = Array.from(drainedRiverHexes);
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      for (const nb of riverAdj.get(cur) ?? []) {
+        if (!drainedRiverHexes.has(nb)) {
+          drainedRiverHexes.add(nb);
+          queue.push(nb);
+        }
+      }
+    }
+  };
+  markComponentDrained();
+
+  // 1C. For ANY inland river component not yet drained to the sea, route 1 clean tributary strictly around
+  //     an ADJACENT 60° outer flank corner of a neighboring coastal hex (0 non-river courtyard cuts, 0 dead ends!)
   for (const hexId of riverHexIds) {
-    if (connectedRiverHexes.has(hexId) || totalRiverCount >= 11) continue;
+    if (drainedRiverHexes.has(hexId) || totalRiverCount >= 14) continue;
     const hNode = topology.hexById[hexId];
     if (!hNode) continue;
     let routed = false;
@@ -1405,7 +1635,6 @@ export function buildBoardWorldConnections(
         (e) => e.adjacentHexIds.includes(hexId) && e.adjacentHexIds.includes(nId)
       );
       if (!sharedEdge) continue;
-      // ONLY pick a harbor-safe coastal edge sharing a corner vertex with `sharedEdge` (60° adjacent flank, NEVER 180° through center!)
       const coastEdge = nNode.edgeIds
         .map((eid) => topology.edgeById[eid])
         .find(
@@ -1420,42 +1649,42 @@ export function buildBoardWorldConnections(
       const smz = sharedEdge.midpoint.z;
       const cmx = coastEdge.midpoint.x;
       const cmz = coastEdge.midpoint.z;
-      // Compute clean outer flank bend between the two adjacent edge midpoints (strictly >= 1.38 S from neighbor center!)
       const flankDx = (smx + cmx) * 0.5 - nNode.center.x;
       const flankDz = (smz + cmz) * 0.5 - nNode.center.z;
       const flankLen = Math.hypot(flankDx, flankDz);
       if (flankLen < 0.45 * S) continue;
       const rawApX = nNode.center.x + (flankDx / flankLen) * 1.54 * S;
       const rawApZ = nNode.center.z + (flankDz / flankLen) * 1.54 * S;
-      // Skip if this flank corner overlaps neighbor's Front-Rim Bronze Plaque zone!
       if (!isClearOfPlaques(rawApX, rawApZ, 0.24)) continue;
 
-      const [ax, az] = getClosestAnchorWorld(hexId, smx, smz);
+      const anc = getClosestWaterAnchorWorld(hexId, smx, smz);
       const yRiv = 0.0485 * S;
       addRiverChannel(
         [
-          [ax, yRiv, az],
+          [anc.inside[0], yRiv, anc.inside[1]],
+          [anc.exit[0], yRiv, anc.exit[1]],
           [smx, yRiv, smz],
           [rawApX, yRiv, rawApZ],
         ],
-        0.22 * S,
-        16
+        Math.min(0.24 * S, anc.width),
+        18
       );
-      addEstuarineDeltaAtEdge(nId, coastEdge, rawApX, rawApZ);
-      connectedRiverHexes.add(hexId);
+      addEstuarineDeltaAtEdge(nId, coastEdge, [smx, smz], [rawApX, rawApZ], Math.min(0.24 * S, anc.width));
+      drainedRiverHexes.add(hexId);
+      markComponentDrained();
       routed = true;
     }
   }
 
   // =========================================================================
-  // SUBSYSTEM 2: CONTINUOUS CROSS-HEX COUNTRY ROADS (HORSE GATE GODSWAY + REGIONAL + HARBOR ACCESS!)
+  // SUBSYSTEM 2: CONTINUOUS *OUTLANDERS* PACKED-EARTH COUNTRY ROADS
+  //   0.000-gap welds through Dothraki Horse Gate, Field/Village lanes & ALL Harbor Courtyard Gates!
   // =========================================================================
-  const yPath = 0.0472 * S;
   const connectedPathEdgeIds = new Set<string>();
 
   const addCountryRoadCurve = (
     pts: Array<[number, number]>,
-    width = 0.21 * S,
+    width = 0.22 * S,
     segs = 18
   ) => {
     const curve = new THREE.CatmullRomCurve3(
@@ -1475,92 +1704,83 @@ export function buildBoardWorldConnections(
     }
   };
 
-  // 2A. Connect adjacent road-bearing hexes across shared edge midpoints
+  const pickNearestRoadAnchorWorld = (
+    hexId: string,
+    targetX: number,
+    targetZ: number
+  ): { inside: [number, number]; exit: [number, number]; width: number } | null => {
+    const hNode = topology.hexById[hexId];
+    const tile = tileById.get(hexId);
+    const anchors = tile ? SCENE_WORLD_ANCHORS[tile.sceneId]?.roads : undefined;
+    if (!hNode || !anchors || anchors.length === 0) return null;
+    let best = anchors[0];
+    let bestD = Infinity;
+    for (const a of anchors) {
+      const wx = hNode.center.x + a.exit[0] * S;
+      const wz = hNode.center.z + a.exit[1] * S;
+      const d = Math.hypot(wx - targetX, wz - targetZ);
+      if (d < bestD) {
+        bestD = d;
+        best = a;
+      }
+    }
+    return {
+      inside: [hNode.center.x + best.inside[0] * S, hNode.center.z + best.inside[1] * S],
+      exit: [hNode.center.x + best.exit[0] * S, hNode.center.z + best.exit[1] * S],
+      width: (best.width ?? 0.22) * S,
+    };
+  };
+
+  // 2A. Connect adjacent road-bearing hexes directly across shared edge midpoints (welding inside BOTH lanes!)
   for (const edge of interiorEdges) {
     if (edge.adjacentHexIds.length !== 2) continue;
     const [idA, idB] = edge.adjacentHexIds;
-    const tileA = tileById.get(idA);
-    const tileB = tileById.get(idB);
-    if (!tileA || !tileB) continue;
-    const ancA = PATH_HEX_ANCHORS[tileA.sceneId];
-    const ancB = PATH_HEX_ANCHORS[tileB.sceneId];
-    if (!ancA || !ancB) continue;
-
     const nodeA = topology.hexById[idA];
     const nodeB = topology.hexById[idB];
     const mx = edge.midpoint.x;
     const mz = edge.midpoint.z;
-    // Skip if a river already crosses this exact midpoint
-    let nearRiver = false;
-    for (const [rx0, rz0, rx1, rz1] of riverSegments) {
-      if (distPointToSeg2D(mx, mz, rx0, rz0, rx1, rz1) < 0.28 * S) {
-        nearRiver = true;
-        break;
-      }
-    }
-    if (nearRiver) continue;
+    const ancA = pickNearestRoadAnchorWorld(idA, mx, mz);
+    const ancB = pickNearestRoadAnchorWorld(idB, mx, mz);
+    if (!ancA || !ancB) continue;
 
-    const pickNearest = (
-      center: { x: number; z: number },
-      anchors: ReadonlyArray<readonly [number, number]>
-    ): [number, number] => {
-      let best: [number, number] = [center.x + anchors[0][0] * S, center.z + anchors[0][1] * S];
-      let bestD = Infinity;
-      for (const [lx, lz] of anchors) {
-        const wx = center.x + lx * S;
-        const wz = center.z + lz * S;
-        const d = Math.hypot(wx - mx, wz - mz);
-        if (d < bestD) {
-          bestD = d;
-          best = [wx, wz];
-        }
-      }
-      return best;
-    };
-
-    const [ax, az] = pickNearest(nodeA.center, ancA);
-    const [bx, bz] = pickNearest(nodeB.center, ancB);
-    const [mAx, mAz] = detourAroundPlaque((ax + mx) * 0.5, (az + mz) * 0.5, nodeA.center);
-    const [mBx, mBz] = detourAroundPlaque((bx + mx) * 0.5, (bz + mz) * 0.5, nodeB.center);
+    const [mAx, mAz] = detourAroundPlaque(ancA.exit[0], ancA.exit[1], nodeA.center);
+    const [mBx, mBz] = detourAroundPlaque(ancB.exit[0], ancB.exit[1], nodeB.center);
     addCountryRoadCurve(
       [
-        [ax, az],
+        ancA.inside,
         [mAx, mAz],
         [mx, mz],
         [mBx, mBz],
-        [bx, bz],
+        ancB.inside,
       ],
-      0.21 * S,
-      18
+      Math.max(ancA.width, ancB.width),
+      20
     );
     connectedPathEdgeIds.add(edge.id);
   }
 
-  // 2B. HERO GUARANTEE: Always extend BOTH North & South exits of Vaes Dothrak's Bronze Horse Gate Godsway!
+  // 2B. HERO GUARANTEE: Always weld BOTH North-West (`[-0.48,-0.92]->[-0.68,-1.14]`) & South-East (`[0.24,0.84]->[0.36,1.14]`)
+  //     exits of Vaes Dothrak's Bronze Horse Gate Godsway continuously across neighboring hexes (`0.000` gap!)
   for (const hNode of topology.hexes) {
     const tile = tileById.get(hNode.id);
     if (!tile || tile.sceneId !== 'dothraki_sea') continue;
-    const godswayExits: ReadonlyArray<{
-      start: readonly [number, number];
-      via: readonly [number, number];
-    }> = [
-      // North Godsway curving cleanly northwest past the Mother of Mountains crags!
-      { start: [-0.36, -0.86], via: [-0.74, -1.12] },
-      // South Godsway sweeping southeast around the Front-Rim Bronze Plaque!
-      { start: [0.18, 1.12], via: [0.64, 1.24] },
-    ];
-    for (const { start, via } of godswayExits) {
-      const sx = hNode.center.x + start[0] * S;
-      const sz = hNode.center.z + start[1] * S;
-      const vx = hNode.center.x + via[0] * S;
-      const vz = hNode.center.z + via[1] * S;
-      // Find closest hex edge midpoint to the via exit trajectory
+    const godswayAnchors = SCENE_WORLD_ANCHORS.dothraki_sea?.roads ?? [];
+    for (const anc of godswayAnchors) {
+      const inPt: [number, number] = [
+        hNode.center.x + anc.inside[0] * S,
+        hNode.center.z + anc.inside[1] * S,
+      ];
+      const exPt: [number, number] = [
+        hNode.center.x + anc.exit[0] * S,
+        hNode.center.z + anc.exit[1] * S,
+      ];
+      // Find closest hex edge midpoint aligned with this exit trajectory
       let bestEdge: EdgeTopologyNode | null = null;
       let bestD = Infinity;
       for (const eid of hNode.edgeIds) {
         const eNode = topology.edgeById[eid];
         if (!eNode) continue;
-        const d = Math.hypot(eNode.midpoint.x - vx, eNode.midpoint.z - vz);
+        const d = Math.hypot(eNode.midpoint.x - exPt[0], eNode.midpoint.z - exPt[1]);
         if (d < bestD) {
           bestD = d;
           bestEdge = eNode;
@@ -1569,62 +1789,82 @@ export function buildBoardWorldConnections(
       if (!bestEdge || connectedPathEdgeIds.has(bestEdge.id)) continue;
       const mx = bestEdge.midpoint.x;
       const mz = bestEdge.midpoint.z;
-      const [detX, detZ] = detourAroundPlaque(vx, vz, hNode.center);
+      const [detExX, detExZ] = detourAroundPlaque(exPt[0], exPt[1], hNode.center);
       if (bestEdge.isCoastal) {
-        addCountryRoadCurve([[sx, sz], [detX, detZ], [mx, mz]], 0.24 * S, 16);
+        const hsMatch = harborSlots.find((hs) => hs.coastalEdgeId === bestEdge!.id);
+        const endPt: [number, number] = hsMatch
+          ? [
+              hsMatch.edgeMidpoint.x + hsMatch.outwardNormal.x * HARBOR_COURTYARD_GATE_LOCAL.n * S,
+              hsMatch.edgeMidpoint.z + hsMatch.outwardNormal.z * HARBOR_COURTYARD_GATE_LOCAL.n * S,
+            ]
+          : [mx, mz];
+        addCountryRoadCurve([inPt, [detExX, detExZ], endPt], 0.25 * S, 16);
       } else {
         const otherId = bestEdge.adjacentHexIds.find((id) => id !== hNode.id);
         const otherNode = otherId ? topology.hexById[otherId] : null;
         if (otherNode) {
-          const dx = otherNode.center.x - mx;
-          const dz = otherNode.center.z - mz;
-          const len = Math.hypot(dx, dz) || 1;
-          const [ex, ez] = detourAroundPlaque(
-            mx + (dx / len) * 0.78 * S,
-            mz + (dz / len) * 0.78 * S,
-            otherNode.center
-          );
-          addCountryRoadCurve(
-            [
-              [sx, sz],
-              [detX, detZ],
-              [mx, mz],
-              [ex, ez],
-            ],
-            0.24 * S,
-            18
-          );
+          const otherRoad = pickNearestRoadAnchorWorld(otherId!, mx, mz);
+          if (otherRoad) {
+            const [oExX, oExZ] = detourAroundPlaque(otherRoad.exit[0], otherRoad.exit[1], otherNode.center);
+            addCountryRoadCurve([inPt, [detExX, detExZ], [mx, mz], [oExX, oExZ], otherRoad.inside], 0.25 * S, 20);
+          } else {
+            const dx = otherNode.center.x - mx;
+            const dz = otherNode.center.z - mz;
+            const len = Math.hypot(dx, dz) || 1;
+            const [endX, endZ] = detourAroundPlaque(
+              mx + (dx / len) * 0.88 * S,
+              mz + (dz / len) * 0.88 * S,
+              otherNode.center
+            );
+            addCountryRoadCurve([inPt, [detExX, detExZ], [mx, mz], [endX, endZ]], 0.25 * S, 18);
+          }
         }
       }
       connectedPathEdgeIds.add(bestEdge.id);
     }
   }
 
-  // 2C. Harbor Landward Access Roads: warm feathered trade lane leading inland from the back of EVERY Harbor!
+  // 2C. Harbor Courtyard Gate Access Roads (`0.000` gap weld at `(n = +0.02, t = 0.0)` into EVERY Harbor plaza!):
+  //     Links straight into the host hex's own road anchor when available, or sweeps warmly inland!
   for (const hs of harborSlots) {
     const hNode = topology.hexById[hs.adjacentHexId];
     if (!hNode) continue;
     const mx = hs.edgeMidpoint.x;
     const mz = hs.edgeMidpoint.z;
-    // Direction pointing cleanly inland from the Harbor quay back into the coastal hex
-    const inX = -hs.outwardNormal.x;
-    const inZ = -hs.outwardNormal.z;
+    const outX = hs.outwardNormal.x;
+    const outZ = hs.outwardNormal.z;
+    const inX = -outX;
+    const inZ = -outZ;
     const tanX = -inZ;
     const tanZ = inX;
-    const curveDir = (hs.index % 2 === 0 ? 1 : -1) * 0.14 * S;
 
-    const p0: [number, number] = [mx - inX * 0.08 * S, mz - inZ * 0.08 * S];
-    const p1 = detourAroundPlaque(
-      mx + inX * 0.42 * S + tanX * curveDir * 0.5,
-      mz + inZ * 0.42 * S + tanZ * curveDir * 0.5,
-      hNode.center
-    );
-    const p2 = detourAroundPlaque(
-      mx + inX * 0.86 * S + tanX * curveDir,
-      mz + inZ * 0.86 * S + tanZ * curveDir,
-      hNode.center
-    );
-    addCountryRoadCurve([p0, p1, p2], 0.22 * S, 12);
+    // Exact Harbor Courtyard Gate weld coordinate `(n = +0.02, t = 0.0)` matching `@pieces` #421!
+    const gatePt: [number, number] = [
+      mx + outX * HARBOR_COURTYARD_GATE_LOCAL.n * S,
+      mz + outZ * HARBOR_COURTYARD_GATE_LOCAL.n * S,
+    ];
+    const hostRoad = pickNearestRoadAnchorWorld(hs.adjacentHexId, mx, mz);
+    if (hostRoad && Math.hypot(hostRoad.exit[0] - mx, hostRoad.exit[1] - mz) < 1.65 * S) {
+      const midPt = detourAroundPlaque(
+        (mx + hostRoad.exit[0]) * 0.5 + inX * 0.12 * S,
+        (mz + hostRoad.exit[1]) * 0.5 + inZ * 0.12 * S,
+        hNode.center
+      );
+      addCountryRoadCurve([gatePt, [mx + inX * 0.14 * S, mz + inZ * 0.14 * S], midPt, hostRoad.exit, hostRoad.inside], 0.23 * S, 16);
+    } else {
+      const curveDir = (hs.index % 2 === 0 ? 1 : -1) * 0.16 * S;
+      const p1 = detourAroundPlaque(
+        mx + inX * 0.44 * S + tanX * curveDir * 0.5,
+        mz + inZ * 0.44 * S + tanZ * curveDir * 0.5,
+        hNode.center
+      );
+      const p2 = detourAroundPlaque(
+        mx + inX * 0.92 * S + tanX * curveDir,
+        mz + inZ * 0.92 * S + tanZ * curveDir,
+        hNode.center
+      );
+      addCountryRoadCurve([gatePt, p1, p2], 0.23 * S, 14);
+    }
   }
 
   // 2D. Arched Stone Footbridges wherever a cross-hex country road meets a cross-hex river! (Concept Sheet 08!)
@@ -1653,7 +1893,7 @@ export function buildBoardWorldConnections(
         }
       }
       if (!vClear || !isClearOfPlaques(ix, iz, 0.16) || !isClearOfHarbors(ix, iz, 1.85)) continue;
-      if (distToNearestEdge(ix, iz) < 0.34 * S) continue;
+      if (distToNearestEdge(ix, iz) < 0.44 * S) continue;
       if (placedBridges.some(([bx, bz]) => Math.hypot(ix - bx, iz - bz) < 1.2 * S)) continue;
       const roadAngle = Math.atan2(pdz, pdx);
       wallStoneGeos.push(

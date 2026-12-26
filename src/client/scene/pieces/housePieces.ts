@@ -487,74 +487,41 @@ function applyThemeToMaterialSet(house: HouseId, set: HouseMaterialSet, theme: '
   }
 }
 
-const HOUSE_GROUND_PALETTE: Record<
-  HouseId,
-  {
-    earth: [number, number, number];
-    cobble: [number, number, number];
-    accent: [number, number, number];
-    trim: [number, number, number];
-  }
-> = {
-  stark: {
-    earth: [188, 178, 152],
-    cobble: [146, 156, 168],
-    accent: [236, 241, 248],
-    trim: [96, 110, 126],
-  },
-  lannister: {
-    earth: [204, 176, 126],
-    cobble: [218, 198, 164],
-    accent: [184, 42, 42],
-    trim: [214, 166, 62],
-  },
-  targaryen: {
-    earth: [122, 112, 108],
-    cobble: [78, 70, 82],
-    accent: [192, 46, 40],
-    trim: [216, 108, 48],
-  },
-  baratheon: {
-    earth: [164, 150, 126],
-    cobble: [108, 114, 122],
-    accent: [216, 164, 34],
-    trim: [74, 80, 88],
-  },
-  tyrell: {
-    earth: [182, 178, 134],
-    cobble: [228, 224, 210],
-    accent: [38, 148, 104],
-    trim: [218, 188, 74],
-  },
-  greyjoy: {
-    earth: [148, 148, 138],
-    cobble: [104, 118, 130],
-    accent: [26, 142, 188],
-    trim: [176, 126, 68],
-  },
-  martell: {
-    earth: [212, 174, 124],
-    cobble: [226, 198, 156],
-    accent: [214, 92, 30],
-    trim: [222, 178, 56],
-  },
-  arryn: {
-    earth: [192, 188, 170],
-    cobble: [228, 232, 238],
-    accent: [48, 102, 206],
-    trim: [186, 196, 210],
-  },
-};
-
 function smoothstepJS(e0: number, e1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
 }
 
+export type OutlandersRoadStyle =
+  | 'roadDirtTrack'
+  | 'roadFlagstone'
+  | 'roadSlatePave'
+  | 'roadGardenLane';
+
+export function getOutlandersRoadStyle(house: HouseId): OutlandersRoadStyle {
+  switch (house) {
+    case 'stark':
+    case 'greyjoy':
+      return 'roadDirtTrack';
+    case 'lannister':
+    case 'arryn':
+      return 'roadFlagstone';
+    case 'targaryen':
+    case 'baratheon':
+      return 'roadSlatePave';
+    case 'tyrell':
+    case 'martell':
+      return 'roadGardenLane';
+  }
+}
+
 /**
- * Hand-painted alpha-feathered Concept-Sheet-09 natural country road texture (`256×96`):
- * Warm sunlit dusty-ochre earthen dirt & irregular pale-sandstone cobble clusters melting
- * 100% invisibly into grass/snow/sand — ZERO bright painted color stripes, ZERO parallel railway tracks!
+ * Hand-painted alpha-feathered *Outlanders*-style material-varied road texture (`256×96`):
+ * ZERO scattered grey pebble polka dots! Four authentic, tactile surface materials:
+ *  1. `roadDirtTrack`  (Stark/Greyjoy): warm packed earth `#B99669` + twin soft cart-wheel ruts `#9D7B50`
+ *  2. `roadFlagstone`  (Lannister/Arryn): smooth fitted honey-limestone paving `#D4C29A` + faint warm mortar seams
+ *  3. `roadSlatePave`  (Targaryen/Baratheon): smooth weathered ash-slate paving `#9E988C` + warm ochre-earth verges
+ *  4. `roadGardenLane` (Tyrell/Martell): sunlit warm terracotta-sandstone & packed-ochre garden lane `#D6B784`
  */
 function createFeatheredRoadTexture(house: HouseId): THREE.CanvasTexture {
   const w = 256;
@@ -563,145 +530,97 @@ function createFeatheredRoadTexture(house: HouseId): THREE.CanvasTexture {
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d');
-  const pal = HOUSE_GROUND_PALETTE[house];
-  // Warm natural country-lane earth & weathered pale-sandstone cobbles (subtly harmonized per region, NEVER neon!)
-  const earthR = pal.earth[0] * 0.42 + 206 * 0.58;
-  const earthG = pal.earth[1] * 0.42 + 186 * 0.58;
-  const earthB = pal.earth[2] * 0.42 + 144 * 0.58;
-  const stoneR = pal.cobble[0] * 0.35 + 214 * 0.65;
-  const stoneG = pal.cobble[1] * 0.35 + 201 * 0.65;
-  const stoneB = pal.cobble[2] * 0.35 + 174 * 0.65;
+  const style = getOutlandersRoadStyle(house);
 
   if (ctx) {
     const img = ctx.createImageData(w, h);
     const d = img.data;
     for (let y = 0; y < h; y++) {
       const v = y / (h - 1);
-      const dv = Math.abs(v - 0.5) * 2;
+      const dv = Math.abs(v - 0.5) * 2; // 0 at center, 1 at outer verge
       for (let x = 0; x < w; x++) {
         const u = x / (w - 1);
-        // Organic irregular grassy/earthy verge wave (breaks up any straight parallel look!)
         const edgeNoise =
-          0.12 * Math.sin(u * 19.0 + (v > 0.5 ? 2.1 : 0.4)) +
-          0.08 * Math.cos(u * 39.0 - v * 6.5) +
-          0.045 * Math.sin(u * 77.0 + v * 13.0);
-        const endFade = smoothstepJS(0.0, 0.11, u) * smoothstepJS(0.0, 0.11, 1.0 - u);
-        const sideAlpha = 1.0 - smoothstepJS(0.42 + edgeNoise, 0.9 + edgeNoise, dv);
+          0.1 * Math.sin(u * 17.0 + (v > 0.5 ? 2.1 : 0.4)) +
+          0.065 * Math.cos(u * 35.0 - v * 6.0) +
+          0.035 * Math.sin(u * 71.0 + v * 11.0);
+        // Generous overlap at ends so adjacent road segments blend continuously into village courtyards!
+        const endFade = smoothstepJS(0.0, 0.08, u) * smoothstepJS(0.0, 0.08, 1.0 - u);
+        const sideAlpha = 1.0 - smoothstepJS(0.44 + edgeNoise, 0.92 + edgeNoise, dv);
         const alpha = Math.max(0, Math.min(1, sideAlpha * endFade));
 
-        // Soft watercolor soil grain + patchy mossy verge warmth
+        // Soft watercolor earth/stone paper tooth
         const grain =
-          0.055 * Math.sin(u * 53.0 + v * 31.0) +
-          0.04 * Math.cos(u * 107.0 - v * 41.0);
-        const patchWave = 0.5 + 0.5 * Math.sin(u * 15.0 + Math.cos(v * 9.0) * 1.4);
+          0.042 * Math.sin(u * 47.0 + v * 29.0) +
+          0.028 * Math.cos(u * 97.0 - v * 37.0) +
+          0.018 * Math.sin(u * 163.0 + v * 61.0);
 
-        // Irregular organic cobblestone patches nestled inside warm country dirt (NO straight parallel strips!)
-        const warpU = u * 13.5 + 0.28 * Math.sin(v * 14.0 + u * 7.0);
-        const warpV = v * 4.6 + 0.24 * Math.cos(u * 17.0);
-        const row = Math.floor(warpV);
-        const colCoord = warpU + (row % 2) * 0.47;
-        const fx = (colCoord - Math.floor(colCoord)) - 0.5;
-        const fy = (warpV - Math.floor(warpV)) - 0.5;
-        const cellDist = Math.hypot(fx * 1.12, fy * 1.24);
-        const cobbleMask =
-          (1.0 - smoothstepJS(0.34, 0.49, cellDist)) *
-          (1.0 - smoothstepJS(0.24 + edgeNoise * 0.4, 0.64, dv)) *
-          (0.55 + 0.45 * patchWave);
-        const stoneTint = 0.94 + 0.12 * Math.sin(Math.floor(colCoord) * 9.7 + row * 17.3);
-        const mortarAo =
-          smoothstepJS(0.36, 0.48, cellDist) *
-          (1.0 - smoothstepJS(0.48, 0.56, cellDist)) *
-          0.11 *
-          (1.0 - smoothstepJS(0.35, 0.66, dv));
+        let r = 185;
+        let g = 150;
+        let b = 105;
 
-        const r = earthR * (1 - cobbleMask) + stoneR * cobbleMask * stoneTint;
-        const g = earthG * (1 - cobbleMask) + stoneG * cobbleMask * stoneTint;
-        const b = earthB * (1 - cobbleMask) + stoneB * cobbleMask * stoneTint;
+        if (style === 'roadDirtTrack') {
+          // Outlanders worn packed-earth dirt track (#B99669) + twin soft cart-wheel ruts (#9D7B50)
+          const rutW =
+            Math.exp(-Math.pow((dv - 0.34) / 0.14, 2)) * 0.72 +
+            Math.exp(-Math.pow((dv - 0.0) / 0.18, 2)) * 0.12;
+          const vergeGrass = smoothstepJS(0.54, 0.88, dv);
+          r = 189 * (1 - rutW * 0.16) - vergeGrass * 24;
+          g = 154 * (1 - rutW * 0.18) - vergeGrass * 8;
+          b = 108 * (1 - rutW * 0.22) - vergeGrass * 16;
+          // Subtle sunlit dusty crown down the middle between wheel tracks
+          const crown = (1 - smoothstepJS(0.0, 0.22, dv)) * 10;
+          r += crown;
+          g += crown * 0.92;
+          b += crown * 0.76;
+        } else if (style === 'roadFlagstone') {
+          // Smooth fitted honey-limestone ashlar paving (#D4C29A) with delicate warm mortar seams
+          const rowF = v * 3.8;
+          const row = Math.floor(rowF);
+          const colF = u * 11.0 + (row % 2) * 0.5;
+          const fx = colF - Math.floor(colF);
+          const fy = rowF - Math.floor(rowF);
+          const seamX = 1.0 - smoothstepJS(0.0, 0.075, Math.min(fx, 1 - fx));
+          const seamY = 1.0 - smoothstepJS(0.0, 0.095, Math.min(fy, 1 - fy));
+          const pavedMask = 1.0 - smoothstepJS(0.56 + edgeNoise * 0.35, 0.76, dv);
+          const seam = Math.max(seamX, seamY) * pavedMask * 0.16;
+          const slabVar = 0.96 + 0.08 * Math.sin(Math.floor(colF) * 13.7 + row * 19.3);
+          const vergeR = 190;
+          const vergeG = 164;
+          const vergeB = 122;
+          r = (212 * slabVar * (1 - seam)) * pavedMask + vergeR * (1 - pavedMask);
+          g = (194 * slabVar * (1 - seam)) * pavedMask + vergeG * (1 - pavedMask);
+          b = (154 * slabVar * (1 - seam)) * pavedMask + vergeB * (1 - pavedMask);
+        } else if (style === 'roadSlatePave') {
+          // Smooth weathered ash-slate Crownlands fitted paving (#9E988C) bordered by warm ochre earth verges!
+          const rowF = v * 4.2;
+          const row = Math.floor(rowF);
+          const colF = u * 12.5 + (row % 2) * 0.45;
+          const fx = colF - Math.floor(colF);
+          const fy = rowF - Math.floor(rowF);
+          const seamX = 1.0 - smoothstepJS(0.0, 0.07, Math.min(fx, 1 - fx));
+          const seamY = 1.0 - smoothstepJS(0.0, 0.09, Math.min(fy, 1 - fy));
+          const pavedMask = 1.0 - smoothstepJS(0.52 + edgeNoise * 0.35, 0.72, dv);
+          const seam = Math.max(seamX, seamY) * pavedMask * 0.18;
+          const slabVar = 0.95 + 0.09 * Math.cos(Math.floor(colF) * 11.3 + row * 23.1);
+          const vergeR = 186;
+          const vergeG = 158;
+          const vergeB = 116;
+          r = (158 * slabVar * (1 - seam)) * pavedMask + vergeR * (1 - pavedMask);
+          g = (152 * slabVar * (1 - seam)) * pavedMask + vergeG * (1 - pavedMask);
+          b = (140 * slabVar * (1 - seam)) * pavedMask + vergeB * (1 - pavedMask);
+        } else {
+          // Tyrell/Martell: sunlit warm packed-ochre & terracotta-sandstone garden gravel trail (#D6B784)
+          const borderEdge =
+            smoothstepJS(0.46, 0.56, dv) * (1.0 - smoothstepJS(0.62, 0.74, dv)) * 0.14;
+          const warmWash = 0.5 + 0.5 * Math.sin(u * 14.0 + v * 5.0);
+          r = 214 - borderEdge * 42 + warmWash * 7;
+          g = 183 - borderEdge * 44 + warmWash * 5;
+          b = 132 - borderEdge * 38 + warmWash * 3;
+        }
 
-        const shade = 1.0 + grain - mortarAo;
+        const shade = 1.0 + grain;
         const idx = (y * w + x) * 4;
-        d[idx] = Math.max(0, Math.min(255, Math.round(r * shade)));
-        d[idx + 1] = Math.max(0, Math.min(255, Math.round(g * shade)));
-        d[idx + 2] = Math.max(0, Math.min(255, Math.round(b * shade)));
-        d[idx + 3] = Math.round(alpha * 238);
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
- * Hand-painted alpha-feathered Concept-Sheet-09 natural village clearing & cobbled yard decal (`256×256`):
- * Warm worn country earth + irregular weathered flagstones fading cleanly to alpha=0 (ZERO neon ring decal!).
- */
-function createFeatheredClearingTexture(
-  house: HouseId,
-  isCity: boolean
-): THREE.CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const pal = HOUSE_GROUND_PALETTE[house];
-  const earthR = pal.earth[0] * 0.4 + 206 * 0.6;
-  const earthG = pal.earth[1] * 0.4 + 188 * 0.6;
-  const earthB = pal.earth[2] * 0.4 + 148 * 0.6;
-  const stoneR = pal.cobble[0] * 0.35 + 216 * 0.65;
-  const stoneG = pal.cobble[1] * 0.35 + 204 * 0.65;
-  const stoneB = pal.cobble[2] * 0.35 + 178 * 0.65;
-
-  if (ctx) {
-    const img = ctx.createImageData(size, size);
-    const d = img.data;
-    const half = size * 0.5;
-    const seed = isCity ? 1.9 : 0.7;
-
-    for (let y = 0; y < size; y++) {
-      const ny = (y - half) / half;
-      for (let x = 0; x < size; x++) {
-        const nx = (x - half) / half;
-        const rad = Math.hypot(nx, ny);
-        const ang = Math.atan2(ny, nx);
-
-        // Organic scalloped village clearing edge (melts cleanly into grass/snow/sand!)
-        const edgeWave =
-          0.082 * Math.sin(ang * 3 + seed) +
-          0.052 * Math.cos(ang * 5 - seed * 1.3) +
-          0.03 * Math.sin(ang * 8 + seed * 0.6);
-        const effR = rad - edgeWave;
-
-        const alpha = 1.0 - smoothstepJS(0.54, 0.94, effR);
-        if (alpha <= 0.002) continue;
-
-        const grain =
-          0.05 * Math.sin(nx * 24 + ny * 19) + 0.035 * Math.cos(nx * 41 - ny * 33);
-
-        // Inner irregular cobbled farmyard -> worn golden-ochre dirt -> feathered meadow verge
-        const centerAo = 1.0 - 0.22 * (1.0 - smoothstepJS(0.18, 0.56, rad));
-        const ringIdx = Math.floor(rad * 8.5);
-        const segCount = Math.max(6, ringIdx * 5);
-        const segCoord = ((ang + Math.PI) / (Math.PI * 2)) * segCount + (ringIdx % 2) * 0.5;
-        const fx = (segCoord - Math.floor(segCoord)) - 0.5;
-        const fy = (rad * 8.5 - Math.floor(rad * 8.5)) - 0.5;
-        const cDist = Math.hypot(fx * 1.1, fy * 1.15);
-        const cobbleMask =
-          (1.0 - smoothstepJS(0.32, 0.48, cDist)) *
-          (1.0 - smoothstepJS(0.42, 0.72, effR));
-        const stoneTint = 0.94 + 0.12 * Math.sin(Math.floor(segCoord) * 11.3 + ringIdx * 7.1);
-
-        const r = earthR * (1 - cobbleMask) + stoneR * cobbleMask * stoneTint;
-        const g = earthG * (1 - cobbleMask) + stoneG * cobbleMask * stoneTint;
-        const b = earthB * (1 - cobbleMask) + stoneB * cobbleMask * stoneTint;
-
-        const shade = (1.0 + grain) * centerAo;
-        const idx = (y * size + x) * 4;
         d[idx] = Math.max(0, Math.min(255, Math.round(r * shade)));
         d[idx + 1] = Math.max(0, Math.min(255, Math.round(g * shade)));
         d[idx + 2] = Math.max(0, Math.min(255, Math.round(b * shade)));
@@ -718,12 +637,84 @@ function createFeatheredClearingTexture(
   return tex;
 }
 
+/**
+ * Hand-painted alpha-feathered *Outlanders* packed-earth village courtyard clearing (`256×256`):
+ * Warm sunlit beaten earth fading organically into grass/snow/sand (ZERO polka-dot pebbles, ZERO bright circle!).
+ */
+function createFeatheredClearingTexture(
+  house: HouseId,
+  isCity: boolean
+): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const style = getOutlandersRoadStyle(house);
+
+  // Harmonious warm packed-earth / sandstone yard tones matching the 4 Outlanders road families
+  const baseRGB: [number, number, number] =
+    style === 'roadFlagstone'
+      ? [208, 189, 150]
+      : style === 'roadSlatePave'
+        ? [178, 166, 144]
+        : style === 'roadGardenLane'
+          ? [210, 182, 136]
+          : [188, 158, 114];
+
+  if (ctx) {
+    const img = ctx.createImageData(size, size);
+    const d = img.data;
+    const half = size * 0.5;
+    const seed = isCity ? 1.9 : 0.7;
+
+    for (let y = 0; y < size; y++) {
+      const ny = (y - half) / half;
+      for (let x = 0; x < size; x++) {
+        const nx = (x - half) / half;
+        const rad = Math.hypot(nx, ny);
+        const ang = Math.atan2(ny, nx);
+
+        // Organic scalloped village clearing edge (melts invisibly into the continent!)
+        const edgeWave =
+          0.088 * Math.sin(ang * 3 + seed) +
+          0.056 * Math.cos(ang * 5 - seed * 1.3) +
+          0.032 * Math.sin(ang * 8 + seed * 0.6);
+        const effR = rad - edgeWave;
+
+        const alpha = 1.0 - smoothstepJS(0.48, 0.92, effR);
+        if (alpha <= 0.002) continue;
+
+        const grain =
+          0.044 * Math.sin(nx * 24 + ny * 19) + 0.03 * Math.cos(nx * 41 - ny * 33);
+        const centerAo = 1.0 - 0.18 * (1.0 - smoothstepJS(0.16, 0.54, rad));
+        const shade = (1.0 + grain) * centerAo;
+
+        const idx = (y * size + x) * 4;
+        d[idx] = Math.max(0, Math.min(255, Math.round(baseRGB[0] * shade)));
+        d[idx + 1] = Math.max(0, Math.min(255, Math.round(baseRGB[1] * shade)));
+        d[idx + 2] = Math.max(0, Math.min(255, Math.round(baseRGB[2] * shade)));
+        d[idx + 3] = Math.round(alpha * 224);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function getHouseMaterials(house: HouseId): HouseMaterialSet {
   const existing = materialCache.get(house);
   if (existing) return existing;
 
+  const roadStyle = getOutlandersRoadStyle(house);
   const roadDecalTex = createFeatheredRoadTexture(house);
   const roadDecalMat = new THREE.MeshStandardMaterial({
+    name: `RoadDecal_${roadStyle}`,
     map: roadDecalTex,
     roughness: 0.94,
     metalness: 0.0,
@@ -734,9 +725,11 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
+  roadDecalMat.userData = { ...roadDecalMat.userData, roadStyle };
 
   const settleClearingTex = createFeatheredClearingTexture(house, false);
   const settleClearingMat = new THREE.MeshStandardMaterial({
+    name: `ClearingDecal_${house}_settle`,
     map: settleClearingTex,
     roughness: 0.94,
     metalness: 0.0,
@@ -750,6 +743,7 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
 
   const cityClearingTex = createFeatheredClearingTexture(house, true);
   const cityClearingMat = new THREE.MeshStandardMaterial({
+    name: `ClearingDecal_${house}_city`,
     map: cityClearingTex,
     roughness: 0.94,
     metalness: 0.0,
@@ -763,84 +757,71 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
 
   let set: HouseMaterialSet;
 
+  // CONCEPT SHEET 09 HAND-PAINTED STORYBOOK ARCHITECTURAL PALETTE (ALL 8 GREAT HOUSES):
+  // Warm natural limestone/plaster/granite/timber + harmonious muted watercolor roofs — ZERO plastic neon / jet-black!
   switch (house) {
     case 'stark': {
-      // Heirloom Carved Mutton-Fat White Jade / Alabaster + Brushed Pewter + Ruby Weirwood Leaves
+      // Concept Sheet 09 Top-Left: Northern Timber, Mossy Granite & Weathered Slate-Blue Roofs
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0xf4f6f9,
-          roughness: 0.2,
-          metalness: 0.02,
-          ior: 1.61,
-          clearcoat: 0.92,
-          clearcoatRoughness: 0.14,
-          sheen: 0.35,
-          sheenColor: new THREE.Color(0xe2e8f0),
+          color: 0x6a7782, // Weathered northern slate-blue roof
+          roughness: 0.72,
+          metalness: 0.04,
+          clearcoat: 0.08,
+          clearcoatRoughness: 0.45,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0x475569,
-          roughness: 0.38,
-          metalness: 0.16,
-          clearcoat: 0.42,
-          clearcoatRoughness: 0.22,
+          color: 0xddd6c4, // Warm northern plaster & dressed stone
+          roughness: 0.76,
+          metalness: 0.02,
+          clearcoat: 0.06,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xcbd5e1,
-          metalness: 0.88,
-          roughness: 0.24,
-          clearcoat: 0.68,
-        }),
-        stone: new THREE.MeshPhysicalMaterial({
-          color: 0x64748b,
-          roughness: 0.48,
-          metalness: 0.1,
+          color: 0xbcc4cc, // Satin antique brushed pewter
+          metalness: 0.76,
+          roughness: 0.34,
           clearcoat: 0.28,
         }),
+        stone: new THREE.MeshPhysicalMaterial({
+          color: 0x969994, // Weathered mossy northern granite
+          roughness: 0.82,
+          metalness: 0.04,
+          clearcoat: 0.04,
+        }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x3b2a1e,
-          roughness: 0.72,
-          metalness: 0.05,
+          color: 0x6e523a, // Warm weathered oak beams
+          roughness: 0.82,
+          metalness: 0.02,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0xf8fafc,
-          roughness: 0.38,
-          metalness: 0.08,
+          color: 0xefece2, // Crisp ivory-linen Stark banner
+          roughness: 0.68,
+          metalness: 0.02,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xfde68a,
-          emissive: 0xf59e0b,
+          color: 0xf6db9b,
+          emissive: 0xe8a43e,
           emissiveIntensity: 0.85,
-          roughness: 0.2,
+          roughness: 0.24,
         }),
-        // Winterfell geothermal blue-crystal glass garden dome (zero-transmission single-pass optical crystal!)
         specialGlass: new THREE.MeshPhysicalMaterial({
-          color: 0x9be7ff,
-          emissive: 0x0ea5e9,
-          emissiveIntensity: 0.32,
-          metalness: 0.05,
-          roughness: 0.08,
+          color: 0x8cc9dc,
+          emissive: 0x3b89a8,
+          emissiveIntensity: 0.24,
+          metalness: 0.04,
+          roughness: 0.16,
           transparent: true,
           opacity: 0.78,
           depthWrite: true,
           transmission: 0,
-          ior: 1.54,
-          sheen: 0.88,
-          sheenColor: new THREE.Color(0xbae6fd),
-          sheenRoughness: 0.18,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.06,
+          clearcoat: 0.65,
         }),
-        // Carved pigeon-blood Ruby lacquer Weirwood foliage
         specialAccent: new THREE.MeshPhysicalMaterial({
-          color: 0xdc2626,
-          emissive: 0x7f1d1d,
-          emissiveIntensity: 0.25,
-          roughness: 0.18,
-          metalness: 0.04,
-          ior: 1.76,
-          clearcoat: 0.94,
-          clearcoatRoughness: 0.1,
+          color: 0xa8423b, // Muted autumn-crimson Weirwood canopy (zero neon!)
+          roughness: 0.74,
+          metalness: 0.0,
+          clearcoat: 0.06,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -853,53 +834,46 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     }
 
     case 'lannister': {
-      // Heirloom Carnelian / Cinnabar Red Lacquer + 24K Burnished Gold + Warm Honey Travertine
+      // Concept Sheet 09 Top-Right: Westerlands Honey Limestone, Warm Terracotta-Crimson Roofs & Antique Gold
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0xdc2626,
-          roughness: 0.16,
-          metalness: 0.04,
-          ior: 1.54,
-          clearcoat: 0.96,
-          clearcoatRoughness: 0.09,
-          sheen: 0.3,
-          sheenColor: new THREE.Color(0xfca5a5),
+          color: 0xb65c48, // Warm terracotta-crimson clay tiles
+          roughness: 0.7,
+          metalness: 0.02,
+          clearcoat: 0.08,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0xf1dec0,
-          roughness: 0.34,
-          metalness: 0.04,
-          clearcoat: 0.48,
-          clearcoatRoughness: 0.2,
+          color: 0xdfcda6, // Sunlit honey limestone walls
+          roughness: 0.74,
+          metalness: 0.02,
+          clearcoat: 0.06,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xfbbf24,
-          metalness: 0.94,
-          roughness: 0.16,
-          clearcoat: 0.82,
-          clearcoatRoughness: 0.1,
+          color: 0xd6ac4c, // Satin antique burnished gold
+          metalness: 0.82,
+          roughness: 0.28,
+          clearcoat: 0.36,
         }),
         stone: new THREE.MeshPhysicalMaterial({
-          color: 0xd4a96a,
-          roughness: 0.46,
-          metalness: 0.1,
-          clearcoat: 0.3,
+          color: 0xc8b288, // Warm Westerlands sandstone plinth
+          roughness: 0.82,
+          metalness: 0.03,
         }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x5c2d16,
-          roughness: 0.6,
+          color: 0x6e4b32,
+          roughness: 0.8,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0xdc2626,
-          roughness: 0.36,
-          metalness: 0.12,
+          color: 0xae3b32, // Rich heraldic Lannister crimson
+          roughness: 0.66,
+          metalness: 0.04,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xfef08a,
-          emissive: 0xf59e0b,
+          color: 0xf7df9c,
+          emissive: 0xe6a13c,
           emissiveIntensity: 0.9,
-          roughness: 0.18,
+          roughness: 0.24,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -912,54 +886,52 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     }
 
     case 'targaryen': {
-      // Heirloom Glossy Smoked Volcanic Obsidian Glass + Garnet-Ruby Dragon Spires + Molten Amber Veins
+      // Concept Sheet 09 Bottom-Left: Weathered Warm Ash-Grey Medieval Stone Keep, Muted Antique-Burgundy Roofs
+      // & Warm Cream Half-Timbered Plaster Gables (ZERO jet-black #111 or fire-engine red!)
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0x1e192b,
-          roughness: 0.12,
-          metalness: 0.24,
-          ior: 1.52,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.06,
+          color: 0x8c4141, // Muted antique-burgundy / deep terracotta slate roofs
+          roughness: 0.72,
+          metalness: 0.04,
+          clearcoat: 0.08,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0xdc2626,
-          emissive: 0x7f1d1d,
-          emissiveIntensity: 0.22,
-          roughness: 0.16,
-          metalness: 0.08,
-          ior: 1.74,
-          clearcoat: 0.95,
-          clearcoatRoughness: 0.08,
+          color: 0xe2d7c0, // Warm cream lime-plaster gables & cottages
+          roughness: 0.78,
+          metalness: 0.02,
+          clearcoat: 0.04,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xb91c1c,
-          metalness: 0.85,
-          roughness: 0.2,
-          clearcoat: 0.78,
+          color: 0xc79b4b, // Warm antique gold-bronze heraldic trim
+          metalness: 0.78,
+          roughness: 0.3,
+          clearcoat: 0.32,
         }),
         stone: new THREE.MeshPhysicalMaterial({
-          color: 0x2b253a,
-          roughness: 0.28,
-          metalness: 0.22,
-          clearcoat: 0.65,
+          color: 0x7a7578, // Weathered warm ash-grey medieval castle stone
+          roughness: 0.82,
+          metalness: 0.06,
+          clearcoat: 0.06,
         }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x14111a,
-          roughness: 0.55,
+          color: 0x59463a, // Dark weathered oak half-timber beams
+          roughness: 0.82,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0xef4444,
-          emissive: 0x7f1d1d,
-          emissiveIntensity: 0.22,
-          roughness: 0.36,
+          color: 0x9e3434, // Deep royal burgundy Targaryen pennant
+          roughness: 0.66,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xffedd5,
-          emissive: 0xf97316,
-          emissiveIntensity: 1.45,
-          roughness: 0.15,
+          color: 0xf7d89c,
+          emissive: 0xe08d38,
+          emissiveIntensity: 1.15,
+          roughness: 0.22,
+        }),
+        specialAccent: new THREE.MeshStandardMaterial({
+          color: 0x4d4a48, // Matte forged wrought iron for street lanterns
+          metalness: 0.65,
+          roughness: 0.45,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -972,56 +944,49 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     }
 
     case 'baratheon': {
-      // Heirloom Warm Honey-Amber Glaze + Forged Antique Brass + Blackened Storm-Iron
+      // Concept Sheet 09 Bottom-Left: Stormlands Weathered Limestone, Warm Charcoal-Slate Roofs & Stag-Gold Banner
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0xf59e0b,
-          emissive: 0x78350f,
-          emissiveIntensity: 0.14,
-          roughness: 0.16,
-          metalness: 0.12,
-          ior: 1.55,
-          clearcoat: 0.94,
-          clearcoatRoughness: 0.1,
+          color: 0x686860, // Warm charcoal-slate shingles
+          roughness: 0.74,
+          metalness: 0.04,
+          clearcoat: 0.08,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0x1f2937,
-          roughness: 0.36,
-          metalness: 0.42,
-          clearcoat: 0.48,
-          clearcoatRoughness: 0.22,
+          color: 0xc9be9f, // Weathered honey-ochre limestone walls
+          roughness: 0.78,
+          metalness: 0.03,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xfacc15,
-          metalness: 0.9,
-          roughness: 0.2,
-          clearcoat: 0.72,
+          color: 0xd4a83e, // Warm burnished stag-gold
+          metalness: 0.8,
+          roughness: 0.28,
+          clearcoat: 0.32,
         }),
         stone: new THREE.MeshPhysicalMaterial({
-          color: 0x374151,
-          roughness: 0.48,
-          metalness: 0.22,
-          clearcoat: 0.3,
+          color: 0xa69f8f, // Weathered stormland limestone masonry
+          roughness: 0.82,
+          metalness: 0.04,
         }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x422a17,
-          roughness: 0.7,
+          color: 0x5c4633,
+          roughness: 0.82,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0xfacc15,
-          roughness: 0.38,
+          color: 0xd9a732, // Heraldic Stormlands ochre-gold banner
+          roughness: 0.66,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xfef08a,
-          emissive: 0xf59e0b,
-          emissiveIntensity: 1.15,
-          roughness: 0.16,
+          color: 0xf7df9a,
+          emissive: 0xe69f38,
+          emissiveIntensity: 1.05,
+          roughness: 0.22,
         }),
         specialAccent: new THREE.MeshStandardMaterial({
-          color: 0x111827,
-          metalness: 0.82,
-          roughness: 0.32,
+          color: 0x4e4c4a, // Matte forged wrought iron
+          metalness: 0.68,
+          roughness: 0.44,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -1034,63 +999,50 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     }
 
     case 'tyrell': {
-      // Heirloom Translucent Imperial Emerald Jadeite (帝王綠翡翠) + Veined White Marble + 24K Gold Roses
+      // Concept Sheet 09 Bottom-Right: Sunlit Cream Lime-Plaster, Soft Muted Sage-Moss Roofs & Warm Cedar
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0x10b981,
-          emissive: 0x047857,
-          emissiveIntensity: 0.22,
-          roughness: 0.12,
-          metalness: 0.06,
-          transparent: true,
-          opacity: 0.9,
-          depthWrite: true,
-          transmission: 0,
-          ior: 1.66,
-          sheen: 0.86,
-          sheenColor: new THREE.Color(0x6ee7b7),
-          sheenRoughness: 0.2,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.07,
+          color: 0x718b5d, // Soft muted sage-moss shingle roofs (ZERO neon emerald!)
+          roughness: 0.74,
+          metalness: 0.02,
+          clearcoat: 0.06,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0xf8fafc,
-          roughness: 0.22,
+          color: 0xeae0c8, // Sunlit warm cream lime-plaster (ZERO hospital white!)
+          roughness: 0.76,
           metalness: 0.0,
-          clearcoat: 0.78,
-          clearcoatRoughness: 0.14,
+          clearcoat: 0.04,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xfde047,
-          metalness: 0.92,
-          roughness: 0.17,
-          clearcoat: 0.76,
+          color: 0xd9b652, // Warm sunlit brass-gold rose finials
+          metalness: 0.8,
+          roughness: 0.28,
+          clearcoat: 0.32,
         }),
         stone: new THREE.MeshPhysicalMaterial({
-          color: 0xe2e8f0,
-          roughness: 0.3,
-          metalness: 0.04,
-          clearcoat: 0.5,
+          color: 0xd5ccb6, // Warm pale Reach limestone
+          roughness: 0.8,
+          metalness: 0.02,
         }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x065f46,
-          roughness: 0.62,
+          color: 0x7a5b40, // Warm cedar garden pergola beams
+          roughness: 0.8,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0x10b981,
-          roughness: 0.36,
+          color: 0x4d7d54, // Rich muted Reach sage-emerald heraldic banner
+          roughness: 0.66,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xfef9c3,
-          emissive: 0xfde047,
-          emissiveIntensity: 0.65,
-          roughness: 0.2,
+          color: 0xf7e3a4,
+          emissive: 0xe5b248,
+          emissiveIntensity: 0.75,
+          roughness: 0.24,
         }),
         specialAccent: new THREE.MeshPhysicalMaterial({
-          color: 0x10b981,
-          roughness: 0.24,
-          clearcoat: 0.82,
+          color: 0x5a7c4a, // Storybook garden cypress green
+          roughness: 0.82,
+          clearcoat: 0.04,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -1103,64 +1055,49 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     }
 
     case 'greyjoy': {
-      // Heirloom Deep-Sea Aquamarine Beryl + Patinated Antique Sea-Bronze + Weathered Ironstone
+      // Iron Islands Weathered Coastal Sea-Granite, Driftwood Plaster & Storm-Slate Roofs
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0x0ea5e9,
-          emissive: 0x0369a1,
-          emissiveIntensity: 0.22,
-          roughness: 0.12,
-          metalness: 0.08,
-          transparent: true,
-          opacity: 0.88,
-          depthWrite: true,
-          transmission: 0,
-          ior: 1.58,
-          sheen: 0.86,
-          sheenColor: new THREE.Color(0x7dd3fc),
-          sheenRoughness: 0.2,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.08,
+          color: 0x5e6b75, // Weathered storm-slate roofs (ZERO neon cyan!)
+          roughness: 0.74,
+          metalness: 0.04,
+          clearcoat: 0.08,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0x475569,
-          roughness: 0.42,
-          metalness: 0.32,
-          clearcoat: 0.4,
-          clearcoatRoughness: 0.22,
+          color: 0xcfc9bc, // Pale weathered driftwood-plaster
+          roughness: 0.78,
+          metalness: 0.02,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xcd7f32,
-          metalness: 0.88,
-          roughness: 0.25,
-          clearcoat: 0.62,
+          color: 0xb8864e, // Patinated antique sea-bronze
+          metalness: 0.78,
+          roughness: 0.34,
+          clearcoat: 0.26,
         }),
         stone: new THREE.MeshPhysicalMaterial({
-          color: 0x334155,
-          roughness: 0.54,
-          metalness: 0.16,
-          clearcoat: 0.25,
+          color: 0x8c908c, // Weathered sea-granite
+          roughness: 0.84,
+          metalness: 0.05,
         }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x292524,
-          roughness: 0.66,
-          metalness: 0.12,
+          color: 0x665444, // Salt-weathered driftwood oak
+          roughness: 0.82,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0x0ea5e9,
-          roughness: 0.38,
+          color: 0x3e758c, // Muted maritime slate-teal Greyjoy pennant
+          roughness: 0.66,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xbae6fd,
-          emissive: 0x38bdf8,
-          emissiveIntensity: 1.0,
-          roughness: 0.18,
+          color: 0xf5dba0,
+          emissive: 0xdca048,
+          emissiveIntensity: 0.9,
+          roughness: 0.24,
         }),
         specialAccent: new THREE.MeshStandardMaterial({
-          color: 0x1e293b,
-          metalness: 0.78,
-          roughness: 0.34,
+          color: 0x52585e,
+          metalness: 0.65,
+          roughness: 0.44,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -1173,60 +1110,51 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     }
 
     case 'martell': {
-      // Heirloom Sunstone Terracotta Glaze (#EA580C) & Rhoynish Burnished Gold (#FACC15) + Turquoise Glaze
+      // Concept Sheet 09 Bottom-Right: Sun-Baked Dornish Ochre Sandstone & Warm Terracotta Roofs
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0xea580c,
-          emissive: 0x7c2d12,
-          emissiveIntensity: 0.14,
-          roughness: 0.18,
-          metalness: 0.06,
-          ior: 1.56,
-          clearcoat: 0.94,
-          clearcoatRoughness: 0.1,
+          color: 0xc2764a, // Warm sunlit terracotta clay tiles
+          roughness: 0.72,
+          metalness: 0.02,
+          clearcoat: 0.06,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0xf5deb3,
-          roughness: 0.34,
-          metalness: 0.04,
-          clearcoat: 0.48,
-          clearcoatRoughness: 0.2,
+          color: 0xe4cca0, // Sun-baked ochre lime-stucco
+          roughness: 0.78,
+          metalness: 0.02,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xfacc15,
-          metalness: 0.93,
-          roughness: 0.16,
-          clearcoat: 0.85,
-          clearcoatRoughness: 0.1,
+          color: 0xd9ac46, // Warm hammered Rhoynish gold
+          metalness: 0.8,
+          roughness: 0.28,
+          clearcoat: 0.34,
         }),
         stone: new THREE.MeshPhysicalMaterial({
-          color: 0xd9a066,
-          roughness: 0.48,
-          metalness: 0.08,
-          clearcoat: 0.28,
+          color: 0xd6b484, // Sun-baked Dornish sandstone
+          roughness: 0.82,
+          metalness: 0.02,
         }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x7c2d12,
-          roughness: 0.62,
+          color: 0x7d563a,
+          roughness: 0.8,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0xea580c,
-          roughness: 0.36,
+          color: 0xc86832, // Warm saffron-terracotta Martell banner
+          roughness: 0.66,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xfef08a,
-          emissive: 0xf97316,
-          emissiveIntensity: 1.05,
-          roughness: 0.16,
+          color: 0xf7df9c,
+          emissive: 0xe69c3c,
+          emissiveIntensity: 0.95,
+          roughness: 0.24,
         }),
         specialGlass: new THREE.MeshPhysicalMaterial({
-          color: 0x2dd4bf,
-          emissive: 0x0d9488,
-          emissiveIntensity: 0.32,
-          roughness: 0.1,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.06,
+          color: 0x5ba8a6, // Soft watercolor turquoise courtyard oasis
+          emissive: 0x2c6e72,
+          emissiveIntensity: 0.2,
+          roughness: 0.22,
+          clearcoat: 0.55,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -1239,51 +1167,45 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
     }
 
     case 'arryn': {
-      // Heirloom Celestial Lapis-Sapphire (#2563EB) & Pure Moon-Ivory Marble (#F8FAFC) + Sterling Platinum
+      // Vale Pale Alpine Limestone & Soft Sky-Slate Roofs (ZERO electric blue or clinical white!)
       set = {
         primary: new THREE.MeshPhysicalMaterial({
-          color: 0x2563eb,
-          emissive: 0x1e3a8a,
-          emissiveIntensity: 0.16,
-          roughness: 0.14,
-          metalness: 0.06,
-          ior: 1.76,
-          clearcoat: 0.96,
-          clearcoatRoughness: 0.08,
+          color: 0x6e859a, // Soft alpine sky-slate shingles
+          roughness: 0.72,
+          metalness: 0.04,
+          clearcoat: 0.08,
         }),
         secondary: new THREE.MeshPhysicalMaterial({
-          color: 0xf8fafc,
-          roughness: 0.2,
+          color: 0xddd8cc, // Pale warm alpine limestone
+          roughness: 0.76,
           metalness: 0.0,
-          clearcoat: 0.84,
-          clearcoatRoughness: 0.12,
+          clearcoat: 0.06,
         }),
         metal: new THREE.MeshPhysicalMaterial({
-          color: 0xe2e8f0,
-          metalness: 0.92,
-          roughness: 0.18,
-          clearcoat: 0.76,
+          color: 0xc8cfd6, // Satin antique silver
+          metalness: 0.78,
+          roughness: 0.3,
+          clearcoat: 0.3,
         }),
         stone: new THREE.MeshPhysicalMaterial({
-          color: 0x94a3b8,
-          roughness: 0.48,
-          metalness: 0.12,
-          clearcoat: 0.26,
+          color: 0xa8aead, // Cool alpine grey-limestone crag
+          roughness: 0.82,
+          metalness: 0.04,
         }),
         timber: new THREE.MeshStandardMaterial({
-          color: 0x1e3a8a,
-          roughness: 0.58,
+          color: 0x685645,
+          roughness: 0.8,
         }),
         banner: new THREE.MeshStandardMaterial({
-          color: 0x2563eb,
-          roughness: 0.36,
+          color: 0x4d719a, // Muted royal Vale sky-blue pennant
+          roughness: 0.66,
           side: THREE.DoubleSide,
         }),
         glow: new THREE.MeshStandardMaterial({
-          color: 0xe0f2fe,
-          emissive: 0x60a5fa,
-          emissiveIntensity: 0.95,
-          roughness: 0.18,
+          color: 0xf7e3aa,
+          emissive: 0xdfb25c,
+          emissiveIntensity: 0.85,
+          roughness: 0.24,
         }),
         roadDecalTex,
         roadDecalMat,
@@ -1297,30 +1219,28 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
   }
 
   const tex = getSharedPieceTextures();
-  // Apply silky carved ashlar stone, subtle jade cloud-veining & satin metal patina (zero 3D-print striations!)
-  set.primary.bumpMap = tex.jadeVein;
-  set.primary.bumpScale = 0.003;
+  set.primary.bumpMap = tex.stoneBump;
+  set.primary.bumpScale = 0.005;
   set.secondary.bumpMap = tex.stoneBump;
-  set.secondary.bumpScale = 0.0065;
+  set.secondary.bumpScale = 0.006;
   set.stone.bumpMap = tex.stoneBump;
-  set.stone.bumpScale = 0.009;
+  set.stone.bumpScale = 0.0085;
   set.metal.bumpMap = tex.brushedMetal;
   set.metal.bumpScale = 0.0025;
   set.metal.roughnessMap = tex.brushedMetal;
 
-  // Harmonize material micro-roughness/clearcoat into hand-painted satin porcelain, matte-satin dressed stone & burnished metal
-  set.primary.roughness = Math.max(set.primary.roughness, 0.24);
-  set.primary.clearcoat = Math.min(set.primary.clearcoat, 0.62);
-  set.primary.clearcoatRoughness = Math.max(set.primary.clearcoatRoughness, 0.22);
-  set.secondary.roughness = Math.max(set.secondary.roughness, 0.56);
-  set.secondary.clearcoat = Math.min(set.secondary.clearcoat, 0.16);
-  set.secondary.clearcoatRoughness = Math.max(set.secondary.clearcoatRoughness, 0.34);
-  set.stone.roughness = Math.max(set.stone.roughness, 0.68);
-  set.stone.clearcoat = Math.min(set.stone.clearcoat, 0.08);
-  set.metal.roughness = Math.max(set.metal.roughness, 0.22);
-  set.metal.clearcoat = Math.min(set.metal.clearcoat, 0.42);
-  set.timber.roughness = Math.max(set.timber.roughness, 0.74);
-  set.banner.roughness = Math.max(set.banner.roughness, 0.68);
+  // Hand-painted storybook matte-satin finishes (zero glossy plastic clearcoat!)
+  set.primary.roughness = Math.max(set.primary.roughness, 0.66);
+  set.primary.clearcoat = Math.min(set.primary.clearcoat, 0.1);
+  set.primary.clearcoatRoughness = Math.max(set.primary.clearcoatRoughness, 0.42);
+  set.secondary.roughness = Math.max(set.secondary.roughness, 0.72);
+  set.secondary.clearcoat = Math.min(set.secondary.clearcoat, 0.08);
+  set.stone.roughness = Math.max(set.stone.roughness, 0.78);
+  set.stone.clearcoat = Math.min(set.stone.clearcoat, 0.06);
+  set.metal.roughness = Math.max(set.metal.roughness, 0.28);
+  set.metal.clearcoat = Math.min(set.metal.clearcoat, 0.34);
+  set.timber.roughness = Math.max(set.timber.roughness, 0.78);
+  set.banner.roughness = Math.max(set.banner.roughness, 0.66);
 
   // Inject shared deterministic painterly gouache shader across all architectural & faction materials (excluding glow/glass)
   applyPainterlyPieceShader(set.primary, 'enamel');
@@ -1332,7 +1252,7 @@ function getHouseMaterials(house: HouseId): HouseMaterialSet {
   if (set.specialAccent) {
     applyPainterlyPieceShader(
       set.specialAccent,
-      house === 'baratheon' || house === 'greyjoy' ? 'metal' : 'enamel'
+      house === 'baratheon' || house === 'greyjoy' || house === 'targaryen' ? 'metal' : 'stone'
     );
   }
 
@@ -1442,36 +1362,14 @@ function addVertexPlinth(
   footing.position.y = groundY - 0.074;
   group.add(footing);
 
-  // 3. Ultra-low flush doorstep flagstones pressed directly into the dirt clearing (height = 0.009..0.011!)
-  const stoneCount = isCity ? 7 : 5;
-  for (let i = 0; i < stoneCount; i++) {
-    const a = (i / stoneCount) * Math.PI * 2 + (isCity ? 0.35 : 0.6);
-    const dist = radius * (isCity ? 0.8 : 0.76);
-    const slab = shadowMesh(
-      new THREE.CylinderGeometry(
-        isCity ? 0.044 : 0.036,
-        isCity ? 0.05 : 0.042,
-        0.01,
-        6
-      ),
-      i % 2 === 0 ? shared.courtyardStoneMat : shared.cobbleDarkMat,
-      false,
-      true
-    );
-    slab.scale.set(1.22, 1, 0.88);
-    slab.rotation.y = a + 0.4;
-    slab.position.set(Math.cos(a) * dist, groundY + 0.004, Math.sin(a) * dist);
-    group.add(slab);
-  }
-
-  // 4. Tiny natural weathered boulders & low moss tufts tucked gently beside the walls
-  const tuftCount = isCity ? 4 : 3;
+  // 3. Soft mossy garden tufts tucked naturally beside the yard edges (ZERO scattered grey polka-dot pebbles!)
+  const tuftCount = isCity ? 3 : 2;
   for (let i = 0; i < tuftCount; i++) {
-    const a = (i / tuftCount) * Math.PI * 2 + 1.05;
-    const dist = radius * (isCity ? 0.86 : 0.82);
+    const a = (i / tuftCount) * Math.PI * 2 + 1.15;
+    const dist = radius * (isCity ? 0.84 : 0.8);
     const detail = shadowMesh(
-      new THREE.DodecahedronGeometry(isCity ? 0.028 : 0.022, 0),
-      i % 2 === 0 ? shared.mossTuftMat : shared.cobbleDarkMat,
+      new THREE.DodecahedronGeometry(isCity ? 0.026 : 0.022, 0),
+      shared.mossTuftMat,
       true,
       true
     );
@@ -1637,42 +1535,43 @@ function createGroundFlushSCurvedRoadGeo(
 
 function addGroundFlushCountryRoadBase(
   group: THREE.Group,
+  house: HouseId,
   mats: HouseMaterialSet
 ): number {
   const shared = getSharedPieceTextures();
   const groundY = 0.047;
+  const style = getOutlandersRoadStyle(house);
 
-  // 1. Paper-thin alpha-feathered gently S-curved natural dirt & pale-cobble ribbon (ZERO stripes!)
+  // 1. Paper-thin alpha-feathered gently S-curved *Outlanders* road ribbon (ZERO grey pebble dots, ZERO stripes!)
+  // Extended cleanly to 1.88 length so adjacent road segments overlap seamlessly into Settlement/City courtyards!
   const ribbon = new THREE.Mesh(
-    createGroundFlushSCurvedRoadGeo(1.66, 0.44, 18),
+    createGroundFlushSCurvedRoadGeo(1.88, 0.42, 20),
     mats.roadDecalMat
   );
+  ribbon.name = `OutlandersRoadRibbon_${style}`;
   ribbon.position.y = groundY + 0.0025;
   ribbon.receiveShadow = true;
   ribbon.renderOrder = 2;
   group.add(ribbon);
 
-  // 2. 6 Asymmetric ultra-low flush flat stepping flagstones (h = 0.008!) catching soft sunlight
-  const stoneSpecs: Array<[number, number, number, number]> = [
-    [-0.54, 0.022, 0.042, 0.3],
-    [-0.28, -0.024, 0.048, -0.5],
-    [-0.04, 0.018, 0.04, 0.8],
-    [0.19, -0.02, 0.046, -0.2],
-    [0.42, 0.024, 0.044, 0.6],
-    [0.58, -0.014, 0.038, -0.7],
-  ];
-  for (let i = 0; i < stoneSpecs.length; i++) {
-    const [sx, dz, r, ry] = stoneSpecs[i];
-    const slab = shadowMesh(
-      new THREE.CylinderGeometry(r, r * 1.12, 0.008, 6),
-      i % 2 === 0 ? shared.courtyardStoneMat : shared.cobbleDarkMat,
-      false,
-      true
-    );
-    slab.scale.set(1.24, 1.0, 0.86);
-    slab.rotation.y = ry;
-    slab.position.set(sx, groundY + 0.0035, roadSCurveZ(sx) + dz);
-    group.add(slab);
+  // 2. For Outlanders worn packed-earth dirt tracks (Stark/Greyjoy): 3 ultra-flush weathered timber duckboard planks
+  //    tucked across a soft mud patch (h = 0.006 — ZERO scattered grey pebbles anywhere!)
+  if (style === 'roadDirtTrack') {
+    for (const [px, rot] of [
+      [-0.22, 0.14],
+      [-0.14, 0.08],
+      [-0.06, 0.03],
+    ] as const) {
+      const plank = shadowMesh(
+        new THREE.BoxGeometry(0.052, 0.006, 0.195),
+        shared.weatheredOakMat,
+        false,
+        true
+      );
+      plank.position.set(px, groundY + 0.0032, roadSCurveZ(px));
+      plank.rotation.y = rot;
+      group.add(plank);
+    }
   }
 
   return groundY;
@@ -1684,7 +1583,7 @@ export function createHouseRoad(house: HouseId): THREE.Group {
   const mats = getHouseMaterials(house);
   const shared = getSharedPieceTextures();
 
-  const groundY = addGroundFlushCountryRoadBase(group, mats);
+  const groundY = addGroundFlushCountryRoadBase(group, house, mats);
 
   // ONE graceful upright medieval heraldic House Banner Standard beside the bend (crisp 8P House ownership!)
   const bX = 0.04;
@@ -2137,42 +2036,44 @@ export function createHouseSettlement(house: HouseId): THREE.Group {
     }
 
     case 'targaryen': {
-      // Crownlands Dark-Slate & Half-Timbered 2-Cottage Hamlet w/ ruby roof trim & glowing iron yard lantern!
+      // Concept Sheet 09 Bottom-Left: Crownlands Warm Cream Half-Timbered 2-Cottage Hamlet w/ Antique-Burgundy Roofs!
       addStorybookCottage(group, y0, {
         w: 0.2,
-        h: 0.145,
+        h: 0.142,
         d: 0.145,
         x: -0.075,
         z: -0.055,
         rotY: -0.2,
-        wallMat: mats.stone,
+        wallMat: mats.secondary,
         roofMat: mats.primary,
         trimMat: mats.timber,
-        eavesStripeMat: mats.secondary,
         glowMat: mats.glow,
         chimney: true,
         smoke: true,
       });
       addStorybookCottage(group, y0, {
         w: 0.145,
-        h: 0.11,
+        h: 0.108,
         d: 0.118,
         x: 0.105,
         z: 0.035,
         rotY: 0.64,
-        wallMat: mats.stone,
-        roofMat: mats.secondary,
-        trimMat: mats.primary,
+        wallMat: mats.secondary,
+        roofMat: mats.primary,
+        trimMat: mats.timber,
         glowMat: mats.glow,
         chimney: true,
       });
-      addHamletYardEnclosure(group, y0, 0.255, 'stone', mats.stone);
-      // Glowing forecourt dragonfire brazier lantern
-      const lanternPost = shadowMesh(new THREE.CylinderGeometry(0.012, 0.018, 0.095, 8), mats.primary);
+      addHamletYardEnclosure(group, y0, 0.252, 'stone', mats.stone);
+      // Warm forged-iron courtyard lantern post
+      const lanternPost = shadowMesh(
+        new THREE.CylinderGeometry(0.011, 0.015, 0.095, 8),
+        mats.specialAccent ?? mats.timber
+      );
       lanternPost.position.set(0.09, y0 + 0.048, -0.145);
       group.add(lanternPost);
-      const ember = shadowMesh(new THREE.OctahedronGeometry(0.024, 0), mats.glow, false, false);
-      ember.position.set(0.09, y0 + 0.108, -0.145);
+      const ember = shadowMesh(new THREE.OctahedronGeometry(0.022, 0), mats.glow, false, false);
+      ember.position.set(0.09, y0 + 0.106, -0.145);
       group.add(ember);
       break;
     }
@@ -2398,18 +2299,17 @@ function addCityTownhouseRing(
   house: HouseId,
   y0: number
 ): void {
-  const wallMat =
-    house === 'stark' || house === 'baratheon' || house === 'greyjoy' || house === 'targaryen'
-      ? mats.stone
-      : mats.secondary;
-  const roofMat = house === 'targaryen' ? mats.secondary : mats.primary;
+  // Concept Sheet 09: EVERY Castle-Town City's snug town-houses use warm sunlit plaster/limestone walls + muted House roofs!
+  const wallMat = mats.secondary;
+  const curtainMat = mats.stone;
+  const roofMat = mats.primary;
   const trimMat =
     house === 'lannister' || house === 'tyrell' || house === 'martell' || house === 'arryn'
       ? mats.metal
       : mats.timber;
   const hipRoof = house === 'martell' || house === 'lannister';
 
-  // 3 snug town-house cottages hugging the citadel's outer skirt (r = 0.30, well inside maxCityR <= 0.44!)
+  // 3 snug town-house cottages hugging the citadel's outer skirt (r = 0.30, well inside maxCityR <= 0.40!)
   const cottageSpecs: Array<[number, number, number]> = [
     [0.245, 0.175, -0.58],
     [-0.255, 0.165, 0.62],
@@ -2437,14 +2337,14 @@ function addCityTownhouseRing(
   for (const a of [-2.45, -1.55, -0.7, 2.55, 3.05]) {
     const wx = Math.cos(a) * 0.345;
     const wz = Math.sin(a) * 0.345;
-    const seg = shadowMesh(createBeveledBlockGeo(0.14, 0.072, 0.036, 0.005), wallMat);
+    const seg = shadowMesh(createBeveledBlockGeo(0.14, 0.072, 0.036, 0.005), curtainMat);
     seg.position.set(wx, y0 + 0.036, wz);
     seg.rotation.y = -a + Math.PI / 2;
     parent.add(seg);
     for (const mo of [-0.042, 0, 0.042]) {
       const mx = wx - Math.sin(a) * mo;
       const mz = wz + Math.cos(a) * mo;
-      const merlon = shadowMesh(new THREE.BoxGeometry(0.026, 0.024, 0.038), wallMat);
+      const merlon = shadowMesh(new THREE.BoxGeometry(0.026, 0.024, 0.038), curtainMat);
       merlon.position.set(mx, y0 + 0.084, mz);
       merlon.rotation.y = -a + Math.PI / 2;
       parent.add(merlon);
@@ -2612,14 +2512,14 @@ export function createHouseCity(house: HouseId): THREE.Group {
       goldWallBelt.position.y = y0 + 0.295;
       group.add(goldWallBelt);
 
-      // 4 Corner Lion-Crested Towers with crimson roofs & golden spires
+      // 4 Corner Lion-Crested Limestone Towers with warm terracotta-crimson roofs & antique gold spires
       for (const sx of [-1, 1] as const) {
         for (const sz of [-1, 1] as const) {
           const tx = sx * 0.175;
           const tz = sz * 0.175;
           const tower = shadowMesh(
             new THREE.CylinderGeometry(0.058, 0.066, 0.34, 16),
-            mats.primary
+            mats.secondary
           );
           tower.position.set(tx, y0 + 0.27, tz);
           group.add(tower);
@@ -2631,16 +2531,16 @@ export function createHouseCity(house: HouseId): THREE.Group {
           goldCollar.position.set(tx, y0 + 0.435, tz);
           group.add(goldCollar);
 
-          const spire = shadowMesh(new THREE.ConeGeometry(0.068, 0.16, 16), mats.metal);
+          const spire = shadowMesh(new THREE.ConeGeometry(0.068, 0.16, 16), mats.primary);
           spire.position.set(tx, y0 + 0.525, tz);
           group.add(spire);
         }
       }
 
-      // Soaring Tiered Grand Central Keep
+      // Soaring Tiered Grand Honey-Limestone Central Keep
       const centralKeep = shadowMesh(
         new THREE.CylinderGeometry(0.118, 0.138, 0.44, 16),
-        mats.primary
+        mats.secondary
       );
       centralKeep.position.y = y0 + 0.42;
       group.add(centralKeep);
@@ -2682,78 +2582,95 @@ export function createHouseCity(house: HouseId): THREE.Group {
     }
 
     case 'targaryen': {
-      // DRAGONSTONE CITADEL: Tri-towered black obsidian fortress with dragon-wing battlements, ribbed Dragonpit dome & crimson banners
-      // Jagged dragon-wing outer battlements ring
+      // CONCEPT SHEET 09 BOTTOM-LEFT DRAGONSTONE CITADEL:
+      // Weathered warm ash-grey medieval stone keep towers + muted antique-burgundy slate spires + warm gold trim!
+      // Sculpted weathered stone outer curtain battlements ring
       const wingCount = 10;
       for (let i = 0; i < wingCount; i++) {
         const a = (i / wingCount) * Math.PI * 2;
-        const fang = shadowMesh(new THREE.ConeGeometry(0.042, 0.19, 4), mats.primary);
-        fang.position.set(Math.cos(a) * 0.33, y0 + 0.095, Math.sin(a) * 0.33);
-        fang.rotation.z = -Math.cos(a) * 0.22;
-        fang.rotation.x = Math.sin(a) * 0.22;
+        const fang = shadowMesh(new THREE.ConeGeometry(0.042, 0.17, 4), mats.stone);
+        fang.position.set(Math.cos(a) * 0.32, y0 + 0.085, Math.sin(a) * 0.32);
+        fang.rotation.z = -Math.cos(a) * 0.18;
+        fang.rotation.x = Math.sin(a) * 0.18;
         fang.rotation.y = a;
         group.add(fang);
       }
 
-      // Central Colossal Stone Drum / Windwyrm Obsidian Spire
+      // Central Weathered Ash-Stone Great Keep Tower + Muted Antique-Burgundy Spire
       const centralSpire = shadowMesh(
-        new THREE.CylinderGeometry(0.075, 0.15, 0.56, 16),
-        mats.primary
+        new THREE.CylinderGeometry(0.082, 0.145, 0.54, 16),
+        mats.stone
       );
-      centralSpire.position.set(-0.03, y0 + 0.28, -0.05);
+      centralSpire.position.set(-0.03, y0 + 0.27, -0.05);
       group.add(centralSpire);
 
-      const centralCrown = shadowMesh(
-        new THREE.ConeGeometry(0.092, 0.25, 16),
-        mats.secondary
+      const keepCollar = shadowMesh(
+        new THREE.CylinderGeometry(0.095, 0.095, 0.024, 16),
+        mats.metal
       );
-      centralCrown.position.set(-0.03, y0 + 0.68, -0.05);
+      keepCollar.position.set(-0.03, y0 + 0.54, -0.05);
+      group.add(keepCollar);
+
+      const centralCrown = shadowMesh(
+        new THREE.ConeGeometry(0.098, 0.24, 16),
+        mats.primary
+      );
+      centralCrown.position.set(-0.03, y0 + 0.67, -0.05);
       group.add(centralCrown);
 
-      // Swept dragon-wing fins along central spire
+      // Warm lit arched keep windows + subtle stone buttress ribs
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2;
-        const fin = shadowMesh(new THREE.BoxGeometry(0.022, 0.38, 0.11), mats.primary);
+        const fin = shadowMesh(new THREE.BoxGeometry(0.022, 0.36, 0.095), mats.stone);
         fin.position.set(
-          -0.03 + Math.cos(a) * 0.12,
-          y0 + 0.28,
-          -0.05 + Math.sin(a) * 0.12
+          -0.03 + Math.cos(a) * 0.115,
+          y0 + 0.27,
+          -0.05 + Math.sin(a) * 0.115
         );
         fin.rotation.y = -a + Math.PI / 2;
         group.add(fin);
+
+        const wa = a + Math.PI / 3;
+        const win = shadowMesh(new THREE.BoxGeometry(0.022, 0.068, 0.018), mats.glow, false, false);
+        win.position.set(
+          -0.03 + Math.cos(wa) * 0.105,
+          y0 + 0.38,
+          -0.05 + Math.sin(wa) * 0.105
+        );
+        group.add(win);
       }
 
-      // Two Flanking Wing-Towers (Sea Dragon & Vhagar Towers)
+      // Two Flanking Weathered Ash-Stone Citadel Towers with Antique-Burgundy Spires
       const wingTowers = [
-        { x: -0.2, z: 0.08, h: 0.42, tiltZ: 0.1 },
-        { x: 0.18, z: -0.08, h: 0.45, tiltZ: -0.1 },
+        { x: -0.2, z: 0.08, h: 0.4, tiltZ: 0.06 },
+        { x: 0.18, z: -0.08, h: 0.43, tiltZ: -0.06 },
       ];
       for (const wt of wingTowers) {
         const tower = shadowMesh(
-          new THREE.CylinderGeometry(0.052, 0.095, wt.h, 16),
-          mats.primary
+          new THREE.CylinderGeometry(0.056, 0.092, wt.h, 16),
+          mats.stone
         );
         tower.position.set(wt.x, y0 + wt.h * 0.5, wt.z);
         tower.rotation.z = wt.tiltZ;
         group.add(tower);
 
-        const hornCap = shadowMesh(new THREE.ConeGeometry(0.062, 0.17, 16), mats.secondary);
-        hornCap.position.set(wt.x - wt.tiltZ * 0.22, y0 + wt.h + 0.075, wt.z);
+        const hornCap = shadowMesh(new THREE.ConeGeometry(0.066, 0.16, 16), mats.primary);
+        hornCap.position.set(wt.x - wt.tiltZ * 0.18, y0 + wt.h + 0.072, wt.z);
         hornCap.rotation.z = wt.tiltZ;
         group.add(hornCap);
       }
 
-      // Ribbed Black-and-Crimson Dragonpit Dome at forecourt with glowing magma oculus
+      // Ribbed Weathered-Stone & Antique-Burgundy Dragonpit Dome at forecourt with warm hearth oculus
       const pitBase = shadowMesh(
         new THREE.CylinderGeometry(0.125, 0.135, 0.08, 16),
-        mats.stone
+        mats.secondary
       );
       pitBase.position.set(0.07, y0 + 0.04, 0.145);
       group.add(pitBase);
 
       const dragonpitDome = shadowMesh(
         new THREE.SphereGeometry(0.122, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
-        mats.primary
+        mats.stone
       );
       dragonpitDome.position.set(0.07, y0 + 0.08, 0.145);
       group.add(dragonpitDome);
@@ -2761,7 +2678,7 @@ export function createHouseCity(house: HouseId): THREE.Group {
       for (let r = 0; r < 3; r++) {
         const rib = shadowMesh(
           new THREE.TorusGeometry(0.124, 0.008, 8, 18, Math.PI),
-          mats.secondary
+          mats.metal
         );
         rib.position.set(0.07, y0 + 0.08, 0.145);
         rib.rotation.y = (r / 3) * Math.PI;
@@ -2777,8 +2694,8 @@ export function createHouseCity(house: HouseId): THREE.Group {
       pitOculus.position.set(0.07, y0 + 0.202, 0.145);
       group.add(pitOculus);
 
-      // Crimson Targaryen banners
-      addBannerStandard(group, mats, -0.03, y0 + 0.78, -0.05, 0.14, 0.085, 0.1);
+      // Royal burgundy Targaryen banners with antique gold trim
+      addBannerStandard(group, mats, -0.03, y0 + 0.77, -0.05, 0.14, 0.085, 0.1);
       addBannerStandard(group, mats, -0.18, y0 + 0.16, 0.21, 0.21, 0.075, 0.09);
       break;
     }

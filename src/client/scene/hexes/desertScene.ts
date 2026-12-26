@@ -103,7 +103,8 @@ function createIceFloePlate(
   verts: ReadonlyArray<readonly [number, number]>,
   thickness: number,
   mat: THREE.Material,
-  tracker: DisposableTracker
+  tracker: DisposableTracker,
+  outerFeather = false
 ): THREE.Mesh {
   const shape = new THREE.Shape();
   for (let i = 0; i < verts.length; i++) {
@@ -126,13 +127,13 @@ function createIceFloePlate(
   geo.rotateX(-Math.PI / 2);
   geo.computeVertexNormals();
 
-  // Vertex-color bright snow-white flat tops vs crisp glacier-cyan beveled cliff edges!
+  // Vertex-color bright frosted-ice inner plates vs cool pale-sage feathered outer frost shards (#B6C4AE)!
   const pos = geo.attributes.position;
   const norm = geo.attributes.normal;
   const colors = new Float32Array(pos.count * 3);
-  const cTopSnow = new THREE.Color(0xf0f8fe);
-  const cMidCyan = new THREE.Color(0xc2e6f7);
-  const cEdgeIce = new THREE.Color(0x78c0de);
+  const cTopSnow = new THREE.Color(outerFeather ? 0xd8e6e2 : 0xeaf4f8);
+  const cMidCyan = new THREE.Color(outerFeather ? 0xb8cac2 : 0xc0dfe9);
+  const cEdgeIce = new THREE.Color(outerFeather ? 0xa3b7aa : 0x86bed2);
   const tmp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
@@ -141,7 +142,7 @@ function createIceFloePlate(
     const vz = pos.getZ(i);
     const dapple = 0.06 * Math.sin(vx * 5.2 + vz * 4.4);
     if (ny > 0.82) {
-      tmp.copy(cMidCyan).lerp(cTopSnow, Math.min(1, 0.72 + dapple));
+      tmp.copy(cMidCyan).lerp(cTopSnow, Math.min(1, 0.7 + dapple));
     } else if (ny > 0.35) {
       tmp.copy(cEdgeIce).lerp(cMidCyan, (ny - 0.35) / 0.47);
     } else {
@@ -170,32 +171,34 @@ function buildLandsOfAlwaysWinter(
   const altarCenter = { x: 0, z: -0.02 * S };
   const altarY = yAt(altarCenter.x, altarCenter.z);
 
-  // --- Solid Luminous Cerulean Glacial Crevasse Ice Bed (ZERO transmission > 0, ZERO liquid water collision!) ---
+  // --- Tight Localized Glacial Crevasse Ice Core (r = 0.76 S — ZERO bright-blue disk to hex edge!) ---
   const crevasseIceMat = tracker.trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: 0x4aa5cc,
-      emissive: 0x145c80,
-      emissiveIntensity: 0.24,
+      color: 0x5aa2be,
+      emissive: 0x165470,
+      emissiveIntensity: 0.2,
       map: mats.snowPure.map,
       bumpMap: mats.snowPure.bumpMap,
       bumpScale: 0.014,
-      roughness: 0.16,
+      roughness: 0.2,
       metalness: 0.06,
-      clearcoat: 0.94,
-      clearcoatRoughness: 0.08,
-      envMapIntensity: 0.45,
+      clearcoat: 0.88,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 0.4,
     })
   );
   const crevasseBed = new THREE.Mesh(
-    tracker.trackGeo(new THREE.CircleGeometry(0.96 * S, 28)),
+    tracker.trackGeo(new THREE.CircleGeometry(0.76 * S, 24)),
     crevasseIceMat
   );
   crevasseBed.rotation.x = -Math.PI / 2;
-  crevasseBed.position.set(altarCenter.x, 0.03 * S, altarCenter.z);
+  crevasseBed.position.set(altarCenter.x, 0.028 * S, altarCenter.z);
   crevasseBed.receiveShadow = true;
   group.add(crevasseBed);
 
-  // --- Sculpted Crisp Pale-Cyan Fractured Glacial Ice-Floe Plates & Snow-Bank Ridges (Concept 06 #1!) ---
+  // --- Sculpted Pale-Cyan Fractured Glacial Ice-Floe Core + Organically Tapering Frost Skirt ---
+  // Concentrates crisp frost tightly around the Night King's central sanctuary (r <= 1.08 S) and
+  // feathers seamlessly into `#420`'s cool pale-sage frost meadow (#B6C4AE) outside the monolith ring!
   const iceFloeMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshPhysicalMaterial({
@@ -204,26 +207,26 @@ function buildLandsOfAlwaysWinter(
         map: mats.snowPure.map,
         bumpMap: mats.snowPure.bumpMap,
         bumpScale: 0.015,
-        roughness: 0.36,
+        roughness: 0.42,
         metalness: 0.03,
-        clearcoat: 0.38,
-        clearcoatRoughness: 0.24,
-        envMapIntensity: 0.38,
+        clearcoat: 0.3,
+        clearcoatRoughness: 0.28,
+        envMapIntensity: 0.34,
       }),
       'stone'
     )
   );
 
-  // Inner ring: 7 irregular fractured polygonal glacial ice-floe slabs framing the central ritual ring
+  // Inner ring: 7 irregular fractured glacial ice-floe plates tightly ringing the carved Weirwood dais
   for (let f = 0; f < 7; f++) {
     const a0 = (f / 7) * Math.PI * 2 + 0.12;
-    const a1 = a0 + (Math.PI * 2) / 7 - 0.085;
+    const a1 = a0 + (Math.PI * 2) / 7 - 0.095;
     const aMid = (a0 + a1) * 0.5;
-    const rIn0 = (0.45 + (f % 2) * 0.025) * S;
-    const rIn1 = (0.47 - (f % 2) * 0.02) * S;
-    const rOut0 = (0.88 + ((f + 1) % 3) * 0.03) * S;
-    const rOutMid = (0.95 + (f % 2) * 0.035) * S;
-    const rOut1 = (0.87 + (f % 3) * 0.025) * S;
+    const rIn0 = (0.44 + (f % 2) * 0.02) * S;
+    const rIn1 = (0.46 - (f % 2) * 0.02) * S;
+    const rOut0 = (0.76 + ((f + 1) % 3) * 0.028) * S;
+    const rOutMid = (0.84 + (f % 2) * 0.035) * S;
+    const rOut1 = (0.75 + (f % 3) * 0.025) * S;
 
     const plate = createIceFloePlate(
       [
@@ -233,39 +236,35 @@ function buildLandsOfAlwaysWinter(
         [altarCenter.x + Math.cos(a1 - 0.02) * rOut1, altarCenter.z + Math.sin(a1 - 0.02) * rOut1],
         [altarCenter.x + Math.cos(a1) * rIn1, altarCenter.z + Math.sin(a1) * rIn1],
       ],
-      0.022 * S,
+      0.02 * S,
       iceFloeMat,
-      tracker
+      tracker,
+      false
     );
-    plate.position.y = 0.034 * S + (f % 2) * 0.005 * S;
+    plate.position.y = 0.031 * S + (f % 2) * 0.004 * S;
     group.add(plate);
   }
 
-  // Outer ring: 10 sculpted fractured glacial ice-floe ridges conforming organically to the outer snow shelf (`r <= 1.62 S`)
-  for (let o = 0; o < 10; o++) {
-    const a0 = (o / 10) * Math.PI * 2 + 0.08;
-    const a1 = a0 + (Math.PI * 2) / 10 - 0.075;
+  // Softly tapering frost-sage peripheral stepping shards (r = 0.82..1.08 S, zero stark outer disk!)
+  for (let o = 0; o < 7; o++) {
+    const a0 = (o / 7) * Math.PI * 2 + 0.36;
+    const a1 = a0 + 0.44;
     const aMid = (a0 + a1) * 0.5;
-    const cx = altarCenter.x + Math.cos(aMid) * 1.24 * S;
-    const cz = altarCenter.z + Math.sin(aMid) * 1.24 * S;
-    const rIn = 1.02 * S;
-    const rOut = (1.5 + (o % 2) * 0.06) * S;
+    const cx = altarCenter.x + Math.cos(aMid) * 0.94 * S;
+    const cz = altarCenter.z + Math.sin(aMid) * 0.94 * S;
+    const rIn = 0.82 * S;
+    const rOut = (1.02 + (o % 2) * 0.06) * S;
 
-    // Local coordinates around (cx, cz) so each outer floe tilts cleanly with the glacial bowl rim!
     const localPts: Array<[number, number]> = [
       [altarCenter.x + Math.cos(a0) * rIn - cx, altarCenter.z + Math.sin(a0) * rIn - cz],
-      [altarCenter.x + Math.cos(a0 + 0.03) * rOut - cx, altarCenter.z + Math.sin(a0 + 0.03) * rOut - cz],
-      [altarCenter.x + Math.cos(aMid) * (rOut + 0.05 * S) - cx, altarCenter.z + Math.sin(aMid) * (rOut + 0.05 * S) - cz],
-      [altarCenter.x + Math.cos(a1 - 0.03) * rOut - cx, altarCenter.z + Math.sin(a1 - 0.03) * rOut - cz],
+      [altarCenter.x + Math.cos(a0 + 0.04) * rOut - cx, altarCenter.z + Math.sin(a0 + 0.04) * rOut - cz],
+      [altarCenter.x + Math.cos(aMid) * (rOut + 0.04 * S) - cx, altarCenter.z + Math.sin(aMid) * (rOut + 0.04 * S) - cz],
+      [altarCenter.x + Math.cos(a1 - 0.04) * rOut - cx, altarCenter.z + Math.sin(a1 - 0.04) * rOut - cz],
       [altarCenter.x + Math.cos(a1) * rIn - cx, altarCenter.z + Math.sin(a1) * rIn - cz],
     ];
-    const outerFloe = createIceFloePlate(localPts, 0.028 * S, iceFloeMat, tracker);
-    const localY = Math.min(
-      yAt(cx, cz),
-      yAt(altarCenter.x + Math.cos(aMid) * 1.48 * S, altarCenter.z + Math.sin(aMid) * 1.48 * S) + 0.025 * S
-    );
-    outerFloe.position.set(cx, localY - 0.008 * S, cz);
-    group.add(outerFloe);
+    const outerShard = createIceFloePlate(localPts, 0.016 * S, iceFloeMat, tracker, true);
+    outerShard.position.set(cx, yAt(cx, cz) - 0.004 * S, cz);
+    group.add(outerShard);
   }
 
   // --- Carved 3-Tiered Dark-Slate Weirwood Ritual Ring with Subtle Pale-Cyan Rune Glow ---
@@ -446,11 +445,11 @@ function buildLandsOfAlwaysWinter(
     // 3 low-profile trailing spiral frost shards radiating cleanly from altar toward monolith
     for (let step = 0; step < 3; step++) {
       const t = step / 3;
-      const rad = (0.56 + t * 0.34) * S;
-      const theta = baseAngle + t * 0.72;
+      const rad = (0.52 + t * 0.28) * S;
+      const theta = baseAngle + t * 0.68;
       const sx = altarCenter.x + Math.cos(theta) * rad;
       const sz = altarCenter.z + Math.sin(theta) * rad;
-      const sy = Math.max(yAt(sx, sz), 0.05 * S);
+      const sy = Math.max(yAt(sx, sz), 0.044 * S);
 
       const trailShard = shadowMesh(
         spiralShardGeo,
@@ -458,47 +457,47 @@ function buildLandsOfAlwaysWinter(
         false,
         true
       );
-      const stScale = 0.68 + t * 0.34;
+      const stScale = 0.66 + t * 0.3;
       trailShard.scale.set(stScale, stScale, stScale * 0.8);
-      trailShard.position.set(sx, sy + 0.042 * stScale * S, sz);
+      trailShard.position.set(sx, sy + 0.04 * stScale * S, sz);
       trailShard.rotation.y = -theta + 0.35;
       trailShard.rotation.z = Math.cos(theta) * 0.14;
       group.add(trailShard);
     }
 
-    // Towering Faceted Glacier-Jade Monolith standing proudly around the outer ice ring
-    const monoTheta = baseAngle + 0.85;
-    const monoRad = (1.1 + (arm % 2) * 0.07) * S;
+    // Towering Faceted Glacier-Jade Monolith tightly crowning the central sanctuary (`r = 0.94..1.00 S`)
+    const monoTheta = baseAngle + 0.82;
+    const monoRad = (0.94 + (arm % 2) * 0.06) * S;
     const monoH = (0.66 + (arm % 3) * 0.095) * S;
-    const monoW = (0.125 + (arm % 2) * 0.018) * S;
+    const monoW = (0.122 + (arm % 2) * 0.016) * S;
 
     const mx = altarCenter.x + Math.cos(monoTheta) * monoRad;
     const mz = altarCenter.z + Math.sin(monoTheta) * monoRad;
     const my = yAt(mx, mz);
 
-    const monoShadow = createContactShadow(monoW * 1.8, 0.42, tracker);
+    const monoShadow = createContactShadow(monoW * 1.7, 0.4, tracker);
     monoShadow.position.set(mx, my + 0.006 * S, mz);
     group.add(monoShadow);
 
-    // Wind-carved snow bank cradling the monolith's base (matching Concept Sheet 06 #1!)
+    // Tapered frost-to-pale-sage snow bank cradling the monolith base (feathers into #B6C4AE meadow!)
     const bank = createSmoothMound(
-      monoW * 1.15,
-      monoW * 2.15,
-      0.09 * S,
-      10,
+      monoW * 1.05,
+      monoW * 1.9,
+      0.078 * S,
+      9,
       2,
-      0.015 * S,
+      0.012 * S,
       `mono_snowbank_${arm}`,
       snowBankMat,
       tracker
     );
     applyPainterlyVertexGradient(bank.geometry, {
-      topHex: 0xf4fafe,
-      midHex: 0xd8ebf7,
-      botHex: 0x8fb8d4,
+      topHex: 0xe2f0f5,
+      midHex: 0xc2d4d2,
+      botHex: 0xadbca8,
       seed: arm * 5.3,
     });
-    bank.position.set(mx, my + 0.025 * S, mz);
+    bank.position.set(mx, my + 0.02 * S, mz);
     group.add(bank);
 
     // Main towering crystal monolith (nearly upright with subtle poetic 4–6° lean like Concept 06 #1!)
@@ -528,14 +527,14 @@ function buildLandsOfAlwaysWinter(
       group.add(baby);
     }
 
-    // Sculpted frosty blue-slate glacial boulders tucked cleanly between monoliths (`r <= 1.54 S`)
+    // Weathered cool-slate glacial boulders nestled smoothly beside the monolith ring (`r = 1.15 S`, outer rim open!)
     const cragAngle = monoTheta + 0.42;
-    const cragX = altarCenter.x + Math.cos(cragAngle) * 1.32 * S;
-    const cragZ = altarCenter.z + Math.sin(cragAngle) * 1.32 * S;
-    addBoulderCluster(group, tracker, cragX, yAt(cragX, cragZ), cragZ, mats.frostBoulder, [
-      0.115 * S,
-      0.078 * S,
-      0.052 * S,
+    const cragX = altarCenter.x + Math.cos(cragAngle) * 1.15 * S;
+    const cragZ = altarCenter.z + Math.sin(cragAngle) * 1.15 * S;
+    addBoulderCluster(group, tracker, cragX, yAt(cragX, cragZ), cragZ, mats.northernGranite, [
+      0.098 * S,
+      0.068 * S,
+      0.048 * S,
     ]);
   }
 

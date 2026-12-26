@@ -29,6 +29,18 @@ export interface OceanAndAstrolabeHandle {
   dispose(): void;
 }
 
+export const HARBOR_COURTYARD_GATE_LOCAL_N = 0.02;
+
+export function getHarborCourtyardGatePos(
+  edgeMidpoint: { x: number; z: number },
+  outwardNormal: { x: number; z: number }
+): { x: number; z: number } {
+  return {
+    x: edgeMidpoint.x + outwardNormal.x * HARBOR_COURTYARD_GATE_LOCAL_N,
+    z: edgeMidpoint.z + outwardNormal.z * HARBOR_COURTYARD_GATE_LOCAL_N,
+  };
+}
+
 export function computeTopologyOuterRadius(topology: BoardTopology): number {
   let maxR = 0;
   for (const h of topology.harborSlots) {
@@ -205,72 +217,73 @@ function resolveHarborStyle(type: HarborType, genericSlotIdx: number): HarborSty
   }
 }
 
+// Harmonious Concept Sheet 08 Aged Linen Sailcloth & Muted Natural Maritime Dyes (ZERO stark white / jet-black / neon red!)
 const HARBOR_STYLE_SAIL_SPEC: Record<
   HarborStyleId,
   { primary: string; stripe: string; hem: string; accentNum: number; hullHex: number }
 > = {
   lumber_white_harbor: {
-    primary: '#EFE8D8',
-    stripe: '#2F5E42',
-    hem: '#4B321C',
-    accentNum: 0x356147,
-    hullHex: 0x4b331d,
+    primary: '#EAE0CA',
+    stripe: '#4E6B52',
+    hem: '#5E4630',
+    accentNum: 0x4c6b50,
+    hullHex: 0x5c422a,
   },
   brick_dorne_lannisport: {
-    primary: '#C2382F',
-    stripe: '#EAB450',
-    hem: '#6E261B',
-    accentNum: 0xb44c34,
-    hullHex: 0x764729,
+    primary: '#E8D9BE',
+    stripe: '#B36345',
+    hem: '#73422B',
+    accentNum: 0xb06346,
+    hullHex: 0x734b30,
   },
   wool_highgarden: {
-    primary: '#F3EFE2',
-    stripe: '#5C8752',
-    hem: '#9C8244',
-    accentNum: 0x4b7d48,
-    hullHex: 0xdccfb4,
+    primary: '#ECE3CE',
+    stripe: '#6C8456',
+    hem: '#8F7A4D',
+    accentNum: 0x627e4f,
+    hullHex: 0x8c6e4c,
   },
   grain_oldtown_arbor: {
-    primary: '#E8C268',
-    stripe: '#822B3B',
-    hem: '#66381C',
-    accentNum: 0x9b6e32,
-    hullHex: 0x623f22,
+    primary: '#E9DEC4',
+    stripe: '#99534B',
+    hem: '#6E4C2E',
+    accentNum: 0x9b753e,
+    hullHex: 0x68482c,
   },
   ore_pyke_ironborn: {
-    primary: '#2F3640',
-    stripe: '#C99A3B',
-    hem: '#1B2028',
-    accentNum: 0x4a5568,
-    hullHex: 0x2f2b28,
+    primary: '#DCD5C6',
+    stripe: '#5C6974',
+    hem: '#474B4E',
+    accentNum: 0x5f6b75,
+    hullHex: 0x52463a,
   },
   generic_braavos: {
-    primary: '#6D357C',
-    stripe: '#DFBE74',
-    hem: '#3F1B4A',
-    accentNum: 0x6d357c,
-    hullHex: 0x563924,
+    primary: '#E9DEC8',
+    stripe: '#7A5476',
+    hem: '#593D4F',
+    accentNum: 0x765274,
+    hullHex: 0x63452d,
   },
   generic_kings_landing: {
-    primary: '#B5252B',
-    stripe: '#E4B84F',
-    hem: '#5E1618',
-    accentNum: 0xb5252b,
-    hullHex: 0x5c3620,
+    primary: '#E8DEC6',
+    stripe: '#9E4740',
+    hem: '#6B3429',
+    accentNum: 0x9c453e,
+    hullHex: 0x634128,
   },
   generic_pentos: {
-    primary: '#F4ECD8',
-    stripe: '#2C828E',
-    hem: '#85643A',
-    accentNum: 0x2c828e,
-    hullHex: 0x7a5634,
+    primary: '#EDE2C8',
+    stripe: '#4E7D82',
+    hem: '#7B603F',
+    accentNum: 0x4a7b80,
+    hullHex: 0x755436,
   },
   generic_driftmark: {
-    primary: '#2A8A9D',
-    stripe: '#DCE6EE',
-    hem: '#1E4C5E',
-    accentNum: 0x2a8a9d,
-    hullHex: 0x3b4d5e,
+    primary: '#E5DEC9',
+    stripe: '#4C7A88',
+    hem: '#3E5560',
+    accentNum: 0x4b7988,
+    hullHex: 0x594a3c,
   },
 };
 
@@ -605,93 +618,82 @@ function getCachedHarborBadgeTexture(type: HarborType): THREE.CanvasTexture {
 
 function createHarborMedallionTexture(type: HarborType): THREE.CanvasTexture {
   const pal = HARBOR_PALETTE[type];
-  const size = 512;
-  const outSize = 512;
+  const w = 384;
+  const h = 320;
   const canvas = document.createElement('canvas');
-  canvas.width = outSize;
-  canvas.height = outSize;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    const cx = size / 2;
-    const cy = size / 2;
+    // Weathered antique-parchment & carved-bronze Harbor Quay Signpost plaque (ZERO giant round ground sticker!)
+    ctx.fillStyle = '#6B5538';
+    ctx.fillRect(0, 0, w, h);
 
-    // Oxidized antique-bronze inlaid bezel band framing the weathered sandstone trade seal
-    ctx.fillStyle = '#6D573A';
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.496, 0, Math.PI * 2);
-    ctx.fill();
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, '#E7D9BA');
+    grad.addColorStop(0.55, '#DAC9A5');
+    grad.addColorStop(1, '#C7B28B');
+    ctx.fillStyle = grad;
+    ctx.fillRect(14, 14, w - 28, h - 28);
 
-    // Harmonious weathered warm-sandstone / antique-parchment face (#E5D7B8 -> #C6B28C) — zero bright white glare!
-    const faceGrad = ctx.createRadialGradient(cx - 14, cy - 26, 18, cx, cy, size * 0.464);
-    faceGrad.addColorStop(0, '#E5D7B8');
-    faceGrad.addColorStop(0.66, '#D9C8A4');
-    faceGrad.addColorStop(1, '#C5B18B');
-    ctx.fillStyle = faceGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.462, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Subtle hand-stippled limestone parchment patina speckles so seal blends naturally into the stone quay!
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.455, 0, Math.PI * 2);
-    ctx.clip();
-    let seed = type.charCodeAt(0) * 97 + 31;
-    for (let i = 0; i < 120; i++) {
+    // Subtle hand-stippled parchment grain
+    let seed = type.charCodeAt(0) * 101 + 19;
+    for (let i = 0; i < 90; i++) {
       seed = (seed * 1664525 + 1013904223) >>> 0;
-      const sx = (seed % 512);
+      const sx = 18 + (seed % (w - 36));
       seed = (seed * 1664525 + 1013904223) >>> 0;
-      const sy = (seed % 512);
-      const sr = 2 + (seed % 6);
-      ctx.fillStyle = i % 2 === 0 ? 'rgba(116, 94, 62, 0.08)' : 'rgba(248, 238, 214, 0.11)';
+      const sy = 18 + (seed % (h - 36));
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(105, 84, 54, 0.08)' : 'rgba(250, 240, 218, 0.1)';
       ctx.beginPath();
-      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 2 + (seed % 5), 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.restore();
 
-    // Understated engraved resource-tinted stone inlay ring (no garish bright ring!)
-    ctx.save();
-    ctx.globalAlpha = 0.82;
+    // Muted resource-tinted double-line signpost border + 4 tiny antique bronze corner studs
     ctx.strokeStyle = pal.accentHex;
-    ctx.lineWidth = 13;
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.434, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    ctx.lineWidth = 7;
+    ctx.strokeRect(22, 22, w - 44, h - 44);
+    ctx.strokeStyle = 'rgba(54, 40, 24, 0.36)';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(32, 32, w - 64, h - 64);
 
-    // Subtle recessed sepia hairline carving inside the border
-    ctx.strokeStyle = 'rgba(58, 43, 26, 0.34)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.408, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.fillStyle = '#6B5538';
+    for (const [bx, by] of [
+      [34, 34],
+      [w - 34, 34],
+      [34, h - 34],
+      [w - 34, h - 34],
+    ]) {
+      ctx.beginPath();
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Crisp language-neutral engraved emblem cleanly seated in upper half (tuned for r = 0.24 inlaid quay seal!)
+    // Crisp language-neutral engraved resource glyph in upper half
     ctx.save();
-    ctx.translate(cx, cy - 102);
-    ctx.scale(1.02, 1.02);
+    ctx.translate(w * 0.5, 108);
+    ctx.scale(0.84, 0.84);
     drawHarborResourceEmblem(ctx, type, 0, 0);
     ctx.restore();
 
-    // Clean warm-sepia engraved divider bar separating emblem and ratio numeral
-    ctx.strokeStyle = 'rgba(58, 43, 26, 0.52)';
-    ctx.lineWidth = 5.5;
+    // Fine warm-sepia rule separating glyph and ratio
+    ctx.strokeStyle = 'rgba(56, 42, 26, 0.48)';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(cx - 120, cy - 4);
-    ctx.lineTo(cx + 120, cy - 4);
+    ctx.moveTo(64, 178);
+    ctx.lineTo(w - 64, 178);
     ctx.stroke();
 
-    // Heavy-weight 204px deep-sepia engraved ratio numeral ("3:1" or "2:1") — readable & harmonious at r=0.24!
-    ctx.font = '900 204px Cinzel, "Cormorant Garamond", Georgia, "Times New Roman", serif';
+    // Heavy crisp deep-sepia ratio numeral ("3:1" or "2:1")
+    ctx.font = '900 116px Cinzel, "Cormorant Garamond", Georgia, "Times New Roman", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.lineWidth = 7;
-    ctx.strokeStyle = 'rgba(42, 30, 18, 0.28)';
-    ctx.strokeText(pal.ratioText, cx, cy + 104);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(40, 28, 16, 0.24)';
+    ctx.strokeText(pal.ratioText, w * 0.5, 242);
     ctx.fillStyle = '#241A10';
-    ctx.fillText(pal.ratioText, cx, cy + 104);
+    ctx.fillText(pal.ratioText, w * 0.5, 242);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -1090,67 +1092,81 @@ export function createHarborsLayer(): HarborsLayerHandle {
   const sharedRippleGeo = new THREE.RingGeometry(0.76, 1.0, 36);
   sharedRippleGeo.rotateX(-Math.PI / 2);
 
-  // Shared materials across all 9 bespoke Westeros/Essos maritime harbor styles (#264)
-  // All architectural/wood/stone/hull/metal mats reuse the exact 3 cached wc_piece_gouache_v1_* shader keys!
+  // Concept Sheet 08 Cohesive Hand-Inked Storybook Stone, Plaster & Timber Harbor Palette (#421):
+  // ZERO hospital white, ZERO jet-black plastic, ZERO fire-engine red — strictly reusing the 3 cached piece shader keys!
   const oakPlankMat = new THREE.MeshPhysicalMaterial({
-    color: 0x8e6743,
-    roughness: 0.72,
-    metalness: 0.04,
-    clearcoat: 0.1,
-    clearcoatRoughness: 0.42,
+    color: 0x7a5c42, // Weathered oak piers, beams & medieval wooden cranes
+    roughness: 0.78,
+    metalness: 0.02,
+    clearcoat: 0.04,
   });
   const darkPineMat = new THREE.MeshStandardMaterial({
-    color: 0x5c3e24,
-    roughness: 0.82,
+    color: 0x624831,
+    roughness: 0.84,
     metalness: 0.02,
   });
   const wetPilingMat = new THREE.MeshStandardMaterial({
-    color: 0x4e3520,
-    roughness: 0.84,
-    metalness: 0.04,
+    color: 0x523b27,
+    roughness: 0.86,
+    metalness: 0.03,
   });
   const coastalStoneMat = new THREE.MeshPhysicalMaterial({
-    color: 0x8b867a,
-    roughness: 0.76,
-    metalness: 0.05,
+    color: 0xcfc0a0, // Warm weathered sandstone (Concept Sheet 08 hero harbor masonry!)
+    roughness: 0.84,
+    metalness: 0.02,
   });
   const redSandstoneMat = new THREE.MeshStandardMaterial({
-    color: 0xc27a57,
-    roughness: 0.82,
+    color: 0xd9bc8e, // Warm sun-baked ochre sandstone (Sunspear — NEVER bright red!)
+    roughness: 0.84,
     metalness: 0.02,
   });
   const terracottaBrickMat = new THREE.MeshStandardMaterial({
-    color: 0xb65239,
-    roughness: 0.78,
+    color: 0xb3684b, // Muted storybook terracotta clay roofs & trim
+    roughness: 0.8,
     metalness: 0.02,
   });
   const marbleStoneMat = new THREE.MeshStandardMaterial({
-    color: 0xe6dfd0,
-    roughness: 0.72,
-    metalness: 0.03,
-  });
-  const ochreStoneMat = new THREE.MeshStandardMaterial({
-    color: 0xd6b57e,
+    color: 0xd6c6a4, // Warm honey limestone (Oldtown/Braavos/KL/Highgarden — NEVER hospital white!)
     roughness: 0.8,
     metalness: 0.02,
   });
+  const ochreStoneMat = new THREE.MeshStandardMaterial({
+    color: 0xd4b686,
+    roughness: 0.82,
+    metalness: 0.02,
+  });
   const basaltStoneMat = new THREE.MeshStandardMaterial({
-    color: 0x3b424d,
-    roughness: 0.8,
-    metalness: 0.1,
+    color: 0x8e8d86, // Weathered mossy northern granite (Pyke/White Harbor — NEVER jet-black #111!)
+    roughness: 0.84,
+    metalness: 0.04,
   });
   const seaStoneMat = new THREE.MeshStandardMaterial({
-    color: 0x4b5c6b,
+    color: 0x7e8380, // Weathered coastal sea-granite (Driftmark)
+    roughness: 0.84,
+    metalness: 0.04,
+  });
+  const plasterWallMat = new THREE.MeshStandardMaterial({
+    color: 0xeae0c8, // Warm cream lime-plaster harbor warehouses & cottages
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  const slateRoofMat = new THREE.MeshStandardMaterial({
+    color: 0x68747e, // Muted weathered harbor slate pitched roofs
     roughness: 0.78,
-    metalness: 0.06,
+    metalness: 0.03,
+  });
+  const cedarRoofMat = new THREE.MeshStandardMaterial({
+    color: 0x8e6b4d, // Warm weathered timber-cedar pitched roofs
+    roughness: 0.82,
+    metalness: 0.02,
   });
   const ironDarkMat = new THREE.MeshStandardMaterial({
-    color: 0x262c34,
-    roughness: 0.46,
-    metalness: 0.78,
+    color: 0x4b4a48, // Matte forged wrought iron
+    roughness: 0.5,
+    metalness: 0.68,
   });
   const woolCreamMat = new THREE.MeshStandardMaterial({
-    color: 0xf4efe3,
+    color: 0xeee5cf,
     roughness: 0.88,
     metalness: 0.0,
   });
@@ -1160,26 +1176,26 @@ export function createHarborsLayer(): HarborsLayerHandle {
     metalness: 0.0,
   });
   const hullTimberMat = new THREE.MeshPhysicalMaterial({
-    color: 0x5c3c24,
-    roughness: 0.68,
-    metalness: 0.06,
-    clearcoat: 0.12,
+    color: 0x63452c,
+    roughness: 0.74,
+    metalness: 0.04,
+    clearcoat: 0.06,
   });
   const deckTimberMat = new THREE.MeshStandardMaterial({
-    color: 0x9b7148,
-    roughness: 0.74,
+    color: 0x9b754c,
+    roughness: 0.78,
   });
-  // Deep satin antique-bronze medallion body & rim (never shows a bright white underside from eye-level views!)
+  // Satin antique-bronze signpost frame & maritime fittings
   const brassMedallionMat = new THREE.MeshPhysicalMaterial({
     color: 0x8f774f,
-    metalness: 0.78,
-    roughness: 0.32,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.32,
+    metalness: 0.76,
+    roughness: 0.34,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.34,
   });
-  // Warm sunlit stratified sandstone-taupe cliff boulder material & coastal scrub (reuses 'stone' key!)
+  // Warm sunlit stratified sandstone-taupe coastal cliff boulders & olive-sage scrub (reuses 'stone' key!)
   const cliffBoulderMat = new THREE.MeshStandardMaterial({
-    color: 0xb4a080,
+    color: 0xb9a684,
     roughness: 0.88,
     metalness: 0.01,
   });
@@ -1189,14 +1205,12 @@ export function createHarborsLayer(): HarborsLayerHandle {
     metalness: 0.0,
   });
   const cobbleRoadMat = new THREE.MeshStandardMaterial({
-    color: 0xd8c9ac,
+    color: 0xd6c6a4,
     roughness: 0.86,
     metalness: 0.0,
   });
 
-  // Unify Harbor piers, quays, boulders, props, moored vessels & bronze bezels into the exact 3-key sepia-ink watercolor shader!
-  // (Matte 2:1 / 3:1 inlaid sandstone trade seals remain strictly excluded for razor-crisp numerals;
-  //  HarborLandwardTerrace binds directly to materials.ts's shared Global Voronoi Coastal Skirt shader!)
+  // Unify Harbor piers, quays, warehouses, boulders, moored vessels & bronze fittings into the exact 3-key shader!
   for (const m of [
     oakPlankMat,
     darkPineMat,
@@ -1208,6 +1222,9 @@ export function createHarborsLayer(): HarborsLayerHandle {
     ochreStoneMat,
     basaltStoneMat,
     seaStoneMat,
+    plasterWallMat,
+    slateRoofMat,
+    cedarRoofMat,
     woolCreamMat,
     burlapMat,
     hullTimberMat,
@@ -1236,6 +1253,9 @@ export function createHarborsLayer(): HarborsLayerHandle {
     ochreStoneMat,
     basaltStoneMat,
     seaStoneMat,
+    plasterWallMat,
+    slateRoofMat,
+    cedarRoofMat,
     ironDarkMat,
     woolCreamMat,
     burlapMat,
@@ -1438,7 +1458,7 @@ export function createHarborsLayer(): HarborsLayerHandle {
     curvedHorseshoeBasinGeo: THREE.BufferGeometry;
     curvedHorseshoeCopingGeo: THREE.BufferGeometry;
     basinWaterGeo: THREE.BufferGeometry;
-    coinInlayRingGeo: THREE.BufferGeometry;
+    gableRoofGeo: THREE.BufferGeometry;
     unitBoxGeo: THREE.BufferGeometry;
     unitCylGeo: THREE.BufferGeometry;
     unitConeGeo: THREE.BufferGeometry;
@@ -1781,13 +1801,15 @@ export function createHarborsLayer(): HarborsLayerHandle {
       quay.add(scrub2);
     }
 
-    // 0C. Broad 3-Step Dressed-Stone Harbor Stairs & Integrated Landward Cobble Harbor Road (n = +0.12 -> -0.58)!
+    // 0C. Broad 3-Step Dressed-Stone Harbor Stairs & Smooth Courtyard Threshold meeting Outlanders Road at (n=+0.02, t=0)!
+    // ZERO scattered grey stepping-stone circles!
+    addBox(0.24, 0.014, 0.48, 0.02, 0.04, 0, cobbleRoadMat, false, true);
     for (let st = 0; st < 3; st++) {
       addBox(
         0.056,
         0.012 + (2 - st) * 0.004,
         0.44 - st * 0.02,
-        -0.02 + st * 0.048,
+        -0.01 + st * 0.048,
         0.041 - st * 0.0025,
         0,
         copingMat,
@@ -1795,30 +1817,11 @@ export function createHarborsLayer(): HarborsLayerHandle {
         true
       );
     }
-    const cobbleSteps: Array<[number, number, number, number]> = [
-      [-0.1, 0.018, 0.11, 0.08],
-      [-0.2, -0.028, 0.115, -0.12],
-      [-0.3, 0.025, 0.105, 0.15],
-      [-0.4, -0.018, 0.11, -0.08],
-      [-0.5, 0.02, 0.1, 0.12],
-      [-0.58, -0.012, 0.09, -0.14],
-      [-0.14, -0.12, 0.075, 0.3],
-      [-0.26, 0.115, 0.078, -0.25],
-    ];
-    for (const [cx, cz, cr, rot] of cobbleSteps) {
-      const slab = new THREE.Mesh(geos.unitCylGeo, cobbleRoadMat);
-      slab.scale.set(cr, 0.007, cr * 0.78);
-      slab.rotation.y = rot;
-      slab.position.set(cx, 0.0455, cz);
-      slab.castShadow = false;
-      slab.receiveShadow = true;
-      quay.add(slab);
-    }
-    // Flanking coastal verge boulders framing the stone stair entrance
+    // Warm flanking coastal verge stones framing the courtyard stair gate
     for (const side of [-1, 1] as const) {
       const kerb = new THREE.Mesh(geos.boulderGeo, shoulderRockMat);
-      kerb.scale.set(0.048, 0.026, 0.042);
-      kerb.position.set(-0.04, 0.046, side * 0.27);
+      kerb.scale.set(0.052, 0.028, 0.044);
+      kerb.position.set(-0.02, 0.045, side * 0.27);
       kerb.castShadow = true;
       kerb.receiveShadow = true;
       quay.add(kerb);
@@ -1833,43 +1836,41 @@ export function createHarborsLayer(): HarborsLayerHandle {
 
     // 2. Grounded Land-Carved Embracing U-Shaped / Horseshoe Breakwater & Waterfront Quay Foundation (Seabed -0.29 -> +0.036)
     if (style === 'lumber_white_harbor') {
-      // Panel 1: Heavy Dark-Pine Embracing Timber Wharf & Twin Piling Breakwater Moles!
+      // Panel 1: Heavy Weathered Oak Timber Wharf & Twin Piling Breakwater Moles!
       const timberDeck = new THREE.Mesh(geos.embracingTimberDeckGeo, darkPineMat);
       timberDeck.castShadow = true;
       timberDeck.receiveShadow = true;
       quay.add(timberDeck);
 
-      // Transverse timber deck cross-planks & heavy wet-oak breakwater rail timbers
       for (const pn of [0.1, 0.3, 0.5]) {
         addBox(0.065, 0.014, pn < 0.22 ? 0.96 : 1.4, pn, 0.038, 0, oakPlankMat, false, true);
       }
       for (const side of [-1, 1] as const) {
-        addBox(1.16, 0.036, 0.055, 1.2, 0.048, side * 0.935, wetPilingMat, true, true);
-        addBox(0.055, 0.036, 0.42, 1.81, 0.048, side * 0.67, wetPilingMat, true, true);
+        addBox(1.16, 0.036, 0.055, 1.2, 0.048, side * 0.96, wetPilingMat, true, true);
+        addBox(0.055, 0.036, 0.42, 1.81, 0.048, side * 0.68, wetPilingMat, true, true);
       }
 
-      // 20 grounded wet-oak pilings & iron-banded corner mooring dolphins anchoring the embracing timber basin!
       const pilingCoords: Array<[number, number, boolean]> = [
         [0.06, -0.5, false],
         [0.06, 0.5, false],
         [0.46, -0.74, false],
         [0.46, 0.74, false],
-        [0.62, -0.92, true],
-        [0.62, 0.92, true],
-        [0.98, -0.92, false],
-        [0.98, 0.92, false],
-        [1.34, -0.92, false],
-        [1.34, 0.92, false],
-        [1.72, -0.9, true],
-        [1.72, 0.9, true],
+        [0.64, -0.96, true],
+        [0.64, 0.96, true],
+        [1.0, -0.96, false],
+        [1.0, 0.96, false],
+        [1.36, -0.96, false],
+        [1.36, 0.96, false],
+        [1.72, -0.94, true],
+        [1.72, 0.94, true],
         [1.8, -0.49, true],
         [1.8, 0.49, true],
         [0.6, -0.38, false],
         [0.6, 0.38, false],
-        [1.12, -0.77, false],
-        [1.12, 0.77, false],
-        [1.52, -0.77, false],
-        [1.52, 0.77, false],
+        [1.12, -0.81, false],
+        [1.12, 0.81, false],
+        [1.52, -0.81, false],
+        [1.52, 0.81, false],
       ];
       for (const [px, pz, isDolphin] of pilingCoords) {
         const p = new THREE.Mesh(geos.pilingGeo, wetPilingMat);
@@ -1882,7 +1883,7 @@ export function createHarborsLayer(): HarborsLayerHandle {
         }
       }
     } else if (style === 'generic_driftmark') {
-      // Panel 9 (Concept Sheet 08 Bottom-Right!): Sweeping Curved Horseshoe Dark Sea-Stone Breakwater Cove!
+      // Concept Sheet 08 Bottom-Right: Sweeping Curved Rubble Sea-Granite Breakwater Cove!
       const mole = new THREE.Mesh(geos.curvedHorseshoeBasinGeo, seaStoneMat);
       mole.castShadow = true;
       mole.receiveShadow = true;
@@ -1891,29 +1892,8 @@ export function createHarborsLayer(): HarborsLayerHandle {
       const coping = new THREE.Mesh(geos.curvedHorseshoeCopingGeo, coastalStoneMat);
       coping.receiveShadow = true;
       quay.add(coping);
-
-      // Rugged natural sea-stone wave-break boulders lining the outer curved breakwater toe!
-      const rockCoords: Array<[number, number, number]> = [
-        [0.84, -1.01, 0.11],
-        [1.22, -1.03, 0.13],
-        [1.58, -0.93, 0.12],
-        [1.86, -0.66, 0.1],
-        [0.84, 1.01, 0.11],
-        [1.22, 1.03, 0.13],
-        [1.58, 0.93, 0.12],
-        [1.86, 0.66, 0.1],
-      ];
-      for (const [rx, rz, rs] of rockCoords) {
-        const rock = new THREE.Mesh(geos.boulderGeo, seaStoneMat);
-        rock.scale.set(rs * 1.3, rs * 0.95, rs * 1.1);
-        rock.rotation.set(0.2, rx * 2.1, 0.15);
-        rock.position.set(rx, -0.06, rz);
-        rock.castShadow = true;
-        rock.receiveShadow = true;
-        quay.add(rock);
-      }
     } else {
-      // Panels 2..8 (Concept Sheet 08 Bottom-Left!): Embracing U-Shaped Sculpted Stone Harbor Basin!
+      // Concept Sheet 08 Bottom-Left: Embracing U-Shaped Warm Weathered Sandstone/Limestone Harbor Basin!
       const quayBody = new THREE.Mesh(geos.embracingBasinGeo, stoneMat);
       quayBody.castShadow = true;
       quayBody.receiveShadow = true;
@@ -1924,100 +1904,257 @@ export function createHarborsLayer(): HarborsLayerHandle {
       quay.add(coping);
     }
 
-    // 3. Charming Inner Wooden Finger-Pier Jetty extending into the sheltered basin beside the moored ship!
-    const jettyT = lo * 0.55;
-    addBox(0.26, 0.032, 0.14, 0.74, yDeck - 0.014, jettyT, oakPlankMat, true, true);
+    // 2B. Organic Wave-Washed Coastal Boulder Toes hugging the outer breakwater arms of ALL 9 Harbors!
+    // Breaks up straight extruded concrete walls into Concept Sheet 08's natural stone-and-rock sea moles!
+    const toeRockMat =
+      style === 'generic_driftmark'
+        ? seaStoneMat
+        : style === 'ore_pyke_ironborn'
+          ? basaltStoneMat
+          : shoulderRockMat;
+    const isCurved = style === 'generic_driftmark';
+    for (const side of [-1, 1] as const) {
+      const toeSpecs: Array<[number, number, number]> = isCurved
+        ? [
+            [0.82, 1.06, 0.125],
+            [1.14, 1.08, 0.14],
+            [1.46, 1.02, 0.135],
+            [1.74, 0.84, 0.12],
+            [1.88, 0.62, 0.105],
+          ]
+        : [
+            [0.86, 1.06, 0.115],
+            [1.22, 1.06, 0.125],
+            [1.58, 1.05, 0.118],
+            [1.84, 0.9, 0.102],
+          ];
+      for (const [rn, rt, rs] of toeSpecs) {
+        const rock = new THREE.Mesh(geos.boulderGeo, toeRockMat);
+        rock.scale.set(rs * 1.28, rs * 0.86, rs * 1.08);
+        rock.rotation.set(0.18, rn * 2.3 + side, 0.14);
+        rock.position.set(rn, -0.052, side * rt);
+        rock.castShadow = true;
+        rock.receiveShadow = true;
+        quay.add(rock);
+      }
+    }
+
+    // 3. Charming Inner Wooden Finger-Pier Jetty + Miniature Moored Harbor Skiff inside the sheltered bay!
+    const jettyT = lo * 0.56;
+    addBox(0.28, 0.032, 0.14, 0.75, yDeck - 0.014, jettyT, oakPlankMat, true, true);
     for (const [jn, jt] of [
-      [0.85, jettyT - 0.055],
-      [0.85, jettyT + 0.055],
+      [0.87, jettyT - 0.055],
+      [0.87, jettyT + 0.055],
     ]) {
       const jp = new THREE.Mesh(geos.pilingGeo, wetPilingMat);
       jp.scale.set(0.82, 0.92, 0.82);
       jp.position.set(jn, -0.13, jt);
       quay.add(jp);
     }
+    // Delicate miniature wooden harbor skiff moored snugly beside the finger-pier (Concept Sheet 08!)
+    const skiff = new THREE.Group();
+    skiff.position.set(0.84, -0.118, lo * 0.36);
+    skiff.rotation.y = lo * 0.42;
+    const skiffHull = new THREE.Mesh(geos.baseHullGeo, hullTimberMat);
+    skiffHull.scale.set(0.32, 0.44, 0.44);
+    skiffHull.castShadow = true;
+    skiff.add(skiffHull);
+    const skiffSeat = new THREE.Mesh(geos.unitBoxGeo, oakPlankMat);
+    skiffSeat.scale.set(0.05, 0.01, 0.1);
+    skiffSeat.position.set(0, 0.032, 0);
+    skiff.add(skiffSeat);
+    quay.add(skiff);
 
-    // 4. Twin Harbor-Entrance Stone Beacon Pillars flanking the navigable mouth at (n = 1.76, t = ±0.49)!
+    // 4. Petite Tapered Weathered Stone Pierhead Beacon Pillars flanking the navigable mouth at (n = 1.76, t = ±0.49)!
     const mouthPillarMat = style === 'lumber_white_harbor' ? wetPilingMat : stoneMat;
     for (const side of [-1, 1] as const) {
-      addCyl(0.066, 0.155, 1.76, yDeck + 0.078, side * 0.49, mouthPillarMat);
-      addCyl(0.05, 0.068, 1.76, yDeck + 0.185, side * 0.49, copingMat);
+      addCyl(0.064, 0.14, 1.76, yDeck + 0.07, side * 0.49, mouthPillarMat);
+      addCyl(0.048, 0.06, 1.76, yDeck + 0.168, side * 0.49, copingMat);
       const beacon = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
-      beacon.scale.setScalar(1.26);
-      beacon.position.set(1.76, yDeck + 0.248, side * 0.49);
+      beacon.scale.setScalar(1.22);
+      beacon.position.set(1.76, yDeck + 0.228, side * 0.49);
       quay.add(beacon);
     }
 
-    // 5. Petite Weathered-Sandstone Flush-Inlaid Collar tucked neatly on the foreground quay apron (n = 0.29, t = lo * 0.31)
-    const collarMat =
-      style === 'lumber_white_harbor'
-        ? wetPilingMat
-        : style === 'ore_pyke_ironborn'
-          ? ironDarkMat
-          : copingMat;
-    const coinInlayRing = new THREE.Mesh(geos.coinInlayRingGeo, collarMat);
-    coinInlayRing.position.set(0.29, yDeck + 0.004, lo * 0.31);
-    coinInlayRing.receiveShadow = true;
-    quay.add(coinInlayRing);
-
-    // 6. Twin Landward Shoulder Mooring Bollards + Resource-Tinted Bronze Rings (signals v0 & v1 ownership!)
-    // Placed cleanly on the swept shoulders (n = 0.50, t = ±0.76) -> >= 0.50 clear of coin & >= 0.60 clear of hex vertices!
+    // 5. Twin Landward Shoulder Mooring Bollards + Resource-Tinted Bronze Rings (signals v0 & v1 ownership!)
     const bollardMat = style === 'lumber_white_harbor' ? wetPilingMat : stoneMat;
     for (const side of [-1, 1] as const) {
       const bollard = new THREE.Mesh(geos.bollardGeo, bollardMat);
-      bollard.position.set(0.5, yDeck + 0.042, side * 0.76);
+      bollard.position.set(0.5, yDeck + 0.042, side * 0.78);
       bollard.castShadow = true;
       quay.add(bollard);
 
       const ring = new THREE.Mesh(geos.bollardRingGeo, accentMat);
       ring.rotation.x = Math.PI / 2;
-      ring.position.set(0.5, yDeck + 0.072, side * 0.76);
+      ring.position.set(0.5, yDeck + 0.072, side * 0.78);
       quay.add(ring);
     }
 
-    // 7. ICONIC CONCEPT SHEET 07 & 08 HARBOR LANDMARKS ANCHORED DIRECTLY INTO THE COASTAL TERRACE & BREAKWATERS!
-    // Quiet foreground apron (n=0.29, t=lo*0.31, r=0.26) stays 100% clear (`coinIntr = 0`)!
+    // =========================================================================
+    // CONCEPT SHEET 08 ARCHITECTURAL BUILDING BLOCKS (ZERO FLOATING SINGLE CUBES!)
+    // =========================================================================
+    // A. Cozy Warm-Plaster & Timber Storybook Harbor Warehouse / Cottage w/ Pitched Gable Roof & Lit Windows!
+    const addHarborCottage = (
+      x: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      rotY: number,
+      roofMat: THREE.Material,
+      wallMat: THREE.Material = plasterWallMat,
+      chimney = false
+    ) => {
+      const c = new THREE.Group();
+      c.position.set(x, yDeck, z);
+      c.rotation.y = rotY;
+      quay.add(c);
+
+      // Dressed stone foundation sill
+      const sill = new THREE.Mesh(geos.unitBoxGeo, stoneMat);
+      sill.scale.set(w + 0.016, 0.026, d + 0.016);
+      sill.position.y = 0.013;
+      sill.castShadow = true;
+      sill.receiveShadow = true;
+      c.add(sill);
+
+      // Warm cream lime-plaster / stone walls
+      const body = new THREE.Mesh(geos.unitBoxGeo, wallMat);
+      body.scale.set(w, h, d);
+      body.position.y = 0.024 + h * 0.5;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      c.add(body);
+
+      // Timber eaves fascia beam
+      const eaves = new THREE.Mesh(geos.unitBoxGeo, oakPlankMat);
+      eaves.scale.set(w + 0.018, 0.014, d + 0.018);
+      eaves.position.y = 0.024 + h;
+      c.add(eaves);
+
+      // Steep overhanging pitched storybook gable roof (triangular prism)
+      const roofH = d * 0.68;
+      const roof = new THREE.Mesh(geos.gableRoofGeo, roofMat);
+      roof.scale.set(w + 0.038, roofH, d * 1.18);
+      roof.position.y = 0.024 + h + roofH * 0.42;
+      roof.castShadow = true;
+      roof.receiveShadow = true;
+      c.add(roof);
+
+      // Tiny warm glowing shuttered harbor windows & oak quay doorway
+      for (const s of [-1, 1] as const) {
+        const win = new THREE.Mesh(geos.unitBoxGeo, lanternGlowMat);
+        win.scale.set(0.026, 0.032, 0.008);
+        win.position.set(s * w * 0.24, 0.024 + h * 0.56, d * 0.5 + 0.003);
+        c.add(win);
+      }
+      const door = new THREE.Mesh(geos.unitBoxGeo, darkPineMat);
+      door.scale.set(0.034, 0.052, 0.01);
+      door.position.set(0, 0.048, d * 0.5 + 0.003);
+      c.add(door);
+
+      if (chimney) {
+        const chH = h + roofH * 0.85 + 0.04;
+        const ch = new THREE.Mesh(geos.unitBoxGeo, stoneMat);
+        ch.scale.set(0.028, chH, 0.028);
+        ch.position.set(-w * 0.3, 0.024 + chH * 0.5, -d * 0.2);
+        ch.castShadow = true;
+        c.add(ch);
+      }
+    };
+
+    // B. Concept Sheet 08 Medieval Wooden Swivel Harbor Cargo Crane w/ Angled Jib Boom & Hanging Crate!
+    const addMedievalCrane = (x: number, z: number, swingDir: number) => {
+      addBox(0.11, 0.032, 0.11, x, yDeck + 0.016, z, wetPilingMat);
+      addCyl(0.02, 0.38, x, yDeck + 0.21, z, oakPlankMat);
+      addCyl(0.011, 0.17, x + 0.06, yDeck + 0.22, z, oakPlankMat, true, 0, 0, -0.74);
+      addCyl(0.014, 0.36, x + 0.13, yDeck + 0.36, z - swingDir * 0.03, oakPlankMat, true, 0, swingDir * 0.15, -0.96);
+      addCyl(0.005, 0.16, x + 0.27, yDeck + 0.31, z - swingDir * 0.06, burlapMat, false);
+      const crate = new THREE.Mesh(geos.crateGeo, deckTimberMat);
+      crate.scale.setScalar(0.86);
+      crate.position.set(x + 0.27, yDeck + 0.21, z - swingDir * 0.06);
+      crate.castShadow = true;
+      quay.add(crate);
+    };
+
+    // C. Concept Sheet 08 Bottom-Left 6-Arch Cliff-Retaining Stone Arcade along the breakwater/cliff back!
+    const addCliffArcade = (
+      startN: number,
+      endN: number,
+      tPos: number,
+      archCount: number,
+      wallMat: THREE.Material,
+      archTrimMat: THREE.Material
+    ) => {
+      const span = endN - startN;
+      const midN = (startN + endN) * 0.5;
+      const step = span / archCount;
+      // Top arcade parapet walkway & backing wall
+      addBox(span + 0.06, 0.056, 0.145, midN, yDeck + 0.225, tPos, wallMat);
+      addBox(span + 0.04, 0.2, 0.052, midN, yDeck + 0.1, tPos + (tPos >= 0 ? 0.046 : -0.046), wallMat);
+      for (let i = 0; i <= archCount; i++) {
+        const pn = startN + i * step;
+        addBox(0.048, 0.2, 0.14, pn, yDeck + 0.1, tPos, wallMat);
+      }
+      for (let i = 0; i < archCount; i++) {
+        const an = startN + (i + 0.5) * step;
+        const arch = new THREE.Mesh(geos.braavosArchGeo, archTrimMat);
+        arch.scale.set(step * 6.8, 1.05, 1.0);
+        arch.position.set(an, yDeck + 0.155, tPos + (tPos >= 0 ? -0.056 : 0.056));
+        arch.castShadow = true;
+        quay.add(arch);
+      }
+    };
+
+    // D. Weathered Stone Corner Watchtower Bastion (Concept Sheet 08 Bottom-Left!)
+    const addCornerWatchtower = (x: number, z: number, h: number, wallMat: THREE.Material) => {
+      addBox(0.22, h, 0.22, x, yDeck + h * 0.5, z, wallMat);
+      for (const [dx, dz] of [
+        [-0.08, -0.08],
+        [0.08, -0.08],
+        [-0.08, 0.08],
+        [0.08, 0.08],
+      ]) {
+        const m = new THREE.Mesh(geos.merlonGeo, wallMat);
+        m.scale.set(0.95, 1.0, 0.95);
+        m.position.set(x + dx, yDeck + h + 0.03, z + dz);
+        m.castShadow = true;
+        quay.add(m);
+      }
+    };
+
+    // 6. CONCEPT SHEET 08 CLUSTERED COZY HARBOR VILLAGES & REGIONAL LANDMARKS (ALL 9 WESTEROS/ESSOS PORTS!)
+    // Foreground signpost pocket at (n = 0.28, t = lo * 0.34) stays 100% open & readable!
     switch (style) {
       case 'lumber_white_harbor': {
-        // Landward Waterfront Timber Yard: Pyramid stack of cut dark-pine logs + timber warehouse shed
+        // Cozy Northern Timber-and-Plaster Harbor Village (3 stepped gable cottages + log pyramid + swivel crane!)
+        addHarborCottage(0.26, hi * 0.38, 0.24, 0.14, 0.17, hi * 0.1, cedarRoofMat, plasterWallMat, true);
+        addHarborCottage(0.46, hi * 0.54, 0.18, 0.115, 0.14, -hi * 0.4, slateRoofMat, plasterWallMat, false);
+        addHarborCottage(1.18, hi * 0.89, 0.26, 0.135, 0.14, 0, cedarRoofMat, plasterWallMat, true);
+        // Cut dark-pine timber stack along the landward wharf
         for (const [lt, ly] of [
-          [0.06, 0.026],
-          [0.14, 0.026],
-          [0.22, 0.026],
-          [0.1, 0.074],
-          [0.18, 0.074],
-          [0.14, 0.122],
+          [0.05, 0.024],
+          [0.12, 0.024],
+          [0.19, 0.024],
+          [0.085, 0.068],
+          [0.155, 0.068],
         ]) {
           const log = new THREE.Mesh(geos.logGeo, darkPineMat);
-          log.scale.set(1.12, 1.55, 1.12);
+          log.scale.set(1.05, 1.38, 1.05);
           log.rotation.z = Math.PI / 2;
-          log.position.set(0.3, yDeck + ly, hi * lt);
+          log.position.set(0.48, yDeck + ly, hi * lt);
           log.castShadow = true;
           quay.add(log);
         }
-        // Monumental Northern Swivel Timber Loading Crane standing on the inner quay corner swinging a log over the basin!
-        addBox(0.2, 0.046, 0.2, 0.5, yDeck + 0.023, hi * 0.52, wetPilingMat);
-        addCyl(0.032, 0.54, 0.5, yDeck + 0.29, hi * 0.52, wetPilingMat);
-        addCyl(0.016, 0.24, 0.59, yDeck + 0.31, hi * 0.52, oakPlankMat, true, 0, 0, -0.72);
-        addCyl(0.021, 0.54, 0.7, yDeck + 0.5, hi * 0.48, oakPlankMat, true, 0, hi * 0.14, -0.96);
-        addCyl(0.007, 0.25, 0.91, yDeck + 0.41, hi * 0.44, burlapMat, false);
-        const slungLog = new THREE.Mesh(geos.logGeo, oakPlankMat);
-        slungLog.scale.set(1.06, 1.45, 1.06);
-        slungLog.rotation.x = Math.PI / 2;
-        slungLog.position.set(0.91, yDeck + 0.27, hi * 0.44);
-        slungLog.castShadow = true;
-        quay.add(slungLog);
-
-        // Timber harbor warehouse & oak barrels lining the embracing back timber mole!
-        addBox(0.36, 0.19, 0.17, 1.12, yDeck + 0.095, hi * 0.86, darkPineMat);
-        addBox(0.39, 0.055, 0.2, 1.12, yDeck + 0.21, hi * 0.86, oakPlankMat);
+        // Iconic Northern Swivel Timber Cargo Crane swinging cargo over the bay!
+        addMedievalCrane(0.68, hi * 0.84, hi);
         for (const [cn, ct] of [
-          [1.48, hi * 0.86],
-          [1.58, hi * 0.84],
-          [1.22, lo * 0.86],
+          [1.46, hi * 0.89],
+          [1.56, hi * 0.87],
+          [1.22, lo * 0.88],
         ]) {
           const cask = new THREE.Mesh(geos.caskGeo, deckTimberMat);
-          cask.scale.setScalar(1.24);
+          cask.scale.setScalar(1.2);
           cask.position.set(cn, yDeck, ct);
           cask.castShadow = true;
           quay.add(cask);
@@ -2026,60 +2163,177 @@ export function createHarborsLayer(): HarborsLayerHandle {
       }
 
       case 'brick_dorne_lannisport': {
-        // Concept Sheet 08 Bottom-Left Vaulted Arched Quay Wall along the embracing back breakwater arm!
-        addBox(0.98, 0.075, 0.17, 1.12, yDeck + 0.245, hi * 0.86, redSandstoneMat);
-        for (const pn of [0.68, 0.9, 1.12, 1.34, 1.56]) {
-          addBox(0.086, 0.22, 0.16, pn, yDeck + 0.11, hi * 0.86, redSandstoneMat);
-        }
-        for (const an of [0.79, 1.01, 1.23, 1.45]) {
-          const arch = new THREE.Mesh(geos.sunspearArchGeo, terracottaBrickMat);
-          arch.scale.set(0.62, 0.72, 0.95);
-          arch.position.set(an, yDeck + 0.14, hi * 0.79);
-          arch.castShadow = true;
-          quay.add(arch);
-        }
-        // Low terracotta parapet along the foreground breakwater arm
-        addBox(1.04, 0.085, 0.068, 1.16, yDeck + 0.042, lo * 0.92, terracottaBrickMat);
-
-        // Landward Waterfront: Sunspear Striped Saffron-Crimson Market Pavilion + Terracotta Brick Pallets!
-        for (const [pn, pt] of [
-          [0.14, 0.06],
-          [0.52, 0.06],
-          [0.14, 0.54],
-          [0.52, 0.54],
-        ]) {
-          addCyl(0.014, 0.32, pn, yDeck + 0.16, hi * pt, oakPlankMat);
-        }
-        const awning = addBox(
-          0.42,
-          0.028,
-          0.52,
-          0.33,
-          yDeck + 0.325,
-          hi * 0.3,
-          sailMat,
-          true,
-          true,
-          hi * 0.12,
-          0,
-          0
-        );
-        awning.receiveShadow = false;
-        for (let tier = 0; tier < 3; tier++) {
-          for (let c = 0; c < 2; c++) {
-            const brick = new THREE.Mesh(geos.brickGeo, terracottaBrickMat);
-            brick.scale.set(1.2, 1.16, 1.18);
-            brick.position.set(0.24 + c * 0.12, yDeck + 0.022 + tier * 0.04, hi * 0.25);
-            brick.castShadow = true;
-            quay.add(brick);
-          }
-        }
+        // Concept Sheet 08 Bottom-Left: 6-Arch Warm Ochre-Sandstone Cliff Arcade + Clustered Terracotta Harbor Village!
+        addCliffArcade(0.7, 1.56, hi * 0.9, 6, redSandstoneMat, terracottaBrickMat);
+        addCornerWatchtower(1.62, hi * 0.9, 0.28, redSandstoneMat);
+        // 3 Clustered Plaster & Terracotta Harbor Warehouses + Striped Market Awning + Wooden Crane!
+        addHarborCottage(0.24, hi * 0.36, 0.24, 0.145, 0.17, hi * 0.08, terracottaBrickMat, plasterWallMat, true);
+        addHarborCottage(0.46, hi * 0.54, 0.18, 0.115, 0.14, -hi * 0.35, terracottaBrickMat, plasterWallMat, false);
+        addHarborCottage(1.04, lo * 0.89, 0.22, 0.115, 0.13, Math.PI, terracottaBrickMat, plasterWallMat, false);
+        addMedievalCrane(0.56, hi * 0.18, hi);
+        // Warm terracotta amphorae & brick cargo pallets
         for (const [an, at] of [
-          [1.1, lo * 0.84],
-          [1.22, lo * 0.84],
+          [0.36, hi * 0.12],
+          [0.44, hi * 0.1],
+          [1.3, lo * 0.88],
+          [1.4, lo * 0.88],
         ]) {
           const amph = new THREE.Mesh(geos.caskGeo, terracottaBrickMat);
-          amph.scale.set(1.02, 1.48, 1.02);
+          amph.scale.set(1.0, 1.46, 1.0);
+          amph.position.set(an, yDeck, at);
+          amph.castShadow = true;
+          quay.add(amph);
+        }
+        addBox(0.92, 0.065, 0.06, 1.24, yDeck + 0.032, lo * 0.96, redSandstoneMat);
+        break;
+      }
+
+      case 'wool_highgarden': {
+        // Warm Honey-Limestone Cliff-Retaining Arcade + Reach Wool-Trader Harbor Village + Wooden Crane!
+        addCliffArcade(0.74, 1.52, hi * 0.9, 5, marbleStoneMat, coastalStoneMat);
+        addHarborCottage(0.24, hi * 0.38, 0.24, 0.145, 0.17, hi * 0.12, slateRoofMat, plasterWallMat, true);
+        addHarborCottage(0.46, hi * 0.55, 0.19, 0.12, 0.14, -hi * 0.38, cedarRoofMat, plasterWallMat, false);
+        addHarborCottage(1.08, lo * 0.89, 0.22, 0.115, 0.13, Math.PI, slateRoofMat, plasterWallMat, false);
+        addMedievalCrane(0.56, hi * 0.2, hi);
+        // Plump cream wool bales stacked on the stone quay
+        for (const [bn, by, bt, ry] of [
+          [0.36, 0.036, hi * 0.12, 0.15],
+          [0.46, 0.036, hi * 0.14, -0.25],
+          [0.41, 0.092, hi * 0.13, 0.1],
+          [1.32, 0.036, lo * 0.88, 0.2],
+          [1.44, 0.036, lo * 0.88, -0.3],
+        ]) {
+          const bale = new THREE.Mesh(geos.baleGeo, woolCreamMat);
+          bale.scale.setScalar(1.26);
+          bale.rotation.set(0, ry, Math.PI / 2);
+          bale.position.set(bn, yDeck + by, bt);
+          bale.castShadow = true;
+          quay.add(bale);
+        }
+        // Subtle burnished-brass Reach harbor banner on outer elbow
+        addCyl(0.014, 0.44, 1.62, yDeck + 0.22, hi * 0.9, brassMedallionMat);
+        addBox(0.22, 0.11, 0.014, 1.73, yDeck + 0.38, hi * 0.9, accentMat, true, false, 0, hi * 0.16, 0);
+        break;
+      }
+
+      case 'grain_oldtown_arbor': {
+        // Concept Sheet 08 Bottom-Left + Graceful Tapered Warm Honey-Limestone Oldtown Hightower Lighthouse!
+        addCliffArcade(0.68, 1.38, hi * 0.9, 5, marbleStoneMat, coastalStoneMat);
+        // 3 Clustered Plaster & Terracotta Oldtown Harbor Warehouses + Wooden Grain Crane!
+        addHarborCottage(0.24, hi * 0.38, 0.25, 0.15, 0.17, hi * 0.08, terracottaBrickMat, plasterWallMat, true);
+        addHarborCottage(0.47, hi * 0.55, 0.19, 0.12, 0.14, -hi * 0.35, cedarRoofMat, plasterWallMat, false);
+        addHarborCottage(1.06, lo * 0.89, 0.23, 0.12, 0.13, Math.PI, terracottaBrickMat, plasterWallMat, true);
+        addMedievalCrane(0.56, hi * 0.16, hi);
+
+        // Graceful Tapered Warm Honey-Limestone Oldtown Lighthouse crowning the outer headland elbow!
+        const lhN = 1.56;
+        const lhT = hi * 0.88;
+        addBox(0.24, 0.11, 0.24, lhN, yDeck + 0.055, lhT, coastalStoneMat);
+        addCyl(0.092, 0.2, lhN, yDeck + 0.21, lhT, marbleStoneMat);
+        addCyl(0.072, 0.22, lhN, yDeck + 0.42, lhT, marbleStoneMat);
+        addCyl(0.098, 0.036, lhN, yDeck + 0.545, lhT, coastalStoneMat);
+        const lantern = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
+        lantern.scale.setScalar(1.85);
+        lantern.position.set(lhN, yDeck + 0.615, lhT);
+        quay.add(lantern);
+        const cupola = new THREE.Mesh(geos.unitConeGeo, terracottaBrickMat);
+        cupola.scale.set(0.082, 0.13, 0.082);
+        cupola.position.set(lhN, yDeck + 0.72, lhT);
+        cupola.castShadow = true;
+        quay.add(cupola);
+
+        for (const [cn, ct] of [
+          [0.34, hi * 0.1],
+          [0.44, hi * 0.08],
+          [1.36, lo * 0.88],
+          [1.46, lo * 0.88],
+        ]) {
+          const cask = new THREE.Mesh(geos.caskGeo, deckTimberMat);
+          cask.scale.setScalar(1.22);
+          cask.position.set(cn, yDeck, ct);
+          cask.castShadow = true;
+          quay.add(cask);
+        }
+        break;
+      }
+
+      case 'ore_pyke_ironborn': {
+        // Weathered Mossy Northern Granite Harbor Fortress (ZERO jet-black!) + Slate-Roofed Harbor Boathouses!
+        addCliffArcade(0.7, 1.46, hi * 0.9, 5, basaltStoneMat, seaStoneMat);
+        addCornerWatchtower(1.58, hi * 0.9, 0.3, basaltStoneMat);
+        addHarborCottage(0.25, hi * 0.38, 0.24, 0.14, 0.17, hi * 0.1, slateRoofMat, plasterWallMat, true);
+        addHarborCottage(0.46, hi * 0.55, 0.19, 0.115, 0.14, -hi * 0.35, slateRoofMat, coastalStoneMat, false);
+        addHarborCottage(1.06, lo * 0.89, 0.22, 0.115, 0.13, Math.PI, slateRoofMat, plasterWallMat, false);
+        // Wrought-iron & timber cargo hoist crane
+        addMedievalCrane(0.56, hi * 0.18, hi);
+        for (const [cn, cy, ct] of [
+          [1.32, 0.044, lo * 0.88],
+          [1.44, 0.044, lo * 0.88],
+          [1.38, 0.12, lo * 0.88],
+        ]) {
+          const crate = new THREE.Mesh(geos.crateGeo, oakPlankMat);
+          crate.scale.setScalar(1.12);
+          crate.position.set(cn, yDeck + cy, ct);
+          crate.castShadow = true;
+          quay.add(crate);
+        }
+        const fire = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
+        fire.scale.setScalar(1.55);
+        fire.position.set(1.58, yDeck + 0.34, hi * 0.9);
+        quay.add(fire);
+        break;
+      }
+
+      case 'generic_braavos': {
+        // Warm Honey-Limestone 6-Arch Venetian Waterfront Colonnade + Terracotta Canal-Houses (ZERO hospital white!)
+        addCliffArcade(0.68, 1.56, hi * 0.9, 6, marbleStoneMat, terracottaBrickMat);
+        addBox(0.92, 0.042, 0.17, 1.12, yDeck + 0.275, hi * 0.9, terracottaBrickMat);
+        addHarborCottage(0.25, hi * 0.38, 0.25, 0.155, 0.17, hi * 0.08, terracottaBrickMat, plasterWallMat, true);
+        addHarborCottage(0.47, hi * 0.56, 0.19, 0.125, 0.14, -hi * 0.36, terracottaBrickMat, plasterWallMat, false);
+        addHarborCottage(1.12, lo * 0.89, 0.24, 0.12, 0.13, Math.PI, terracottaBrickMat, plasterWallMat, true);
+        addMedievalCrane(0.56, hi * 0.16, hi);
+        for (const [bn, bt] of [
+          [0.36, hi * 0.1],
+          [1.42, lo * 0.88],
+        ]) {
+          addCyl(0.032, 0.16, bn, yDeck + 0.08, bt, brassMedallionMat);
+        }
+        break;
+      }
+
+      case 'generic_kings_landing': {
+        // Concept Sheet 08 Bottom-Left Royal Mudgate Port: 6-Arch Honey-Limestone Arcade + Watchtower + Clustered Warehouses!
+        addCliffArcade(0.7, 1.44, hi * 0.9, 5, marbleStoneMat, coastalStoneMat);
+        addCornerWatchtower(1.58, hi * 0.88, 0.35, marbleStoneMat);
+        addHarborCottage(0.24, hi * 0.38, 0.25, 0.15, 0.17, hi * 0.08, terracottaBrickMat, plasterWallMat, true);
+        addHarborCottage(0.47, hi * 0.55, 0.19, 0.12, 0.14, -hi * 0.36, terracottaBrickMat, plasterWallMat, false);
+        addHarborCottage(1.06, lo * 0.89, 0.23, 0.12, 0.13, Math.PI, terracottaBrickMat, plasterWallMat, true);
+        addMedievalCrane(0.56, hi * 0.16, hi);
+        // Subtle royal banners & watchtower lantern
+        addCyl(0.014, 0.38, 1.58, yDeck + 0.52, hi * 0.88, brassMedallionMat);
+        addBox(0.22, 0.11, 0.014, 1.69, yDeck + 0.65, hi * 0.88, accentMat, true, false, 0, -hi * 0.15, 0);
+        const lantern = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
+        lantern.scale.setScalar(1.5);
+        lantern.position.set(1.58, yDeck + 0.39, hi * 0.88);
+        quay.add(lantern);
+        break;
+      }
+
+      case 'generic_pentos': {
+        // Warm Sunlit Ochre-Sandstone Spice Port: 5-Arch Bazaar Arcade + Clustered Terracotta Warehouses + Amphorae!
+        addCliffArcade(0.72, 1.5, hi * 0.9, 5, ochreStoneMat, terracottaBrickMat);
+        addHarborCottage(0.25, hi * 0.38, 0.24, 0.145, 0.17, hi * 0.1, terracottaBrickMat, plasterWallMat, true);
+        addHarborCottage(0.47, hi * 0.55, 0.18, 0.115, 0.14, -hi * 0.35, cedarRoofMat, plasterWallMat, false);
+        addHarborCottage(1.08, lo * 0.89, 0.22, 0.115, 0.13, Math.PI, terracottaBrickMat, plasterWallMat, false);
+        addMedievalCrane(0.56, hi * 0.18, hi);
+        for (const [an, at] of [
+          [0.34, hi * 0.12],
+          [0.44, hi * 0.12],
+          [1.34, lo * 0.88],
+          [1.44, lo * 0.88],
+        ]) {
+          const amph = new THREE.Mesh(geos.caskGeo, terracottaBrickMat);
+          amph.scale.set(0.98, 1.48, 0.98);
           amph.position.set(an, yDeck, at);
           amph.castShadow = true;
           quay.add(amph);
@@ -2087,318 +2341,40 @@ export function createHarborsLayer(): HarborsLayerHandle {
         break;
       }
 
-      case 'wool_highgarden': {
-        // Dressed pale-limestone breakwater parapet walls & square piers framing BOTH embracing arms!
-        for (const side of [-1, 1] as const) {
-          addBox(1.06, 0.11, 0.075, 1.16, yDeck + 0.055, side * 0.92, marbleStoneMat);
-          for (const pn of [0.68, 1.16, 1.64]) {
-            addBox(0.12, 0.17, 0.12, pn, yDeck + 0.085, side * 0.91, marbleStoneMat);
-          }
-        }
-        // Landward Back Waterfront: Pitched Reach Wool-Weighing Pavilion + 7 Plump Cream Wool Bales!
-        for (const [pn, pt] of [
-          [0.14, 0.12],
-          [0.5, 0.12],
-          [0.14, 0.54],
-          [0.5, 0.54],
-        ]) {
-          addCyl(0.013, 0.3, pn, yDeck + 0.15, hi * pt, oakPlankMat);
-        }
-        addBox(0.4, 0.032, 0.46, 0.32, yDeck + 0.305, hi * 0.33, accentMat, true, true, hi * 0.14, 0, 0);
-        for (const [bn, by, bt, ry] of [
-          [0.24, 0.04, hi * 0.26, 0.15],
-          [0.39, 0.04, hi * 0.28, -0.25],
-          [0.32, 0.04, hi * 0.41, 0.45],
-          [0.32, 0.102, hi * 0.33, 0.1],
-          [0.92, 0.04, hi * 0.84, 0.2],
-          [1.06, 0.04, hi * 0.84, -0.3],
-          [0.99, 0.102, hi * 0.84, 0.6],
-        ]) {
-          const bale = new THREE.Mesh(geos.baleGeo, woolCreamMat);
-          bale.scale.setScalar(1.34);
-          bale.rotation.set(0, ry, Math.PI / 2);
-          bale.position.set(bn, yDeck + by, bt);
-          bale.castShadow = true;
-          quay.add(bale);
-        }
-        // Tall burnished-brass Reach banner standard on the back breakwater corner!
-        addCyl(0.016, 0.6, 1.62, yDeck + 0.3, hi * 0.86, brassMedallionMat);
-        addBox(0.28, 0.14, 0.016, 1.76, yDeck + 0.51, hi * 0.86, accentMat, true, false, 0, hi * 0.18, 0);
-        break;
-      }
+      case 'generic_driftmark': {
+        // Concept Sheet 08 Bottom-Right Cove Harbor: Cozy Plaster-and-Slate Boathouses + Graceful Headland Lighthouse!
+        addHarborCottage(0.25, hi * 0.38, 0.24, 0.135, 0.16, hi * 0.12, slateRoofMat, plasterWallMat, true);
+        addHarborCottage(0.47, hi * 0.55, 0.18, 0.11, 0.135, -hi * 0.42, cedarRoofMat, plasterWallMat, false);
+        addMedievalCrane(0.56, hi * 0.16, hi);
 
-      case 'grain_oldtown_arbor': {
-        // Carved limestone kerbs along BOTH embracing arms
-        for (const side of [-1, 1] as const) {
-          addBox(1.06, 0.068, 0.068, 1.16, yDeck + 0.034, side * 0.92, marbleStoneMat);
-        }
-        // SOARING OLDTOWN HIGHTOWER-STYLE STEPPED WHITE-STONE LIGHTHOUSE crowning the back breakwater headland!
-        const lhN = 1.56;
-        const lhT = hi * 0.84;
-        addBox(0.29, 0.14, 0.27, lhN, yDeck + 0.07, lhT, marbleStoneMat);
-        addBox(0.22, 0.15, 0.22, lhN, yDeck + 0.215, lhT, marbleStoneMat);
-        addCyl(0.095, 0.22, lhN, yDeck + 0.4, lhT, marbleStoneMat);
-        addCyl(0.074, 0.19, lhN, yDeck + 0.59, lhT, marbleStoneMat);
-        addCyl(0.115, 0.044, lhN, yDeck + 0.695, lhT, coastalStoneMat);
-        const lantern = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
-        lantern.scale.setScalar(2.1);
-        lantern.position.set(lhN, yDeck + 0.78, lhT);
-        quay.add(lantern);
-        const cupola = new THREE.Mesh(geos.unitConeGeo, brassMedallionMat);
-        cupola.scale.set(0.09, 0.16, 0.09);
-        cupola.position.set(lhN, yDeck + 0.9, lhT);
-        cupola.castShadow = true;
-        quay.add(cupola);
+        // Graceful Tapered Warm-Limestone Coastal Lighthouse perched on the rocky headland mole (Concept Sheet 08!)
+        const tn = 1.5;
+        const tt = hi * 0.82;
+        addCyl(0.165, 0.13, tn, yDeck + 0.065, tt, seaStoneMat);
+        addCyl(0.125, 0.24, tn, yDeck + 0.24, tt, coastalStoneMat);
+        addCyl(0.095, 0.24, tn, yDeck + 0.46, tt, plasterWallMat);
+        addCyl(0.125, 0.04, tn, yDeck + 0.59, tt, seaStoneMat);
+        const flameCore = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
+        flameCore.scale.setScalar(1.9);
+        flameCore.position.set(tn, yDeck + 0.67, tt);
+        quay.add(flameCore);
+        const lhCap = new THREE.Mesh(geos.unitConeGeo, slateRoofMat);
+        lhCap.scale.set(0.105, 0.15, 0.105);
+        lhCap.position.set(tn, yDeck + 0.77, tt);
+        lhCap.castShadow = true;
+        quay.add(lhCap);
 
-        // Landward Waterfront: Arbor Wine Warehouse + Oak Wine Casks + Plump Burlap Grain Sacks!
-        addBox(0.32, 0.2, 0.32, 0.3, yDeck + 0.1, hi * 0.4, coastalStoneMat);
-        addBox(0.36, 0.06, 0.36, 0.3, yDeck + 0.22, hi * 0.4, terracottaBrickMat);
         for (const [cn, ct] of [
-          [0.2, hi * 0.12],
-          [0.34, hi * 0.08],
-          [0.46, hi * 0.14],
-          [0.96, hi * 0.84],
-          [1.08, hi * 0.84],
+          [0.92, hi * 0.9],
+          [1.06, hi * 0.9],
+          [1.18, lo * 0.88],
         ]) {
           const cask = new THREE.Mesh(geos.caskGeo, deckTimberMat);
-          cask.scale.setScalar(1.3);
+          cask.scale.setScalar(1.18);
           cask.position.set(cn, yDeck, ct);
           cask.castShadow = true;
           quay.add(cask);
         }
-        for (const [sn, sy, st] of [
-          [0.84, 0.052, lo * 0.84],
-          [0.96, 0.052, lo * 0.84],
-          [0.9, 0.115, lo * 0.84],
-        ]) {
-          const sack = new THREE.Mesh(geos.sackGeo, burlapMat);
-          sack.scale.set(1.3, 1.1, 1.3);
-          sack.position.set(sn, yDeck + sy, st);
-          sack.castShadow = true;
-          quay.add(sack);
-        }
-        break;
-      }
-
-      case 'ore_pyke_ironborn': {
-        // Bold Crenellated Dark Basalt Fortress Sea-Walls crowning BOTH embracing breakwater arms!
-        for (const side of [-1, 1] as const) {
-          addBox(1.08, 0.145, 0.115, 1.16, yDeck + 0.072, side * 0.9, basaltStoneMat);
-          for (const mn of [0.7, 0.88, 1.06, 1.24, 1.42, 1.6]) {
-            const merlon = new THREE.Mesh(geos.merlonGeo, basaltStoneMat);
-            merlon.scale.set(1.32, 1.38, 1.42);
-            merlon.position.set(mn, yDeck + 0.185, side * 0.9);
-            merlon.castShadow = true;
-            quay.add(merlon);
-          }
-        }
-        // Fortified Basalt Guardhouse on the back landward corner
-        addBox(0.3, 0.25, 0.28, 0.3, yDeck + 0.125, hi * 0.42, basaltStoneMat);
-        for (const [mn, mt] of [
-          [0.19, 0.32],
-          [0.41, 0.32],
-          [0.19, 0.52],
-          [0.41, 0.52],
-        ]) {
-          const m = new THREE.Mesh(geos.merlonGeo, basaltStoneMat);
-          m.scale.set(1.22, 1.28, 1.22);
-          m.position.set(mn, yDeck + 0.28, hi * mt);
-          m.castShadow = true;
-          quay.add(m);
-        }
-        // Towering Wrought-Iron A-Frame Chain-Hoist Derrick overhanging the sheltered Longship basin!
-        addCyl(0.018, 0.52, 0.5, yDeck + 0.25, hi * 0.14, ironDarkMat, true, hi * 0.16, 0, 0);
-        addCyl(0.018, 0.52, 0.5, yDeck + 0.25, hi * 0.26, ironDarkMat, true, -hi * 0.16, 0, 0);
-        addCyl(0.018, 0.5, 0.7, yDeck + 0.48, hi * 0.2, ironDarkMat, true, 0, 0, -1.04);
-        addCyl(0.008, 0.24, 0.88, yDeck + 0.39, hi * 0.2, ironDarkMat, false);
-        addCyl(0.05, 0.072, 0.88, yDeck + 0.26, hi * 0.2, ironDarkMat);
-        // Iron-bound ore crates & blazing storm-brazier
-        for (const [cn, cy, ct] of [
-          [0.96, 0.05, hi * 0.82],
-          [1.1, 0.05, hi * 0.82],
-          [1.03, 0.14, hi * 0.82],
-        ]) {
-          const crate = new THREE.Mesh(geos.crateGeo, basaltStoneMat);
-          crate.scale.setScalar(1.24);
-          crate.position.set(cn, yDeck + cy, ct);
-          crate.castShadow = true;
-          quay.add(crate);
-        }
-        addCyl(0.058, 0.16, 1.56, yDeck + 0.08, hi * 0.84, ironDarkMat);
-        const fire = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
-        fire.scale.setScalar(1.62);
-        fire.position.set(1.56, yDeck + 0.21, hi * 0.84);
-        quay.add(fire);
-        break;
-      }
-
-      case 'generic_braavos': {
-        // MONUMENTAL 5-ARCH PALE-MARBLE VENETIAN COLONNADE LOGGIA lining the embracing back marble quay arm!
-        addBox(0.98, 0.048, 0.22, 1.12, yDeck + 0.024, hi * 0.86, marbleStoneMat);
-        const colNs = [0.68, 0.856, 1.032, 1.208, 1.384, 1.56];
-        for (const cn of colNs) {
-          for (const ct of [0.94, 0.78]) {
-            const col = new THREE.Mesh(geos.arcadePillarGeo, marbleStoneMat);
-            col.scale.set(1.1, 1.42, 1.1);
-            col.position.set(cn, yDeck + 0.195, hi * ct);
-            col.castShadow = true;
-            quay.add(col);
-          }
-        }
-        const archNs = [0.768, 0.944, 1.12, 1.296, 1.472];
-        for (const an of archNs) {
-          for (const at of [0.94, 0.78]) {
-            const arch = new THREE.Mesh(geos.braavosArchGeo, marbleStoneMat);
-            arch.scale.set(1.34, 1.22, 1.1);
-            arch.position.set(an, yDeck + 0.312, hi * at);
-            arch.castShadow = true;
-            quay.add(arch);
-          }
-        }
-        addBox(1.0, 0.056, 0.24, 1.12, yDeck + 0.412, hi * 0.86, marbleStoneMat);
-        addBox(0.96, 0.056, 0.18, 1.12, yDeck + 0.465, hi * 0.86, terracottaBrickMat);
-
-        // Landward Waterfront: Pale-Marble Customs House + Bronze Venetian Mooring Obelisks + Purple Silk Chests!
-        addBox(0.34, 0.22, 0.36, 0.32, yDeck + 0.11, hi * 0.38, marbleStoneMat);
-        addBox(0.37, 0.062, 0.39, 0.32, yDeck + 0.245, hi * 0.38, terracottaBrickMat);
-        for (const [bn, bt] of [
-          [0.48, hi * 0.06],
-          [1.12, lo * 0.86],
-        ]) {
-          addCyl(0.038, 0.2, bn, yDeck + 0.1, bt, brassMedallionMat);
-        }
-        addBox(0.15, 0.1, 0.12, 0.3, yDeck + 0.05, hi * 0.08, accentMat);
-        break;
-      }
-
-      case 'generic_kings_landing': {
-        // FORTIFIED ROYAL CREAM-LIMESTONE CRENELLATED SEA-WALLS embracing BOTH arms + Corner Watchtower Keep!
-        for (const side of [-1, 1] as const) {
-          addBox(1.06, 0.18, 0.14, 1.14, yDeck + 0.09, side * 0.89, marbleStoneMat);
-          for (const mn of [0.68, 0.86, 1.04, 1.22, 1.4]) {
-            const merlon = new THREE.Mesh(geos.merlonGeo, marbleStoneMat);
-            merlon.scale.set(1.34, 1.4, 1.42);
-            merlon.position.set(mn, yDeck + 0.215, side * 0.91);
-            merlon.castShadow = true;
-            quay.add(merlon);
-          }
-        }
-        // Soaring Royal Watchtower Bastion crowning the back outer breakwater elbow!
-        addBox(0.27, 0.39, 0.27, 1.6, yDeck + 0.195, hi * 0.84, marbleStoneMat);
-        for (const [tn, tt] of [
-          [1.51, 0.75],
-          [1.69, 0.75],
-          [1.51, 0.93],
-          [1.69, 0.93],
-        ]) {
-          const tm = new THREE.Mesh(geos.merlonGeo, marbleStoneMat);
-          tm.scale.set(1.26, 1.35, 1.26);
-          tm.position.set(tn, yDeck + 0.43, hi * tt);
-          tm.castShadow = true;
-          quay.add(tm);
-        }
-        // Landward Royal Gatehouse + Draped Crimson-Gold Banners + Twin Soaring Royal Standards!
-        addBox(0.34, 0.24, 0.38, 0.3, yDeck + 0.12, hi * 0.4, marbleStoneMat);
-        addBox(0.02, 0.21, 0.14, 0.48, yDeck + 0.135, hi * 0.4, accentMat, true, false);
-        addBox(0.02, 0.23, 0.14, 1.74, yDeck + 0.215, hi * 0.84, accentMat, true, false);
-        addCyl(0.016, 0.5, 0.3, yDeck + 0.49, hi * 0.4, brassMedallionMat);
-        addBox(0.26, 0.14, 0.016, 0.43, yDeck + 0.65, hi * 0.4, accentMat, true, false, 0, hi * 0.15, 0);
-        addCyl(0.015, 0.43, 1.6, yDeck + 0.56, hi * 0.84, brassMedallionMat);
-        addBox(0.24, 0.125, 0.016, 1.72, yDeck + 0.7, hi * 0.84, accentMat, true, false, 0, -hi * 0.15, 0);
-        const lantern = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
-        lantern.scale.setScalar(1.62);
-        lantern.position.set(1.6, yDeck + 0.445, hi * 0.84);
-        quay.add(lantern);
-        break;
-      }
-
-      case 'generic_pentos': {
-        // Golden-ochre sandstone parapet curbs & inner basin landing steps
-        for (const side of [-1, 1] as const) {
-          addBox(1.06, 0.075, 0.075, 1.16, yDeck + 0.038, side * 0.92, ochreStoneMat);
-        }
-        addBox(0.08, 0.18, 0.52, 0.65, -0.075, hi * 0.15, ochreStoneMat);
-
-        // Landward Back Waterfront: Stepped Pentoshi Spice Bazaar Terrace + Terracotta Pavilion Canopy!
-        addBox(0.38, 0.072, 0.46, 0.36, yDeck + 0.036, hi * 0.35, ochreStoneMat);
-        for (const [pn, pt] of [
-          [0.2, 0.14],
-          [0.52, 0.14],
-          [0.2, 0.54],
-          [0.52, 0.54],
-        ]) {
-          addCyl(0.015, 0.34, pn, yDeck + 0.24, hi * pt, oakPlankMat);
-        }
-        addBox(0.4, 0.032, 0.46, 0.36, yDeck + 0.415, hi * 0.35, terracottaBrickMat, true, true, -hi * 0.14, 0, 0);
-
-        // Rich Cluster of Slender Clay Spice Amphorae + Burlap Spice Sacks along waterfront & breakwater arms!
-        for (const [an, at, yOff] of [
-          [0.22, hi * 0.24, 0.072],
-          [0.37, hi * 0.26, 0.072],
-          [0.3, hi * 0.45, 0.072],
-          [0.94, hi * 0.84, 0.0],
-          [1.08, hi * 0.84, 0.0],
-          [1.18, lo * 0.84, 0.0],
-        ]) {
-          const amph = new THREE.Mesh(geos.caskGeo, terracottaBrickMat);
-          amph.scale.set(1.0, 1.54, 1.0);
-          amph.position.set(an, yDeck + yOff, at);
-          amph.castShadow = true;
-          quay.add(amph);
-        }
-        for (const [sn, st] of [
-          [0.2, hi * 0.43],
-          [1.3, hi * 0.84],
-        ]) {
-          const sack = new THREE.Mesh(geos.sackGeo, burlapMat);
-          sack.scale.set(1.28, 1.08, 1.28);
-          sack.position.set(sn, yDeck + 0.055, st);
-          sack.castShadow = true;
-          quay.add(sack);
-        }
-        break;
-      }
-
-      case 'generic_driftmark': {
-        // Concept Sheet 08 Bottom-Right: TOWERING VELARYON LIGHTHOUSE KEEP crowning the outer curved headland!
-        const tn = 1.5;
-        const tt = hi * 0.78;
-        addCyl(0.205, 0.16, tn, yDeck + 0.08, tt, seaStoneMat);
-        addCyl(0.16, 0.24, tn, yDeck + 0.28, tt, seaStoneMat);
-        addCyl(0.124, 0.24, tn, yDeck + 0.51, tt, seaStoneMat);
-        addCyl(0.164, 0.052, tn, yDeck + 0.645, tt, coastalStoneMat);
-        for (let k = 0; k < 6; k++) {
-          const ka = (k / 6) * Math.PI * 2;
-          const m = new THREE.Mesh(geos.merlonGeo, seaStoneMat);
-          m.scale.set(0.9, 1.0, 0.9);
-          m.position.set(tn + Math.cos(ka) * 0.136, yDeck + 0.695, tt + Math.sin(ka) * 0.136);
-          quay.add(m);
-        }
-        addCyl(0.118, 0.075, tn, yDeck + 0.705, tt, ironDarkMat);
-        const flameOuter = new THREE.Mesh(geos.unitConeGeo, lanternGlowMat);
-        flameOuter.scale.set(0.102, 0.24, 0.102);
-        flameOuter.position.set(tn, yDeck + 0.845, tt);
-        quay.add(flameOuter);
-        const flameCore = new THREE.Mesh(geos.lanternGeo, lanternGlowMat);
-        flameCore.scale.setScalar(2.2);
-        flameCore.position.set(tn, yDeck + 0.8, tt);
-        quay.add(flameCore);
-
-        // Landward Waterfront Velaryon Sea-Stone Boathouse + Crates + Silver-Turquoise Banner Standard!
-        addBox(0.3, 0.2, 0.32, 0.32, yDeck + 0.1, hi * 0.38, seaStoneMat);
-        addBox(0.34, 0.055, 0.36, 0.32, yDeck + 0.22, hi * 0.38, coastalStoneMat);
-        for (const [cn, ct] of [
-          [0.9, hi * 0.86],
-          [1.04, hi * 0.86],
-        ]) {
-          const crate = new THREE.Mesh(geos.crateGeo, seaStoneMat);
-          crate.scale.setScalar(1.22);
-          crate.position.set(cn, yDeck + 0.052, ct);
-          crate.castShadow = true;
-          quay.add(crate);
-        }
-        addCyl(0.015, 0.5, 0.5, yDeck + 0.25, hi * 0.18, marbleStoneMat);
-        addBox(0.25, 0.125, 0.016, 0.62, yDeck + 0.44, hi * 0.18, accentMat, true, false, 0, -hi * 0.15, 0);
         break;
       }
     }
@@ -2801,15 +2777,16 @@ export function createHarborsLayer(): HarborsLayerHandle {
     const bollardGeo = trackDynamicGeo(new THREE.CylinderGeometry(0.036, 0.045, 0.088, 8));
     const bollardRingGeo = trackDynamicGeo(new THREE.TorusGeometry(0.054, 0.012, 7, 16));
 
-    // Harmonious Weathered-Sandstone Flush-Inlaid Harbor Trade Seal (r = 0.24, zero bright white pop!)
-    const coinInlayRingGeo = trackDynamicGeo(
-      new THREE.CylinderGeometry(0.252, 0.264, 0.012, 28)
-    );
-    const medallionBodyGeo = trackDynamicGeo(
-      new THREE.CylinderGeometry(0.232, 0.242, 0.024, 32)
-    );
-    const medallionRimGeo = trackDynamicGeo(new THREE.TorusGeometry(0.236, 0.011, 10, 32));
-    const medallionFaceGeo = trackDynamicGeo(new THREE.CircleGeometry(0.226, 32));
+    // Petite Upright Carved Antique-Parchment & Bronze Harbor Trade Signpost Geometries (ZERO giant round ground coin!)
+    const signpostPostGeo = trackDynamicGeo(new THREE.CylinderGeometry(0.012, 0.015, 0.33, 8));
+    const signpostBarGeo = trackDynamicGeo(new THREE.CylinderGeometry(0.008, 0.008, 0.28, 7));
+    const signpostFrameGeo = trackDynamicGeo(new THREE.BoxGeometry(0.274, 0.232, 0.014));
+    const signpostFaceGeo = trackDynamicGeo(new THREE.PlaneGeometry(0.256, 0.214));
+
+    const rawGableGeo = new THREE.CylinderGeometry(0.5, 0.5, 1.0, 3);
+    rawGableGeo.rotateZ(Math.PI / 2);
+    rawGableGeo.rotateX(Math.PI / 2);
+    const gableRoofGeo = trackDynamicGeo(rawGableGeo);
 
     // Concept Sheet 08 LAND-CARVED EMBRACING U-SHAPED HARBOR BASIN Footprint (strictly >= 0.50 from both coastal vertices!)
     // Embedded into the landward embankment terrace (n ∈ [-0.02, 0.62]) + twin embracing breakwater arms (n = 0.62..1.86, t = ±0.80..±1.00)
@@ -2996,7 +2973,7 @@ export function createHarborsLayer(): HarborsLayerHandle {
       curvedHorseshoeBasinGeo,
       curvedHorseshoeCopingGeo,
       basinWaterGeo,
-      coinInlayRingGeo,
+      gableRoofGeo,
       unitBoxGeo: trackDynamicGeo(new THREE.BoxGeometry(1, 1, 1)),
       unitCylGeo: trackDynamicGeo(new THREE.CylinderGeometry(1, 1, 1, 8)),
       unitConeGeo: trackDynamicGeo(new THREE.ConeGeometry(1, 1, 8)),
@@ -3065,19 +3042,19 @@ export function createHarborsLayer(): HarborsLayerHandle {
         idx
       );
 
-      // Harmonious weathered-sandstone inlaid quay seal sits on the foreground apron (n = 0.29, t = lo * 0.31)!
+      // Petite upright Harbor Trade Signpost sits cleanly beside the foreground quay gate (n = 0.28, t = lo * 0.34)!
       const tx = -nz;
       const tz = nx;
       const lo = nx >= 0 ? 1 : -1;
-      const quayX = edge.midpoint.x + nx * 0.29 + tx * (lo * 0.31);
-      const quayZ = edge.midpoint.z + nz * 0.29 + tz * (lo * 0.31);
+      const quayX = edge.midpoint.x + nx * 0.28 + tx * (lo * 0.34);
+      const quayZ = edge.midpoint.z + nz * 0.28 + tz * (lo * 0.34);
 
       // =====================================================================
       // 2. MOORED BESPOKE REGIONAL VESSEL NESTLED SNUGLY INSIDE THE SHELTERED HARBOR BASIN!
       // Protected by the twin embracing outer breakwater arms at n = +1.18 (Concept Sheet 08!)
       // =====================================================================
       const { ship: shipGroup, sailMesh } = buildStyledHarborVessel(style, sharedProps);
-      shipGroup.scale.setScalar(0.98);
+      shipGroup.scale.setScalar(0.96);
       const shipDist = 1.18;
       const shipX = edge.midpoint.x + nx * shipDist;
       const shipZ = edge.midpoint.z + nz * shipDist;
@@ -3091,42 +3068,63 @@ export function createHarborsLayer(): HarborsLayerHandle {
       harborGroup.add(shipGroup);
 
       // =====================================================================
-      // 3. PETITE JEWEL-LIKE FLUSH-INSET HARBOR CREST (r = 0.255, Upright Azimuth!)
+      // 3. PETITE UPRIGHT CARVED OAK & ANTIQUE-BRONZE HARBOR TRADE SIGNPOST (#421)
+      // ZERO giant flat round ground coin sticker! Cleanly readable & fades in Pure Mode (N)!
       // =====================================================================
       const badgeGroup = new THREE.Group();
-      const badgeY = 0.038;
+      badgeGroup.name = 'HarborSignpostBadge';
+      const badgeY = 0.036;
       badgeGroup.position.set(quayX, badgeY, quayZ);
       harborGroup.add(badgeGroup);
 
-      // Per-harbor dark satin-bronze bezel clone enables independent hover & owned champagne shimmer!
+      // Per-harbor satin-bronze frame clone enables independent hover & owned champagne shimmer!
       const bezelMat = trackDynamicMat(brassMedallionMat.clone());
       applyPainterlyPieceShader(bezelMat, 'metal');
       bezelMat.emissive = new THREE.Color(0xdcb46c);
       bezelMat.emissiveIntensity = 0;
 
-      // Sleek inlaid satin-bronze coin body seated flush inside the corner inlay collar
-      const coinBody = new THREE.Mesh(medallionBodyGeo, bezelMat);
-      coinBody.position.y = 0.013;
-      coinBody.castShadow = true;
-      coinBody.receiveShadow = true;
-      badgeGroup.add(coinBody);
+      // Turned oak post + bronze spear finial + horizontal crossbar
+      const postMesh = new THREE.Mesh(signpostPostGeo, wetPilingMat);
+      postMesh.position.set(-0.145, 0.165, 0);
+      postMesh.castShadow = true;
+      badgeGroup.add(postMesh);
 
-      const coinRim = new THREE.Mesh(medallionRimGeo, bezelMat);
-      coinRim.rotation.x = Math.PI / 2;
-      coinRim.position.y = 0.026;
-      badgeGroup.add(coinRim);
+      const finialMesh = new THREE.Mesh(sharedProps.lanternGeo, bezelMat);
+      finialMesh.scale.setScalar(0.65);
+      finialMesh.position.set(-0.145, 0.34, 0);
+      badgeGroup.add(finialMesh);
 
-      // Calm horizontal face-up 512x512 matte parchment medallion (matches hex number tokens — zero glare!)
-      const coinFace = new THREE.Mesh(medallionFaceGeo, getBadgeFaceMat(harbor.type));
-      coinFace.rotation.x = -Math.PI / 2;
-      coinFace.position.y = 0.03;
-      coinFace.receiveShadow = true;
-      badgeGroup.add(coinFace);
+      const barMesh = new THREE.Mesh(signpostBarGeo, bezelMat);
+      barMesh.rotation.z = Math.PI / 2;
+      barMesh.position.set(-0.005, 0.315, 0);
+      badgeGroup.add(barMesh);
 
-      // Clean vertical-Y-only orientation (zero 3D pitch swim, zero floating wobble!)
+      // Hanging weathered antique-parchment & satin-bronze rectangular trade plaque (front + back)
+      const frameMesh = new THREE.Mesh(signpostFrameGeo, bezelMat);
+      frameMesh.position.set(0.005, 0.195, 0);
+      frameMesh.castShadow = true;
+      frameMesh.receiveShadow = true;
+      badgeGroup.add(frameMesh);
+
+      const faceMat = getBadgeFaceMat(harbor.type);
+      const frontFace = new THREE.Mesh(signpostFaceGeo, faceMat);
+      frontFace.name = 'HarborSignpostFace';
+      frontFace.userData.isHarborBadgeFace = true;
+      frontFace.position.set(0.005, 0.195, 0.0082);
+      badgeGroup.add(frontFace);
+
+      const backFace = new THREE.Mesh(signpostFaceGeo, faceMat);
+      backFace.name = 'HarborSignpostFaceBack';
+      backFace.userData.isHarborBadgeFace = true;
+      backFace.rotation.y = Math.PI;
+      backFace.position.set(0.005, 0.195, -0.0082);
+      badgeGroup.add(backFace);
+
+      // Clean vertical-Y-only orientation (smoothly rotates to face camera azimuth, zero pitch swim!)
       badgeGroup.rotation.set(0, 0, 0);
       badgeGroup.traverse((o) => {
         o.userData.harborId = harbor.id;
+        o.userData.isHarborBadge = true;
       });
 
       // Lightweight invisible 3D hit collider covering BOTH unified quay medallion & moored vessel

@@ -14,7 +14,6 @@ import {
   addBoulderCluster,
   addBroadleafTree,
   addChimneyWithSmoke,
-  addCobbledFootpath,
   addCratesAndBarrels,
   addCypressTree,
   addDryStoneWall,
@@ -153,8 +152,8 @@ function buildSculptedCliffCragGeo(
 }
 
 /**
- * Builds a 100% indexed smooth terrain-conforming dirt/cobble road ribbon
- * with softly rounded ends and subtle warm center-to-edge watercolor shading.
+ * Builds a 100% indexed smooth terrain-conforming Outlanders packed-earth trail ribbon
+ * (`#B99669` warm beaten soil with subtle twin wheel-ruts & feathered olive-earth edges).
  */
 function buildTerrainRoadRibbon(
   pointsXZ: ReadonlyArray<[number, number]>,
@@ -163,7 +162,8 @@ function buildTerrainRoadRibbon(
   sampleY: (x: number, z: number) => number,
   S: number,
   yLift = 0.011,
-  samples = 22
+  samples = 22,
+  taperEnds = true
 ): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3(
     pointsXZ.map(([x, z]) => new THREE.Vector3(x, 0, z))
@@ -173,12 +173,17 @@ function buildTerrainRoadRibbon(
   const colors: number[] = [];
   const indices: number[] = [];
 
-  const cCenter = new THREE.Color(0xfff6e4);
-  const cEdge = new THREE.Color(0xcab690);
-  const tmp = new THREE.Color();
+  // Outlanders warm packed-earth palette: sunlit crown -> subtle darker twin cart ruts -> feathered verge
+  const cCrown = new THREE.Color(0xfff1dc);
+  const cRut = new THREE.Color(0xdac2a0);
+  const cVerge = new THREE.Color(0xceca9c);
 
-  // 4-point cross section per station: outerL, crownL, crownR, outerR for soft feathered ground blend
-  const cols = 4;
+  // 5-point cross section: outerL, rutL, centerCrown, rutR, outerR
+  const cols = 5;
+  const offsets = [-1.0, -0.42, 0.0, 0.42, 1.0];
+  const lifts = [0.002 * S, yLift * 0.92 * S, yLift * S, yLift * 0.92 * S, 0.002 * S];
+  const stationColors = [cVerge, cRut, cCrown, cRut, cVerge];
+
   for (let i = 0; i <= samples; i++) {
     const t = i / samples;
     const p = curve.getPoint(t);
@@ -187,12 +192,9 @@ function buildTerrainRoadRibbon(
     const nx = -tang.z / len;
     const nz = tang.x / len;
 
-    // Gentle taper at start and end tips so road fades organically into grass
-    const endFade = Math.min(1, Math.min(t * 7.5, (1 - t) * 7.5));
-    const hw = THREE.MathUtils.lerp(halfWidthStart, halfWidthEnd, t) * (0.48 + 0.52 * endFade);
-
-    const offsets = [-1.0, -0.45, 0.45, 1.0];
-    const lifts = [0.002 * S, yLift * S, yLift * S, 0.002 * S];
+    // Preserve full weld width when `taperEnds === false` so worldConnections joins with 0.00 gap!
+    const endFade = taperEnds ? Math.min(1, Math.min(t * 7.5, (1 - t) * 7.5)) : 1;
+    const hw = THREE.MathUtils.lerp(halfWidthStart, halfWidthEnd, t) * (0.5 + 0.5 * endFade);
 
     for (let j = 0; j < cols; j++) {
       const wx = p.x + nx * hw * offsets[j];
@@ -200,9 +202,8 @@ function buildTerrainRoadRibbon(
       const wy = sampleY(wx, wz) + lifts[j];
       positions.push(wx, wy, wz);
       uvs.push(t * 3.0, j / (cols - 1));
-      const edgeF = Math.abs(offsets[j]);
-      tmp.copy(cCenter).lerp(cEdge, edgeF * 0.72);
-      colors.push(tmp.r, tmp.g, tmp.b);
+      const sc = stationColors[j];
+      colors.push(sc.r, sc.g, sc.b);
     }
   }
 
@@ -324,11 +325,11 @@ function buildIndexedCurvedHedgeArc(
   geo.setIndex(indices);
   geo.computeVertexNormals();
 
-  // Crisp two-tone Highgarden rose-hedge gradient: deep cool boxwood skirt -> sunlit spring-emerald crown!
+  // Crisp two-tone Highgarden rose-hedge gradient harmonized with Concept Sheet 08 sunlit olive-sage meadow!
   applyPainterlyVertexGradient(geo, {
-    topHex: 0xfff8c8,
-    midHex: 0xdcf0b8,
-    botHex: 0x3b5c4a,
+    topHex: 0xeaeaa8,
+    midHex: 0xc2d892,
+    botHex: 0x45634b,
     yMin: 0,
     yMax: height,
     seed,
@@ -364,9 +365,9 @@ function buildIndexedStraightHedge(
   pos.needsUpdate = true;
   geo.computeVertexNormals();
   applyPainterlyVertexGradient(geo, {
-    topHex: 0xfff8c8,
-    midHex: 0xdcf0b8,
-    botHex: 0x3b5c4a,
+    topHex: 0xeaeaa8,
+    midHex: 0xc2d892,
+    botHex: 0x45634b,
     yMin: 0,
     yMax: height,
     seed,
@@ -579,11 +580,11 @@ function buildDothrakiSea(
   const group = new THREE.Group();
   group.name = 'Scene_dothraki_sea';
 
-  // --- 1. Sunlit Golden-Wheat Steppe Turf Swells (Concept Sheet 02 #1 Warm Prairie Undulation!) ---
+  // --- 1. Sunlit Olive-Ochre Steppe Turf Swells (Harmonized w/ Concept Sheet 08 Continent Meadow!) ---
   const steppeSwellMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xd6bc6c,
+        color: 0xb6b274,
         map: mats.steppeGrass.map,
         bumpMap: mats.steppeGrass.bumpMap,
         bumpScale: 0.014,
@@ -612,9 +613,9 @@ function buildDothrakiSea(
       tracker
     );
     applyPainterlyVertexGradient(mound.geometry, {
-      topHex: 0xfff5c6,
-      midHex: 0xe6d48a,
-      botHex: 0x9b8e56,
+      topHex: 0xd6cf92,
+      midHex: 0xbab778,
+      botHex: 0x9aa468,
       seed: mx * 7 + mz * 11,
     });
     mound.position.set(mx * S, yAt(mx * S, mz * S) + mh * 0.34 * S, mz * S);
@@ -622,7 +623,7 @@ function buildDothrakiSea(
     group.add(mound);
   }
 
-  // --- 2. Sculpted Snow-Dusted Mother of Mountains Crags on Northern Horizon ---
+  // --- 2. Sculpted Snow-Dusted Mother of Mountains Crags (Framing an Open NW Godsway Pass!) ---
   const mountainMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
@@ -641,16 +642,16 @@ function buildDothrakiSea(
   );
 
   const cragConfigs = [
-    { x: 0.0, z: -1.18, rx: 0.52, rz: 0.32, h: 0.82, top: 0.04, snow: 0.88, seed: 1.1 },
-    { x: -0.46, z: -1.06, rx: 0.38, rz: 0.27, h: 0.56, top: 0.07, snow: 0.55, seed: 2.7 },
-    { x: 0.46, z: -1.04, rx: 0.38, rz: 0.27, h: 0.54, top: 0.08, snow: 0.52, seed: 4.3 },
-    { x: -0.24, z: -0.9, rx: 0.24, rz: 0.18, h: 0.32, top: 0.14, snow: 0.18, seed: 5.9 },
-    { x: 0.26, z: -0.88, rx: 0.25, rz: 0.18, h: 0.3, top: 0.16, snow: 0.15, seed: 7.4 },
+    { x: 0.18, z: -1.18, rx: 0.48, rz: 0.3, h: 0.82, top: 0.04, snow: 0.88, seed: 1.1 },
+    { x: -0.22, z: -1.24, rx: 0.34, rz: 0.24, h: 0.56, top: 0.07, snow: 0.58, seed: 2.7 },
+    { x: 0.62, z: -1.04, rx: 0.36, rz: 0.26, h: 0.56, top: 0.08, snow: 0.52, seed: 4.3 },
+    { x: -0.04, z: -0.96, rx: 0.22, rz: 0.17, h: 0.3, top: 0.14, snow: 0.18, seed: 5.9 },
+    { x: 0.38, z: -0.9, rx: 0.24, rz: 0.18, h: 0.32, top: 0.16, snow: 0.15, seed: 7.4 },
   ];
   for (const mc of cragConfigs) {
     const cragGeo = tracker.trackGeo(
       buildSculptedCliffCragGeo(mc.rx * S, mc.rz * S, mc.h * S, mc.top, 14, 5, mc.seed, {
-        footHex: 0x8f8854,
+        footHex: 0x9aa46a,
         shadowHex: 0x5c5b63,
         faceHex: 0xb9a888,
         crestHex: 0xdccbb0,
@@ -663,50 +664,35 @@ function buildDothrakiSea(
     group.add(mesh);
   }
 
-  // --- 3. Winding Braided Ochre Dirt Road Passing Cleanly Under the Horse Gate ---
+  // --- 3. Smooth Outlanders Packed-Earth Godsway (#B99669, 0 Polka-Dot Stones!) Welding to Exact N/S Anchors ---
   const roadMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xdcc08c,
+        color: 0xb99669,
         map: mats.ochreClay.map,
         bumpMap: mats.ochreClay.bumpMap,
-        bumpScale: 0.016,
-        roughness: 0.9,
-        envMapIntensity: 0.24,
+        bumpScale: 0.014,
+        roughness: 0.92,
+        envMapIntensity: 0.22,
         vertexColors: true,
       }),
       'terrain'
     )
   );
+  // Exact local road anchors: South = (0.36, 1.14), Horse Gate Center = (0.00, -0.26), North-West Pass = (-0.68, -1.14)
   const roadPts: Array<[number, number]> = [
-    [0.18 * S, 1.12 * S],
-    [0.05 * S, 0.56 * S],
-    [0.0 * S, 0.06 * S],
+    [0.36 * S, 1.14 * S],
+    [0.18 * S, 0.64 * S],
+    [0.04 * S, 0.14 * S],
     [0.0 * S, -0.26 * S],
-    [-0.12 * S, -0.66 * S],
-    [-0.36 * S, -0.86 * S],
+    [-0.32 * S, -0.74 * S],
+    [-0.68 * S, -1.14 * S],
   ];
   const godswayGeo = tracker.trackGeo(
-    buildTerrainRoadRibbon(roadPts, 0.18 * S, 0.13 * S, yAt, S, 0.014, 24)
+    buildTerrainRoadRibbon(roadPts, 0.145 * S, 0.145 * S, yAt, S, 0.014, 26, false)
   );
   const godsway = shadowMesh(godswayGeo, roadMat, false, true);
   group.add(godsway);
-
-  // Subtle sun-baked stepping pebbles along the road edge & gate threshold
-  addCobbledFootpath(
-    group,
-    tracker,
-    [
-      [0.08 * S, 0.86 * S],
-      [0.02 * S, 0.22 * S],
-      [0.0 * S, -0.26 * S],
-      [-0.1 * S, -0.66 * S],
-    ],
-    0.1 * S,
-    yAt,
-    S,
-    mats.dornishAdobe
-  );
 
   // --- 4. Monumental Cast-Bronze Horse Gate Arch + Sturdy Curved Dry-Stone Flanking Walls ---
   const vaesBronzeMat = tracker.trackMat(
@@ -1075,7 +1061,7 @@ function buildDothrakiSea(
     { x: -0.54, z: 0.5, rot: -0.45, mat: bayCoatMat, pose: 'grazing', sc: 0.98 },
     { x: -0.32, z: 0.72, rot: -2.45, mat: chestnutCoatMat, pose: 'grazing', sc: 0.96 },
     { x: 0.78, z: -0.58, rot: -2.2, mat: palominoMat, maneMat: creamManeMat, pose: 'grazing', sc: 0.94 },
-    { x: -0.52, z: -0.64, rot: 0.58, mat: dappleGreyMat, pose: 'alert', sc: 0.92 },
+    { x: -0.68, z: -0.56, rot: 0.58, mat: dappleGreyMat, pose: 'alert', sc: 0.92 },
   ];
   for (const h of herdConfigs) {
     addHorseMiniature(group, tracker, h.x * S, yAt(h.x * S, h.z * S), h.z * S, h.rot, h.mat, {
@@ -1089,9 +1075,9 @@ function buildDothrakiSea(
   for (const [sx, sz, rot, sc] of [
     [-0.84, 0.74, 0.52, 1.2],
     [-0.6, 0.9, -0.45, 1.18],
-    [0.36, 0.68, 1.25, 1.22],
-    [0.58, 0.86, -1.42, 1.18],
-    [0.44, 0.08, -0.78, 1.18],
+    [0.54, 0.68, 1.25, 1.22],
+    [0.64, 0.92, -1.42, 1.18],
+    [0.46, 0.08, -0.78, 1.18],
   ] as const) {
     addSheepMiniature(group, tracker, sx * S, yAt(sx * S, sz * S), sz * S, rot, sc * S);
   }
@@ -1191,7 +1177,20 @@ function buildHighgardenMeadows(
   stoneFloor.position.set(center.x, gardenY - 0.004 * S, center.z);
   group.add(stoneFloor);
 
-  // Sunlit emerald turf rings nestled directly under the hedge bands so walkways read as crisp pale rings
+  // Sunlit olive-sage turf rings harmonized with Concept Sheet 08 unified continent meadow!
+  const gardenMeadowMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0x9cb062,
+        map: mats.meadowEmerald.map,
+        bumpMap: mats.meadowEmerald.bumpMap,
+        bumpScale: 0.012,
+        roughness: 0.86,
+        envMapIntensity: 0.26,
+      }),
+      'terrain'
+    )
+  );
   for (const [innerR, outerR] of [
     [0.37, 0.51],
     [0.6, 0.76],
@@ -1199,7 +1198,7 @@ function buildHighgardenMeadows(
   ] as const) {
     const turfRing = shadowMesh(
       tracker.trackGeo(new THREE.RingGeometry(innerR * S, outerR * S, 28)),
-      mats.meadowEmerald,
+      gardenMeadowMat,
       false,
       true
     );
@@ -1398,11 +1397,12 @@ function buildHighgardenMeadows(
     }
   }
 
-  // Low outer hex-framing sculpted rose-hedge parterre borders (matching Concept Sheet 02 #2's outer green-and-gold garden frame!)
+  // Low outer hex-framing sculpted rose-hedge parterre borders (leaving the North walkway (0, -1.16) 100% open!)
   const outerBorders: ReadonlyArray<{ x: number; z: number; len: number; rot: number }> = [
-    { x: 0.0, z: -1.36, len: 0.62, rot: 0.0 },
-    { x: -1.1, z: -0.82, len: 0.48, rot: 0.98 },
-    { x: 1.1, z: -0.82, len: 0.48, rot: -0.98 },
+    { x: -0.42, z: -1.32, len: 0.36, rot: 0.22 },
+    { x: 0.42, z: -1.32, len: 0.36, rot: -0.22 },
+    { x: -1.1, z: -0.82, len: 0.46, rot: 0.98 },
+    { x: 1.1, z: -0.82, len: 0.46, rot: -0.98 },
   ];
   outerBorders.forEach((ob, idx) => {
     const hGeo = tracker.trackGeo(
@@ -1476,12 +1476,12 @@ function buildHighgardenMeadows(
     }
   }
 
-  // --- 5. Carved White-Marble Garden Benches Along Outer Terrace Landings ---
+  // --- 5. Carved White-Marble Garden Benches Flanking Outer Terrace Landings (Keeping W/E/N/S Road Gates Open!) ---
   const benchConfigs: ReadonlyArray<{ x: number; z: number; rot: number }> = [
-    { x: -1.08, z: -0.14, rot: Math.PI / 2 },
-    { x: 1.08, z: -0.14, rot: -Math.PI / 2 },
-    { x: -0.34, z: -1.16, rot: 0.22 },
-    { x: 0.34, z: -1.16, rot: -0.22 },
+    { x: -1.04, z: -0.44, rot: 1.22 },
+    { x: 1.04, z: -0.44, rot: -1.22 },
+    { x: -0.34, z: -1.14, rot: 0.22 },
+    { x: 0.34, z: -1.14, rot: -0.22 },
   ];
   for (const bc of benchConfigs) {
     const bx = bc.x * S;
@@ -1616,11 +1616,26 @@ function buildValeAlyssasTears(
     { x: 0.56, z: -0.58, rx: 0.2, rz: 0.18, h: 0.42, top: 0.58, seed: 9.6, mossyTop: false },
   ];
 
+  const valeMossMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0x92a85e,
+        map: mats.meadowEmerald.map,
+        bumpMap: mats.meadowEmerald.bumpMap,
+        bumpScale: 0.014,
+        roughness: 0.86,
+        envMapIntensity: 0.26,
+        vertexColors: true,
+      }),
+      'foliage'
+    )
+  );
+
   for (const cb of cliffButtresses) {
     const cy = yAt(cb.x * S, cb.z * S);
     const cragGeo = tracker.trackGeo(
       buildSculptedCliffCragGeo(cb.rx * S, cb.rz * S, cb.h * S, cb.top, 11, 5, cb.seed, {
-        footHex: 0x566458,
+        footHex: 0x7a8a62,
         shadowHex: 0x455264,
         faceHex: 0x86919c,
         crestHex: 0xc2c4ba,
@@ -1630,7 +1645,7 @@ function buildValeAlyssasTears(
     cliff.position.set(cb.x * S, cy + cb.h * 0.45 * S - 0.03 * S, cb.z * S);
     group.add(cliff);
 
-    // Organic mossy alpine grass cushions hugging upper cliff ledges naturally (no flat pancakes!)
+    // Organic olive-moss alpine grass cushions hugging upper cliff ledges naturally (no neon green!)
     if (cb.mossyTop) {
       const mossCap = createSmoothMound(
         cb.rx * cb.top * 0.82 * S,
@@ -1640,9 +1655,15 @@ function buildValeAlyssasTears(
         1,
         0.014 * S,
         `vale_moss_${cb.seed}`,
-        mats.meadowEmerald,
+        valeMossMat,
         tracker
       );
+      applyPainterlyVertexGradient(mossCap.geometry, {
+        topHex: 0xdde6a8,
+        midHex: 0xb6c87e,
+        botHex: 0x62784e,
+        seed: cb.seed,
+      });
       mossCap.position.set(cb.x * S, cy + cb.h * 0.91 * S, cb.z * S);
       group.add(mossCap);
     }
@@ -1682,9 +1703,9 @@ function buildValeAlyssasTears(
 
   const plungePoolMat = tracker.trackMat(
     createFlowingWaterMaterial('pool', {
-      deep: 0x2a7696,
-      shallow: 0x72c8da,
-      foam: 0xf8fbfc,
+      deep: 0x347c96,
+      shallow: 0x76c2ce,
+      foam: 0xf7faf8,
       opacity: 0.95,
     })
   );
@@ -1694,6 +1715,43 @@ function buildValeAlyssasTears(
   plungePool.position.set(0, poolSurfaceY, 0);
   markAnimated(plungePool);
   group.add(plungePool);
+
+  // Seamless alpine outlet stream sloping smoothly from plunge pool lip down under the stone footbridge (0.00-gap weld!)
+  const outletStreamMat = tracker.trackMat(
+    createFlowingWaterMaterial('river', {
+      deep: 0x367e98,
+      shallow: 0x78c4d0,
+      foam: 0xf7faf8,
+      opacity: 0.95,
+    })
+  );
+  const outletRibbonGeo = tracker.trackGeo(new THREE.PlaneGeometry(0.22 * S, 0.66 * S, 4, 12));
+  outletRibbonGeo.rotateX(-Math.PI / 2);
+  // Rotate UVs so downstream river flow runs along +Z (south out of pool and cleanly beneath the footbridge at z=0.48!)
+  const oPos = outletRibbonGeo.attributes.position;
+  const oUv = outletRibbonGeo.attributes.uv;
+  for (let i = 0; i < oPos.count; i++) {
+    const px = oPos.getX(i);
+    const pz = oPos.getZ(i);
+    const tFlow = pz / (0.66 * S) + 0.5; // 0 = north inside pool (-0.08), 1 = south beyond bridge (+0.58)
+    const curveShiftX = -0.02 * S * tFlow;
+    const widthScale = 1.08 - 0.16 * tFlow;
+    const wx = px * widthScale + curveShiftX;
+    const wz = -0.08 * S + tFlow * 0.66 * S;
+    const groundWaterY = yAt(wx, wz) + 0.018 * S;
+    // Smooth S-curve drop from poolSurfaceY at t=0..0.25 down to groundWaterY by t=0.65 (cleanly under footbridge!)
+    const slopeT = Math.max(0, Math.min(1, (tFlow - 0.18) / 0.52));
+    const smoothSlope = slopeT * slopeT * (3 - 2 * slopeT);
+    const targetY = Math.max(groundWaterY, THREE.MathUtils.lerp(poolSurfaceY - 0.001 * S, groundWaterY, smoothSlope));
+    oPos.setXYZ(i, wx, targetY, wz);
+    oUv.setXY(i, tFlow * 1.4, px / (0.22 * S) + 0.5);
+  }
+  oPos.needsUpdate = true;
+  oUv.needsUpdate = true;
+  outletRibbonGeo.computeVertexNormals();
+  const outletStream = new THREE.Mesh(outletRibbonGeo, outletStreamMat);
+  markAnimated(outletStream);
+  group.add(outletStream);
 
   // Upper highland creek feeding cleanly over the central cliff V-notch into Alyssa's Tears
   const cascadeMat = tracker.trackMat(
@@ -1802,28 +1860,38 @@ function buildValeAlyssasTears(
     mistPuffs.push(puff);
   }
 
-  // Crisp shoreline foam along the plunge-pool rim & alpine reeds rooted on the outer dry bank cleanly at poolSurfaceY!
+  // Crisp shoreline foam hugging the left & right pool rims (keeping the southern outlet channel [-0.14..+0.14] clear!)
   addShorelineReedsAndFoam(
     group,
     tracker,
     [
       [-0.38 * S, -0.22 * S],
       [-0.3 * S, -0.02 * S],
-      [0.0 * S, 0.05 * S],
+      [-0.16 * S, 0.04 * S],
+    ],
+    poolSurfaceY,
+    S,
+    { foam: true, reeds: false, foamWidth: 0.044 * S }
+  );
+  addShorelineReedsAndFoam(
+    group,
+    tracker,
+    [
+      [0.16 * S, 0.04 * S],
       [0.32 * S, -0.02 * S],
       [0.4 * S, -0.24 * S],
     ],
     poolSurfaceY,
     S,
-    { foam: true, reeds: false, foamWidth: 0.046 * S }
+    { foam: true, reeds: false, foamWidth: 0.044 * S }
   );
   addShorelineReedsAndFoam(
     group,
     tracker,
     [
       [-0.46 * S, -0.18 * S],
-      [-0.36 * S, 0.04 * S],
-      [0.36 * S, 0.04 * S],
+      [-0.34 * S, 0.06 * S],
+      [0.34 * S, 0.06 * S],
       [0.48 * S, -0.18 * S],
     ],
     poolSurfaceY,
@@ -1831,16 +1899,18 @@ function buildValeAlyssasTears(
     { foam: false, reeds: true }
   );
 
-  // Mossy slate boulders framing the dry bank collar of the plunge pool (outside water interior!)
+  // Mossy slate boulders framing the dry bank collar of the plunge pool & outlet throat (outside water interior!)
   for (const [bx, bz] of [
     [-0.5, -0.26],
     [0.5, -0.28],
-    [-0.44, 0.04],
-    [0.46, 0.02],
+    [-0.44, 0.06],
+    [0.46, 0.04],
+    [-0.22, 0.16],
+    [0.2, 0.16],
   ] as const) {
     addBoulderCluster(group, tracker, bx * S, yAt(bx * S, bz * S), bz * S, mats.darkSlate, [
-      0.085 * S,
-      0.055 * S,
+      0.08 * S,
+      0.05 * S,
     ]);
   }
 
@@ -2017,72 +2087,84 @@ function buildValeAlyssasTears(
   addChimneyWithSmoke(vCot, tracker, -0.11 * S, 0.23 * S, -0.05 * S, 0.19 * S, S);
   addCratesAndBarrels(group, tracker, 0.88 * S, yAt(0.88 * S, 0.44 * S), 0.44 * S, -0.5, S);
 
-  // --- 5. Sunlit Winding Cobbled Garden Path ---
+  // --- 5. Smooth Outlanders Packed-Earth Garden Path (#B99669, 0 Polka-Dot Stones!) + Arched Stone Footbridge ---
   const pathMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xdcc596,
+        color: 0xb99669,
         map: mats.ochreClay.map,
         bumpMap: mats.ochreClay.bumpMap,
-        bumpScale: 0.014,
-        roughness: 0.9,
-        envMapIntensity: 0.24,
+        bumpScale: 0.012,
+        roughness: 0.92,
+        envMapIntensity: 0.22,
         vertexColors: true,
       }),
       'terrain'
     )
   );
-  const pathPts: Array<[number, number]> = [
-    [0.44 * S, 0.48 * S],
-    [0.06 * S, 0.56 * S],
-    [-0.24 * S, 0.46 * S],
+  // Cottage doorstep east approach -> arched footbridge across outlet brook -> corral gate!
+  const eastPathPts: Array<[number, number]> = [
+    [0.86 * S, 0.56 * S],
+    [0.46 * S, 0.5 * S],
+    [0.14 * S, 0.48 * S],
   ];
   group.add(
     shadowMesh(
-      tracker.trackGeo(buildTerrainRoadRibbon(pathPts, 0.1 * S, 0.095 * S, yAt, S, 0.011, 14)),
+      tracker.trackGeo(buildTerrainRoadRibbon(eastPathPts, 0.1 * S, 0.092 * S, yAt, S, 0.011, 14, false)),
       pathMat,
       false,
       true
     )
   );
-  const southBranchPts: Array<[number, number]> = [
-    [0.06 * S, 0.56 * S],
-    [-0.02 * S, 0.82 * S],
-    [-0.08 * S, 1.06 * S],
+  const westPathPts: Array<[number, number]> = [
+    [-0.18 * S, 0.48 * S],
+    [-0.28 * S, 0.46 * S],
   ];
   group.add(
     shadowMesh(
-      tracker.trackGeo(buildTerrainRoadRibbon(southBranchPts, 0.09 * S, 0.085 * S, yAt, S, 0.011, 10)),
+      tracker.trackGeo(buildTerrainRoadRibbon(westPathPts, 0.092 * S, 0.088 * S, yAt, S, 0.011, 6, true)),
       pathMat,
       false,
       true
     )
   );
-  addCobbledFootpath(
-    group,
-    tracker,
-    [
-      [0.44 * S, 0.48 * S],
-      [0.06 * S, 0.56 * S],
-      [-0.24 * S, 0.46 * S],
-    ],
-    0.095 * S,
-    yAt,
-    S,
+
+  // Charming arched limestone stone footbridge carrying the cottage-to-corral lane over the outlet stream!
+  const bridgeGroup = new THREE.Group();
+  const bridgeX = -0.02 * S;
+  const bridgeZ = 0.48 * S;
+  const bridgeBaseY = yAt(bridgeX, bridgeZ);
+  bridgeGroup.position.set(bridgeX, bridgeBaseY, bridgeZ);
+  group.add(bridgeGroup);
+  const archSpanCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.18 * S, 0.01 * S, 0),
+    new THREE.Vector3(-0.09 * S, 0.068 * S, 0),
+    new THREE.Vector3(0.0, 0.088 * S, 0),
+    new THREE.Vector3(0.09 * S, 0.068 * S, 0),
+    new THREE.Vector3(0.18 * S, 0.01 * S, 0),
+  ]);
+  const bridgeDeck = shadowMesh(
+    tracker.trackGeo(new THREE.TubeGeometry(archSpanCurve, 12, 0.022 * S, 6, false)),
     mats.creamLimestone
   );
-  addCobbledFootpath(
-    group,
-    tracker,
-    [
-      [0.06 * S, 0.56 * S],
-      [-0.04 * S, 0.92 * S],
-    ],
-    0.088 * S,
-    yAt,
-    S,
-    mats.creamLimestone
-  );
+  bridgeDeck.scale.set(1.0, 0.72, 2.75);
+  bridgeGroup.add(bridgeDeck);
+  for (const bz of [-0.056, 0.056]) {
+    const parapet = shadowMesh(
+      tracker.trackGeo(new THREE.TubeGeometry(archSpanCurve, 12, 0.013 * S, 6, false)),
+      mats.northernGranite
+    );
+    parapet.position.set(0, 0.032 * S, bz * S);
+    bridgeGroup.add(parapet);
+  }
+  for (const bx of [-0.175, 0.175]) {
+    const abut = shadowMesh(
+      tracker.trackGeo(new THREE.BoxGeometry(0.055 * S, 0.08 * S, 0.13 * S)),
+      mats.northernGranite
+    );
+    abut.position.set(bx * S, 0.01 * S, 0);
+    bridgeGroup.add(abut);
+  }
 
   // --- 6. Lush Alpine Pine Groves Flanking Both Cliff Shoulders (Concept Sheet 02 #3!) ---
   for (const [px, pz, sc] of [
@@ -2106,7 +2188,7 @@ function buildValeAlyssasTears(
   // Rustic wooden pasture fence beside the eastern garden meadow
   addWoodenRailFence(group, tracker, 0.72 * S, yAt(0.72 * S, 0.72 * S), 0.72 * S, 0.44 * S, -0.45, S);
 
-  // --- 7. 10 Crisp White Sheep (5 Packed Inside Sheepfold Corral + 5 on Sunlit Valley Meadows, >= 9!) ---
+  // --- 7. 10 Crisp White Sheep (5 Packed Inside Sheepfold Corral + 5 on Sunlit Valley Meadows, Clearing Stream!) ---
   for (const [sx, sz, rot, sc] of [
     // Inside mossy dry-stone sheepfold corral
     [-0.78, 0.34, 0.45, 1.1],
@@ -2114,32 +2196,32 @@ function buildValeAlyssasTears(
     [-0.76, 0.54, 1.95, 1.1],
     [-0.54, 0.56, -0.35, 1.08],
     [-0.66, 0.44, 0.85, 1.06],
-    // Open sunlit valley meadows
-    [-0.14, 0.28, -0.55, 1.12],
-    [0.24, 0.24, 2.15, 1.1],
-    [-0.36, 0.88, 0.72, 1.12],
-    [0.22, 0.84, -1.65, 1.12],
-    [0.52, 0.88, 1.25, 1.08],
+    // Open sunlit valley meadows (strictly clear of the central outlet river channel!)
+    [0.32, 0.18, 2.15, 1.1],
+    [-0.54, 0.92, 0.72, 1.12],
+    [-0.32, 0.86, -0.55, 1.12],
+    [0.32, 0.84, -1.65, 1.12],
+    [0.56, 0.88, 1.25, 1.08],
   ] as const) {
     addSheepMiniature(group, tracker, sx * S, yAt(sx * S, sz * S), sz * S, rot, sc * S);
   }
 
-  // Wildflowers & mossy meadow shrubs
+  // Wildflowers & mossy olive meadow shrubs
   for (const [wx, wz] of [
-    [0.36, 0.62],
-    [-0.3, 0.72],
+    [0.36, 0.66],
+    [-0.32, 0.72],
     [0.84, 0.14],
     [-0.92, 0.1],
-    [0.12, 0.96],
+    [0.24, 0.96],
   ] as const) {
     addWildflowerCluster(group, tracker, wx * S, yAt(wx * S, wz * S), wz * S, S, mats.blossomGold);
   }
   for (const [bx, bz] of [
     [-0.98, 0.08],
     [0.84, -0.02],
-    [0.44, 0.68],
+    [0.44, 0.7],
   ] as const) {
-    addOrganicShrub(group, tracker, bx * S, yAt(bx * S, bz * S), bz * S, 0.92 * S, mats.meadowEmerald, mats.blossomGold);
+    addOrganicShrub(group, tracker, bx * S, yAt(bx * S, bz * S), bz * S, 0.92 * S, valeMossMat, mats.blossomGold);
   }
 
   // --- 8. Circling Arryn Falcon Soaring High Above Alyssa's Tears (Concept Sheet 02 #3!) ---
@@ -2194,12 +2276,12 @@ function buildTarthSapphireDowns(
   const waterY = 0.056 * S;
   const bluffTopY = y0 + 0.268 * S;
 
-  // --- 1. Luminous Shallow-Aqua-to-Sapphire Watercolor Cove Inlet (Strictly r <= 1.62*S, 0 plaque hits!) ---
+  // --- 1. Luminous Watercolor Cerulean-Jade Cove Inlet (Strictly r <= 1.62*S, 0 plaque hits!) ---
   const coveMat = tracker.trackMat(
     createFlowingWaterMaterial('cove', {
-      deep: 0x267096,
-      shallow: 0x6fd4d6,
-      foam: 0xfbf8f0,
+      deep: 0x367d98,
+      shallow: 0x7bc6c8,
+      foam: 0xf7f5ec,
       opacity: 0.95,
     })
   );
@@ -2302,6 +2384,22 @@ function buildTarthSapphireDowns(
     { x: -0.96, z: -0.28, rTop: 0.4, rBot: 0.48, h: 0.22, seed: 7.8 },
   ];
 
+  // Harmonized Concept Sheet 08 sunlit olive-sage downs turf (eliminates neon-lime cap pop!)
+  const tarthDownsTurfMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xa2b468,
+        map: mats.meadowEmerald.map,
+        bumpMap: mats.meadowEmerald.bumpMap,
+        bumpScale: 0.014,
+        roughness: 0.86,
+        envMapIntensity: 0.26,
+        vertexColors: true,
+      }),
+      'terrain'
+    )
+  );
+
   for (const seg of chalkSegments) {
     // Deeply embedded chalk cliff wall (-0.09*S into seabed) so cliff faces NEVER hover above cove water!
     const wallH = (seg.h + 0.1) * S;
@@ -2326,7 +2424,7 @@ function buildTarthSapphireDowns(
     chalkWall.position.set(seg.x * S, y0 + seg.h * S + 0.015 * S - wallH * 0.5, seg.z * S);
     group.add(chalkWall);
 
-    // Sunlit overhanging emerald grass downs cap
+    // Sunlit overhanging olive-sage grass downs cap matching the unified continent meadow
     const rawTurf = new THREE.CylinderGeometry(
       seg.rTop * 0.99 * S,
       seg.rTop * 1.05 * S,
@@ -2341,26 +2439,26 @@ function buildTarthSapphireDowns(
       })
     );
     applyPainterlyVertexGradient(turfGeo, {
-      topHex: 0xfff8cc,
-      midHex: 0xe6f2c4,
-      botHex: 0x5c7c54,
+      topHex: 0xdce2a8,
+      midHex: 0xb6c47e,
+      botHex: 0x6f8552,
       seed: seg.seed,
     });
-    const turfTop = shadowMesh(turfGeo, mats.meadowEmerald);
+    const turfTop = shadowMesh(turfGeo, tarthDownsTurfMat);
     turfTop.position.set(seg.x * S, bluffTopY - 0.018 * S, seg.z * S);
     group.add(turfTop);
   }
 
-  // Winding sunlit sandy coastal footpath crossing the emerald downs from the cottage toward the cove beach
+  // Winding Outlanders packed-earth coastal footpath crossing the downs from the cottage toward the cove beach
   const coastalPathMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0xe2cc9c,
-        map: mats.dornishAdobe.map,
-        bumpMap: mats.dornishAdobe.bumpMap,
+        color: 0xb99669,
+        map: mats.ochreClay.map,
+        bumpMap: mats.ochreClay.bumpMap,
         bumpScale: 0.012,
-        roughness: 0.9,
-        envMapIntensity: 0.24,
+        roughness: 0.92,
+        envMapIntensity: 0.22,
         vertexColors: true,
       }),
       'terrain'

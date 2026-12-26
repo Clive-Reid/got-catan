@@ -1602,14 +1602,14 @@ function buildRiverrunWatermills(
     }
   }
 
-  // Mossy riverbank shrubs & smooth stream boulders hugging dry shores
+  // Mossy riverbank shrubs & smooth stream boulders hugging dry shores (keeping N/SW/SE outgoing river corridors 100% open!)
   for (const [mx, mz, sc] of [
     [-0.76, -0.88, 0.88],
     [0.76, -0.88, 0.88],
     [-0.46, 0.58, 0.78],
     [0.44, 0.62, 0.74],
-    [-0.98, 0.96, 0.82],
-    [0.96, 0.96, 0.8],
+    [-0.7, 0.8, 0.74],
+    [0.68, 0.78, 0.74],
   ] as const) {
     addOrganicShrub(group, tracker, mx * S, yAt(mx * S, mz * S), mz * S, sc * S, mats.meadowEmerald);
   }
@@ -1663,26 +1663,26 @@ function buildRiverrunWatermills(
     { segU: 6, segV: 8, furrows: 5, canopyH: 0.09, variant: 'wheat', seed: 'rr_east', tuftCount: 7, S }
   );
 
-  // Lower SW & SE harvest grain pockets (strictly clear of water outflows, plaque & r <= 1.66!)
+  // Lower SW & SE harvest grain pockets tucked cleanly on dry inner banks (leaving SW/SE outgoing river corridors |x|>=0.80 100% clear!)
   addFurrowedWheatBed(
     group,
     tracker,
     (u, v) => [
-      (-0.74 + u * 0.24) * S,
-      (0.98 + v * 0.15) * S,
+      (-0.59 + u * 0.14) * S,
+      (1.04 + v * 0.11) * S,
     ],
     yAt,
-    { segU: 5, segV: 6, furrows: 4, canopyH: 0.082, variant: 'barley', seed: 'rr_sw', tuftCount: 5, S }
+    { segU: 5, segV: 6, furrows: 4, canopyH: 0.082, variant: 'barley', seed: 'rr_sw', tuftCount: 4, S }
   );
   addFurrowedWheatBed(
     group,
     tracker,
     (u, v) => [
-      (0.74 + u * 0.24) * S,
-      (0.98 + v * 0.15) * S,
+      (0.57 + u * 0.15) * S,
+      (0.96 + v * 0.12) * S,
     ],
     yAt,
-    { segU: 5, segV: 6, furrows: 4, canopyH: 0.082, variant: 'wheat', seed: 'rr_se', tuftCount: 5, S }
+    { segU: 5, segV: 6, furrows: 4, canopyH: 0.082, variant: 'wheat', seed: 'rr_se', tuftCount: 4, S }
   );
 
   for (const side of [-1, 1] as const) {

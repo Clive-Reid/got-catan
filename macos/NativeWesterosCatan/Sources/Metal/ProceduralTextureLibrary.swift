@@ -26,6 +26,19 @@ public enum WCProceduralTextureId: UInt8, CaseIterable, Sendable {
     case wood = 14
     case roadDecal = 15
     case courtyardDecal = 16
+    case roadDirtTrack = 17   // Outlanders worn packed-earth dirt track w/ soft cart ruts (Stark / Greyjoy)
+    case roadFlagstone = 18   // Smooth fitted honey-limestone paving lane (Lannister / Arryn)
+    case roadSlatePave = 19   // Smooth weathered ash-slate Crownlands road (Targaryen / Baratheon)
+    case roadGardenLane = 20  // Sunlit terracotta-sandstone & packed-ochre garden lane (Tyrell / Martell)
+
+    public var isGroundDecal: Bool {
+        switch self {
+        case .roadDecal, .courtyardDecal, .roadDirtTrack, .roadFlagstone, .roadSlatePave, .roadGardenLane:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 @MainActor
@@ -434,77 +447,79 @@ public final class ProceduralTextureLibrary {
                 fillPaperWash(ctx, size: s, base: (0.91, 0.89, 0.83), variance: 0.09, rng: &rng)
             }
 
-        case .roadDecal:
-            // Concept Sheet 09: Organic sunlit warm-ochre country dirt lane & irregular pale-sandstone flagstones
-            // (ZERO parallel railway tracks or painted stripes — melts seamlessly into grass, wheat & snow!)
+        case .roadDecal, .roadDirtTrack:
+            // Outlanders-Style Worn Packed-Earth Dirt Track (#B99669 / #C2A476):
+            // Warm beaten earth + subtle twin dark-earth cart-wheel ruts + soft feathered verges — ZERO polka-dot pebbles!
+            let isWorldLane = (id == .roadDecal)
             return makeImage(size: 512) { ctx, s in
                 ctx.clear(CGRect(x: 0, y: 0, width: s, height: s))
                 let cs = CGColorSpaceCreateDeviceRGB()
 
-                // 1. Organic wavy-verge warm sunlit earthen base (overlapping soft radial soil puffs along lane)
-                for i in 0..<42 {
-                    let t = CGFloat(i) / 41.0
+                // 1. Organic wavy-verge warm packed-earth soil bed (melts invisibly into olive meadow!)
+                let baseR: CGFloat = isWorldLane ? 0.761 : 0.725
+                let baseG: CGFloat = isWorldLane ? 0.643 : 0.588
+                let baseB: CGFloat = isWorldLane ? 0.463 : 0.412
+                for i in 0..<56 {
+                    let t = CGFloat(i) / 55.0
                     let cx = t * s
-                    let sway = sin(t * .pi * 3.0) * (s * 0.045) + cos(t * .pi * 5.0) * (s * 0.022)
-                    let cy = s * 0.5 + sway + rng.range(-10, 10)
-                    let rad = rng.range(s * 0.24, s * 0.34)
+                    let sway = sin(t * .pi * 2.0) * (s * 0.032) + cos(t * .pi * 4.0) * (s * 0.015)
+                    let cy = s * 0.5 + sway + rng.range(-5, 5)
+                    let rad = rng.range(s * 0.25, s * 0.32)
                     let colors = [
-                        CGColor(srgbRed: 0.85, green: 0.77, blue: 0.59, alpha: 0.42),
-                        CGColor(srgbRed: 0.78, green: 0.69, blue: 0.51, alpha: 0.22),
-                        CGColor(srgbRed: 0.72, green: 0.63, blue: 0.46, alpha: 0.0),
+                        CGColor(srgbRed: baseR, green: baseG, blue: baseB, alpha: 0.44),
+                        CGColor(srgbRed: baseR * 0.94, green: baseG * 0.93, blue: baseB * 0.90, alpha: 0.24),
+                        CGColor(srgbRed: baseR * 0.88, green: baseG * 0.88, blue: baseB * 0.84, alpha: 0.0),
                     ] as CFArray
-                    if let grad = CGGradient(colorsSpace: cs, colors: colors, locations: [0.0, 0.58, 1.0]) {
+                    if let grad = CGGradient(colorsSpace: cs, colors: colors, locations: [0.0, 0.56, 1.0]) {
                         let pt = CGPoint(x: cx, y: cy)
                         ctx.drawRadialGradient(grad, startCenter: pt, startRadius: 4, endCenter: pt, endRadius: rad, options: [])
                     }
                 }
 
-                // 2. Irregular asymmetric pale-sandstone & cream-limestone flagstones (Concept Sheet 09!)
-                for _ in 0..<72 {
-                    let cx = rng.range(s * 0.07, s * 0.93)
-                    let t = cx / s
-                    let sway = sin(t * .pi * 3.0) * (s * 0.04)
-                    let cy = s * 0.5 + sway + rng.range(-s * 0.19, s * 0.19)
-                    let edgeDist = abs(cy - (s * 0.5 + sway)) / (s * 0.22)
-                    let rw = rng.range(18, 36)
-                    let rh = rng.range(13, 25)
-                    let rot = rng.range(-0.35, 0.35)
-                    let tone = rng.range(0.82, 0.96)
-                    let alpha = max(0.28, (1.0 - edgeDist * 0.55) * 0.84)
-
-                    ctx.saveGState()
-                    ctx.translateBy(x: cx, y: cy)
-                    ctx.rotate(by: rot)
-                    let r = CGRect(x: -rw * 0.5, y: -rh * 0.5, width: rw, height: rh)
-                    let path = CGPath(roundedRect: r, cornerWidth: min(rw, rh) * 0.32, cornerHeight: min(rw, rh) * 0.32, transform: nil)
-                    ctx.setFillColor(CGColor(srgbRed: tone, green: tone * 0.95, blue: tone * 0.84, alpha: alpha))
-                    ctx.addPath(path)
-                    ctx.fillPath()
-                    ctx.setStrokeColor(CGColor(srgbRed: 0.44, green: 0.35, blue: 0.25, alpha: alpha * 0.32))
-                    ctx.setLineWidth(1.4)
-                    ctx.addPath(path)
+                // 2. Subtle warm sunlit center crown + soft twin darker beaten cart-wheel ruts (#9D7B50)
+                let crownColors = [
+                    CGColor(srgbRed: 0.83, green: 0.73, blue: 0.55, alpha: 0.0),
+                    CGColor(srgbRed: 0.83, green: 0.73, blue: 0.55, alpha: 0.34),
+                    CGColor(srgbRed: 0.83, green: 0.73, blue: 0.55, alpha: 0.0),
+                ] as CFArray
+                if let cGrad = CGGradient(colorsSpace: cs, colors: crownColors, locations: [0.36, 0.50, 0.64]) {
+                    ctx.drawLinearGradient(cGrad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
+                }
+                for rutOffset in [-0.115 as CGFloat, 0.115 as CGFloat] {
+                    ctx.beginPath()
+                    for step in 0...32 {
+                        let t = CGFloat(step) / 32.0
+                        let x = t * s
+                        let sway = sin(t * .pi * 2.0) * (s * 0.032) + cos(t * .pi * 4.0) * (s * 0.015)
+                        let y = s * (0.5 + rutOffset) + sway
+                        if step == 0 { ctx.move(to: CGPoint(x: x, y: y)) }
+                        else { ctx.addLine(to: CGPoint(x: x, y: y)) }
+                    }
+                    ctx.setStrokeColor(CGColor(srgbRed: 0.54, green: 0.42, blue: 0.27, alpha: 0.28))
+                    ctx.setLineWidth(s * 0.045)
+                    ctx.setLineCap(.round)
                     ctx.strokePath()
-                    ctx.restoreGState()
                 }
 
-                // 3. Soft pebbles & dusty sunlit highlights
-                for _ in 0..<90 {
-                    let cx = rng.range(s * 0.06, s * 0.94)
-                    let cy = s * 0.5 + rng.range(-s * 0.25, s * 0.25)
-                    let rad = rng.range(3, 8)
-                    let light = rng.nextCGFloat() > 0.4
+                // 3. Soft organic soil grain washes (NO polka-dot stones!)
+                for _ in 0..<110 {
+                    let cx = rng.range(s * 0.04, s * 0.96)
+                    let cy = s * 0.5 + rng.range(-s * 0.22, s * 0.22)
+                    let rw = rng.range(10, 26)
+                    let rh = rng.range(4, 11)
+                    let warm = rng.nextCGFloat() > 0.48
                     ctx.setFillColor(
                         CGColor(
-                            srgbRed: light ? 0.92 : 0.56,
-                            green: light ? 0.86 : 0.48,
-                            blue: light ? 0.72 : 0.36,
-                            alpha: rng.range(0.18, 0.34)
+                            srgbRed: warm ? 0.84 : 0.58,
+                            green: warm ? 0.74 : 0.47,
+                            blue: warm ? 0.56 : 0.33,
+                            alpha: rng.range(0.08, 0.17)
                         )
                     )
-                    ctx.fillEllipse(in: CGRect(x: cx - rad, y: cy - rad, width: rad * 2, height: rad * 2))
+                    ctx.fillEllipse(in: CGRect(x: cx - rw * 0.5, y: cy - rh * 0.5, width: rw, height: rh))
                 }
 
-                // 4. Softly feather left & right ends so lanes join hamlets & cross-hex roads invisibly
+                // 4. Soft feathered ends so roads blend seamlessly into villages & cross-hex lanes
                 ctx.setBlendMode(.destinationIn)
                 let endColors = [
                     CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
@@ -512,40 +527,183 @@ public final class ProceduralTextureLibrary {
                     CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1.0),
                     CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
                 ] as CFArray
-                if let eGrad = CGGradient(colorsSpace: cs, colors: endColors, locations: [0.0, 0.12, 0.88, 1.0]) {
+                if let eGrad = CGGradient(colorsSpace: cs, colors: endColors, locations: [0.0, 0.09, 0.91, 1.0]) {
+                    ctx.drawLinearGradient(eGrad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: s, y: 0), options: [])
+                }
+            }
+
+        case .roadFlagstone:
+            // Outlanders Smooth Fitted Honey-Limestone Paving Lane (#D4C29A, Lannister / Arryn — ZERO polka-dot pebbles!)
+            return makeImage(size: 512) { ctx, s in
+                ctx.clear(CGRect(x: 0, y: 0, width: s, height: s))
+                let cs = CGColorSpaceCreateDeviceRGB()
+
+                // Soft warm earth verge fading out to grass
+                let verge = [
+                    CGColor(srgbRed: 0.76, green: 0.69, blue: 0.53, alpha: 0.0),
+                    CGColor(srgbRed: 0.81, green: 0.74, blue: 0.58, alpha: 0.82),
+                    CGColor(srgbRed: 0.84, green: 0.77, blue: 0.61, alpha: 0.96),
+                    CGColor(srgbRed: 0.81, green: 0.74, blue: 0.58, alpha: 0.82),
+                    CGColor(srgbRed: 0.76, green: 0.69, blue: 0.53, alpha: 0.0),
+                ] as CFArray
+                if let g = CGGradient(colorsSpace: cs, colors: verge, locations: [0.10, 0.26, 0.50, 0.74, 0.90]) {
+                    ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
+                }
+
+                // Continuous flush fitted warm sandstone slabs with whisper-fine warm mortar hairlines (zero dark polka dots!)
+                let rows = 3
+                let slabBandTop = s * 0.26
+                let slabBandH = s * 0.48
+                let rowH = slabBandH / CGFloat(rows)
+                for r in 0..<rows {
+                    let y = slabBandTop + CGFloat(r) * rowH
+                    var x: CGFloat = (r % 2 == 0) ? 0 : -28
+                    while x < s {
+                        let w = rng.range(54, 86)
+                        let tone = rng.range(0.95, 1.03)
+                        ctx.setFillColor(CGColor(srgbRed: min(1, 0.84 * tone), green: min(1, 0.77 * tone), blue: min(1, 0.61 * tone), alpha: 0.62))
+                        let rect = CGRect(x: x + 2, y: y + 2, width: w - 4, height: rowH - 4)
+                        ctx.fill(rect)
+                        ctx.setStrokeColor(CGColor(srgbRed: 0.56, green: 0.48, blue: 0.34, alpha: 0.24))
+                        ctx.setLineWidth(1.8)
+                        ctx.stroke(rect)
+                        x += w
+                    }
+                }
+
+                ctx.setBlendMode(.destinationIn)
+                let endColors = [
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
+                ] as CFArray
+                if let eGrad = CGGradient(colorsSpace: cs, colors: endColors, locations: [0.0, 0.09, 0.91, 1.0]) {
+                    ctx.drawLinearGradient(eGrad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: s, y: 0), options: [])
+                }
+            }
+
+        case .roadSlatePave:
+            // Outlanders Smooth Weathered Ash-Slate Crownlands Road (#9E988C w/ warm ochre earth verges, Targaryen / Baratheon)
+            return makeImage(size: 512) { ctx, s in
+                ctx.clear(CGRect(x: 0, y: 0, width: s, height: s))
+                let cs = CGColorSpaceCreateDeviceRGB()
+
+                // Warm ochre earth shoulders transitioning smoothly into weathered ash-slate center paving
+                let verge = [
+                    CGColor(srgbRed: 0.72, green: 0.64, blue: 0.50, alpha: 0.0),
+                    CGColor(srgbRed: 0.73, green: 0.65, blue: 0.52, alpha: 0.76),
+                    CGColor(srgbRed: 0.63, green: 0.61, blue: 0.56, alpha: 0.95),
+                    CGColor(srgbRed: 0.65, green: 0.63, blue: 0.58, alpha: 0.96),
+                    CGColor(srgbRed: 0.63, green: 0.61, blue: 0.56, alpha: 0.95),
+                    CGColor(srgbRed: 0.73, green: 0.65, blue: 0.52, alpha: 0.76),
+                    CGColor(srgbRed: 0.72, green: 0.64, blue: 0.50, alpha: 0.0),
+                ] as CFArray
+                if let g = CGGradient(colorsSpace: cs, colors: verge, locations: [0.09, 0.24, 0.34, 0.50, 0.66, 0.76, 0.91]) {
+                    ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: s), options: [])
+                }
+
+                // Subtle fitted ash-slate ashlar seams (zero scattered pebble dots!)
+                let rows = 3
+                let top = s * 0.29
+                let rowH = (s * 0.42) / CGFloat(rows)
+                for r in 0..<rows {
+                    let y = top + CGFloat(r) * rowH
+                    var x: CGFloat = (r % 2 == 0) ? 0 : -34
+                    while x < s {
+                        let w = rng.range(58, 94)
+                        let tone = rng.range(0.94, 1.05)
+                        ctx.setFillColor(CGColor(srgbRed: 0.63 * tone, green: 0.61 * tone, blue: 0.56 * tone, alpha: 0.55))
+                        let rect = CGRect(x: x + 1.5, y: y + 1.5, width: w - 3, height: rowH - 3)
+                        ctx.fill(rect)
+                        ctx.setStrokeColor(CGColor(srgbRed: 0.42, green: 0.39, blue: 0.35, alpha: 0.22))
+                        ctx.setLineWidth(1.6)
+                        ctx.stroke(rect)
+                        x += w
+                    }
+                }
+
+                ctx.setBlendMode(.destinationIn)
+                let endColors = [
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
+                ] as CFArray
+                if let eGrad = CGGradient(colorsSpace: cs, colors: endColors, locations: [0.0, 0.09, 0.91, 1.0]) {
+                    ctx.drawLinearGradient(eGrad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: s, y: 0), options: [])
+                }
+            }
+
+        case .roadGardenLane:
+            // Outlanders Sunlit Warm Terracotta-Sandstone & Packed-Ochre Garden Lane (#D6B784, Tyrell / Martell)
+            return makeImage(size: 512) { ctx, s in
+                ctx.clear(CGRect(x: 0, y: 0, width: s, height: s))
+                let cs = CGColorSpaceCreateDeviceRGB()
+
+                for i in 0..<52 {
+                    let t = CGFloat(i) / 51.0
+                    let cx = t * s
+                    let sway = sin(t * .pi * 2.0) * (s * 0.03)
+                    let cy = s * 0.5 + sway + rng.range(-5, 5)
+                    let rad = rng.range(s * 0.24, s * 0.31)
+                    let colors = [
+                        CGColor(srgbRed: 0.84, green: 0.72, blue: 0.52, alpha: 0.45),
+                        CGColor(srgbRed: 0.78, green: 0.65, blue: 0.46, alpha: 0.25),
+                        CGColor(srgbRed: 0.74, green: 0.61, blue: 0.43, alpha: 0.0),
+                    ] as CFArray
+                    if let g = CGGradient(colorsSpace: cs, colors: colors, locations: [0.0, 0.58, 1.0]) {
+                        let pt = CGPoint(x: cx, y: cy)
+                        ctx.drawRadialGradient(g, startCenter: pt, startRadius: 4, endCenter: pt, endRadius: rad, options: [])
+                    }
+                }
+                // Warm sunlit fine sandstone dust washes along the garden walk
+                for _ in 0..<95 {
+                    let cx = rng.range(s * 0.05, s * 0.95)
+                    let cy = s * 0.5 + rng.range(-s * 0.20, s * 0.20)
+                    let rw = rng.range(14, 30)
+                    let rh = rng.range(6, 13)
+                    ctx.setFillColor(CGColor(srgbRed: 0.90, green: 0.80, blue: 0.62, alpha: rng.range(0.10, 0.22)))
+                    ctx.fillEllipse(in: CGRect(x: cx - rw * 0.5, y: cy - rh * 0.5, width: rw, height: rh))
+                }
+
+                ctx.setBlendMode(.destinationIn)
+                let endColors = [
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1.0),
+                    CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.0),
+                ] as CFArray
+                if let eGrad = CGGradient(colorsSpace: cs, colors: endColors, locations: [0.0, 0.09, 0.91, 1.0]) {
                     ctx.drawLinearGradient(eGrad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: s, y: 0), options: [])
                 }
             }
 
         case .courtyardDecal:
-            // Organic irregular alpha-feathered earthen & flagstone village courtyard decal fading to alpha=0!
+            // Soft warm sunlit packed-earth Outlanders village courtyard (ZERO bright white circle or noisy dots!)
             return makeImage(size: 512) { ctx, s in
                 ctx.clear(CGRect(x: 0, y: 0, width: s, height: s))
                 let cs = CGColorSpaceCreateDeviceRGB()
                 let center = CGPoint(x: s * 0.5, y: s * 0.5)
                 let colors = [
-                    CGColor(srgbRed: 0.76, green: 0.70, blue: 0.58, alpha: 0.94),
-                    CGColor(srgbRed: 0.71, green: 0.64, blue: 0.51, alpha: 0.76),
-                    CGColor(srgbRed: 0.64, green: 0.58, blue: 0.45, alpha: 0.28),
-                    CGColor(srgbRed: 0.64, green: 0.58, blue: 0.45, alpha: 0.0),
+                    CGColor(srgbRed: 0.77, green: 0.67, blue: 0.51, alpha: 0.86),
+                    CGColor(srgbRed: 0.73, green: 0.63, blue: 0.47, alpha: 0.66),
+                    CGColor(srgbRed: 0.68, green: 0.60, blue: 0.45, alpha: 0.24),
+                    CGColor(srgbRed: 0.66, green: 0.59, blue: 0.44, alpha: 0.0),
                 ] as CFArray
-                if let grad = CGGradient(colorsSpace: cs, colors: colors, locations: [0.0, 0.48, 0.78, 1.0]) {
-                    ctx.drawRadialGradient(grad, startCenter: center, startRadius: 10, endCenter: center, endRadius: s * 0.48, options: [])
+                if let grad = CGGradient(colorsSpace: cs, colors: colors, locations: [0.0, 0.44, 0.76, 1.0]) {
+                    ctx.drawRadialGradient(grad, startCenter: center, startRadius: 8, endCenter: center, endRadius: s * 0.47, options: [])
                 }
-                // Warm flagstone paving stones clustered around center fading toward periphery
-                for _ in 0..<58 {
+                for _ in 0..<45 {
                     let ang = rng.range(0, .pi * 2)
-                    let rad = sqrt(rng.nextCGFloat()) * s * 0.34
+                    let rad = sqrt(rng.nextCGFloat()) * s * 0.32
                     let cx = center.x + cos(ang) * rad
                     let cy = center.y + sin(ang) * rad
-                    let rw = rng.range(16, 30)
-                    let rh = rng.range(14, 24)
-                    let fade = max(0.22, 1.0 - (rad / (s * 0.38)))
-                    let tone = rng.range(0.78, 0.94)
-                    ctx.setFillColor(CGColor(srgbRed: tone, green: tone * 0.97, blue: tone * 0.90, alpha: 0.72 * fade))
-                    let rect = CGRect(x: cx - rw * 0.5, y: cy - rh * 0.5, width: rw, height: rh)
-                    ctx.addPath(CGPath(roundedRect: rect, cornerWidth: 6, cornerHeight: 6, transform: nil))
-                    ctx.fillPath()
+                    let rw = rng.range(16, 32)
+                    let rh = rng.range(12, 24)
+                    let fade = max(0.18, 1.0 - (rad / (s * 0.36)))
+                    ctx.setFillColor(CGColor(srgbRed: 0.82, green: 0.74, blue: 0.58, alpha: 0.24 * fade))
+                    ctx.fillEllipse(in: CGRect(x: cx - rw * 0.5, y: cy - rh * 0.5, width: rw, height: rh))
                 }
             }
         }

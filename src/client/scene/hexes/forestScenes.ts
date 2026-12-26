@@ -22,7 +22,6 @@ import {
   addBoulderCluster,
   addBroadleafTree,
   addChimneyWithSmoke,
-  addCobbledFootpath,
   addCratesAndBarrels,
   addOrganicShrub,
   addPineTree,
@@ -54,6 +53,145 @@ export type TerrainHeightSampler = (x: number, z: number) => number;
 // ============================================================================
 // Shared Bespoke Forest Micro-Builders (Ultra-Lean & Hand-Inked Painterly)
 // ============================================================================
+
+/**
+ * Smooth terrain-conforming *Outlanders* packed-earth forest trail ribbon (zero polka-dot pebble disks!)
+ * with subtle twin cart-rut shading and feathered olive-verge edges for seamless world-road welds.
+ */
+function buildOutlandersTrailRibbon(
+  pointsXZ: ReadonlyArray<[number, number]>,
+  halfWidthStart: number,
+  halfWidthEnd: number,
+  sampleY: (x: number, z: number) => number,
+  S: number,
+  yLift = 0.011,
+  samples = 18,
+  taperStart = true,
+  taperEnd = false
+): THREE.BufferGeometry {
+  const curve = new THREE.CatmullRomCurve3(
+    pointsXZ.map(([x, z]) => new THREE.Vector3(x, 0, z))
+  );
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  const cCrown = new THREE.Color(0xfff1dc);
+  const cRut = new THREE.Color(0xdac2a0);
+  const cVerge = new THREE.Color(0xc8c496);
+
+  const cols = 5;
+  const offsets = [-1.0, -0.42, 0.0, 0.42, 1.0];
+  const lifts = [0.002 * S, yLift * 0.92 * S, yLift * S, yLift * 0.92 * S, 0.002 * S];
+  const stationColors = [cVerge, cRut, cCrown, cRut, cVerge];
+
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    const p = curve.getPoint(t);
+    const tang = curve.getTangent(t);
+    const len = Math.hypot(tang.x, tang.z) || 1;
+    const nx = -tang.z / len;
+    const nz = tang.x / len;
+
+    const fadeS = taperStart ? Math.min(1, t * 7.5) : 1;
+    const fadeE = taperEnd ? Math.min(1, (1 - t) * 7.5) : 1;
+    const endFade = Math.min(fadeS, fadeE);
+    const hw = THREE.MathUtils.lerp(halfWidthStart, halfWidthEnd, t) * (0.55 + 0.45 * endFade);
+
+    for (let j = 0; j < cols; j++) {
+      const wx = p.x + nx * hw * offsets[j];
+      const wz = p.z + nz * hw * offsets[j];
+      const wy = sampleY(wx, wz) + lifts[j];
+      positions.push(wx, wy, wz);
+      uvs.push(j / (cols - 1), t * 3.0);
+      colors.push(stationColors[j].r, stationColors[j].g, stationColors[j].b);
+    }
+
+    if (i < samples) {
+      const row0 = i * cols;
+      const row1 = (i + 1) * cols;
+      for (let j = 0; j < cols - 1; j++) {
+        indices.push(row0 + j, row0 + j + 1, row1 + j);
+        indices.push(row0 + j + 1, row1 + j + 1, row1 + j);
+      }
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function createOutlandersTrailMaterial(
+  tracker: DisposableTracker,
+  mats: ReturnType<typeof getSharedHexMaterials>,
+  colorHex = 0xb99669
+): THREE.MeshStandardMaterial {
+  return tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: colorHex,
+        map: mats.dornishAdobe.map,
+        bumpMap: mats.dornishAdobe.bumpMap,
+        bumpScale: 0.008,
+        roughness: 0.91,
+        metalness: 0.01,
+        vertexColors: true,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+        polygonOffsetUnits: -1,
+      }),
+      'terrain'
+    )
+  );
+}
+
+/**
+ * Feathers a sculpted mound/crag's lower skirt vertices cleanly into the unified Concept-Sheet-08
+ * continental meadow tone so zero hillocks or snow crowns stamp stark sticker edges!
+ */
+function applyContinentalSkirtGradient(
+  geo: THREE.BufferGeometry,
+  skirtHex: number,
+  midHex: number,
+  topHex: number,
+  skirtSpan = 0.28,
+  topStart = 0.62
+): THREE.BufferGeometry {
+  geo.computeBoundingBox();
+  const pos = geo.attributes.position;
+  if (!pos || !geo.boundingBox) return geo;
+  const minY = geo.boundingBox.min.y;
+  const maxY = geo.boundingBox.max.y;
+  const spanY = Math.max(0.001, maxY - minY);
+
+  const cSkirt = new THREE.Color(skirtHex);
+  const cMid = new THREE.Color(midHex);
+  const cTop = new THREE.Color(topHex);
+  const tmp = new THREE.Color();
+  const colors = new Float32Array(pos.count * 3);
+
+  for (let i = 0; i < pos.count; i++) {
+    const hNorm = Math.max(0, Math.min(1, (pos.getY(i) - minY) / spanY));
+    if (hNorm < skirtSpan) {
+      tmp.copy(cSkirt).lerp(cMid, hNorm / Math.max(0.001, skirtSpan));
+    } else if (hNorm < topStart) {
+      tmp.copy(cMid);
+    } else {
+      tmp.copy(cMid).lerp(cTop, (hNorm - topStart) / Math.max(0.001, 1 - topStart));
+    }
+    colors[i * 3] = tmp.r;
+    colors[i * 3 + 1] = tmp.g;
+    colors[i * 3 + 2] = tmp.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return geo;
+}
 
 /**
  * Weathered mossy First Men standing runestone monolith with subtle carved rune line & mossy base.
@@ -248,7 +386,7 @@ function buildWolfswoodGodswood(
   const forestMossMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0x567a44,
+        color: 0x6e8c50,
         map: mats.pineEmerald.map,
         bumpMap: mats.pineEmerald.bumpMap,
         bumpScale: 0.016,
@@ -387,21 +525,27 @@ function buildWolfswoodGodswood(
     reeds: true,
   });
 
-  // Winding flat mossy stepping-stone trail curving around the dry west side of the pool to the Heart Tree
-  addCobbledFootpath(
-    group,
-    tracker,
-    [
-      [-0.78 * S, 0.72 * S],
-      [-0.56 * S, 0.48 * S],
-      [-0.36 * S, 0.24 * S],
-      [-0.24 * S, 0.04 * S],
-    ],
-    0.135 * S,
-    yAt,
-    S,
-    mossyRockMat
+  // Smooth *Outlanders* warm packed-earth glade trail curving from SW entry (-0.74, +0.88) to the Heart Tree clearing
+  const godswoodTrailMat = createOutlandersTrailMaterial(tracker, mats, 0xb5956b);
+  const godswoodTrailGeo = tracker.trackGeo(
+    buildOutlandersTrailRibbon(
+      [
+        [-0.74 * S, 0.88 * S],
+        [-0.56 * S, 0.56 * S],
+        [-0.38 * S, 0.28 * S],
+        [-0.24 * S, 0.06 * S],
+      ],
+      0.095 * S,
+      0.08 * S,
+      yAt,
+      S,
+      0.01,
+      16,
+      false,
+      true
+    )
   );
+  group.add(shadowMesh(godswoodTrailGeo, godswoodTrailMat, false, true));
 
   // --- Ancient Bone-White Gnarled Weirwood Heart Tree (North-Center Glade, Concept Sheet 01 #1!) ---
   const knollPos = { x: -0.2 * S, z: -0.44 * S };
@@ -756,7 +900,7 @@ function buildWolfswoodGodswood(
     [1.12, -0.44, 1.14],
     [-1.08, 0.22, 1.04],
     [1.12, 0.08, 0.96],
-    [-0.86, 0.68, 0.88],
+    [-1.02, 0.58, 0.88],
   ] as const;
 
   pinePositions.forEach(([px, pz, sc], idx) => {
@@ -822,41 +966,73 @@ function buildHauntedForest(
   const fortCenter = { x: 0.0 * S, z: -0.24 * S };
   const baseY = yAt(fortCenter.x, fortCenter.z);
 
-  // Sculpted Craggy Frost-Slate Hilltop of the Fist of the First Men + Pillowy Snow Crown
+  // Concept-Sheet-08 Harmonized Frost-Crag & Soft Snow Materials (feather seamlessly into #B4C2AB pale-sage meadow!)
+  const frostCragMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: mats.darkSlate.map,
+        bumpMap: mats.darkSlate.bumpMap,
+        bumpScale: 0.024,
+        roughness: 0.86,
+        envMapIntensity: 0.26,
+        vertexColors: true,
+      }),
+      'stone'
+    )
+  );
+  const softFrostSnowMat = tracker.trackMat(
+    applyPainterlyStyle(
+      new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: mats.snowPure.map,
+        bumpMap: mats.snowPure.bumpMap,
+        bumpScale: 0.014,
+        roughness: 0.84,
+        envMapIntensity: 0.24,
+        vertexColors: true,
+      }),
+      'stone'
+    )
+  );
+
+  // Tightly Clustered Craggy Fist Hilltop + Soft Feathered Snow Crown (strictly within r <= 0.95*S, zero stark sticker disk!)
   const lowerHill = createSculptedCrag(
-    0.72 * S,
-    0.98 * S,
+    0.58 * S,
+    0.68 * S,
     0.2 * S,
     14,
     3,
-    0.056 * S,
+    0.036 * S,
     'fist_hill_rock_v2',
-    mats.darkSlate,
+    frostCragMat,
     tracker
   );
+  applyContinentalSkirtGradient(lowerHill.geometry, 0xb0bea6, 0x6b7780, 0x86929a, 0.36, 0.72);
   lowerHill.position.set(fortCenter.x, baseY + 0.08 * S, fortCenter.z);
   group.add(lowerHill);
 
   const snowCrown = createSmoothMound(
-    0.65 * S,
-    0.78 * S,
-    0.11 * S,
-    18,
+    0.55 * S,
+    0.61 * S,
+    0.1 * S,
+    16,
     2,
-    0.018 * S,
+    0.014 * S,
     'fist_hill_snow_v2',
-    mats.snowPure,
+    softFrostSnowMat,
     tracker
   );
+  applyContinentalSkirtGradient(snowCrown.geometry, 0xb2c0a8, 0xcad6dc, 0xdce5ea, 0.36, 0.65);
   snowCrown.position.set(fortCenter.x, baseY + 0.21 * S, fortCenter.z);
   group.add(snowCrown);
 
-  // Dramatic exposed dark-slate rocky crag outcrops bursting through the snowy slopes (Concept Sheet 01 #2!)
+  // Exposed dark-slate rocky crag outcrops clustered organically around the central Fist hillock (r <= 0.85*S)
   for (const [cx, cz, rad, h] of [
-    [0.34, 0.34, 0.19, 0.16],
-    [0.02, 0.44, 0.17, 0.14],
-    [-0.56, 0.28, 0.16, 0.14],
-    [0.64, 0.12, 0.15, 0.15],
+    [0.34, 0.34, 0.17, 0.15],
+    [0.02, 0.44, 0.15, 0.13],
+    [-0.54, 0.26, 0.145, 0.13],
+    [0.62, 0.1, 0.14, 0.14],
   ] as const) {
     const crag = createSculptedCrag(
       rad * 0.52 * S,
@@ -864,11 +1040,12 @@ function buildHauntedForest(
       h * S,
       7,
       2,
-      0.028 * S,
+      0.024 * S,
       `fist_outcrop_${cx}_${cz}`,
-      mats.darkSlate,
+      frostCragMat,
       tracker
     );
+    applyContinentalSkirtGradient(crag.geometry, 0xb0bea6, 0x67727c, 0x8c98a0, 0.32, 0.74);
     crag.position.set(cx * S, yAt(cx * S, cz * S) + h * 0.42 * S, cz * S);
     group.add(crag);
   }
@@ -1164,25 +1341,31 @@ function buildHauntedForest(
   addTimberBarricade(0.56 * S, 0.44 * S, -0.48);
   addTimberBarricade(-0.72 * S, 0.24 * S, 0.56);
 
-  // Winding snowdrifted cobbled stone footpath curving down from the stone archway (strictly outside plaque box!)
-  addCobbledFootpath(
-    group,
-    tracker,
-    [
-      [-0.24 * S, 0.26 * S],
-      [-0.4 * S, 0.52 * S],
-      [-0.36 * S, 0.8 * S],
-      [-0.18 * S, 1.02 * S],
-    ],
-    0.135 * S,
-    yAt,
-    S,
-    mats.northernGranite
+  // Smooth *Outlanders* worn-earth highland footpath curving down from the Fist stone archway to (-0.22, +1.02)
+  const fistTrailMat = createOutlandersTrailMaterial(tracker, mats, 0xaa9c84);
+  const fistTrailGeo = tracker.trackGeo(
+    buildOutlandersTrailRibbon(
+      [
+        [-0.24 * S, 0.26 * S],
+        [-0.38 * S, 0.52 * S],
+        [-0.34 * S, 0.78 * S],
+        [-0.22 * S, 1.02 * S],
+      ],
+      0.085 * S,
+      0.1 * S,
+      yAt,
+      S,
+      0.01,
+      16,
+      true,
+      false
+    )
   );
+  group.add(shadowMesh(fistTrailGeo, fistTrailMat, false, true));
 
-  // Snow-capped weathered tree stump in the southwest snowy foreground (Concept Sheet 01 #2!)
-  const stumpX = -0.68 * S;
-  const stumpZ = 0.72 * S;
+  // Snow-dusted weathered cut tree stump tucked inside the central highland ring (r = 0.79 <= 0.95*S)
+  const stumpX = -0.56 * S;
+  const stumpZ = 0.56 * S;
   const stumpY = yAt(stumpX, stumpZ);
   const stump = shadowMesh(
     tracker.trackGeo(new THREE.CylinderGeometry(0.055 * S, 0.075 * S, 0.075 * S, 8)),
@@ -1191,36 +1374,36 @@ function buildHauntedForest(
   stump.position.set(stumpX, stumpY + 0.032 * S, stumpZ);
   group.add(stump);
   const stumpSnow = shadowMesh(snowCapGeo, mats.snowPure, false, true);
-  stumpSnow.scale.set(0.88, 0.34, 0.88);
+  stumpSnow.scale.set(0.84, 0.32, 0.84);
   stumpSnow.position.set(stumpX, stumpY + 0.072 * S, stumpZ);
   group.add(stumpSnow);
 
-  // Icy frost boulders flanking the snowy approaches
-  addBoulderCluster(group, tracker, 0.92 * S, yAt(0.92 * S, 0.18 * S), 0.18 * S, mats.frostBoulder, [
-    0.14 * S,
-    0.095 * S,
-  ]);
-  addBoulderCluster(group, tracker, -0.94 * S, yAt(-0.94 * S, 0.38 * S), 0.38 * S, mats.frostBoulder, [
+  // Weathered granite boulders nestled cleanly inside the pale-sage foothills (zero icy-blue rim glare!)
+  addBoulderCluster(group, tracker, 0.82 * S, yAt(0.82 * S, 0.2 * S), 0.2 * S, mats.northernGranite, [
     0.13 * S,
-    0.088 * S,
+    0.085 * S,
+  ]);
+  addBoulderCluster(group, tracker, -0.82 * S, yAt(-0.82 * S, 0.32 * S), 0.32 * S, mats.northernGranite, [
+    0.12 * S,
+    0.082 * S,
   ]);
 
-  // Lush pillowy snow-draped Ghibli firs encircling the Fist (varied heights, dense winter framing!)
+  // Snow-draped Ghibli firs clustering tightly around the Fist hillock; outer southern firs blend into northern green!
   const sentinelPines = [
-    [-1.14, -0.24, 1.24],
-    [-0.94, -0.8, 1.3],
-    [-0.38, -1.16, 1.2],
-    [0.34, -1.16, 1.26],
-    [0.9, -0.82, 1.24],
-    [1.12, -0.24, 1.16],
-    [-1.02, 0.36, 1.06],
-    [0.98, 0.34, 1.06],
-    [0.72, 0.68, 0.96],
+    [-1.02, -0.24, 1.24, true],
+    [-0.88, -0.76, 1.28, true],
+    [-0.36, -1.06, 1.2, true],
+    [0.34, -1.06, 1.24, true],
+    [0.86, -0.76, 1.22, true],
+    [1.04, -0.24, 1.16, true],
+    [-1.02, 0.36, 1.04, false],
+    [0.98, 0.34, 1.04, false],
+    [0.72, 0.68, 0.96, false],
   ] as const;
 
-  sentinelPines.forEach(([px, pz, sc], idx) => {
+  sentinelPines.forEach(([px, pz, sc, snowy], idx) => {
     addPineTree(group, tracker, px * S, yAt(px * S, pz * S), pz * S, sc * S, {
-      snowCapped: true,
+      snowCapped: snowy,
       foliageMat: idx % 2 === 0 ? mats.pineDark : mats.pineEmerald,
     });
   });
@@ -1542,9 +1725,50 @@ function buildKingswoodHunt(
   pennantFlag.position.set(0.11 * S, -0.018 * S, 0);
   pennantPivot.add(pennantFlag);
 
-  // --- Cozy Royal Hunting Camp Hearth, Supplies & Crimson-Gold Banner (Strictly Dry & Outside Pavilion!) ---
-  const campX = 0.26 * S;
-  const campZ = -0.44 * S;
+  // Smooth *Outlanders* packed-earth bridge approaches welding 1:1 to worldConnections road anchors:
+  // North anchor: inside (0.16, -0.44) -> exit (0.06, -0.84); South anchor: inside (0.28, +0.56) -> exit (0.38, +0.90)
+  const kwTrailMat = createOutlandersTrailMaterial(tracker, mats, 0xb99669);
+  const kwNorthTrailGeo = tracker.trackGeo(
+    buildOutlandersTrailRibbon(
+      [
+        [0.06 * S, -0.84 * S],
+        [0.14 * S, -0.46 * S],
+        [0.17 * S, -0.22 * S],
+      ],
+      0.105 * S,
+      0.095 * S,
+      yAt,
+      S,
+      0.011,
+      12,
+      false,
+      false
+    )
+  );
+  group.add(shadowMesh(kwNorthTrailGeo, kwTrailMat, false, true));
+
+  const kwSouthTrailGeo = tracker.trackGeo(
+    buildOutlandersTrailRibbon(
+      [
+        [0.27 * S, 0.4 * S],
+        [0.28 * S, 0.56 * S],
+        [0.38 * S, 0.9 * S],
+      ],
+      0.095 * S,
+      0.105 * S,
+      yAt,
+      S,
+      0.011,
+      12,
+      false,
+      false
+    )
+  );
+  group.add(shadowMesh(kwSouthTrailGeo, kwTrailMat, false, true));
+
+  // --- Cozy Royal Hunting Camp Hearth, Supplies & Crimson-Gold Banner (Strictly Dry & Clear of Bridge Road!) ---
+  const campX = 0.42 * S;
+  const campZ = -0.42 * S;
   const campY = yAt(campX, campZ);
   const campHearth = new THREE.Group();
   campHearth.position.set(campX, campY, campZ);
@@ -1575,32 +1799,35 @@ function buildKingswoodHunt(
   markAnimated(campFlame);
   campHearth.add(campFlame);
 
-  addCratesAndBarrels(group, tracker, 0.48 * S, yAt(0.48 * S, -0.58 * S), -0.58 * S, -0.5, S);
+  addCratesAndBarrels(group, tracker, 0.58 * S, yAt(0.58 * S, -0.54 * S), -0.54 * S, -0.5, S);
 
-  // Fluttering crimson-and-gold hunting pennant beside the camp trail (dry north bank)
-  const bPoleX = 0.14 * S;
-  const bPoleZ = -0.24 * S;
+  // Fluttering crimson-and-gold hunting pennant beside the camp trail (dry north bank, east of bridge road)
+  const bannerGroup = new THREE.Group();
+  const bPoleX = 0.38 * S;
+  const bPoleZ = -0.22 * S;
   const bPoleY = yAt(bPoleX, bPoleZ);
+  bannerGroup.position.set(bPoleX, bPoleY, bPoleZ);
+  group.add(bannerGroup);
   const bPole = shadowMesh(
     tracker.trackGeo(new THREE.CylinderGeometry(0.009 * S, 0.011 * S, 0.25 * S, 6)),
     mats.darkTimber
   );
-  bPole.position.set(bPoleX, bPoleY + 0.125 * S, bPoleZ);
-  group.add(bPole);
+  bPole.position.set(0, 0.125 * S, 0);
+  bannerGroup.add(bPole);
   const bPennant = shadowMesh(
     tracker.trackGeo(new THREE.ConeGeometry(0.03 * S, 0.12 * S, 3)),
     royalCrimsonMat
   );
   bPennant.rotation.z = -Math.PI / 2;
   bPennant.scale.set(0.32, 1, 1);
-  bPennant.position.set(bPoleX + 0.06 * S, bPoleY + 0.215 * S, bPoleZ);
-  group.add(bPennant);
+  bPennant.position.set(0.06 * S, 0.215 * S, 0);
+  bannerGroup.add(bPennant);
 
   // --- Iconic Mossy Fallen Hollow Oak Log on the Dry Southwest Bank (Concept Sheet 01 #3!) ---
   const mossMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0x4c7a3a,
+        color: 0x6c8d4c,
         map: mats.pineEmerald.map,
         bumpMap: mats.pineEmerald.bumpMap,
         bumpScale: 0.016,
@@ -1783,10 +2010,10 @@ function buildKingswoodHunt(
     });
   }
 
-  // Multi-tone autumn undergrowth shrubs strictly on dry ground
+  // Multi-tone autumn undergrowth shrubs strictly on dry ground (clear of bridge road!)
   for (const [fx, fz, matIdx] of [
     [-0.52, 0.52, 0],
-    [0.42, 0.64, 2],
+    [0.56, 0.54, 2],
     [0.74, -0.36, 3],
     [-0.88, -0.36, 1],
     [-0.92, 0.22, 0],
@@ -1835,15 +2062,16 @@ function buildDeepwoodMotte(
   const motteCenter = { x: 0.0 * S, z: -0.26 * S };
   const baseY = yAt(motteCenter.x, motteCenter.z);
 
-  // --- Layered Mossy Hillock Steps & Exposed Granite Outcrops (Concept Sheet 01 #4!) ---
+  // --- Layered Mossy Hillock Steps & Exposed Granite Outcrops (Concept-Sheet-08 Harmonized Olive-Sage!) ---
   const motteTurfMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0x628446,
+        color: 0xffffff,
         map: mats.meadowEmerald.map,
         bumpMap: mats.meadowEmerald.bumpMap,
         bumpScale: 0.018,
         roughness: 0.86,
+        vertexColors: true,
       }),
       'terrain'
     )
@@ -1851,50 +2079,53 @@ function buildDeepwoodMotte(
   const motteEarthMat = tracker.trackMat(
     applyPainterlyStyle(
       new THREE.MeshStandardMaterial({
-        color: 0x8a6c48,
+        color: 0xffffff,
         map: mats.ochreClay.map,
         bumpMap: mats.ochreClay.bumpMap,
         bumpScale: 0.018,
         roughness: 0.88,
+        vertexColors: true,
       }),
       'terrain'
     )
   );
 
-  // Tier 1: Broad lower mossy turf hillock step
+  // Tier 1: Lower mossy olive-sage hillock step feathered seamlessly into #8FA65E continental forest meadow
   const tierLower = createSmoothMound(
-    0.82 * S,
-    1.04 * S,
+    0.74 * S,
+    0.94 * S,
     0.13 * S,
     14,
     2,
-    0.026 * S,
+    0.024 * S,
     'deepwood_tier1',
     motteTurfMat,
     tracker
   );
+  applyContinentalSkirtGradient(tierLower.geometry, 0x8fa65e, 0x849c56, 0x7c9450, 0.38, 0.72);
   tierLower.position.set(motteCenter.x, baseY + 0.055 * S, motteCenter.z);
   group.add(tierLower);
 
-  // Tier 2: Steep earthen-and-moss hillock bluff
+  // Tier 2: Steep warm-earth hillock bluff feathered into olive-sage at base
   const tierMid = createSmoothMound(
-    0.64 * S,
-    0.84 * S,
+    0.62 * S,
+    0.78 * S,
     0.16 * S,
     14,
     2,
-    0.024 * S,
+    0.022 * S,
     'deepwood_tier2',
     motteEarthMat,
     tracker
   );
+  applyContinentalSkirtGradient(tierMid.geometry, 0x859859, 0x9b805c, 0x927856, 0.26, 0.72);
   tierMid.position.set(motteCenter.x, baseY + 0.18 * S, motteCenter.z);
   group.add(tierMid);
 
-  // Tier 3: Lush mossy bailey crest pad
+  // Tier 3: Lush olive-sage bailey crest pad
   const tierTop = createSmoothMound(
     0.58 * S,
-    0.65 * S,
+    0.64 * S,
     0.08 * S,
     14,
     2,
@@ -1903,6 +2134,7 @@ function buildDeepwoodMotte(
     motteTurfMat,
     tracker
   );
+  applyContinentalSkirtGradient(tierTop.geometry, 0x947c58, 0x849c56, 0x8da45c, 0.25, 0.65);
   tierTop.position.set(motteCenter.x, baseY + 0.285 * S, motteCenter.z);
   group.add(tierTop);
 
@@ -2078,20 +2310,26 @@ function buildDeepwoodMotte(
     }
   }
 
-  // Winding cobbled uphill trail connecting the southern approach to the wooden staircase (strictly clear of plaque box!)
-  addCobbledFootpath(
-    group,
-    tracker,
-    [
-      [stairFootX, stairFootZ],
-      [-0.44 * S, 0.84 * S],
-      [-0.22 * S, 1.02 * S],
-    ],
-    0.135 * S,
-    yAt,
-    S,
-    mats.northernGranite
+  // Smooth *Outlanders* packed-earth uphill trail from wooden stair foot (-0.56, +0.59) to SW road mouth (-0.42, +0.98)
+  const motteTrailMat = createOutlandersTrailMaterial(tracker, mats, 0xb99669);
+  const motteTrailGeo = tracker.trackGeo(
+    buildOutlandersTrailRibbon(
+      [
+        [stairFootX, stairFootZ],
+        [-0.5 * S, 0.78 * S],
+        [-0.42 * S, 0.98 * S],
+      ],
+      0.095 * S,
+      0.105 * S,
+      yAt,
+      S,
+      0.011,
+      14,
+      true,
+      false
+    )
   );
+  group.add(shadowMesh(motteTrailGeo, motteTrailMat, false, true));
 
   // --- Pitched Timber-and-Shingle Glover Longhall (West/Center Bailey, glowing windows & chimney smoke!) ---
   const longhall = new THREE.Group();
@@ -2258,8 +2496,8 @@ function buildDeepwoodMotte(
   markAnimated(gloverBanner);
   towerGroup.add(gloverBanner);
 
-  // --- Lower Woodcutter Yard (Cut Lumber Pile & Crates on Dry SE Clearing) ---
-  const logPilePos = { x: 0.6 * S, z: 0.56 * S };
+  // --- Lower Woodcutter Yard (Cut Lumber Pile & Crates tucked neatly clear of SE road corridor [0.36,0.68]->[0.56,0.96]!) ---
+  const logPilePos = { x: 0.64 * S, z: 0.42 * S };
   const logPile = new THREE.Group();
   logPile.position.set(logPilePos.x, yAt(logPilePos.x, logPilePos.z), logPilePos.z);
   logPile.rotation.y = -0.45;
@@ -2280,7 +2518,7 @@ function buildDeepwoodMotte(
     cutLog.position.set(lx * S, ly * S, 0);
     logPile.add(cutLog);
   }
-  addCratesAndBarrels(group, tracker, 0.44 * S, yAt(0.44 * S, 0.72 * S), 0.72 * S, 0.35, S);
+  addCratesAndBarrels(group, tracker, 0.24 * S, yAt(0.24 * S, 0.56 * S), 0.56 * S, 0.35, S);
 
   // Mossy undergrowth shrubs & woodland wildflowers tucked around the hillock base
   for (const [sx, sz, sc] of [

@@ -139,6 +139,77 @@ public final class PlaqueTextureGenerator {
         return result
     }
 
+    // MARK: - 512x416 Petite Upright Antique-Parchment Harbor Trade Signpost Plaque (`2:1` / `3:1`, #433!)
+
+    public func harborSignpostImage(type: HarborType) -> NSImage {
+        let key = "signpost_\(type.rawValue)"
+        if let cached = harborBadgeCache[key] { return cached }
+
+        let w: CGFloat = 512
+        let h: CGFloat = 416
+        let cs = CGColorSpaceCreateDeviceRGB()
+        let accent = harborAccentColor(for: type)
+
+        let img = NSImage(size: NSSize(width: w, height: h), flipped: true) { _ in
+            guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
+            ctx.setAllowsAntialiasing(true)
+            ctx.setShouldAntialias(true)
+
+            let rect = CGRect(x: 6, y: 6, width: w - 12, height: h - 12)
+            let path = CGPath(roundedRect: rect, cornerWidth: 26, cornerHeight: 26, transform: nil)
+            ctx.addPath(path)
+            ctx.clip()
+
+            // Warm weathered antique-parchment board (#E5D7B8 -> #C6B28B, zero glare!)
+            let bgColors = [
+                CGColor(srgbRed: 0.898, green: 0.843, blue: 0.722, alpha: 1.0),
+                CGColor(srgbRed: 0.776, green: 0.698, blue: 0.545, alpha: 1.0),
+            ] as CFArray
+            if let grad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 1.0]) {
+                ctx.drawLinearGradient(grad, start: CGPoint(x: w * 0.5, y: 0), end: CGPoint(x: w * 0.5, y: h), options: [])
+            }
+
+            // Oxidized-bronze double frame + tiny corner rivets
+            let outerFrame = CGPath(roundedRect: CGRect(x: 16, y: 16, width: w - 32, height: h - 32), cornerWidth: 18, cornerHeight: 18, transform: nil)
+            ctx.setStrokeColor(accent)
+            ctx.setLineWidth(11)
+            ctx.addPath(outerFrame)
+            ctx.strokePath()
+
+            let innerFrame = CGPath(roundedRect: CGRect(x: 32, y: 32, width: w - 64, height: h - 64), cornerWidth: 12, cornerHeight: 12, transform: nil)
+            ctx.setStrokeColor(CGColor(srgbRed: 0.40, green: 0.30, blue: 0.18, alpha: 0.55))
+            ctx.setLineWidth(3.5)
+            ctx.addPath(innerFrame)
+            ctx.strokePath()
+
+            ctx.setFillColor(CGColor(srgbRed: 0.36, green: 0.27, blue: 0.16, alpha: 0.85))
+            for (rx, ry) in [(44.0, 44.0), (w - 44.0, 44.0), (44.0, h - 44.0), (w - 44.0, h - 44.0)] {
+                ctx.fillEllipse(in: CGRect(x: rx - 7, y: ry - 7, width: 14, height: 14))
+            }
+
+            if let res = type.specificResource {
+                self.drawResourceWatermark(ctx: ctx, resource: res, center: CGPoint(x: w * 0.5, y: h * 0.33), scale: 0.96, alpha: 0.92)
+            } else {
+                self.drawAnchorCrest(ctx: ctx, center: CGPoint(x: w * 0.5, y: h * 0.33), color: accent)
+            }
+
+            let ratioText = type == .generic ? "3:1" : "2:1"
+            let font = NSFont(name: "Georgia-Bold", size: 132) ?? NSFont.systemFont(ofSize: 128, weight: .heavy)
+            let str = NSAttributedString(
+                string: ratioText,
+                attributes: [
+                    .font: font,
+                    .foregroundColor: NSColor(srgbRed: 0.141, green: 0.102, blue: 0.063, alpha: 1.0),
+                ]
+            )
+            let sz = str.size()
+            str.draw(at: CGPoint(x: (w - sz.width) * 0.5, y: h * 0.53))
+            return true
+        }
+        harborBadgeCache[key] = img
+        return img
+    }
+
     // MARK: - 512x512 Matte Circular Harbor Ratio Badge (`2:1` / `3:1`)
 
     public func harborBadgeImage(type: HarborType) -> NSImage {

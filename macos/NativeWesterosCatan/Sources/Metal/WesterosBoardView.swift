@@ -869,10 +869,10 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
                 holder.addChildNode(weatherNode)
             }
 
-            // Soft elevated Selection, Producing, and Robbed Rim Halo Rings (cleanly above terrain relief, zero z-fighting!)
-            let selectRing = makeHexHaloRing(radius: Float(topology.hexRadius * 0.94), pipeRadius: 0.014, color: NSColor(srgbRed: 0.92, green: 0.80, blue: 0.46, alpha: 1.0), opacity: 0.42, y: 0.094)
-            let producingRing = makeHexHaloRing(radius: Float(topology.hexRadius * 0.94), pipeRadius: 0.020, color: NSColor(srgbRed: 0.98, green: 0.85, blue: 0.46, alpha: 1.0), opacity: 0.72, y: 0.096)
-            let robbedRing = makeHexHaloRing(radius: Float(topology.hexRadius * 0.91), pipeRadius: 0.018, color: NSColor(srgbRed: 0.56, green: 0.80, blue: 0.94, alpha: 1.0), opacity: 0.48, y: 0.098)
+            // Soft elevated Selection, Producing, and Robbed Rim Halo Rings (ultra-subtle golden aura, zero rigid hex border!)
+            let selectRing = makeHexHaloRing(radius: Float(topology.hexRadius * 0.92), pipeRadius: 0.011, color: NSColor(srgbRed: 0.92, green: 0.80, blue: 0.46, alpha: 1.0), opacity: 0.32, y: 0.094)
+            let producingRing = makeHexHaloRing(radius: Float(topology.hexRadius * 0.90), pipeRadius: 0.011, color: NSColor(srgbRed: 0.96, green: 0.84, blue: 0.48, alpha: 1.0), opacity: 0.34, y: 0.096)
+            let robbedRing = makeHexHaloRing(radius: Float(topology.hexRadius * 0.90), pipeRadius: 0.014, color: NSColor(srgbRed: 0.56, green: 0.80, blue: 0.94, alpha: 1.0), opacity: 0.38, y: 0.098)
             holder.addChildNode(selectRing)
             holder.addChildNode(producingRing)
             holder.addChildNode(robbedRing)
@@ -944,9 +944,10 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
         }
     }
 
-    /// Exact 1:1 mirror of `getHarmonizedContinentGroundColor` in `materials.ts` (#390/#394):
-    /// softens outer coaster extremes into a cohesive sunlit Dorfromantik continental palette
-    /// while preserving instant resource readability!
+    /// Concept Sheet 08 Unified Sunlit Olive-Sage Continental Meadow Fabric (#420/#423):
+    /// Kills "19 separate colored sticker blobs"! ~85% of the entire island ground flows as ONE cohesive
+    /// sunlit olive-sage / warm meadow-gold continent (#8FA65E <-> #A3B86A <-> #B5B96F <-> #B8AC79 <-> #9EA97E),
+    /// while localized clay/frost/moss earth emerges gently ONLY directly beneath core 3D landmarks (r < 0.56 R)!
     private static func groundColorRGB(for sceneId: SceneId) -> SIMD3<Float> {
         func rgb(_ hex: UInt32) -> SIMD3<Float> {
             SIMD3(
@@ -955,74 +956,48 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
                 Float(hex & 0xFF) / 255.0
             )
         }
-        let pair: (upper: UInt32, lower: UInt32)
         switch sceneId {
-        // Core Forest
-        case .wolfswoodGodswood: pair = (0x768552, 0x4D5D3E)
-        case .hauntedForest: pair = (0xDDE8F0, 0x8EA6BA)
-        case .kingswoodHunt: pair = (0x98964E, 0x686E3B)
-        case .deepwoodMotte: pair = (0x6D8B4B, 0x435E3A)
-        // Core Pasture
-        case .dothrakiSea: pair = (0xC8B26A, 0x988248)
-        case .highgardenMeadows: pair = (0x8EA95C, 0x5C7D46)
-        case .valeAlyssasTears: pair = (0x88A45C, 0x5C7352)
-        case .tarthSapphireDowns: pair = (0x92AD60, 0xD6DFE4)
-        // Core Fields
-        case .reachGoldengrove: pair = (0xD8B870, 0xA48244)
-        case .riverrunWatermills: pair = (0x8FA65A, 0x5C7344)
-        case .arborTerraces: pair = (0xDCC27C, 0xA88A50)
-        case .blackwaterGranaries: pair = (0xCAB06C, 0x927844)
-        // Core Hills
-        case .dornePrincesPass: pair = (0xDCA068, 0xA8643C)
-        case .lannisportKilns: pair = (0xCC8052, 0x924F34)
-        case .harrenhalGodseye: pair = (0xC27658, 0x844E44)
-        // Core Mountains
-        case .casterlyRockMines: pair = (0xBEA476, 0x7E6D54)
-        case .dragonstoneObsidian: pair = (0x6C6E7E, 0x4A4D5C)
-        case .eyrieGiantsLance: pair = (0xB4C6D6, 0x687E96)
-        // Core Desert
-        case .landsOfAlwaysWinter: pair = (0xC4DDEB, 0x668CA8)
-        // Expansion 18
-        case .rainwoodStormlands: pair = (0x6F9660, 0x486E52)
-        case .whisperingWood: pair = (0x84A45E, 0x56784E)
-        case .isleOfFaces: pair = (0x689056, 0x3B7688)
-        case .bearIslandMoors: pair = (0x7E965E, 0x54684A)
-        case .hornHillDowns: pair = (0x90AB5E, 0x5D7D48)
-        case .lhazarLambValleys: pair = (0xC6B66C, 0x928A4A)
-        case .tumbletonMarket: pair = (0xD4B672, 0x9C7E46)
-        case .castleDarryPlowlands: pair = (0xC4A25E, 0x8A6A3C)
-        case .pentosVelvetEstates: pair = (0xDCC480, 0xA48C56)
-        case .sunspearWaterGardens: pair = (0xDEC088, 0xA68052)
-        case .astaporRedPyramids: pair = (0xD09264, 0x98563A)
-        case .meereenGreatPyramid: pair = (0xD8A068, 0x9E643E)
-        case .redKeepCrimsonCliffs: pair = (0xC67652, 0x8A4C38)
-        case .theWallCastleBlack: pair = (0xC4D8E6, 0x6C8AA4)
-        case .goldenToothMines: pair = (0xB6A47E, 0x786C58)
-        case .greatWykIronCrags: pair = (0x788870, 0x4A5A68)
-        case .oldValyriaVolcanoes: pair = (0x645B68, 0x443F4D)
-        case .redWasteVaesTolorro: pair = (0xDC9460, 0xA45E3A)
-        }
-        let base = simd_mix(rgb(pair.lower), rgb(pair.upper), SIMD3<Float>(repeating: 0.66))
-        let continentMeadow = rgb(0x9CA968)
-        let continentOchre = rgb(0xB09F6D)
-        let alpineMoss = rgb(0x8E9A7C)
-        let frost = rgb(0xD2E4EC)
+        // Forests -> Rich mossy olive-sage (#8FA65E)
+        case .wolfswoodGodswood, .deepwoodMotte, .rainwoodStormlands, .isleOfFaces:
+            return rgb(0x8FA65E)
+        case .kingswoodHunt, .whisperingWood:
+            return rgb(0x9BAA5E) // Warm sunlit autumn-olive meadow
+        case .hauntedForest:
+            return rgb(0xA6B89E) // Soft cool-sage northern forest (snow localized to trees & ringfort!)
 
-        switch sceneId {
-        case .landsOfAlwaysWinter, .hauntedForest, .theWallCastleBlack:
-            return simd_mix(base, frost, SIMD3<Float>(repeating: 0.14))
+        // Pastures -> Sunlit clover olive-meadow (#A3B86A)
+        case .highgardenMeadows, .valeAlyssasTears, .tarthSapphireDowns, .bearIslandMoors, .hornHillDowns:
+            return rgb(0xA3B86A)
+        case .dothrakiSea, .lhazarLambValleys:
+            return rgb(0xB6B574) // Warm golden-olive meadow steppe
+
+        // Fields -> Warm olive-gold meadow (#B5B96F — ZERO canary-yellow coaster! Golden wheat plots sit on top!)
         case .reachGoldengrove, .arborTerraces, .blackwaterGranaries, .tumbletonMarket, .castleDarryPlowlands, .pentosVelvetEstates:
-            return simd_mix(base, continentMeadow, SIMD3<Float>(repeating: 0.28))
+            return rgb(0xB5B96F)
         case .riverrunWatermills:
-            return simd_mix(base, continentMeadow, SIMD3<Float>(repeating: 0.16))
-        case .dornePrincesPass, .lannisportKilns, .harrenhalGodseye, .sunspearWaterGardens, .astaporRedPyramids, .meereenGreatPyramid, .redKeepCrimsonCliffs:
-            return simd_mix(base, continentOchre, SIMD3<Float>(repeating: 0.28))
-        case .casterlyRockMines, .dragonstoneObsidian, .eyrieGiantsLance, .goldenToothMines, .greatWykIronCrags, .oldValyriaVolcanoes:
-            return simd_mix(base, alpineMoss, SIMD3<Float>(repeating: 0.26))
+            return rgb(0x9CB264)
+
+        // Hills -> Warm sunlit sage-ochre meadow (#B8AC79 — ZERO pumpkin-orange sticker! Clay localized under kilns!)
+        case .dornePrincesPass, .sunspearWaterGardens, .astaporRedPyramids, .meereenGreatPyramid:
+            return rgb(0xBEB07C)
+        case .lannisportKilns, .harrenhalGodseye, .redKeepCrimsonCliffs:
+            return rgb(0xB6AA77)
+
+        // Mountains -> Alpine olive-slate foothills (#9EA97E — ZERO grey/white coaster! Peaks rise out of alpine grass!)
+        case .casterlyRockMines, .goldenToothMines:
+            return rgb(0xA9AE7E)
+        case .dragonstoneObsidian, .greatWykIronCrags, .oldValyriaVolcanoes:
+            return rgb(0x96A17C)
+        case .eyrieGiantsLance:
+            return rgb(0xA4B396)
+        case .theWallCastleBlack:
+            return rgb(0xB0C0A8)
+
+        // Winter / Desert -> Harmonized cool pale-sage frost meadow / warm golden-ochre steppe (core drifts inside r < 0.56 R!)
+        case .landsOfAlwaysWinter:
+            return rgb(0xB4C3AC)
         case .redWasteVaesTolorro:
-            return simd_mix(base, continentOchre, SIMD3<Float>(repeating: 0.22))
-        default:
-            return simd_mix(base, continentMeadow, SIMD3<Float>(repeating: 0.10))
+            return rgb(0xC2B47C)
         }
     }
 
@@ -1213,37 +1188,76 @@ public final class WesterosBoardCoordinator: NSObject, SCNSceneRendererDelegate 
                 }
             }
 
-            // Harmonious Weathered Sandstone 0.24R Inlaid Harbor Trade Seal seated flush in the quiet quay apron!
+            // Petite Upright Carved Oak-and-Bronze Harbor Trade Signpost (#421/#433 — ZERO giant round ground coin sticker!)
             let bp = WCMeshLoader.shared.harborBadgePosition(styleName: style)
             let badgeHolder = SCNNode()
-            badgeHolder.position = SCNVector3(bp.x, bp.y + 0.014, bp.z)
+            badgeHolder.position = SCNVector3(bp.x, max(0.036, bp.y), bp.z)
             badgeHolder.eulerAngles = SCNVector3(0, -rotY, 0)
 
-            let badgeRim = SCNCylinder(radius: 0.252, height: 0.020)
-            let rimMat = SCNMaterial()
-            rimMat.lightingModel = .physicallyBased
-            rimMat.diffuse.contents = NSColor(srgbRed: 0.43, green: 0.34, blue: 0.21, alpha: 1.0)
-            rimMat.metalness.contents = NSNumber(value: 0.58)
-            rimMat.roughness.contents = NSNumber(value: 0.50)
-            badgeRim.materials = [rimMat]
-            let rimNode = SCNNode(geometry: badgeRim)
-            rimNode.castsShadow = false
-            badgeHolder.addChildNode(rimNode)
+            let oakMat = SCNMaterial()
+            oakMat.lightingModel = .physicallyBased
+            oakMat.diffuse.contents = NSColor(srgbRed: 0.34, green: 0.25, blue: 0.17, alpha: 1.0)
+            oakMat.roughness.contents = NSNumber(value: 0.88)
+            oakMat.metalness.contents = NSNumber(value: 0.0)
 
-            let badgeFace = SCNPlane(width: 0.48, height: 0.48)
-            badgeFace.cornerRadius = 0.24
-            let topMat = SCNMaterial()
-            topMat.lightingModel = .physicallyBased
-            topMat.diffuse.contents = PlaqueTextureGenerator.shared.harborBadgeImage(type: harbor.type)
-            topMat.roughness.contents = NSNumber(value: 0.96)
-            topMat.metalness.contents = NSNumber(value: 0.0)
-            topMat.diffuse.maxAnisotropy = 16
-            badgeFace.materials = [topMat]
-            let faceNode = SCNNode(geometry: badgeFace)
-            faceNode.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
-            faceNode.position = SCNVector3(0, 0.012, 0)
-            faceNode.castsShadow = false
-            badgeHolder.addChildNode(faceNode)
+            let bronzeMat = SCNMaterial()
+            bronzeMat.lightingModel = .physicallyBased
+            bronzeMat.diffuse.contents = NSColor(srgbRed: 0.48, green: 0.38, blue: 0.23, alpha: 1.0)
+            bronzeMat.roughness.contents = NSNumber(value: 0.46)
+            bronzeMat.metalness.contents = NSNumber(value: 0.62)
+
+            // Grounded weathered oak signpost timber & cross-beam
+            let postGeo = SCNCylinder(radius: 0.018, height: 0.22)
+            postGeo.materials = [oakMat]
+            let postNode = SCNNode(geometry: postGeo)
+            postNode.position = SCNVector3(0, 0.11, 0)
+            postNode.castsShadow = true
+            badgeHolder.addChildNode(postNode)
+
+            let finialGeo = SCNSphere(radius: 0.024)
+            finialGeo.materials = [bronzeMat]
+            let finialNode = SCNNode(geometry: finialGeo)
+            finialNode.position = SCNVector3(0, 0.355, 0)
+            finialNode.castsShadow = false
+            badgeHolder.addChildNode(finialNode)
+
+            // Carved oak-and-bronze signpost board tilted subtly toward the camera (`-0.22 rad`) for effortless readability!
+            let signPivot = SCNNode()
+            signPivot.position = SCNVector3(0, 0.235, 0)
+            signPivot.eulerAngles = SCNVector3(-0.22, 0, 0)
+
+            let boardBack = SCNBox(width: 0.292, height: 0.238, length: 0.022, chamferRadius: 0.008)
+            boardBack.materials = [oakMat]
+            let backNode = SCNNode(geometry: boardBack)
+            backNode.castsShadow = true
+            signPivot.addChildNode(backNode)
+
+            let signImg = PlaqueTextureGenerator.shared.harborSignpostImage(type: harbor.type)
+            let faceMat = SCNMaterial()
+            faceMat.lightingModel = .physicallyBased
+            faceMat.diffuse.contents = signImg
+            faceMat.roughness.contents = NSNumber(value: 0.94)
+            faceMat.metalness.contents = NSNumber(value: 0.0)
+            faceMat.diffuse.maxAnisotropy = 16
+
+            let frontPlane = SCNPlane(width: 0.264, height: 0.214)
+            frontPlane.cornerRadius = 0.012
+            frontPlane.materials = [faceMat]
+            let frontNode = SCNNode(geometry: frontPlane)
+            frontNode.position = SCNVector3(0, 0, 0.0125)
+            frontNode.castsShadow = false
+            signPivot.addChildNode(frontNode)
+
+            let backPlane = SCNPlane(width: 0.264, height: 0.214)
+            backPlane.cornerRadius = 0.012
+            backPlane.materials = [faceMat]
+            let rearFaceNode = SCNNode(geometry: backPlane)
+            rearFaceNode.eulerAngles = SCNVector3(0, Float.pi, 0)
+            rearFaceNode.position = SCNVector3(0, 0, -0.0125)
+            rearFaceNode.castsShadow = false
+            signPivot.addChildNode(rearFaceNode)
+
+            badgeHolder.addChildNode(signPivot)
             holder.addChildNode(badgeHolder)
 
             // Clickable Harbor Hit Cylinder

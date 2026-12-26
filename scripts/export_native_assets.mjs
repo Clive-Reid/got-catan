@@ -138,6 +138,10 @@ const TEXTURE_MAP = {
   wood: 14,
   roadDecal: 15,
   courtyardDecal: 16,
+  roadDirtTrack: 17,
+  roadFlagstone: 18,
+  roadSlatePave: 19,
+  roadGardenLane: 20,
 };
 
 const ANIM_MAP = {
@@ -218,7 +222,7 @@ function buildSharedMaterialLookup() {
   return lookup;
 }
 
-function classifyMaterial(mat, mesh, sharedLookup, contextHint, terrainHint = null) {
+function classifyMaterial(mat, mesh, sharedLookup, contextHint, terrainHint = null, houseHint = null) {
   const m = Array.isArray(mat) ? mat[0] : mat;
   if (!m) {
     return {
@@ -354,15 +358,29 @@ function classifyMaterial(mat, mesh, sharedLookup, contextHint, terrainHint = nu
       m.transparent &&
       (m.depthWrite === false || m.polygonOffset || nameLower.includes('decal') || nameLower.includes('lane') || nameLower.includes('courtyard') || nameLower.includes('clearing') || nameLower.includes('roadbed'))
     ) {
-      // Ground-flush alpha-feathered dirt/cobble roadbed (polygonOffsetFactor -2) or village clearing decal (-1) (#347)!
+      // Ground-flush Outlanders-style road surface decal (4 distinct House materials, ZERO polka-dot pebbles!)
+      // or soft warm packed-earth village clearing decal!
       const isRoadDecal =
         (typeof m.polygonOffsetFactor === 'number' && m.polygonOffsetFactor <= -2) ||
+        nameLower.includes('roaddecal') ||
         nameLower.includes('road') ||
         nameLower.includes('lane') ||
         nameLower.includes('track');
+      let decalTexId = TEXTURE_MAP.courtyardDecal;
+      if (isRoadDecal) {
+        if (nameLower.includes('roaddirttrack')) decalTexId = TEXTURE_MAP.roadDirtTrack;
+        else if (nameLower.includes('roadflagstone')) decalTexId = TEXTURE_MAP.roadFlagstone;
+        else if (nameLower.includes('roadslatepave')) decalTexId = TEXTURE_MAP.roadSlatePave;
+        else if (nameLower.includes('roadgardenlane')) decalTexId = TEXTURE_MAP.roadGardenLane;
+        else if (houseHint === 'stark' || houseHint === 'greyjoy') decalTexId = TEXTURE_MAP.roadDirtTrack;
+        else if (houseHint === 'lannister' || houseHint === 'arryn') decalTexId = TEXTURE_MAP.roadFlagstone;
+        else if (houseHint === 'targaryen' || houseHint === 'baratheon') decalTexId = TEXTURE_MAP.roadSlatePave;
+        else if (houseHint === 'tyrell' || houseHint === 'martell') decalTexId = TEXTURE_MAP.roadGardenLane;
+        else decalTexId = TEXTURE_MAP.roadDirtTrack;
+      }
       return {
         preset: PRESET_MAP.terrain,
-        textureId: isRoadDecal ? TEXTURE_MAP.roadDecal : TEXTURE_MAP.courtyardDecal,
+        textureId: decalTexId,
         rgba: [1.0, 1.0, 1.0, Math.min(1.0, Math.max(0.85, opacity))],
         emissive: [0, 0, 0],
         roughness: 0.94,
@@ -386,20 +404,36 @@ function classifyMaterial(mat, mesh, sharedLookup, contextHint, terrainHint = nu
   } else if (m.metalness > 0.55) {
     presetKey = 'metal';
   } else if (m.vertexColors && !known) {
-    presetKey = 'terrain';
-    if (texKey === 'none') {
+    // 3-Mode Voronoi Protection (#432): ONLY true HexTerrain_* ground disks route through Global Voronoi `terrain` shader!
+    // Local diorama props (Dothraki #B99669 Godsway road, Casterly mine yard, Tarth sandy beach, feathered hill skirts)
+    // stay matte watercolor `stone` so they keep 100% of their authentic sculpted colors!
+    const isTrueHexTerrain =
+      contextHint !== 'hex' ||
+      nameLower.includes('hexterrain') ||
+      Boolean(m.userData?.terrainContour);
+    presetKey = isTrueHexTerrain ? 'terrain' : 'stone';
+    if (texKey === 'none' && isTrueHexTerrain) {
       if (terrainHint === 'fields') texKey = 'wheat';
       else if (terrainHint === 'hills') texKey = 'sand';
       else if (terrainHint === 'mountains') texKey = 'rock';
       else if (terrainHint === 'desert') texKey = nameLower.includes('winter') ? 'ice' : 'sand';
       else texKey = 'meadow';
     }
-  } else if (presetKey === 'terrain' && texKey === 'none') {
-    if (terrainHint === 'fields') texKey = 'wheat';
-    else if (terrainHint === 'hills') texKey = 'sand';
-    else if (terrainHint === 'mountains') texKey = 'rock';
-    else if (terrainHint === 'desert') texKey = 'ice';
-    else texKey = 'meadow';
+  } else if (presetKey === 'terrain') {
+    const isTrueHexTerrain =
+      contextHint !== 'hex' ||
+      nameLower.includes('hexterrain') ||
+      Boolean(m.userData?.terrainContour);
+    if (!isTrueHexTerrain) {
+      presetKey = 'stone';
+      texKey = 'none';
+    } else if (texKey === 'none') {
+      if (terrainHint === 'fields') texKey = 'wheat';
+      else if (terrainHint === 'hills') texKey = 'sand';
+      else if (terrainHint === 'mountains') texKey = 'rock';
+      else if (terrainHint === 'desert') texKey = 'ice';
+      else texKey = 'meadow';
+    }
   }
 
   const col = m.color || new THREE.Color(0xffffff);
@@ -490,6 +524,7 @@ function extractSubmeshes(rootObject, sharedLookup, options = {}) {
   const {
     contextHint = 'hex',
     terrainHint = null,
+    houseHint = null,
     rootInverseMatrix = null,
     skipFilter = null,
   } = options;
@@ -507,7 +542,7 @@ function extractSubmeshes(rootObject, sharedLookup, options = {}) {
     if (geo.isInstancedBufferGeometry) return; // GPU weather handled natively in Swift/Metal
     if (skipFilter && skipFilter(mesh)) return;
 
-    const matInfo = classifyMaterial(mesh.material, mesh, sharedLookup, contextHint, terrainHint);
+    const matInfo = classifyMaterial(mesh.material, mesh, sharedLookup, contextHint, terrainHint, houseHint);
     if (matInfo.skip) return;
 
     combinedMat.copy(mesh.matrixWorld);
@@ -845,7 +880,7 @@ async function main() {
     track(
       writeAsset(
         `pieces/house_${house}_road.wcmesh.gz`,
-        extractSubmeshes(road, sharedLookup, { contextHint: 'housePiece' }),
+        extractSubmeshes(road, sharedLookup, { contextHint: 'housePiece', houseHint: house }),
         manifest
       )
     );
@@ -853,7 +888,7 @@ async function main() {
     track(
       writeAsset(
         `pieces/house_${house}_settlement.wcmesh.gz`,
-        extractSubmeshes(settlement, sharedLookup, { contextHint: 'housePiece' }),
+        extractSubmeshes(settlement, sharedLookup, { contextHint: 'housePiece', houseHint: house }),
         manifest
       )
     );
@@ -861,7 +896,7 @@ async function main() {
     track(
       writeAsset(
         `pieces/house_${house}_city.wcmesh.gz`,
-        extractSubmeshes(city, sharedLookup, { contextHint: 'housePiece' }),
+        extractSubmeshes(city, sharedLookup, { contextHint: 'housePiece', houseHint: house }),
         manifest
       )
     );
@@ -914,11 +949,18 @@ async function main() {
       .multiply(new THREE.Matrix4().makeRotationY(rotY));
     const invFrame = frameMat.clone().invert();
 
-    // Locate @pieces's petite corner badgeGroup so we record its exact local quay corner & skip its Three.js disc/bezel
+    // Locate @pieces's petite upright HarborSignpostBadge (#433) so we record its exact local quay position
+    // and skip its Three.js meshes (native Metal renders a crisp 512x416 upright oak-and-bronze Harbor Signpost!)
     let badgeGroupRef = null;
-    const badgeLocalPos = new THREE.Vector3(0.46, 0.052, 0.86);
+    const badgeLocalPos = new THREE.Vector3(0.34, 0.036, 0.28);
     harborChild.traverse((obj) => {
-      if (obj.isMesh && obj.geometry?.type === 'CircleGeometry' && obj.geometry.parameters?.radius >= 0.18 && obj.geometry.parameters?.radius <= 0.55) {
+      if (obj.name === 'HarborSignpostBadge') {
+        badgeGroupRef = obj;
+        const wp = new THREE.Vector3();
+        obj.getWorldPosition(wp);
+        wp.applyMatrix4(invFrame);
+        badgeLocalPos.copy(wp);
+      } else if (!badgeGroupRef && obj.isMesh && obj.geometry?.type === 'CircleGeometry' && obj.geometry.parameters?.radius >= 0.18 && obj.geometry.parameters?.radius <= 0.55) {
         badgeGroupRef = obj.parent;
         const wp = new THREE.Vector3();
         obj.parent.getWorldPosition(wp);
@@ -927,13 +969,22 @@ async function main() {
       }
     });
 
+    const isDescendantOf = (node, ancestor) => {
+      let cur = node;
+      while (cur) {
+        if (cur === ancestor) return true;
+        cur = cur.parent;
+      }
+      return false;
+    };
+
     const submeshes = extractSubmeshes(harborChild, sharedLookup, {
       contextHint: 'harbor',
       rootInverseMatrix: invFrame,
       skipFilter: (mesh) => {
-        // Skip dynamic hit targets & badge group (native Metal renders crisp 1024px camera-tracking Harbor Crest!)
+        // Skip dynamic hit targets & signpost badge group (native Metal renders crisp upright oak-bronze Harbor Signpost!)
         if (mesh.userData?.harborHitTarget) return true;
-        if (badgeGroupRef && mesh.parent === badgeGroupRef) return true;
+        if (badgeGroupRef && isDescendantOf(mesh, badgeGroupRef)) return true;
         if (mesh.geometry?.type === 'CircleGeometry' && mesh.geometry.parameters?.radius >= 0.18) {
           return true;
         }

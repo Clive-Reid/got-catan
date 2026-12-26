@@ -30,28 +30,426 @@ public final class BoardWorldConnectionsBuilder {
         public let dynamicNightMaterials: [SCNMaterial]
     }
 
-    private static let riverScenes: Set<SceneId> = [
-        .valeAlyssasTears,
-        .riverrunWatermills,
-        .kingswoodHunt,
-        .whisperingWood,
-        .rainwoodStormlands,
-        .tumbletonMarket,
-        .lhazarLambValleys,
+    private struct SceneDirectedAnchor {
+        let inside: SIMD2<Float>
+        let exit: SIMD2<Float>
+        let width: Float
+        let waterY: Float?
+
+        init(inside: SIMD2<Float>, exit: SIMD2<Float>, width: Float = 0.22, waterY: Float? = nil) {
+            self.inside = inside
+            self.exit = exit
+            self.width = width
+            self.waterY = waterY
+        }
+    }
+
+    private struct SceneWorldAnchorEntry {
+        let water: [SceneDirectedAnchor]
+        let roads: [SceneDirectedAnchor]
+
+        init(water: [SceneDirectedAnchor] = [], roads: [SceneDirectedAnchor] = []) {
+            self.water = water
+            self.roads = roads
+        }
+    }
+
+    /// Exact 1:1 mirror of `SCENE_WORLD_ANCHORS` (`worldConnections.ts:420-615`, `maxAnchorGap = 0.0000`).
+    /// Every `inside` point sits >= 0.25 S physically INSIDE the diorama's actual water or packed-earth road mesh!
+    private static let sceneWorldAnchors: [SceneId: SceneWorldAnchorEntry] = [
+        .riverrunWatermills: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(0.0, -1.26), exit: SIMD2(0.0, -1.51), width: 0.30, waterY: 0.049),
+                SceneDirectedAnchor(inside: SIMD2(-0.86, 0.50), exit: SIMD2(-0.95, 0.74), width: 0.26, waterY: 0.049),
+                SceneDirectedAnchor(inside: SIMD2(0.86, 0.50), exit: SIMD2(0.95, 0.74), width: 0.26, waterY: 0.049),
+            ],
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.22, 0.70), exit: SIMD2(-0.42, 0.86), width: 0.22),
+            ]
+        ),
+        .valeAlyssasTears: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(-0.02, 0.34), exit: SIMD2(-0.02, 0.58), width: 0.20),
+            ],
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(0.64, 0.48), exit: SIMD2(0.86, 0.56), width: 0.21),
+            ]
+        ),
+        .tarthSapphireDowns: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(1.12, 0.08), exit: SIMD2(1.44, 0.08), width: 0.26, waterY: 0.056),
+                SceneDirectedAnchor(inside: SIMD2(0.84, 0.64), exit: SIMD2(1.06, 0.84), width: 0.24, waterY: 0.056),
+                SceneDirectedAnchor(inside: SIMD2(0.96, -0.34), exit: SIMD2(1.18, -0.52), width: 0.24, waterY: 0.056),
+            ]
+        ),
+        .kingswoodHunt: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(-1.26, -0.15), exit: SIMD2(-1.52, -0.19), width: 0.24, waterY: 0.046),
+                SceneDirectedAnchor(inside: SIMD2(1.24, 0.26), exit: SIMD2(1.48, 0.30), width: 0.24, waterY: 0.046),
+            ],
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(0.16, -0.44), exit: SIMD2(0.06, -0.84), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(0.28, 0.56), exit: SIMD2(0.38, 0.90), width: 0.21),
+            ]
+        ),
+        .harrenhalGodseye: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(1.20, 0.0), exit: SIMD2(1.48, 0.02), width: 0.28, waterY: 0.053),
+                SceneDirectedAnchor(inside: SIMD2(0.96, -0.58), exit: SIMD2(1.22, -0.72), width: 0.25, waterY: 0.053),
+                SceneDirectedAnchor(inside: SIMD2(0.96, 0.58), exit: SIMD2(1.22, 0.72), width: 0.25, waterY: 0.053),
+            ],
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.30, 0.64), exit: SIMD2(-0.42, 0.98), width: 0.21),
+            ]
+        ),
+        .rainwoodStormlands: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(0.36, -0.54), exit: SIMD2(0.28, -0.76), width: 0.24),
+                SceneDirectedAnchor(inside: SIMD2(0.62, 0.36), exit: SIMD2(0.76, 0.58), width: 0.24),
+            ]
+        ),
+        .whisperingWood: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(-0.28, -1.16), exit: SIMD2(-0.36, -1.46), width: 0.25),
+                SceneDirectedAnchor(inside: SIMD2(0.88, 0.66), exit: SIMD2(1.12, 0.90), width: 0.25),
+            ],
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.52, -0.18), exit: SIMD2(-0.82, -0.24), width: 0.20),
+                SceneDirectedAnchor(inside: SIMD2(0.58, 0.12), exit: SIMD2(0.88, 0.16), width: 0.20),
+            ]
+        ),
+        .isleOfFaces: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(-1.14, -0.34), exit: SIMD2(-1.40, -0.34), width: 0.26),
+                SceneDirectedAnchor(inside: SIMD2(1.14, -0.34), exit: SIMD2(1.40, -0.34), width: 0.26),
+                SceneDirectedAnchor(inside: SIMD2(0.0, -1.04), exit: SIMD2(0.0, -1.28), width: 0.26),
+            ]
+        ),
+        .lhazarLambValleys: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(-0.96, -0.48), exit: SIMD2(-1.16, -0.70), width: 0.18),
+                SceneDirectedAnchor(inside: SIMD2(-0.62, 0.72), exit: SIMD2(-0.70, 0.96), width: 0.18),
+            ]
+        ),
+        .tumbletonMarket: SceneWorldAnchorEntry(
+            water: [
+                SceneDirectedAnchor(inside: SIMD2(0.94, -0.86), exit: SIMD2(0.84, -1.18), width: 0.30),
+                SceneDirectedAnchor(inside: SIMD2(0.86, 0.88), exit: SIMD2(0.74, 1.14), width: 0.30),
+            ],
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.46, 0.48), exit: SIMD2(-0.74, 0.68), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(-0.42, -0.48), exit: SIMD2(-0.68, -0.70), width: 0.21),
+            ]
+        ),
+        .dothrakiSea: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.46, -0.90), exit: SIMD2(-0.68, -1.14), width: 0.29),
+                SceneDirectedAnchor(inside: SIMD2(0.22, 0.84), exit: SIMD2(0.36, 1.14), width: 0.29),
+            ]
+        ),
+        .reachGoldengrove: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.26, 0.76), exit: SIMD2(-0.42, 0.96), width: 0.22),
+                SceneDirectedAnchor(inside: SIMD2(0.22, -0.02), exit: SIMD2(0.46, -0.22), width: 0.21),
+            ]
+        ),
+        .arborTerraces: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(0.34, 0.66), exit: SIMD2(0.46, 0.94), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(-0.54, -0.34), exit: SIMD2(-0.80, -0.52), width: 0.20),
+            ]
+        ),
+        .blackwaterGranaries: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.12, 0.64), exit: SIMD2(-0.14, 0.88), width: 0.22),
+                SceneDirectedAnchor(inside: SIMD2(0.14, -0.18), exit: SIMD2(0.48, -0.48), width: 0.21),
+            ]
+        ),
+        .highgardenMeadows: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(0.0, -0.92), exit: SIMD2(0.0, -1.16), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(0.0, 0.68), exit: SIMD2(0.0, 0.90), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(-0.84, -0.14), exit: SIMD2(-1.08, -0.14), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(0.84, -0.14), exit: SIMD2(1.08, -0.14), width: 0.21),
+            ]
+        ),
+        .dornePrincesPass: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.14, 0.74), exit: SIMD2(-0.20, 1.02), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(0.18, -0.68), exit: SIMD2(0.28, -0.96), width: 0.21),
+            ]
+        ),
+        .lannisportKilns: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.20, 0.66), exit: SIMD2(-0.24, 0.98), width: 0.21),
+            ]
+        ),
+        .deepwoodMotte: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.54, 0.62), exit: SIMD2(-0.42, 0.98), width: 0.20),
+                SceneDirectedAnchor(inside: SIMD2(0.36, 0.68), exit: SIMD2(0.56, 0.96), width: 0.20),
+            ]
+        ),
+        .hauntedForest: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.34, 0.78), exit: SIMD2(-0.22, 1.02), width: 0.20),
+            ]
+        ),
+        .wolfswoodGodswood: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.56, 0.56), exit: SIMD2(-0.74, 0.88), width: 0.19),
+            ]
+        ),
+        .hornHillDowns: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(0.50, 0.42), exit: SIMD2(0.76, 0.66), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(-0.50, -0.40), exit: SIMD2(-0.76, -0.64), width: 0.21),
+            ]
+        ),
+        .castleDarryPlowlands: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.46, 0.52), exit: SIMD2(-0.72, 0.76), width: 0.21),
+                SceneDirectedAnchor(inside: SIMD2(0.48, -0.44), exit: SIMD2(0.74, -0.68), width: 0.21),
+            ]
+        ),
+        .casterlyRockMines: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(0.02, 0.74), exit: SIMD2(0.02, 0.92), width: 0.22),
+                SceneDirectedAnchor(inside: SIMD2(0.44, 0.72), exit: SIMD2(0.58, 0.86), width: 0.20),
+            ]
+        ),
+        .dragonstoneObsidian: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.36, 0.86), exit: SIMD2(-0.60, 0.96), width: 0.20),
+            ]
+        ),
+        .eyrieGiantsLance: SceneWorldAnchorEntry(
+            roads: [
+                SceneDirectedAnchor(inside: SIMD2(-0.08, 0.68), exit: SIMD2(-0.08, 0.86), width: 0.20),
+            ]
+        ),
     ]
 
-    private static let countryRoadScenes: Set<SceneId> = [
-        .dothrakiSea,
-        .reachGoldengrove,
-        .arborTerraces,
-        .blackwaterGranaries,
-        .dornePrincesPass,
-        .whisperingWood,
-        .tumbletonMarket,
-        .hornHillDowns,
-        .hauntedForest,
-        .deepwoodMotte,
+    private static let harborCourtyardGateLocalN: Float = 0.02
+
+    private enum TerrainTopoKind {
+        case rolling, valleyRiver, tridentFork, kingswoodBrook, coastalEast, steppedTerrace, canyonPass, mountainRise, glacialBasin, duneWaves, islandRing
+    }
+
+    private static let sceneTopography: [SceneId: TerrainTopoKind] = [
+        .wolfswoodGodswood: .rolling,
+        .hauntedForest: .mountainRise,
+        .kingswoodHunt: .kingswoodBrook,
+        .deepwoodMotte: .rolling,
+        .dothrakiSea: .rolling,
+        .highgardenMeadows: .rolling,
+        .valeAlyssasTears: .mountainRise,
+        .tarthSapphireDowns: .coastalEast,
+        .reachGoldengrove: .rolling,
+        .riverrunWatermills: .tridentFork,
+        .arborTerraces: .steppedTerrace,
+        .blackwaterGranaries: .rolling,
+        .dornePrincesPass: .canyonPass,
+        .lannisportKilns: .steppedTerrace,
+        .harrenhalGodseye: .coastalEast,
+        .casterlyRockMines: .mountainRise,
+        .dragonstoneObsidian: .mountainRise,
+        .eyrieGiantsLance: .mountainRise,
+        .landsOfAlwaysWinter: .glacialBasin,
+        .rainwoodStormlands: .rolling,
+        .whisperingWood: .valleyRiver,
+        .isleOfFaces: .islandRing,
+        .bearIslandMoors: .rolling,
+        .hornHillDowns: .steppedTerrace,
+        .lhazarLambValleys: .rolling,
+        .tumbletonMarket: .valleyRiver,
+        .castleDarryPlowlands: .rolling,
+        .pentosVelvetEstates: .steppedTerrace,
+        .sunspearWaterGardens: .steppedTerrace,
+        .astaporRedPyramids: .rolling,
+        .meereenGreatPyramid: .steppedTerrace,
+        .redKeepCrimsonCliffs: .coastalEast,
+        .theWallCastleBlack: .mountainRise,
+        .goldenToothMines: .canyonPass,
+        .greatWykIronCrags: .coastalEast,
+        .oldValyriaVolcanoes: .mountainRise,
+        .redWasteVaesTolorro: .duneWaves,
     ]
+
+    private static let hexOutwardNormals: [SIMD2<Float>] = [
+        SIMD2(cos(Float.pi / 3.0), sin(Float.pi / 3.0)),
+        SIMD2(cos(2.0 * Float.pi / 3.0), sin(2.0 * Float.pi / 3.0)),
+        SIMD2(-1.0, 0.0),
+        SIMD2(cos(4.0 * Float.pi / 3.0), sin(4.0 * Float.pi / 3.0)),
+        SIMD2(cos(5.0 * Float.pi / 3.0), sin(5.0 * Float.pi / 3.0)),
+        SIMD2(1.0, 0.0),
+    ]
+
+    private static func hashSeed(_ text: String) -> Float {
+        var h: UInt32 = 2166136261
+        for b in text.utf8 {
+            h ^= UInt32(b)
+            h = h &* 16777619
+        }
+        return Float(h % 10000) * 0.0173
+    }
+
+    private static func fbm2D(_ x: Float, _ z: Float, seed: Float) -> Float {
+        let s = seed * 1.37
+        let n1 = sin(x * 1.45 + s) * cos(z * 1.35 - s * 0.7) + 0.5 * sin((x + z) * 1.15 + s * 1.9)
+        let n2 = sin(x * 3.1 - z * 2.4 + s * 2.3) * 0.45 + cos(x * 2.7 + z * 3.3 - s * 1.1) * 0.35
+        let n3 = sin(x * 6.2 + z * 5.7 + s * 0.5) * 0.22
+        return (n1 * 0.52 + n2 * 0.32 + n3 * 0.16) / 1.15
+    }
+
+    private static func sampleSingleHexTerrainY(
+        localX x: Float,
+        localZ z: Float,
+        tile: HexTile,
+        hexRadius: Float
+    ) -> Float {
+        let S = hexRadius / 2.2
+        let apothem = hexRadius * (sqrt(3.0) * 0.5)
+        let seed = hashSeed(tile.sceneId.rawValue)
+        let topo = sceneTopography[tile.sceneId] ?? .rolling
+        let baseElevation: Float = 0.052
+        let rimHeight: Float = 0.045
+
+        var hexD: Float = 0
+        for n in hexOutwardNormals {
+            let d = (x * n.x + z * n.y) / apothem
+            if d > hexD { hexD = d }
+        }
+        let normR = min(1.0, hexD)
+        let edgeMask: Float = hexD >= 0.84 ? 0.0 : (hexD <= 0.62 ? 1.0 : pow(1.0 - (hexD - 0.62) / 0.22, 1.8))
+
+        let plaqueNormDist = hypot(x / (0.38 * S), (z - hexRadius * 0.715) / (0.26 * S))
+        let tokenFlatten: Float = tile.terrain == .desert ? 1.0 : min(1.0, max(0.0, (plaqueNormDist - 0.92) / 0.75))
+        let centerDist = hypot(x, z)
+        let centerSoft = min(1.0, max(0.35, centerDist / (0.55 * S)))
+        let fbm = fbm2D(x * 1.15, z * 1.15, seed: seed)
+
+        var relief: Float = 0
+        var carveDepth: Float = 0
+        switch topo {
+        case .rolling:
+            relief = (0.045 + fbm * 0.042) * S
+        case .valleyRiver:
+            let bank = min(1.0, abs(x) / (0.68 * S))
+            relief = (0.01 + bank * 0.058 + fbm * 0.026) * S
+        case .tridentFork:
+            let forkTargetX: Float = z < -1.1 * S ? 0.08 * S : min(1.12 * S, 0.08 * S + (z + 1.1 * S) * 0.52)
+            let distToChannel = abs(abs(x) - forkTargetX)
+            let distToSluice: Float = abs(x) < 0.72 * S ? abs(z - 0.08 * S) : 9.0
+            let channelProximity = min(distToChannel, distToSluice)
+            let inChannel: Float = (channelProximity < 0.38 * S && z < 0.94 * S) ? pow(1.0 - channelProximity / (0.38 * S), 0.72) : 0.0
+            carveDepth = inChannel * 0.058 * S
+            let bankFactor = max(0.0, 1.0 - inChannel * 1.5)
+            let inIsland = abs(x) < forkTargetX - 0.28 * S && z > -0.82 * S && z < -0.06 * S
+            relief = (inIsland ? 0.054 : (0.048 + fbm * 0.026) * bankFactor) * S
+        case .kingswoodBrook:
+            let brookZ = 0.06 * S + x * 0.165
+            let distBrook = abs(z - brookZ)
+            let inBrook: Float = distBrook < 0.32 * S ? pow(1.0 - distBrook / (0.32 * S), 0.75) : 0.0
+            carveDepth = inBrook * 0.054 * S
+            let bankFactor = max(0.0, 1.0 - inBrook * 1.45)
+            relief = (0.05 + fbm * 0.034) * bankFactor * S
+        case .coastalEast:
+            let inCove: Float = (x > 0.14 * S && abs(z) < 1.15 * S) ? min(1.0, (x - 0.14 * S) / (0.36 * S)) : 0.0
+            carveDepth = inCove * 0.054 * S
+            let westRaise = max(0.0, (-x + 0.16 * S) / (1.15 * S))
+            let bankFactor = max(0.0, 1.0 - inCove * 1.35)
+            relief = (0.01 + westRaise * 0.075 + fbm * 0.028) * bankFactor * S
+        case .steppedTerrace:
+            let northT = max(0.0, (-z + 0.55 * S) / (1.8 * S))
+            let smoothWave = northT * 0.085 + sin(northT * Float.pi * 3.0) * 0.008
+            relief = (0.014 + smoothWave + fbm * 0.022) * S
+        case .canyonPass:
+            let flank = min(1.0, abs(x) / (0.58 * S))
+            relief = (0.012 + flank * 0.085 + fbm * 0.032) * S
+        case .mountainRise:
+            let northBoost = max(0.0, (-z + 0.35 * S) / (1.6 * S))
+            relief = (0.022 + northBoost * 0.095 + fbm * 0.042) * S
+        case .glacialBasin:
+            let basinT = max(0.0, min(1.0, (centerDist - 0.88 * S) / (0.45 * S)))
+            carveDepth = (1.0 - basinT) * 0.026 * S
+            relief = basinT * (0.068 + cos(atan2(z, x) * 5.0 + 0.6) * 0.024 + fbm * 0.032) * S
+        case .duneWaves:
+            let dune = sin(x * 2.5 + z * 1.4 + seed) * 0.048
+            relief = (0.038 + dune + fbm * 0.026) * S
+        case .islandRing:
+            let islandCenter = max(0.0, 1.0 - normR * 1.65) * 0.075
+            let moatDip: Float = (normR > 0.38 && normR < 0.72) ? sin(((normR - 0.38) / 0.34) * Float.pi) * 0.055 * S : 0.0
+            carveDepth = moatDip * tokenFlatten
+            relief = (0.014 + islandCenter + fbm * 0.02) * S
+        }
+
+        let carveEdge: Float = hexD >= 0.9 ? 0.0 : min(1.0, (0.9 - hexD) / 0.14)
+        let sculptedOffset = max(-0.02, relief * edgeMask * tokenFlatten * centerSoft) - carveDepth * carveEdge
+        let baseBlend = rimHeight + (baseElevation - rimHeight) * min(1.0, edgeMask * 1.3)
+        return max(0.004, baseBlend + sculptedOffset)
+    }
+
+    @MainActor
+    private struct TerrainHeightField {
+        let entries: [(center: SIMD2<Float>, tile: HexTile)]
+        let edgeSegs: [(a: SIMD2<Float>, b: SIMD2<Float>)]
+        let hexRadius: Float
+
+        var scaleS: Float { hexRadius / 2.2 }
+
+        func terrainY(at p: SIMD2<Float>) -> Float {
+            var bestIdx = 0
+            var bestD2: Float = .greatestFiniteMagnitude
+            for (i, e) in entries.enumerated() {
+                let d = p - e.center
+                let d2 = d.x * d.x + d.y * d.y
+                if d2 < bestD2 {
+                    bestD2 = d2
+                    bestIdx = i
+                }
+            }
+            guard !entries.isEmpty else { return 0.045 }
+            let e = entries[bestIdx]
+            return BoardWorldConnectionsBuilder.sampleSingleHexTerrainY(
+                localX: p.x - e.center.x,
+                localZ: p.y - e.center.y,
+                tile: e.tile,
+                hexRadius: hexRadius
+            )
+        }
+
+        func distToNearestEdge(_ p: SIMD2<Float>) -> Float {
+            var best: Float = .greatestFiniteMagnitude
+            for seg in edgeSegs {
+                let ab = seg.b - seg.a
+                let len2 = simd_dot(ab, ab)
+                let t: Float = len2 > 1e-6 ? max(0.0, min(1.0, simd_dot(p - seg.a, ab) / len2)) : 0.0
+                let proj = seg.a + ab * t
+                let d = simd_length(p - proj)
+                if d < best { best = d }
+            }
+            return best
+        }
+
+        /// Country roads lift +0.015 S over hex interior rolling hills (matching dothraki_sea Godsway!)
+        /// and kiss y = 0.0472 along shared hex seams so player Kingsroads (y = 0.0495) sit crisply on top!
+        func worldPathY(at p: SIMD2<Float>) -> Float {
+            let S = scaleS
+            let baseY = terrainY(at: p)
+            let edgeDist = distToNearestEdge(p)
+            let interiorFactor = BoardWorldConnectionsBuilder.smoothstep(0.08 * S, 0.36 * S, edgeDist)
+            return baseY + (0.0024 + interiorFactor * 0.0142) * S
+        }
+
+        func worldRiverY(at p: SIMD2<Float>) -> Float {
+            let S = scaleS
+            let baseY = terrainY(at: p)
+            let edgeDist = distToNearestEdge(p)
+            let interiorFactor = BoardWorldConnectionsBuilder.smoothstep(0.06 * S, 0.30 * S, edgeDist)
+            return baseY + (0.0038 + interiorFactor * 0.0130) * S
+        }
+    }
 
     private static let winterScenes: Set<SceneId> = [
         .landsOfAlwaysWinter,
@@ -115,6 +513,22 @@ public final class BoardWorldConnectionsBuilder {
             return SIMD2(mx, mz)
         }
 
+        let terrainEntries: [(center: SIMD2<Float>, tile: HexTile)] = tiles.compactMap { t in
+            guard let ht = topology.hexById[t.id] else { return nil }
+            return (SIMD2(Float(ht.center.x), Float(ht.center.z)), t)
+        }
+        let edgeSegs: [(a: SIMD2<Float>, b: SIMD2<Float>)] = topology.edges.compactMap { e in
+            guard e.vertexIds.count == 2,
+                  let v0 = topology.vertexById[e.vertexIds[0]],
+                  let v1 = topology.vertexById[e.vertexIds[1]] else { return nil }
+            return (SIMD2(Float(v0.pos.x), Float(v0.pos.z)), SIMD2(Float(v1.pos.x), Float(v1.pos.z)))
+        }
+        let heightField = TerrainHeightField(
+            entries: terrainEntries,
+            edgeSegs: edgeSegs,
+            hexRadius: Float(topology.hexRadius)
+        )
+
         // 1. Continuous 360° Harbor-Fused Organic Coastline + Crescent Cove Beaches + Pale-Jade Shoals + Sea-Stacks
         let coastRes = buildOrganicIslandCoastline(
             tiles: tiles,
@@ -132,25 +546,29 @@ public final class BoardWorldConnectionsBuilder {
         root.addChildNode(coastRes.node)
         trackedMaterials.append(contentsOf: coastRes.materials)
 
-        // 2. Continuous Cross-Hex Flowing Rivers + Harbor-Safe Estuarine Deltas + Arched Stone Footbridges
+        // 2. Exact `SCENE_WORLD_ANCHORS` Landmark-Welded Rivers + Harbor-Safe Estuarine Deltas + Arched Stone Footbridges
         let riverRes = buildRiverNetwork(
             tiles: tiles,
             tileById: tileById,
             harborEdgeIds: harborEdgeIds,
             harborKeepouts: harborKeepouts,
             topology: topology,
+            heightField: heightField,
             isNight: isNight
         )
         root.addChildNode(riverRes.node)
         trackedMaterials.append(contentsOf: riverRes.materials)
 
-        // 3. Continuous Cross-Hex Country Roads + Vaes Dothrak Horse-Gate + Harbor Landward Access Roads
+        // 3. Exact `SCENE_WORLD_ANCHORS` *Outlanders* Country Roads + Horse-Gate Godsway + Harbor Courtyard Roads + Crossing Bridges
         let roadRes = buildCountryRoadNetwork(
             tiles: tiles,
             tileById: tileById,
             harbors: harbors,
             harborEdgeIds: harborEdgeIds,
+            harborKeepouts: harborKeepouts,
+            riverSegments: riverRes.riverSegments,
             topology: topology,
+            heightField: heightField,
             isNight: isNight
         )
         root.addChildNode(roadRes.node)
@@ -847,7 +1265,7 @@ public final class BoardWorldConnectionsBuilder {
         }
     }
 
-    // MARK: - 2. Continuous Cross-Hex Flowing Rivers, Harbor-Safe Estuarine Deltas & Arched Stone Footbridges
+    // MARK: - 2. Exact `SCENE_WORLD_ANCHORS` Landmark-Welded Rivers, Harbor-Safe Estuarine Deltas & Arched Stone Footbridges
 
     private static func buildRiverNetwork(
         tiles: [HexTile],
@@ -855,8 +1273,9 @@ public final class BoardWorldConnectionsBuilder {
         harborEdgeIds: Set<String>,
         harborKeepouts: [SIMD2<Float>],
         topology: BoardTopology,
+        heightField: TerrainHeightField,
         isNight: Bool
-    ) -> (node: SCNNode, materials: [SCNMaterial]) {
+    ) -> (node: SCNNode, materials: [SCNMaterial], riverSegments: [(SIMD2<Float>, SIMD2<Float>)]) {
         let container = SCNNode()
         container.name = "CrossHexRiverNetwork"
         container.categoryBitMask = 1
@@ -867,83 +1286,168 @@ public final class BoardWorldConnectionsBuilder {
         var rCol: [SIMD4<Float>] = []
         var rIdx: [UInt32] = []
 
+        var sandPos: [SIMD3<Float>] = []
+        var sandNorm: [SIMD3<Float>] = []
+        var sandCol: [SIMD4<Float>] = []
+        var sandIdx: [UInt32] = []
+
         var bridgePos: [SIMD3<Float>] = []
         var bridgeNorm: [SIMD3<Float>] = []
         var bridgeCol: [SIMD4<Float>] = []
         var bridgeIdx: [UInt32] = []
 
-        var visitedPairs = Set<String>()
-        let riverCol = SIMD3<Float>(0.33, 0.58, 0.68)
-        let deltaCol = SIMD3<Float>(0.44, 0.72, 0.76)
+        var riverSegments: [(SIMD2<Float>, SIMD2<Float>)] = []
+
+        let S = heightField.scaleS
+        let riverCol = SIMD3<Float>(0.31, 0.56, 0.65)
+        let deltaCol = SIMD3<Float>(0.42, 0.70, 0.74)
+        let sandbarCol = SIMD3<Float>(0.92, 0.85, 0.64)
         let bridgeStone = SIMD3<Float>(0.80, 0.77, 0.69)
 
-        for tile in tiles where riverScenes.contains(tile.sceneId) {
-            guard let hexTopo = topology.hexById[tile.id] else { continue }
-            let cA = SIMD2<Float>(Float(hexTopo.center.x), Float(hexTopo.center.z))
+        let riverHexIds = Set(tiles.compactMap { tile -> String? in
+            guard let entry = sceneWorldAnchors[tile.sceneId], !entry.water.isEmpty else { return nil }
+            return tile.id
+        })
 
-            var connectedToNeighbor = false
-            for adjId in hexTopo.adjacentHexIds {
-                guard let adjTile = tileById[adjId],
-                      riverScenes.contains(adjTile.sceneId),
-                      let adjTopo = topology.hexById[adjId] else { continue }
-                let pairKey = tile.id < adjId ? "\(tile.id)--\(adjId)" : "\(adjId)--\(tile.id)"
-                if visitedPairs.contains(pairKey) {
-                    connectedToNeighbor = true
-                    continue
+        func closestWaterAnchorWorld(hexId: String, toward target: SIMD2<Float>) -> (inside: SIMD2<Float>, exit: SIMD2<Float>, width: Float, waterY: Float?) {
+            guard let hTopo = topology.hexById[hexId],
+                  let tile = tileById[hexId],
+                  let anchors = sceneWorldAnchors[tile.sceneId]?.water,
+                  !anchors.isEmpty else {
+                let c = topology.hexById[hexId].map { SIMD2<Float>(Float($0.center.x), Float($0.center.z)) } ?? .zero
+                return (c, c, 0.24 * S, nil)
+            }
+            let c = SIMD2<Float>(Float(hTopo.center.x), Float(hTopo.center.z))
+            var best = anchors[0]
+            var bestD: Float = .greatestFiniteMagnitude
+            for a in anchors {
+                let wx = c + a.exit * S
+                let d = simd_length(wx - target)
+                if d < bestD {
+                    bestD = d
+                    best = a
                 }
-                visitedPairs.insert(pairKey)
-                connectedToNeighbor = true
+            }
+            return (
+                inside: c + best.inside * S,
+                exit: c + best.exit * S,
+                width: best.width * S,
+                waterY: best.waterY.map { $0 * S }
+            )
+        }
 
-                let cB = SIMD2<Float>(Float(adjTopo.center.x), Float(adjTopo.center.z))
-                let mid = (cA + cB) * 0.5
+        func isClearOfHarbors(_ pt: SIMD2<Float>, margin: Float) -> Bool {
+            harborKeepouts.allSatisfy { simd_length($0 - pt) >= margin }
+        }
+
+        var usedDeltaEdges = Set<String>()
+        func isCoastalEdgeSafeForDelta(hexId: String, edge: EdgeTopologyNode) -> Bool {
+            guard edge.isCoastal && !harborEdgeIds.contains(edge.id) && !usedDeltaEdges.contains(edge.id),
+                  let hTopo = topology.hexById[hexId] else { return false }
+            let c = SIMD2<Float>(Float(hTopo.center.x), Float(hTopo.center.z))
+            let mid = SIMD2<Float>(Float(edge.midpoint.x), Float(edge.midpoint.z))
+            let outDir = simd_normalize(mid - c)
+            let tang = SIMD2<Float>(-outDir.y, outDir.x)
+            let checks: [(SIMD2<Float>, Float)] = [
+                (mid + outDir * 0.28 * S, 2.30),
+                (mid + outDir * 0.56 * S, 2.48),
+                (mid + outDir * 0.82 * S + tang * 0.26 * S, 2.52),
+                (mid + outDir * 0.82 * S - tang * 0.30 * S, 2.52),
+                (mid + outDir * 1.24 * S + tang * 0.50 * S, 2.35),
+                (mid + outDir * 1.24 * S - tang * 0.50 * S, 2.35),
+            ]
+            return checks.allSatisfy { isClearOfHarbors($0.0, margin: $0.1) }
+        }
+
+        func emitRiverChannel(
+            control3D: [SIMD3<Float>],
+            widthStart: Float,
+            widthEnd: Float,
+            steps: Int,
+            colorEnd: SIMD3<Float> = riverCol,
+            followInlandTerrain: Bool = true
+        ) {
+            let raw3D = sampleCatmullRom3D(control3D, steps: steps)
+            var adjusted: [SIMD3<Float>] = []
+            adjusted.reserveCapacity(raw3D.count)
+            for p in raw3D {
+                let d2 = detourSinglePointAroundPlaques(SIMD2(p.x, p.z), pad: max(widthStart, widthEnd) * 0.52, tiles: tiles, topology: topology)
+                let yVal: Float
+                if followInlandTerrain && p.y >= 0.0445 * S {
+                    yVal = max(p.y, heightField.worldRiverY(at: d2))
+                } else {
+                    yVal = p.y
+                }
+                adjusted.append(SIMD3(d2.x, yVal, d2.y))
+            }
+            for i in 0..<(adjusted.count - 1) {
+                riverSegments.append((SIMD2(adjusted[i].x, adjusted[i].z), SIMD2(adjusted[i + 1].x, adjusted[i + 1].z)))
+            }
+            appendCurvedRibbon3D(
+                points: adjusted,
+                widthStart: widthStart,
+                widthEnd: widthEnd,
+                colorStart: riverCol,
+                colorEnd: colorEnd,
+                positions: &rPos,
+                normals: &rNorm,
+                uvs: &rUV,
+                colors: &rCol,
+                indices: &rIdx
+            )
+        }
+
+        var riverAdj: [String: Set<String>] = [:]
+        for id in riverHexIds { riverAdj[id] = [] }
+        var drainedRiverHexes = Set<String>()
+        var totalRiverCount = 0
+
+        // 1A. Link adjacent river hexes directly across shared edge midpoints (0.000-gap weld >= 0.25 S inside BOTH pools!)
+        for edge in topology.edges where !edge.isCoastal && edge.adjacentHexIds.count == 2 {
+            let idA = edge.adjacentHexIds[0]
+            let idB = edge.adjacentHexIds[1]
+            guard riverHexIds.contains(idA) && riverHexIds.contains(idB) else { continue }
+            let mid = SIMD2<Float>(Float(edge.midpoint.x), Float(edge.midpoint.z))
+            let ancA = closestWaterAnchorWorld(hexId: idA, toward: mid)
+            let ancB = closestWaterAnchorWorld(hexId: idB, toward: mid)
+            let exA = detourSinglePointAroundPlaques(ancA.exit, pad: 0.14, tiles: tiles, topology: topology)
+            let exB = detourSinglePointAroundPlaques(ancB.exit, pad: 0.14, tiles: tiles, topology: topology)
+            let yRivA = max(0.0485 * S, ancA.waterY ?? 0.0485 * S)
+            let yRivB = max(0.0485 * S, ancB.waterY ?? 0.0485 * S)
+            let yMid: Float = 0.0490 * S
+            let w = min(ancA.width, ancB.width)
+
+            emitRiverChannel(
+                control3D: [
+                    SIMD3(ancA.inside.x, yRivA, ancA.inside.y),
+                    SIMD3(exA.x, yRivA, exA.y),
+                    SIMD3(mid.x, yMid, mid.y),
+                    SIMD3(exB.x, yRivB, exB.y),
+                    SIMD3(ancB.inside.x, yRivB, ancB.inside.y),
+                ],
+                widthStart: w,
+                widthEnd: w,
+                steps: 20,
+                colorEnd: riverCol,
+                followInlandTerrain: true
+            )
+            riverAdj[idA, default: []].insert(idB)
+            riverAdj[idB, default: []].insert(idA)
+            totalRiverCount += 1
+
+            // Charming Arched Stone Footbridge near the seam (offset 0.42 so it clears Concept-09 road banners!)
+            if let hA = topology.hexById[idA], let hB = topology.hexById[idB] {
+                let cA = SIMD2<Float>(Float(hA.center.x), Float(hA.center.z))
+                let cB = SIMD2<Float>(Float(hB.center.x), Float(hB.center.z))
                 let dir = simd_normalize(cB - cA)
-                let perp = SIMD2<Float>(-dir.y, dir.x)
-                let startPt = cA + dir * 0.88 + perp * 0.12
-                let endPt = cB - dir * 0.88 - perp * 0.12
-                let ctrl = mid + perp * 0.10
-
-                let sampled = detourAroundPlaques(
-                    sampleQuadratic(startPt, ctrl, endPt, steps: 14),
-                    tiles: tiles,
-                    topology: topology
-                )
-                appendCurvedRibbon(
-                    points: sampled,
-                    widthStart: 0.24,
-                    widthEnd: 0.24,
-                    y: 0.0518,
-                    colorStart: riverCol,
-                    colorEnd: riverCol,
-                    positions: &rPos,
-                    normals: &rNorm,
-                    uvs: &rUV,
-                    colors: &rCol,
-                    indices: &rIdx
-                )
-
-                // Charming Arched Stone Footbridge spanning the river near the seam (Concept Sheet 08 center!)
-                // Offset 0.36 from edge centerline so it NEVER collides with Concept-09 road banners!
-                let bridgeCenter = sampled[sampled.count / 2] + dir * 0.34
-                let rightX = SIMD2<Float>(dir.y, -dir.x)
-                appendOrientedBox(
-                    center: SIMD3(bridgeCenter.x, 0.088, bridgeCenter.y),
-                    axisX: rightX,
-                    axisZ: dir,
-                    halfExtents: SIMD3(0.20, 0.022, 0.085),
-                    color: bridgeStone,
-                    positions: &bridgePos,
-                    normals: &bridgeNorm,
-                    colors: &bridgeCol,
-                    indices: &bridgeIdx
-                )
-                for side in [-1.0 as Float, 1.0 as Float] {
-                    let parapetPt = bridgeCenter + dir * (0.072 * side)
-                    appendOrientedBox(
-                        center: SIMD3(parapetPt.x, 0.116, parapetPt.y),
-                        axisX: rightX,
-                        axisZ: dir,
-                        halfExtents: SIMD3(0.19, 0.024, 0.018),
-                        color: bridgeStone * 0.92,
+                let bridgeCenter = mid + dir * 0.42 * S
+                if !isInsidePlaqueZone(bridgeCenter, tiles: tiles, topology: topology) {
+                    let bY = heightField.worldRiverY(at: bridgeCenter)
+                    appendArchedBridgeMesh(
+                        centerXZ: bridgeCenter,
+                        waterY: bY,
+                        riverDir: dir,
+                        color: bridgeStone,
                         positions: &bridgePos,
                         normals: &bridgeNorm,
                         colors: &bridgeCol,
@@ -951,67 +1455,180 @@ public final class BoardWorldConnectionsBuilder {
                     )
                 }
             }
+        }
 
-            // Harbor-safe bifurcated estuarine sea delta (#369: seaMouth >= 2.35 from ALL harbors!)
-            let coastalEdges = hexTopo.edgeIds.compactMap { topology.edgeById[$0] }.filter { edge in
-                guard edge.isCoastal && !harborEdgeIds.contains(edge.id) else { return false }
-                let eMid = SIMD2<Float>(Float(edge.midpoint.x), Float(edge.midpoint.z))
-                let outDir = simd_normalize(eMid - cA)
-                let mouthPt = eMid + outDir * 0.72
-                return harborKeepouts.allSatisfy { simd_length($0 - mouthPt) >= 2.35 }
+        // 1B. Route coastal river hexes cleanly out through Harbor-safe coastal edges into bifurcated estuarine deltas!
+        func addEstuarineDeltaAtEdge(
+            hexId: String,
+            coastalEdge: EdgeTopologyNode,
+            anchorInside: SIMD2<Float>,
+            anchorExit: SIMD2<Float>,
+            channelW: Float,
+            anchorWaterY: Float?
+        ) {
+            guard let hTopo = topology.hexById[hexId] else { return }
+            let c = SIMD2<Float>(Float(hTopo.center.x), Float(hTopo.center.z))
+            let mid = SIMD2<Float>(Float(coastalEdge.midpoint.x), Float(coastalEdge.midpoint.z))
+            let outDir = simd_normalize(mid - c)
+            let tang = SIMD2<Float>(-outDir.y, outDir.x)
+
+            let exPt = detourSinglePointAroundPlaques(anchorExit, pad: 0.14, tiles: tiles, topology: topology)
+            let midInland = detourSinglePointAroundPlaques((exPt + mid) * 0.5 + tang * 0.08 * S, pad: 0.14, tiles: tiles, topology: topology)
+            let yStart = max(0.0490 * S, anchorWaterY ?? 0.0490 * S)
+
+            // Main river channel stepping cleanly from source water down to Narrow Sea (-0.106)!
+            emitRiverChannel(
+                control3D: [
+                    SIMD3(anchorInside.x, yStart, anchorInside.y),
+                    SIMD3(exPt.x, yStart, exPt.y),
+                    SIMD3(midInland.x, 0.0485 * S, midInland.y),
+                    SIMD3(mid.x, 0.0445 * S, mid.y),
+                    SIMD3((mid + outDir * 0.34 * S + tang * 0.06 * S).x, -0.022 * S, (mid + outDir * 0.34 * S + tang * 0.06 * S).y),
+                    SIMD3((mid + outDir * 0.78 * S + tang * 0.18 * S).x, -0.106 * S, (mid + outDir * 0.78 * S + tang * 0.18 * S).y),
+                ],
+                widthStart: channelW,
+                widthEnd: channelW * 1.58,
+                steps: 20,
+                colorEnd: deltaCol,
+                followInlandTerrain: true
+            )
+
+            // Secondary bifurcated distributary fork fanning around a golden sandy delta sandbar islet!
+            let f0 = mid + outDir * 0.14 * S
+            let f1 = mid + outDir * 0.44 * S - tang * 0.16 * S
+            let f2 = mid + outDir * 0.80 * S - tang * 0.28 * S
+            emitRiverChannel(
+                control3D: [
+                    SIMD3(f0.x, 0.024 * S, f0.y),
+                    SIMD3(f1.x, -0.052 * S, f1.y),
+                    SIMD3(f2.x, -0.108 * S, f2.y),
+                ],
+                widthStart: max(0.15 * S, channelW * 0.62),
+                widthEnd: max(0.24 * S, channelW * 1.05),
+                steps: 12,
+                colorEnd: deltaCol,
+                followInlandTerrain: false
+            )
+
+            // Golden sandy estuarine sandbar islet nestled between the bifurcated river mouths
+            let sbPt = mid + outDir * 0.54 * S - tang * 0.04 * S
+            appendConeFrustum(
+                centerXZ: sbPt,
+                yBottom: -0.13 * S,
+                yTop: -0.042 * S,
+                rBottom: 0.22 * S,
+                rTop: 0.12 * S,
+                sides: 7,
+                colorBottom: sandbarCol * 0.86,
+                colorTop: sandbarCol,
+                positions: &sandPos,
+                normals: &sandNorm,
+                colors: &sandCol,
+                indices: &sandIdx
+            )
+
+            usedDeltaEdges.insert(coastalEdge.id)
+            totalRiverCount += 1
+        }
+
+        for hexId in riverHexIds.sorted() {
+            if totalRiverCount >= 14 { break }
+            guard let hTopo = topology.hexById[hexId] else { continue }
+            var bestCoastal: EdgeTopologyNode?
+            var bestDist: Float = .greatestFiniteMagnitude
+            for eid in hTopo.edgeIds {
+                guard let eNode = topology.edgeById[eid],
+                      isCoastalEdgeSafeForDelta(hexId: hexId, edge: eNode) else { continue }
+                let eMid = SIMD2<Float>(Float(eNode.midpoint.x), Float(eNode.midpoint.z))
+                let anc = closestWaterAnchorWorld(hexId: hexId, toward: eMid)
+                let d = simd_length(anc.exit - eMid)
+                if d < bestDist {
+                    bestDist = d
+                    bestCoastal = eNode
+                }
             }
-            if let exitEdge = coastalEdges.first {
-                let eMid = SIMD2<Float>(Float(exitEdge.midpoint.x), Float(exitEdge.midpoint.z))
-                let outDir = simd_normalize(eMid - cA)
-                let perp = SIMD2<Float>(-outDir.y, outDir.x)
-                let startPt = cA + outDir * (connectedToNeighbor ? 0.94 : 0.76)
-                let forkPt = eMid + outDir * 0.14
-                let mouthL = eMid + outDir * 0.72 - perp * 0.26
-                let mouthR = eMid + outDir * 0.70 + perp * 0.26
+            if let coastEdge = bestCoastal {
+                let eMid = SIMD2<Float>(Float(coastEdge.midpoint.x), Float(coastEdge.midpoint.z))
+                let anc = closestWaterAnchorWorld(hexId: hexId, toward: eMid)
+                addEstuarineDeltaAtEdge(
+                    hexId: hexId,
+                    coastalEdge: coastEdge,
+                    anchorInside: anc.inside,
+                    anchorExit: anc.exit,
+                    channelW: anc.width,
+                    anchorWaterY: anc.waterY
+                )
+                drainedRiverHexes.insert(hexId)
+            }
+        }
 
-                appendCurvedRibbon(
-                    points: detourAroundPlaques(
-                        sampleQuadratic(startPt, forkPt + perp * 0.06, eMid + outDir * 0.76, steps: 12),
-                        tiles: tiles,
-                        topology: topology
-                    ),
-                    widthStart: 0.23,
-                    widthEnd: 0.46,
-                    y: 0.0508,
-                    colorStart: riverCol,
-                    colorEnd: deltaCol,
-                    positions: &rPos,
-                    normals: &rNorm,
-                    uvs: &rUV,
-                    colors: &rCol,
-                    indices: &rIdx
+        // Flood-fill drained status across connected river components
+        func markComponentDrained() {
+            var queue = Array(drainedRiverHexes)
+            while let cur = queue.first {
+                queue.removeFirst()
+                for nb in riverAdj[cur] ?? [] {
+                    if !drainedRiverHexes.contains(nb) {
+                        drainedRiverHexes.insert(nb)
+                        queue.append(nb)
+                    }
+                }
+            }
+        }
+        markComponentDrained()
+
+        // 1C. For ANY inland river component not yet drained to sea, route 1 clean tributary strictly around
+        //     an ADJACENT 60° outer flank corner of a neighboring coastal hex (ZERO non-river courtyard cuts!)
+        for hexId in riverHexIds.sorted() {
+            if drainedRiverHexes.contains(hexId) || totalRiverCount >= 14 { continue }
+            guard let hTopo = topology.hexById[hexId] else { continue }
+            var routed = false
+            for nId in hTopo.adjacentHexIds where !routed {
+                guard let nTopo = topology.hexById[nId] else { continue }
+                guard let sharedEdge = topology.edges.first(where: {
+                    !$0.isCoastal && $0.adjacentHexIds.contains(hexId) && $0.adjacentHexIds.contains(nId)
+                }) else { continue }
+                guard let coastEdge = nTopo.edgeIds.compactMap({ topology.edgeById[$0] }).first(where: { e in
+                    isCoastalEdgeSafeForDelta(hexId: nId, edge: e) &&
+                    e.vertexIds.contains(where: { sharedEdge.vertexIds.contains($0) })
+                }) else { continue }
+
+                let nCenter = SIMD2<Float>(Float(nTopo.center.x), Float(nTopo.center.z))
+                let sMid = SIMD2<Float>(Float(sharedEdge.midpoint.x), Float(sharedEdge.midpoint.z))
+                let cMid = SIMD2<Float>(Float(coastEdge.midpoint.x), Float(coastEdge.midpoint.z))
+                let flankVec = (sMid + cMid) * 0.5 - nCenter
+                let flankLen = simd_length(flankVec)
+                if flankLen < 0.45 * S { continue }
+                let flankApex = nCenter + (flankVec / flankLen) * 1.54 * S
+                if isInsidePlaqueZone(flankApex, tiles: tiles, topology: topology) { continue }
+
+                let anc = closestWaterAnchorWorld(hexId: hexId, toward: sMid)
+                let yRiv = max(0.0490 * S, anc.waterY ?? 0.0490 * S)
+                let w = min(0.24 * S, anc.width)
+                emitRiverChannel(
+                    control3D: [
+                        SIMD3(anc.inside.x, yRiv, anc.inside.y),
+                        SIMD3(anc.exit.x, yRiv, anc.exit.y),
+                        SIMD3(sMid.x, 0.0490 * S, sMid.y),
+                        SIMD3(flankApex.x, 0.0490 * S, flankApex.y),
+                    ],
+                    widthStart: w,
+                    widthEnd: w,
+                    steps: 18,
+                    colorEnd: riverCol,
+                    followInlandTerrain: true
                 )
-                appendCurvedRibbon(
-                    points: sampleQuadratic(forkPt, forkPt + outDir * 0.28 - perp * 0.18, mouthL, steps: 8),
-                    widthStart: 0.15,
-                    widthEnd: 0.28,
-                    y: 0.0502,
-                    colorStart: riverCol,
-                    colorEnd: deltaCol,
-                    positions: &rPos,
-                    normals: &rNorm,
-                    uvs: &rUV,
-                    colors: &rCol,
-                    indices: &rIdx
+                addEstuarineDeltaAtEdge(
+                    hexId: nId,
+                    coastalEdge: coastEdge,
+                    anchorInside: sMid,
+                    anchorExit: flankApex,
+                    channelW: w,
+                    anchorWaterY: 0.0490 * S
                 )
-                appendCurvedRibbon(
-                    points: sampleQuadratic(forkPt, forkPt + outDir * 0.28 + perp * 0.18, mouthR, steps: 8),
-                    widthStart: 0.15,
-                    widthEnd: 0.28,
-                    y: 0.0502,
-                    colorStart: riverCol,
-                    colorEnd: deltaCol,
-                    positions: &rPos,
-                    normals: &rNorm,
-                    uvs: &rUV,
-                    colors: &rCol,
-                    indices: &rIdx
-                )
+                drainedRiverHexes.insert(hexId)
+                markComponentDrained()
+                routed = true
             }
         }
 
@@ -1040,6 +1657,24 @@ public final class BoardWorldConnectionsBuilder {
             container.addChildNode(node)
         }
 
+        if !sandIdx.isEmpty {
+            let geo = makeGeometry(positions: sandPos, normals: sandNorm, uvs: nil, colors: sandCol, indices: sandIdx)
+            let mat = SCNMaterial()
+            mat.lightingModel = .physicallyBased
+            mat.diffuse.contents = ProceduralTextureLibrary.shared.texture(for: .sand) ?? NSColor.white
+            mat.roughness.contents = NSNumber(value: 0.92)
+            mat.metalness.contents = NSNumber(value: 0.0)
+            mat.shaderModifiers = WatercolorShaderModifiers.modifiers(for: .stone)
+            mat.setValue(nightVal, forKey: "uPaintNight")
+            geo.materials = [mat]
+            materials.append(mat)
+            let node = SCNNode(geometry: geo)
+            node.name = "DeltaSandbarIslets"
+            node.castsShadow = false
+            node.categoryBitMask = 1
+            container.addChildNode(node)
+        }
+
         if !bridgeIdx.isEmpty {
             let geo = makeGeometry(positions: bridgePos, normals: bridgeNorm, uvs: nil, colors: bridgeCol, indices: bridgeIdx)
             let mat = SCNMaterial()
@@ -1058,7 +1693,7 @@ public final class BoardWorldConnectionsBuilder {
             container.addChildNode(node)
         }
 
-        return (container, materials)
+        return (container, materials, riverSegments)
     }
 
     private static let featheredRiverFragmentModifier: String = """
@@ -1074,7 +1709,7 @@ public final class BoardWorldConnectionsBuilder {
 
         float bankDist = min(uv.x, 1.0f - uv.x);
         float tipDist = min(uv.y, 1.0f - uv.y);
-        float edgeMask = smoothstep(0.0f, 0.24f, bankDist) * smoothstep(0.0f, 0.14f, tipDist);
+        float edgeMask = smoothstep(0.0f, 0.22f, bankDist) * smoothstep(0.0f, 0.06f, tipDist);
         if (edgeMask < 0.02f) {
             discard_fragment();
         }
@@ -1087,19 +1722,22 @@ public final class BoardWorldConnectionsBuilder {
         float3 foam = mix(float3(0.88f, 0.90f, 0.82f), float3(0.56f, 0.76f, 0.95f), uPaintNight);
         col += foam * shimmer * 0.09f;
 
-        float alpha = edgeMask * 0.86f;
+        float alpha = edgeMask * 0.90f;
         _output.color = float4(col * alpha, alpha);
     }
     """
 
-    // MARK: - 3. Continuous Cross-Hex Country Roads + Horse-Gate Godsway + Harbor Landward Access Roads
+    // MARK: - 3. Exact `SCENE_WORLD_ANCHORS` *Outlanders* Country Roads + Horse-Gate Godsway + Harbor Courtyard Roads
 
     private static func buildCountryRoadNetwork(
         tiles: [HexTile],
         tileById: [String: HexTile],
         harbors: [HarborSite],
         harborEdgeIds: Set<String>,
+        harborKeepouts: [SIMD2<Float>],
+        riverSegments: [(SIMD2<Float>, SIMD2<Float>)],
         topology: BoardTopology,
+        heightField: TerrainHeightField,
         isNight: Bool
     ) -> (node: SCNNode, materials: [SCNMaterial]) {
         let container = SCNNode()
@@ -1112,91 +1750,166 @@ public final class BoardWorldConnectionsBuilder {
         var pCol: [SIMD4<Float>] = []
         var pIdx: [UInt32] = []
 
-        var visitedPairs = Set<String>()
-        let ochreRoad = SIMD3<Float>(0.85, 0.77, 0.59)
-        let quayTradeRoad = SIMD3<Float>(0.84, 0.77, 0.63)
+        var bridgePos: [SIMD3<Float>] = []
+        var bridgeNorm: [SIMD3<Float>] = []
+        var bridgeCol: [SIMD4<Float>] = []
+        var bridgeIdx: [UInt32] = []
 
-        for tile in tiles where countryRoadScenes.contains(tile.sceneId) {
-            guard let hexTopo = topology.hexById[tile.id] else { continue }
-            let cA = SIMD2<Float>(Float(hexTopo.center.x), Float(hexTopo.center.z))
+        var pathSegments: [(SIMD2<Float>, SIMD2<Float>)] = []
+        var connectedPathEdgeIds = Set<String>()
 
-            var linksMade = 0
-            let isDothraki = (tile.sceneId == .dothrakiSea)
-            let maxLinks = isDothraki ? 2 : 1
+        let S = heightField.scaleS
+        // Warm Outlanders packed-earth tint multiplying our smooth polka-dot-free `.roadDecal` texture!
+        let outlandersEarth = SIMD3<Float>(0.97, 0.94, 0.89)
+        let godswayWarm = SIMD3<Float>(0.95, 0.90, 0.83)
+        let harborCourtyardTint = SIMD3<Float>(0.96, 0.94, 0.90)
+        let bridgeStone = SIMD3<Float>(0.80, 0.77, 0.69)
 
-            for adjId in hexTopo.adjacentHexIds where linksMade < maxLinks {
-                guard let adjTile = tileById[adjId],
-                      let adjTopo = topology.hexById[adjId] else { continue }
-                let eligible = countryRoadScenes.contains(adjTile.sceneId) ||
-                    (isDothraki && (adjTile.terrain == .pasture || adjTile.terrain == .fields || adjTile.terrain == .hills || adjTile.terrain == .desert))
-                if !eligible { continue }
-
-                let pairKey = tile.id < adjId ? "\(tile.id)--\(adjId)" : "\(adjId)--\(tile.id)"
-                if visitedPairs.contains(pairKey) { continue }
-                visitedPairs.insert(pairKey)
-                linksMade += 1
-
-                let cB = SIMD2<Float>(Float(adjTopo.center.x), Float(adjTopo.center.z))
-                let mid = (cA + cB) * 0.5
-                let dir = simd_normalize(cB - cA)
-                let perp = SIMD2<Float>(-dir.y, dir.x)
-                let startPt = cA + dir * 0.84
-                let endPt = cB - dir * 0.84
-                let ctrl = mid + perp * 0.14
-
-                appendCurvedRibbon(
-                    points: detourAroundPlaques(
-                        sampleQuadratic(startPt, ctrl, endPt, steps: 12),
-                        tiles: tiles,
-                        topology: topology
-                    ),
-                    widthStart: 0.28,
-                    widthEnd: 0.28,
-                    y: 0.0502,
-                    colorStart: ochreRoad,
-                    colorEnd: ochreRoad,
-                    swapUV: true,
-                    positions: &pPos,
-                    normals: &pNorm,
-                    uvs: &pUV,
-                    colors: &pCol,
-                    indices: &pIdx
-                )
-            }
-
-            if linksMade == 0 {
-                let coastalEdges = hexTopo.edgeIds.compactMap { topology.edgeById[$0] }.filter { $0.isCoastal && !harborEdgeIds.contains($0.id) }
-                if let coastE = coastalEdges.first {
-                    let eMid = SIMD2<Float>(Float(coastE.midpoint.x), Float(coastE.midpoint.z))
-                    let dir = simd_normalize(eMid - cA)
-                    let perp = SIMD2<Float>(-dir.y, dir.x)
-                    let startPt = cA + dir * 0.84
-                    let endPt = eMid - dir * 0.10
-                    let ctrl = (startPt + endPt) * 0.5 + perp * 0.12
-                    appendCurvedRibbon(
-                        points: detourAroundPlaques(
-                            sampleQuadratic(startPt, ctrl, endPt, steps: 10),
-                            tiles: tiles,
-                            topology: topology
-                        ),
-                        widthStart: 0.26,
-                        widthEnd: 0.22,
-                        y: 0.0502,
-                        colorStart: ochreRoad,
-                        colorEnd: ochreRoad,
-                        swapUV: true,
-                        positions: &pPos,
-                        normals: &pNorm,
-                        uvs: &pUV,
-                        colors: &pCol,
-                        indices: &pIdx
-                    )
+        func pickNearestRoadAnchorWorld(hexId: String, toward target: SIMD2<Float>) -> (inside: SIMD2<Float>, exit: SIMD2<Float>, width: Float)? {
+            guard let hTopo = topology.hexById[hexId],
+                  let tile = tileById[hexId],
+                  let anchors = sceneWorldAnchors[tile.sceneId]?.roads,
+                  !anchors.isEmpty else { return nil }
+            let c = SIMD2<Float>(Float(hTopo.center.x), Float(hTopo.center.z))
+            var best = anchors[0]
+            var bestD: Float = .greatestFiniteMagnitude
+            for a in anchors {
+                let wx = c + a.exit * S
+                let d = simd_length(wx - target)
+                if d < bestD {
+                    bestD = d
+                    best = a
                 }
+            }
+            return (inside: c + best.inside * S, exit: c + best.exit * S, width: best.width * S)
+        }
+
+        func emitCountryRoad(
+            control2D: [SIMD2<Float>],
+            widthStart: Float,
+            widthEnd: Float,
+            steps: Int,
+            colorStart: SIMD3<Float> = outlandersEarth,
+            colorEnd: SIMD3<Float> = outlandersEarth
+        ) {
+            let raw2D = sampleCatmullRom2D(control2D, steps: steps)
+            let pad = max(widthStart, widthEnd) * 0.54
+            var pts3D: [SIMD3<Float>] = []
+            pts3D.reserveCapacity(raw2D.count)
+            for p in raw2D {
+                let d2 = detourSinglePointAroundPlaques(p, pad: pad, tiles: tiles, topology: topology)
+                let y = heightField.worldPathY(at: d2)
+                pts3D.append(SIMD3(d2.x, y, d2.y))
+            }
+            for i in 0..<(pts3D.count - 1) {
+                pathSegments.append((SIMD2(pts3D[i].x, pts3D[i].z), SIMD2(pts3D[i + 1].x, pts3D[i + 1].z)))
+            }
+            appendCurvedRibbon3D(
+                points: pts3D,
+                widthStart: widthStart,
+                widthEnd: widthEnd,
+                colorStart: colorStart,
+                colorEnd: colorEnd,
+                swapUV: true,
+                positions: &pPos,
+                normals: &pNorm,
+                uvs: &pUV,
+                colors: &pCol,
+                indices: &pIdx
+            )
+        }
+
+        // 2A. Connect adjacent road-bearing hexes directly across shared edge midpoints (welding inside BOTH lanes!)
+        for edge in topology.edges where !edge.isCoastal && edge.adjacentHexIds.count == 2 {
+            let idA = edge.adjacentHexIds[0]
+            let idB = edge.adjacentHexIds[1]
+            let mid = SIMD2<Float>(Float(edge.midpoint.x), Float(edge.midpoint.z))
+            guard let ancA = pickNearestRoadAnchorWorld(hexId: idA, toward: mid),
+                  let ancB = pickNearestRoadAnchorWorld(hexId: idB, toward: mid) else { continue }
+            let exA = detourSinglePointAroundPlaques(ancA.exit, pad: 0.14, tiles: tiles, topology: topology)
+            let exB = detourSinglePointAroundPlaques(ancB.exit, pad: 0.14, tiles: tiles, topology: topology)
+            let w = max(ancA.width, ancB.width)
+            let isDoth = (tileById[idA]?.sceneId == .dothrakiSea || tileById[idB]?.sceneId == .dothrakiSea)
+            emitCountryRoad(
+                control2D: [ancA.inside, exA, mid, exB, ancB.inside],
+                widthStart: w,
+                widthEnd: w,
+                steps: 20,
+                colorStart: isDoth ? godswayWarm : outlandersEarth,
+                colorEnd: outlandersEarth
+            )
+            connectedPathEdgeIds.insert(edge.id)
+        }
+
+        // 2B. HERO GUARANTEE: Always weld BOTH NW (`[-0.46,-0.90]->[-0.68,-1.14]`) & SE (`[0.22,0.84]->[0.36,1.14]`)
+        //     exits of Vaes Dothrak's Bronze Horse Gate Godsway continuously across neighboring hexes (`0.000` gap!)
+        for tile in tiles where tile.sceneId == .dothrakiSea {
+            guard let hTopo = topology.hexById[tile.id],
+                  let godswayAnchors = sceneWorldAnchors[.dothrakiSea]?.roads else { continue }
+            let c = SIMD2<Float>(Float(hTopo.center.x), Float(hTopo.center.z))
+            for anc in godswayAnchors {
+                let inPt = c + anc.inside * S
+                let exPt = c + anc.exit * S
+                var bestEdge: EdgeTopologyNode?
+                var bestD: Float = .greatestFiniteMagnitude
+                for eid in hTopo.edgeIds {
+                    guard let eNode = topology.edgeById[eid] else { continue }
+                    let eMid = SIMD2<Float>(Float(eNode.midpoint.x), Float(eNode.midpoint.z))
+                    let d = simd_length(eMid - exPt)
+                    if d < bestD {
+                        bestD = d
+                        bestEdge = eNode
+                    }
+                }
+                guard let targetEdge = bestEdge, !connectedPathEdgeIds.contains(targetEdge.id) else { continue }
+                let mid = SIMD2<Float>(Float(targetEdge.midpoint.x), Float(targetEdge.midpoint.z))
+                let detEx = detourSinglePointAroundPlaques(exPt, pad: 0.14, tiles: tiles, topology: topology)
+                if targetEdge.isCoastal {
+                    let outDir = simd_normalize(mid - c)
+                    let endPt = harborEdgeIds.contains(targetEdge.id)
+                        ? (mid + outDir * harborCourtyardGateLocalN * S)
+                        : mid
+                    emitCountryRoad(
+                        control2D: [inPt, detEx, endPt],
+                        widthStart: anc.width * S,
+                        widthEnd: 0.25 * S,
+                        steps: 16,
+                        colorStart: godswayWarm,
+                        colorEnd: outlandersEarth
+                    )
+                } else if let otherId = targetEdge.adjacentHexIds.first(where: { $0 != tile.id }),
+                          let otherTopo = topology.hexById[otherId] {
+                    if let otherRoad = pickNearestRoadAnchorWorld(hexId: otherId, toward: mid) {
+                        let oEx = detourSinglePointAroundPlaques(otherRoad.exit, pad: 0.14, tiles: tiles, topology: topology)
+                        emitCountryRoad(
+                            control2D: [inPt, detEx, mid, oEx, otherRoad.inside],
+                            widthStart: anc.width * S,
+                            widthEnd: otherRoad.width,
+                            steps: 20,
+                            colorStart: godswayWarm,
+                            colorEnd: outlandersEarth
+                        )
+                    } else {
+                        let otherC = SIMD2<Float>(Float(otherTopo.center.x), Float(otherTopo.center.z))
+                        let dir = simd_normalize(otherC - mid)
+                        let endPt = detourSinglePointAroundPlaques(mid + dir * 0.88 * S, pad: 0.14, tiles: tiles, topology: topology)
+                        emitCountryRoad(
+                            control2D: [inPt, detEx, mid, endPt],
+                            widthStart: anc.width * S,
+                            widthEnd: 0.23 * S,
+                            steps: 18,
+                            colorStart: godswayWarm,
+                            colorEnd: outlandersEarth
+                        )
+                    }
+                }
+                connectedPathEdgeIds.insert(targetEdge.id)
             }
         }
 
-        // Integrated Harbor Landward Cobble Courtyard Roads sweeping smoothly out of EVERY Harbor quay inland!
-        for harbor in harbors {
+        // 2C. Exact Harbor Courtyard Gate Access Roads (`0.000` gap weld at `n = +0.02, t = 0.0` into EVERY Harbor plaza!):
+        //     Welds straight into host coastal hex's nearest road anchor when within `1.65 S`, or sweeps warmly inland!
+        for (hIdx, harbor) in harbors.enumerated() {
             guard let edge = topology.edgeById[harbor.coastalEdgeId],
                   let adjHexId = edge.adjacentHexIds.first,
                   let hexTopo = topology.hexById[adjHexId] else { continue }
@@ -1206,32 +1919,82 @@ public final class BoardWorldConnectionsBuilder {
             let dist = simd_length(toCenter)
             guard dist > 0.2 else { continue }
             let inDir = toCenter / dist
-            let perp = SIMD2<Float>(-inDir.y, inDir.x)
+            let outDir = -inDir
+            let tang = SIMD2<Float>(-inDir.y, inDir.x)
 
-            let startPt = edgeMid - inDir * 0.18 // Reaches right into the Harbor's quay plaza!
-            let endPt = edgeMid + inDir * min(1.10, dist * 0.58)
-            let bendSign: Float = sin(edgeMid.x * 1.7 + edgeMid.y * 2.3) >= 0 ? 1.0 : -1.0
-            let ctrl = (startPt + endPt) * 0.5 + perp * (0.11 * bendSign)
-
-            appendCurvedRibbon(
-                points: detourAroundPlaques(
-                    sampleQuadratic(startPt, ctrl, endPt, steps: 12),
+            // Overlap `0.04` past Harbor Courtyard Gate `(n = +0.02)` so stairs & road share a 0.000-gap join!
+            let gatePt = edgeMid + outDir * (harborCourtyardGateLocalN + 0.04) * S
+            if let hostRoad = pickNearestRoadAnchorWorld(hexId: adjHexId, toward: edgeMid),
+               simd_length(hostRoad.exit - edgeMid) < 1.65 * S {
+                let midPt = detourSinglePointAroundPlaques(
+                    (edgeMid + hostRoad.exit) * 0.5 + inDir * 0.12 * S,
+                    pad: 0.14,
                     tiles: tiles,
                     topology: topology
-                ),
-                widthStart: 0.34,
-                widthEnd: 0.22,
-                y: 0.0504,
-                colorStart: quayTradeRoad,
-                colorEnd: ochreRoad,
-                swapUV: true,
-                positions: &pPos,
-                normals: &pNorm,
-                uvs: &pUV,
-                colors: &pCol,
-                indices: &pIdx
-            )
+                )
+                emitCountryRoad(
+                    control2D: [gatePt, edgeMid + inDir * 0.14 * S, midPt, hostRoad.exit, hostRoad.inside],
+                    widthStart: 0.26 * S,
+                    widthEnd: hostRoad.width,
+                    steps: 18,
+                    colorStart: harborCourtyardTint,
+                    colorEnd: outlandersEarth
+                )
+            } else {
+                let curveDir: Float = (hIdx % 2 == 0 ? 1.0 : -1.0) * 0.16 * S
+                let p1 = detourSinglePointAroundPlaques(edgeMid + inDir * 0.44 * S + tang * (curveDir * 0.5), pad: 0.14, tiles: tiles, topology: topology)
+                let p2 = detourSinglePointAroundPlaques(edgeMid + inDir * 0.94 * S + tang * curveDir, pad: 0.14, tiles: tiles, topology: topology)
+                emitCountryRoad(
+                    control2D: [gatePt, p1, p2],
+                    widthStart: 0.26 * S,
+                    widthEnd: 0.21 * S,
+                    steps: 14,
+                    colorStart: harborCourtyardTint,
+                    colorEnd: outlandersEarth
+                )
+            }
         }
+
+        // 2D. Arched Stone Footbridges wherever a cross-hex *Outlanders* country road crosses a cross-hex river!
+        var placedBridges: [SIMD2<Float>] = []
+        for (ra, rb) in riverSegments {
+            if placedBridges.count >= 6 { break }
+            let rd = rb - ra
+            for (pa, pb) in pathSegments {
+                if placedBridges.count >= 6 { break }
+                let pd = pb - pa
+                let denom = rd.x * pd.y - rd.y * pd.x
+                if abs(denom) < 1e-4 { continue }
+                let diff = pa - ra
+                let u = (diff.x * pd.y - diff.y * pd.x) / denom
+                let v = (diff.x * rd.y - diff.y * rd.x) / denom
+                if u < 0.08 || u > 0.92 || v < 0.08 || v > 0.92 { continue }
+                let ix = ra + rd * u
+                let vClear = topology.vertices.allSatisfy {
+                    simd_length(ix - SIMD2(Float($0.pos.x), Float($0.pos.z))) >= 0.56 * S
+                }
+                let hClear = harborKeepouts.allSatisfy { simd_length(ix - $0) >= 1.85 }
+                if !vClear || !hClear || isInsidePlaqueZone(ix, tiles: tiles, topology: topology) { continue }
+                if heightField.distToNearestEdge(ix) < 0.40 * S { continue }
+                if placedBridges.contains(where: { simd_length(ix - $0) < 1.15 * S }) { continue }
+                let riverDir = simd_length(rd) > 1e-4 ? simd_normalize(rd) : SIMD2<Float>(1, 0)
+                let bY = heightField.worldRiverY(at: ix)
+                appendArchedBridgeMesh(
+                    centerXZ: ix,
+                    waterY: bY,
+                    riverDir: riverDir,
+                    color: bridgeStone,
+                    positions: &bridgePos,
+                    normals: &bridgeNorm,
+                    colors: &bridgeCol,
+                    indices: &bridgeIdx
+                )
+                placedBridges.append(ix)
+            }
+        }
+
+        var materials: [SCNMaterial] = []
+        let nightVal = NSNumber(value: isNight ? Float(1.0) : Float(0.0))
 
         if !pIdx.isEmpty {
             let geo = makeGeometry(positions: pPos, normals: pNorm, uvs: pUV, colors: pCol, indices: pIdx)
@@ -1254,7 +2017,64 @@ public final class BoardWorldConnectionsBuilder {
             container.addChildNode(node)
         }
 
-        return (container, [])
+        if !bridgeIdx.isEmpty {
+            let geo = makeGeometry(positions: bridgePos, normals: bridgeNorm, uvs: nil, colors: bridgeCol, indices: bridgeIdx)
+            let mat = SCNMaterial()
+            mat.lightingModel = .physicallyBased
+            mat.diffuse.contents = ProceduralTextureLibrary.shared.texture(for: .stone) ?? NSColor.white
+            mat.roughness.contents = NSNumber(value: 0.88)
+            mat.metalness.contents = NSNumber(value: 0.0)
+            mat.shaderModifiers = WatercolorShaderModifiers.modifiers(for: .stone)
+            mat.setValue(nightVal, forKey: "uPaintNight")
+            geo.materials = [mat]
+            materials.append(mat)
+            let node = SCNNode(geometry: geo)
+            node.name = "RoadRiverCrossingBridges"
+            node.castsShadow = true
+            node.categoryBitMask = 1
+            container.addChildNode(node)
+        }
+
+        return (container, materials)
+    }
+
+    private static func appendArchedBridgeMesh(
+        centerXZ: SIMD2<Float>,
+        waterY: Float,
+        riverDir: SIMD2<Float>,
+        color: SIMD3<Float>,
+        positions: inout [SIMD3<Float>],
+        normals: inout [SIMD3<Float>],
+        colors: inout [SIMD4<Float>],
+        indices: inout [UInt32]
+    ) {
+        let dir = simd_length(riverDir) > 1e-4 ? simd_normalize(riverDir) : SIMD2<Float>(0, 1)
+        let rightX = SIMD2<Float>(dir.y, -dir.x)
+        appendOrientedBox(
+            center: SIMD3(centerXZ.x, waterY + 0.036, centerXZ.y),
+            axisX: rightX,
+            axisZ: dir,
+            halfExtents: SIMD3(0.21, 0.022, 0.088),
+            color: color,
+            positions: &positions,
+            normals: &normals,
+            colors: &colors,
+            indices: &indices
+        )
+        for side in [-1.0 as Float, 1.0 as Float] {
+            let parapetPt = centerXZ + dir * (0.074 * side)
+            appendOrientedBox(
+                center: SIMD3(parapetPt.x, waterY + 0.064, parapetPt.y),
+                axisX: rightX,
+                axisZ: dir,
+                halfExtents: SIMD3(0.20, 0.024, 0.018),
+                color: color * 0.92,
+                positions: &positions,
+                normals: &normals,
+                colors: &colors,
+                indices: &indices
+            )
+        }
     }
 
     // MARK: - 4. Lush Dorfromantik Cross-Border Woodland Canopy Copses (Kills Empty Hex Collar!)
@@ -1782,49 +2602,103 @@ public final class BoardWorldConnectionsBuilder {
         return false
     }
 
-    private static func detourAroundPlaques(
-        _ points: [SIMD2<Float>],
+    private static func detourSinglePointAroundPlaques(
+        _ pt: SIMD2<Float>,
+        pad: Float,
         tiles: [HexTile],
         topology: BoardTopology
-    ) -> [SIMD2<Float>] {
-        let plaqueRects: [(cx: Float, cz: Float)] = tiles.compactMap { tile in
-            guard tile.numberToken != nil, let h = topology.hexById[tile.id] else { return nil }
-            return (Float(h.center.x), Float(h.center.z))
-        }
-        return points.map { pt in
-            var p = pt
-            for rect in plaqueRects {
-                let lx = p.x - rect.cx
-                let lz = p.y - rect.cz
-                if abs(lx) < 0.46 && lz > 1.24 && lz < 1.88 {
-                    let pushX = abs(lx) > 0.16
-                    if pushX {
-                        p.x = rect.cx + (lx >= 0 ? 0.48 : -0.48)
-                    } else {
-                        p.y = rect.cz + (lz < 1.56 ? 1.22 : 1.90)
-                    }
+    ) -> SIMD2<Float> {
+        var p = pt
+        let halfW: Float = 0.44 + pad
+        let zMin: Float = 1.24 - pad * 0.5
+        let zMax: Float = 1.88 + pad * 0.5
+        let zMid: Float = (zMin + zMax) * 0.5
+        for tile in tiles where tile.numberToken != nil {
+            guard let h = topology.hexById[tile.id] else { continue }
+            let cx = Float(h.center.x)
+            let cz = Float(h.center.z)
+            let lx = p.x - cx
+            let lz = p.y - cz
+            if abs(lx) < halfW && lz > zMin && lz < zMax {
+                let pushX = abs(lx) > 0.16
+                if pushX {
+                    p.x = cx + (lx >= 0 ? halfW + 0.02 : -(halfW + 0.02))
+                } else {
+                    p.y = cz + (lz < zMid ? zMin - 0.02 : zMax + 0.02)
                 }
             }
-            return p
         }
+        return p
     }
 
-    private static func sampleQuadratic(_ a: SIMD2<Float>, _ ctrl: SIMD2<Float>, _ b: SIMD2<Float>, steps: Int) -> [SIMD2<Float>] {
-        var pts: [SIMD2<Float>] = []
-        pts.reserveCapacity(steps + 1)
+    private static func sampleCatmullRom2D(_ ctrl: [SIMD2<Float>], steps: Int) -> [SIMD2<Float>] {
+        guard ctrl.count >= 2 else { return ctrl }
+        if ctrl.count == 2 {
+            return (0...steps).map { i in
+                let t = Float(i) / Float(max(1, steps))
+                return simd_mix(ctrl[0], ctrl[1], SIMD2<Float>(repeating: t))
+            }
+        }
+        let segs = ctrl.count - 1
+        var out: [SIMD2<Float>] = []
+        out.reserveCapacity(steps + 1)
         for i in 0...steps {
-            let t = Float(i) / Float(steps)
-            let u = 1.0 - t
-            pts.append(a * (u * u) + ctrl * (2.0 * u * t) + b * (t * t))
+            let u = Float(i) / Float(max(1, steps)) * Float(segs)
+            let idx = min(segs - 1, Int(floor(u)))
+            let t = u - Float(idx)
+            let p0 = ctrl[max(0, idx - 1)]
+            let p1 = ctrl[idx]
+            let p2 = ctrl[min(ctrl.count - 1, idx + 1)]
+            let p3 = ctrl[min(ctrl.count - 1, idx + 2)]
+            let t2 = t * t
+            let t3 = t2 * t
+            let pt = 0.5 * (
+                (2.0 * p1) +
+                (-p0 + p2) * t +
+                (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 +
+                (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+            )
+            out.append(pt)
         }
-        return pts
+        return out
     }
 
-    private static func appendCurvedRibbon(
-        points: [SIMD2<Float>],
+    private static func sampleCatmullRom3D(_ ctrl: [SIMD3<Float>], steps: Int) -> [SIMD3<Float>] {
+        guard ctrl.count >= 2 else { return ctrl }
+        if ctrl.count == 2 {
+            return (0...steps).map { i in
+                let t = Float(i) / Float(max(1, steps))
+                return simd_mix(ctrl[0], ctrl[1], SIMD3<Float>(repeating: t))
+            }
+        }
+        let segs = ctrl.count - 1
+        var out: [SIMD3<Float>] = []
+        out.reserveCapacity(steps + 1)
+        for i in 0...steps {
+            let u = Float(i) / Float(max(1, steps)) * Float(segs)
+            let idx = min(segs - 1, Int(floor(u)))
+            let t = u - Float(idx)
+            let p0 = ctrl[max(0, idx - 1)]
+            let p1 = ctrl[idx]
+            let p2 = ctrl[min(ctrl.count - 1, idx + 1)]
+            let p3 = ctrl[min(ctrl.count - 1, idx + 2)]
+            let t2 = t * t
+            let t3 = t2 * t
+            let pt = 0.5 * (
+                (2.0 * p1) +
+                (-p0 + p2) * t +
+                (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 +
+                (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3
+            )
+            out.append(pt)
+        }
+        return out
+    }
+
+    private static func appendCurvedRibbon3D(
+        points: [SIMD3<Float>],
         widthStart: Float,
         widthEnd: Float,
-        y: Float,
         colorStart: SIMD3<Float>,
         colorEnd: SIMD3<Float>,
         swapUV: Bool = false,
@@ -1842,20 +2716,20 @@ public final class BoardWorldConnectionsBuilder {
             let t = Float(i) / Float(n - 1)
             let prev = points[max(0, i - 1)]
             let next = points[min(n - 1, i + 1)]
-            let tang = simd_normalize(next - prev)
-            let perp = SIMD2<Float>(-tang.y, tang.x)
+            let tang2D = SIMD2<Float>(next.x - prev.x, next.z - prev.z)
+            let tLen = simd_length(tang2D)
+            let dir2D = tLen > 1e-5 ? (tang2D / tLen) : SIMD2<Float>(1, 0)
+            let perp = SIMD2<Float>(-dir2D.y, dir2D.x)
             let halfW = (widthStart + (widthEnd - widthStart) * t) * 0.5
             let col = simd_mix(colorStart, colorEnd, SIMD3<Float>(repeating: t))
+            let pt = points[i]
 
-            let pL = points[i] - perp * halfW
-            let pR = points[i] + perp * halfW
-
-            positions.append(SIMD3(pL.x, y, pL.y))
+            positions.append(SIMD3(pt.x - perp.x * halfW, pt.y, pt.z - perp.y * halfW))
             normals.append(SIMD3(0, 1, 0))
             uvs.append(swapUV ? SIMD2(t, 0.0) : SIMD2(0.0, t))
             colors.append(SIMD4(col, 1))
 
-            positions.append(SIMD3(pR.x, y, pR.y))
+            positions.append(SIMD3(pt.x + perp.x * halfW, pt.y, pt.z + perp.y * halfW))
             normals.append(SIMD3(0, 1, 0))
             uvs.append(swapUV ? SIMD2(t, 1.0) : SIMD2(1.0, t))
             colors.append(SIMD4(col, 1))

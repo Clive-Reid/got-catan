@@ -621,7 +621,7 @@ public final class WCMeshLoader {
             alpha: CGFloat(max(0, min(1, baseColor.w)))
         )
 
-        if textureId == .roadDecal || textureId == .courtyardDecal {
+        if textureId.isGroundDecal {
             mat.lightingModel = .physicallyBased
             mat.diffuse.contents = ProceduralTextureLibrary.shared.texture(for: textureId)
             mat.diffuse.wrapS = .clamp

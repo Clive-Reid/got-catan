@@ -1917,6 +1917,9 @@ const sharedGlobalHexPosUniform = {
 const sharedGlobalHexColUniform = {
   value: Array.from({ length: MAX_GLOBAL_HEXES }, () => new THREE.Vector4(0.5, 0.55, 0.3, 0)),
 };
+const sharedGlobalHexCoreColUniform = {
+  value: Array.from({ length: MAX_GLOBAL_HEXES }, () => new THREE.Vector4(0.5, 0.55, 0.3, 0.45)),
+};
 const sharedGlobalHexCountUniform = { value: 0 };
 
 function getBiomeShaderCode(terrain: TerrainType, sceneId: SceneId): number {
@@ -1950,31 +1953,60 @@ function getBiomeShaderCode(terrain: TerrainType, sceneId: SceneId): number {
 }
 
 /**
- * Returns the Dorfromantik-harmonized continental ground color for any Westeros/Essos scene:
- * softens outer coaster extremes gently toward a sunlit continental meadow-ochre harmony while
- * preserving instant resource readability (matches Concept Sheet 08!). Shared across hex terrain,
- * global Voronoi shader, OrganicIslandCoast turf, and Harbor landward embankments!
+ * Returns the Concept-Sheet-08 UNIFIED Continental Meadow-Earth Ground Color (`#420`):
+ * ~85% of the entire Westeros landmass shares ONE cohesive sunlit olive-sage / warm meadow-gold
+ * ground fabric (`#8FA65E` <-> `#A3B86A` <-> `#B5B96F` <-> `#B8AC79` <-> `#9EA97E`), completely
+ * eliminating the "19 separate colored sticker blobs" look while keeping every resource type
+ * unmistakable via 3D landmarks, biome micro-detail, and localized core earth washes!
  */
 export function getHarmonizedContinentGroundColor(
   sceneId: SceneId,
   target = new THREE.Color()
 ): THREE.Color {
-  const sc = SCENE_GROUND_HEX[sceneId];
-  const low = new THREE.Color(sc.lower);
-  const up = new THREE.Color(sc.upper);
-  target.copy(low).lerp(up, 0.66);
-
-  const continentMeadow = new THREE.Color(0x9ca968);
-  const continentOchre = new THREE.Color(0xb09f6d);
-  const alpineMoss = new THREE.Color(0x8e9a7c);
-
+  // Winter / Glacial / Alpine Snow-Capped: cool pale-sage alpine frost meadow (NO stark baby-blue/white sticker!)
   if (
     sceneId === 'lands_of_always_winter' ||
     sceneId === 'haunted_forest' ||
     sceneId === 'the_wall_castle_black'
   ) {
-    // Crisp luminous frost/snow that sweeps organically via domain-warped Voronoi
-    return target.lerp(new THREE.Color(0xd2e4ec), 0.14);
+    return target.setHex(0xb4c2ab);
+  }
+  if (sceneId === 'eyrie_giants_lance') {
+    return target.setHex(0xa7b49a);
+  }
+  // Arid Dorne / Red Waste: warm sunlit golden-ochre steppe meadow harmonizing seamlessly with fields & hills
+  if (sceneId === 'dorne_princes_pass' || sceneId === 'red_waste_vaes_tolorro') {
+    return target.setHex(0xc2b57e);
+  }
+  // Forest (`lumber`): rich mossy sunlit olive-sage
+  if (sceneId === 'kingswood_hunt') {
+    return target.setHex(0x9eab62);
+  }
+  if (
+    sceneId === 'wolfswood_godswood' ||
+    sceneId === 'deepwood_motte' ||
+    sceneId === 'rainwood_stormlands' ||
+    sceneId === 'whispering_wood' ||
+    sceneId === 'isle_of_faces'
+  ) {
+    return target.setHex(0x8fa65e);
+  }
+  // Pasture (`wool`): sunlit clover olive-meadow (flows invisibly into Forest!)
+  if (sceneId === 'dothraki_sea' || sceneId === 'lhazar_lamb_valleys') {
+    return target.setHex(0xb4b66f);
+  }
+  if (
+    sceneId === 'highgarden_meadows' ||
+    sceneId === 'vale_alyssas_tears' ||
+    sceneId === 'tarth_sapphire_downs' ||
+    sceneId === 'bear_island_moors' ||
+    sceneId === 'horn_hill_downs'
+  ) {
+    return target.setHex(0xa3b86a);
+  }
+  // Fields (`grain`): warm sunlit olive-gold meadow (NOT canary yellow — 3D golden wheat patches give instant grain readability!)
+  if (sceneId === 'riverrun_watermills') {
+    return target.setHex(0x9cb365);
   }
   if (
     sceneId === 'reach_goldengrove' ||
@@ -1984,14 +2016,10 @@ export function getHarmonizedContinentGroundColor(
     sceneId === 'castle_darry_plowlands' ||
     sceneId === 'pentos_velvet_estates'
   ) {
-    // Sunlit golden harvest meadow (warm wheat-olive harmony, zero harsh canary coaster!)
-    return target.lerp(continentMeadow, 0.28);
+    return target.setHex(0xb5b96f);
   }
-  if (sceneId === 'riverrun_watermills') {
-    return target.lerp(continentMeadow, 0.16);
-  }
+  // Hills (`brick`): warm sunlit sage-ochre meadow (NOT pumpkin-orange — localized terracotta earth lives tightly under kilns/ruins!)
   if (
-    sceneId === 'dorne_princes_pass' ||
     sceneId === 'lannisport_kilns' ||
     sceneId === 'harrenhal_godseye' ||
     sceneId === 'sunspear_water_gardens' ||
@@ -1999,25 +2027,83 @@ export function getHarmonizedContinentGroundColor(
     sceneId === 'meereen_great_pyramid' ||
     sceneId === 'red_keep_crimson_cliffs'
   ) {
-    // Warm sun-baked terracotta/ochre earth harmonizing naturally with neighboring meadows
-    return target.lerp(continentOchre, 0.28);
+    return target.setHex(0xb8ac79);
+  }
+  // Mountains (`ore`): alpine olive-slate foothills (NOT a grey/white sticker — craggy peaks rise out of alpine grass!)
+  return target.setHex(0x9ea97e);
+}
+
+/**
+ * Returns the localized core earth wash color & radius fraction (`coreR / hexRadius`) appearing
+ * strictly beneath each diorama's real 3D landmark (`r < 0.44..0.54 R`) before feathering seamlessly
+ * into the unified Concept-Sheet-08 continental meadow-earth fabric!
+ */
+export function getCoreLandmarkGroundColor(
+  sceneId: SceneId,
+  target = new THREE.Color()
+): { color: THREE.Color; radiusFrac: number } {
+  if (
+    sceneId === 'lands_of_always_winter' ||
+    sceneId === 'haunted_forest' ||
+    sceneId === 'the_wall_castle_black'
+  ) {
+    return { color: target.setHex(0xd6e4eb), radiusFrac: 0.54 };
+  }
+  if (sceneId === 'eyrie_giants_lance') {
+    return { color: target.setHex(0xc8d4d4), radiusFrac: 0.48 };
+  }
+  if (
+    sceneId === 'lannisport_kilns' ||
+    sceneId === 'harrenhal_godseye' ||
+    sceneId === 'astapor_red_pyramids' ||
+    sceneId === 'meereen_great_pyramid' ||
+    sceneId === 'red_keep_crimson_cliffs'
+  ) {
+    return { color: target.setHex(0xc48e63), radiusFrac: 0.47 };
+  }
+  if (
+    sceneId === 'dorne_princes_pass' ||
+    sceneId === 'red_waste_vaes_tolorro' ||
+    sceneId === 'sunspear_water_gardens'
+  ) {
+    return { color: target.setHex(0xcfa370), radiusFrac: 0.50 };
+  }
+  if (sceneId === 'dragonstone_obsidian' || sceneId === 'old_valyria_volcanoes') {
+    return { color: target.setHex(0x767c80), radiusFrac: 0.45 };
   }
   if (
     sceneId === 'casterly_rock_mines' ||
-    sceneId === 'dragonstone_obsidian' ||
-    sceneId === 'eyrie_giants_lance' ||
     sceneId === 'golden_tooth_mines' ||
-    sceneId === 'great_wyk_iron_crags' ||
-    sceneId === 'old_valyria_volcanoes'
+    sceneId === 'great_wyk_iron_crags'
   ) {
-    // Mountain foothills rising organically from mossy alpine limestone/slate meadows
-    return target.lerp(alpineMoss, 0.26);
+    return { color: target.setHex(0xa8a488), radiusFrac: 0.45 };
   }
-  if (sceneId === 'red_waste_vaes_tolorro') {
-    return target.lerp(continentOchre, 0.22);
+  if (sceneId === 'kingswood_hunt') {
+    return { color: target.setHex(0xaa9e5b), radiusFrac: 0.48 };
   }
-  // Forest & Pasture: rich sunlit sage/emerald/steppe with subtle continental cohesion
-  return target.lerp(continentMeadow, 0.10);
+  if (
+    sceneId === 'wolfswood_godswood' ||
+    sceneId === 'deepwood_motte' ||
+    sceneId === 'rainwood_stormlands' ||
+    sceneId === 'whispering_wood' ||
+    sceneId === 'isle_of_faces'
+  ) {
+    return { color: target.setHex(0x76904f), radiusFrac: 0.50 };
+  }
+  if (
+    sceneId === 'reach_goldengrove' ||
+    sceneId === 'arbor_terraces' ||
+    sceneId === 'blackwater_granaries' ||
+    sceneId === 'tumbleton_market' ||
+    sceneId === 'castle_darry_plowlands' ||
+    sceneId === 'pentos_velvet_estates'
+  ) {
+    return { color: target.setHex(0xc3ba70), radiusFrac: 0.46 };
+  }
+  if (sceneId === 'dothraki_sea' || sceneId === 'lhazar_lamb_valleys') {
+    return { color: target.setHex(0xc0b570), radiusFrac: 0.46 };
+  }
+  return { color: target.setHex(0xa7bb6c), radiusFrac: 0.45 };
 }
 
 /**
@@ -2031,7 +2117,9 @@ export function setTerrainGlobalHexField(
 ): void {
   const posArr = sharedGlobalHexPosUniform.value;
   const colArr = sharedGlobalHexColUniform.value;
+  const coreArr = sharedGlobalHexCoreColUniform.value;
   const tmpCol = new THREE.Color();
+  const tmpCore = new THREE.Color();
   let count = 0;
 
   if (topology) {
@@ -2049,8 +2137,10 @@ export function setTerrainGlobalHexField(
       if (!tile) continue;
       const bCode = getBiomeShaderCode(tile.terrain, tile.sceneId);
       getHarmonizedContinentGroundColor(tile.sceneId, tmpCol);
+      const coreInfo = getCoreLandmarkGroundColor(tile.sceneId, tmpCore);
       posArr[count].set(hNode.center.x, hNode.center.z, bCode, R);
       colArr[count].set(tmpCol.r, tmpCol.g, tmpCol.b, 1.0);
+      coreArr[count].set(coreInfo.color.r, coreInfo.color.g, coreInfo.color.b, coreInfo.radiusFrac);
       count++;
     }
   } else if (Array.isArray(tiles)) {
@@ -2059,8 +2149,10 @@ export function setTerrainGlobalHexField(
       if (typeof entry.x !== 'number' || typeof entry.z !== 'number') continue;
       const bCode = getBiomeShaderCode(entry.terrain, entry.sceneId);
       getHarmonizedContinentGroundColor(entry.sceneId, tmpCol);
+      const coreInfo = getCoreLandmarkGroundColor(entry.sceneId, tmpCore);
       posArr[count].set(entry.x, entry.z, bCode, entry.radius ?? 2.2);
       colArr[count].set(tmpCol.r, tmpCol.g, tmpCol.b, 1.0);
+      coreArr[count].set(coreInfo.color.r, coreInfo.color.g, coreInfo.color.b, coreInfo.radiusFrac);
       count++;
     }
   }
@@ -2068,6 +2160,7 @@ export function setTerrainGlobalHexField(
   for (let i = count; i < MAX_GLOBAL_HEXES; i++) {
     posArr[i].set(0, 0, 0, 2.2);
     colArr[i].set(0, 0, 0, 0);
+    coreArr[i].set(0, 0, 0, 0.45);
   }
   sharedGlobalHexCountUniform.value = count;
 }
@@ -2114,11 +2207,15 @@ export function applyPainterlyStyle<T extends THREE.Material>(
       shader.uniforms.uSelfBiomeCol = {
         value: tc ? tc.selfBiomeCol : new THREE.Color(0x88aa66),
       };
+      // 0.0 = local diorama terrain prop (Godsway road, sandy beach, mounds -> preserve local material color!),
+      // 1.0 = HexTerrain_* full Global Voronoi continent ground + core landmark wash,
+      // 2.0 = OrganicIslandCoast & HarborLandwardTerrace slope-blended Voronoi turf crest!
       shader.uniforms.uCoastSlopeBlend = {
-        value: tc?.coastSlopeBlend ?? 0.0,
+        value: tc ? (tc.coastSlopeBlend ?? 1.0) : 0.0,
       };
       shader.uniforms.uAllHexPos = sharedGlobalHexPosUniform;
       shader.uniforms.uAllHexCol = sharedGlobalHexColUniform;
+      shader.uniforms.uAllHexCoreCol = sharedGlobalHexCoreColUniform;
       shader.uniforms.uHexCount = sharedGlobalHexCountUniform;
     }
 
@@ -2178,6 +2275,7 @@ export function applyPainterlyStyle<T extends THREE.Material>(
         uniform float uCoastSlopeBlend;
         uniform vec4 uAllHexPos[37];
         uniform vec4 uAllHexCol[37];
+        uniform vec4 uAllHexCoreCol[37];
         uniform int uHexCount;
         `
         : '';
@@ -2189,10 +2287,11 @@ export function applyPainterlyStyle<T extends THREE.Material>(
           float wcInteriorInkFade = 1.0;
           {
             // Compute local hex distance ONLY to fade terrain pen-and-ink cleanly to 0 near shared interior seams
-            if ( uCoastSlopeBlend > 0.5 ) {
-              // On OrganicIslandCoast & HarborLandwardTerrace: 0 ink on flat turf seams, crisp Concept-08 ink on steep cliffs!
+            if ( uCoastSlopeBlend > 1.5 ) {
+              // Mode 2 (OrganicIslandCoast & HarborLandwardTerrace): 0 ink on flat turf seams, crisp Concept-08 ink on steep cliffs!
               wcInteriorInkFade = smoothstep( 0.84, 0.48, vPaintWorldNormal.y ) * 0.72;
-            } else {
+            } else if ( uCoastSlopeBlend > 0.5 ) {
+              // Mode 1 (HexTerrain_*): fade terrain crease ink cleanly to 0 near shared 60° interior seams!
               vec2 wcLp = vPaintWorldPos.xz - uHexCenter;
               float wcHexD = 0.0;
               for ( int e = 0; e < 6; e++ ) {
@@ -2201,9 +2300,12 @@ export function applyPainterlyStyle<T extends THREE.Material>(
                 wcHexD = max( wcHexD, dE );
               }
               wcInteriorInkFade = smoothstep( 0.86, 0.66, wcHexD );
+            } else {
+              // Mode 0 (local scene terrain props like Godsway road / beach / steppe swells): preserve native material color!
+              wcInteriorInkFade = 0.45;
             }
 
-            if ( uHexCount > 0 ) {
+            if ( uHexCount > 0 && uCoastSlopeBlend > 0.5 ) {
               vec2 wp2 = vPaintWorldPos.xz;
               // Sweeping 3-octave world-space FBM domain warp (±32–42% of hex radius -> ZERO 60° lines!)
               vec2 warp1 = vec2(
@@ -2232,7 +2334,7 @@ export function applyPainterlyStyle<T extends THREE.Material>(
                 dMin = min( dMin, d );
               }
 
-              // Pass 2: C∞ smooth watercolor softmax across nearby warped Voronoi cells (0 seams at 2-way & 3-way corners!)
+              // Pass 2: C∞ smooth watercolor softmax across nearby warped Voronoi cells + localized core landmark earth wash (#420!)
               vec3 wcVorCol = vec3( 0.0 );
               float wcVorW = 0.0;
               float wForest = 0.0;
@@ -2241,17 +2343,25 @@ export function applyPainterlyStyle<T extends THREE.Material>(
               float wHill = 0.0;
               float wMtn = 0.0;
               float wSnow = 0.0;
+              vec2 pCoreWarp = wp2 + warp2 * 0.28 + warp3 * 0.12;
               for ( int i = 0; i < 37; i++ ) {
                 if ( i >= uHexCount ) break;
                 vec4 hp = uAllHexPos[i];
                 float rTrue = length( wp2 - hp.xy );
                 float rWarp = length( pWarp - hp.xy );
-                float corePull = smoothstep( hp.w * 0.56, hp.w * 0.24, rTrue );
-                float d = mix( rWarp, rTrue, corePull * 0.88 );
+                float corePull = smoothstep( hp.w * 0.54, hp.w * 0.22, rTrue );
+                float d = mix( rWarp, rTrue, corePull * 0.85 );
                 float dd = d - dMin;
-                if ( dd > 0.72 ) continue;
-                float w = exp( -dd / 0.132 );
-                wcVorCol += uAllHexCol[i].rgb * w;
+                if ( dd > 0.85 ) continue;
+                // Gentle broad continental watercolor blend (sigma = 0.22 -> ONE unified living world, 0 sticker blobs!)
+                float w = exp( -dd / 0.22 );
+                // Localized core earth accent (warm clay under kilns, snow under White Walker altar, moss under trees) ONLY near landmark!
+                vec4 hc = uAllHexCoreCol[i];
+                float rCore = length( pCoreWarp - hp.xy );
+                float coreRad = hp.w * hc.w;
+                float coreMix = smoothstep( coreRad * 1.18, coreRad * 0.36, rCore );
+                vec3 cellCol = mix( uAllHexCol[i].rgb, hc.rgb, coreMix );
+                wcVorCol += cellCol * w;
                 wcVorW += w;
                 float bCode = hp.z;
                 if ( bCode < 1.5 ) wForest += w;
@@ -2263,6 +2373,9 @@ export function applyPainterlyStyle<T extends THREE.Material>(
               }
               float invW = 1.0 / max( wcVorW, 0.0001 );
               vec3 globalBiomeCol = wcVorCol * invW;
+              // Gentle organic continental sunlight-cloud undulation uniting the entire island fabric (Concept Sheet 08!)
+              float continentWash = wcPaintNoise( vec3( wp2 * 0.19, 61.3 ) );
+              globalBiomeCol *= mix( vec3( 0.94, 0.96, 0.93 ), vec3( 1.06, 1.04, 0.95 ), continentWash );
               wForest *= invW; wPasture *= invW; wField *= invW;
               wHill *= invW; wMtn *= invW; wSnow *= invW;
 
@@ -2287,8 +2400,8 @@ export function applyPainterlyStyle<T extends THREE.Material>(
                             + hillDetail * wHill + mtnDetail * wMtn + snowDetail * wSnow;
               globalBiomeCol *= microMul;
 
-              if ( uCoastSlopeBlend > 0.5 ) {
-                // Slope-Blended Global Voronoi Turf Crest (#404):
+              if ( uCoastSlopeBlend > 1.5 ) {
+                // Mode 2 — Slope-Blended Global Voronoi Turf Crest (#404/#420):
                 // Flat/gentle upper turf (normal.y >= 0.76, y >= 0.028) -> 100% EXACT Global Voronoi Continental Turf
                 // Steep coastal sea-cliffs (normal.y < 0.74) & sandy cove bays (y < 0.025) -> warm stratified sandstone cliff / golden sand!
                 float coastLipNoise = ( wcPaintNoise( vec3( wp2 * 2.1, 5.5 ) ) - 0.5 ) * 0.016;
@@ -2305,7 +2418,7 @@ export function applyPainterlyStyle<T extends THREE.Material>(
                 vec3 cliffLit = gl_FragColor.rgb * mix( cliffStrata, 1.0, turfFactor );
                 gl_FragColor.rgb = mix( cliffLit, voronoiLit, turfFactor );
               } else {
-                // Exact bit-for-bit replacement of self hex color with global Voronoi color while preserving 100% of PBR lighting & real-time shadows!
+                // Mode 1 — Exact bit-for-bit replacement of self hex color with global Voronoi color while preserving 100% of PBR lighting & real-time shadows!
                 vec3 ratio = clamp( globalBiomeCol / max( uSelfBiomeCol, vec3( 0.025 ) ), vec3( 0.12 ), vec3( 12.0 ) );
                 gl_FragColor.rgb *= ratio;
               }
@@ -3433,7 +3546,7 @@ export function getSharedCoastalSkirtMaterial(): THREE.MeshStandardMaterial {
       selfBiomeCol: new THREE.Color(1, 1, 1),
       neighborCols: [],
       neighborMask: [],
-      coastSlopeBlend: 1.0,
+      coastSlopeBlend: 2.0,
     } satisfies TerrainBiomeContourData,
   };
   cachedCoastalSkirtMat = applyPainterlyStyle(rawMat, 'terrain');
@@ -3883,18 +3996,13 @@ export function createSculptedHexTerrain(
   }
   normals.needsUpdate = true;
 
-  // Compute crisp, saturated self-biome Vertex-Color Shading (#346: ZERO muddy wide linear vertex blur!)
-  // Cross-biome transitions happen at full Retina pixel resolution via crisp scalloped contours in wc_gouache_v1_terrain!
-  const pal = TERRAIN_PALETTES[terrain];
-  const sceneCol = SCENE_GROUND_HEX[sceneId];
-  const cBase = new THREE.Color(sceneCol.upper);
-  const cLow = new THREE.Color(sceneCol.lower);
-  const cSlope = new THREE.Color(pal.slopeRockHex);
-  const cHigh = new THREE.Color(pal.ridgeHighlightHex);
+  // Compute unified continental vertex-color relief shading around harmonized cSelfCanonical (#420)
+  // so baked .wcmesh.gz AND WebGL never carry loud orange/canary/baby-blue coaster blobs!
   const cSelfCanonical = getCanonicalBiomeGroundColor(sceneId, new THREE.Color());
-  const cCoastalShoulder = new THREE.Color(
-    getCoastalGeologyColors(terrain, sceneId).shoulder
-  );
+  const cBase = cSelfCanonical.clone();
+  const cLow = cSelfCanonical.clone().multiplyScalar(0.86);
+  const cSlope = cSelfCanonical.clone().lerp(new THREE.Color(0x96907c), 0.34);
+  const cHigh = cSelfCanonical.clone().lerp(new THREE.Color(0xebe5c4), 0.16);
   const tmpColor = new THREE.Color();
 
   // Prepare per-hex neighbor contour uniforms (same/harmonious biome vs crisp scalloped contrasting contour!)

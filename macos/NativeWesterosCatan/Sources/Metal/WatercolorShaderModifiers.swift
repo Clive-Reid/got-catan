@@ -1078,10 +1078,33 @@ public enum WatercolorShaderModifiers {
                         float dd = d - dMin;
                         if (dd > 0.72f) continue;
                         float4 hc = uHexFieldTex.read(uint2(uint(i), 1u));
-                        float w = exp(-dd / 0.132f);
-                        wcVorCol += hc.rgb * w;
-                        wcVorW += w;
+                        float3 cellCol = hc.rgb;
                         float bCode = hp.z;
+
+                        // Concept Sheet 08 Unified Continental Fabric (#420/#423/#441):
+                        // ~85% of the island shares cohesive sunlit olive-sage / warm meadow earth; localized terracotta
+                        // clay, organically wind-feathered glacier frost, or red desert earth emerge ONLY gently inside r < 0.52 R!
+                        float coreWarp = (wcNoise3(float3(wp2 * 1.45f, 83.2f)) - 0.5f) * hp.w * 0.26f;
+                        float coreEarth = smoothstep(hp.w * 0.54f, hp.w * 0.18f, rTrue + coreWarp);
+                        if (coreEarth > 0.005f) {
+                            if (bCode > 3.5f && bCode < 4.5f) {
+                                // Hills (brick): warm terracotta clay earth (#C48E63 linear) tightly beneath kilns/crags
+                                cellCol = mix(cellCol, float3(0.555f, 0.268f, 0.125f), coreEarth * 0.54f);
+                            } else if (bCode > 5.5f && bCode < 6.5f) {
+                                // Winter: organically wind-feathered glacier frost (#D4E2EA linear) tightly beneath ice spires / Wall
+                                cellCol = mix(cellCol, float3(0.655f, 0.762f, 0.825f), coreEarth * 0.58f);
+                            } else if (bCode > 6.5f) {
+                                // Red Waste: warm sunlit desert ochre (#CCA26B linear) tightly inside canyon core
+                                cellCol = mix(cellCol, float3(0.610f, 0.360f, 0.145f), coreEarth * 0.52f);
+                            } else if (bCode < 0.5f) {
+                                // Deep Forest: subtle rich mossy canopy floor directly under central grove
+                                cellCol *= mix(1.0f, 0.89f, coreEarth * 0.62f);
+                            }
+                        }
+
+                        float w = exp(-dd / 0.185f);
+                        wcVorCol += cellCol * w;
+                        wcVorW += w;
                         if (bCode < 1.5f) wForest += w;
                         else if (bCode < 2.5f) wPasture += w;
                         else if (bCode < 3.5f) wField += w;

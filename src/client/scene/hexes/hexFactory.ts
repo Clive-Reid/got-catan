@@ -34,6 +34,7 @@ import {
   addFullCircleRimLandscaping,
   buildHexMuseumBase,
   DisposableTracker,
+  getCoreLandmarkGroundColor,
   getHarmonizedContinentGroundColor,
   getSharedCoastalRockMaterial,
   getSharedCoastalSkirtMaterial,
@@ -63,6 +64,7 @@ export function setHexDioramaTheme(theme: LightingTheme): void {
   setWorldConnectionsTheme(theme);
 }
 export {
+  getCoreLandmarkGroundColor,
   getHarmonizedContinentGroundColor,
   getSharedCoastalRockMaterial,
   getSharedCoastalSkirtMaterial,
