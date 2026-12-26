@@ -305,13 +305,13 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
       powerPreference: 'high-performance',
       alpha: false,
     });
-    // Sharp Retina clarity capped at 1.5x across all 19/30/37-hex maps (44% smaller than 2.0x, zero transmission pass!)
+    // True 1:1 Native 2.0x Retina DPR across all 19/30/37-hex maps (zero fractional upscaling blur, zero transmission pass!)
     const initialHeavyMap = initialProps.topology.hexes.length >= 30;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.88;
+    renderer.toneMappingExposure = 0.96;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // On-demand shadow updates avoid re-rendering shadow maps 60x/sec when pieces are static!
@@ -324,11 +324,12 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    // Serene deep coastal slate-cerulean horizon (#2E4D66 Day) vs Royal Midnight Sapphire (#0D1B2E Night) — ZERO white fog wall!
+    // Serene deep coastal slate-cerulean horizon (#2E4D66 Day) vs Royal Midnight Sapphire (#0D1B2E Night)
+    // ZERO scene.fog veil over the Westeros island, dioramas, tokens, harbors, or Astrolabe!
     const bgDay = new THREE.Color(0x2e4d66);
     const bgNight = new THREE.Color(0x0d1b2e);
     scene.background = bgDay.clone();
-    scene.fog = new THREE.FogExp2(0x2e4d66, 0.0058);
+    scene.fog = null;
 
     // Mandatory Studio PMREM Environment calibrated for zero glare on porcelain tokens & rich metallic bevels
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -336,7 +337,7 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const roomEnv = new RoomEnvironment();
     const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
-    scene.environmentIntensity = 0.4;
+    scene.environmentIntensity = 0.44;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
@@ -357,10 +358,10 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const hemiLight = new THREE.HemisphereLight(0xfaf7f2, 0x263547, 0.56);
     scene.add(hemiLight);
 
-    // Primary sculpted key light at ~42 deg casting crisp soft tabletop relief shadows (adaptive 1536 / 1024 map)
-    let activeShadowSize = initialHeavyMap ? 1024 : 1536;
+    // Primary sculpted key light at ~42 deg casting crisp soft tabletop relief shadows (on-demand 2048 / 1536 map)
+    let activeShadowSize = initialHeavyMap ? 1536 : 2048;
     const keyLight = new THREE.DirectionalLight(0xffe4b8, 1.48);
-    keyLight.position.set(16, 22, 16);
+    keyLight.position.set(18, 22, 14);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(activeShadowSize, activeShadowSize);
     keyLight.shadow.bias = -0.0008;
@@ -372,14 +373,14 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
 
     const applyGpuBudgetForTopology = (topology: BoardTopology) => {
       const isHeavyMap = topology.hexes.length >= 30;
-      const targetDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const targetDpr = Math.min(window.devicePixelRatio || 1, 2);
       if (Math.abs(renderer.getPixelRatio() - targetDpr) > 0.01) {
         renderer.setPixelRatio(targetDpr);
         const w = Math.max(1, container.clientWidth || window.innerWidth);
         const h = Math.max(1, container.clientHeight || window.innerHeight);
         renderer.setSize(w, h);
       }
-      const targetShadowSize = isHeavyMap ? 1024 : 1536;
+      const targetShadowSize = isHeavyMap ? 1536 : 2048;
       if (targetShadowSize !== activeShadowSize) {
         activeShadowSize = targetShadowSize;
         keyLight.shadow.mapSize.set(targetShadowSize, targetShadowSize);
@@ -612,53 +613,51 @@ export const BoardStage: React.FC<BoardStageProps> = (props) => {
     const applyTheme = (theme: LightingTheme) => {
       const isNight = theme === 'obsidian-night';
       scene.background = (isNight ? bgNight : bgDay).clone();
-      if (scene.fog instanceof THREE.FogExp2) {
-        scene.fog.color.copy(isNight ? bgNight : bgDay);
-        scene.fog.density = isNight ? 0.0068 : 0.0058;
-      }
+      // Keep scene.fog strictly null so 0% haze ever clouds the island, dioramas, tokens, or Astrolabe!
+      scene.fog = null;
 
-      // Physically calibrated museum irradiance (eliminates token/harbor/rim white glare in BOTH Day & Night!)
-      renderer.toneMappingExposure = isNight ? 0.86 : 0.88;
-      scene.environmentIntensity = isNight ? 0.36 : 0.4;
+      // Crisp museum key-to-fill contrast (zero haze, zero white specular blowout, 1:1 Retina optical clarity!)
+      renderer.toneMappingExposure = isNight ? 0.94 : 0.96;
+      scene.environmentIntensity = isNight ? 0.4 : 0.44;
 
       if (isNight) {
-        // Calibrated Royal Candlelit Sapphire Map Room — rich jewel contrast, zero washed-out glare
+        // Crisp Royal Candlelit Sapphire Map Room — rich shadow relief, luminous accents, zero haze
         hemiLight.color.setHex(0x7ba7d6);
         hemiLight.groundColor.setHex(0x16243a);
-        hemiLight.intensity = 0.32;
+        hemiLight.intensity = 0.28;
 
         keyLight.color.setHex(0xffddb0);
-        keyLight.intensity = 1.14;
+        keyLight.intensity = 1.38;
         keyLight.position.set(16, 22, 16);
 
         gallerySpot.color.setHex(0xffe2b8);
-        gallerySpot.intensity = 0.38;
+        gallerySpot.intensity = 0.44;
 
         rimLight.color.setHex(0x7db2e8);
-        rimLight.intensity = 0.44;
+        rimLight.intensity = 0.52;
         rimLight.position.set(-16, 12, -16);
 
         hearthLight.color.setHex(0xf59e0b);
-        hearthLight.intensity = 0.28;
+        hearthLight.intensity = 0.3;
 
         ghostMaterial.color.setHex(0xf6f1e6);
         ghostMaterial.emissive.setHex(0xd8c39a);
         ghostHaloMat.color.setHex(0xf5ecd8);
       } else {
-        // Calibrated Apple Architectural Gallery Daylight — crisp velvety relief shadows, zero specular blowout
+        // Crisp Apple Architectural Gallery Daylight — sharp optical relief shadows, zero glare, zero haze
         hemiLight.color.setHex(0xf5efe6);
         hemiLight.groundColor.setHex(0x4a5d73);
-        hemiLight.intensity = 0.44;
+        hemiLight.intensity = 0.36;
 
         keyLight.color.setHex(0xfff1dc);
-        keyLight.intensity = 1.24;
+        keyLight.intensity = 1.48;
         keyLight.position.set(18, 22, 14);
 
         gallerySpot.color.setHex(0xfffaf0);
         gallerySpot.intensity = 0.0;
 
         rimLight.color.setHex(0xbad4f5);
-        rimLight.intensity = 0.32;
+        rimLight.intensity = 0.38;
         rimLight.position.set(-16, 13, -16);
 
         hearthLight.color.setHex(0xfef3c7);

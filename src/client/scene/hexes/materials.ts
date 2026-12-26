@@ -450,7 +450,7 @@ interface ProceduralTextureCache {
 
 let cachedPbrTextures: ProceduralTextureCache | null = null;
 
-function makeCanvas(logicalSize = 512, pixelScale = 0.5): {
+function makeCanvas(logicalSize = 512, pixelScale = 0.75): {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
 } | null {
@@ -477,7 +477,7 @@ function finalizeTexture(
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
@@ -1129,7 +1129,7 @@ function buildGlacialIcePair(): PbrTexturePair | null {
 }
 
 function buildContactShadowTexture(): THREE.CanvasTexture | null {
-  const c = makeCanvas(256);
+  const c = makeCanvas(256, 0.5);
   if (!c) return null;
   const size = 256;
   const half = size / 2;

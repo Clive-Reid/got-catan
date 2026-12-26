@@ -198,15 +198,14 @@ function getMedallionCanvasTexture(
   const cached = medallionTextureCache.get(cacheKey);
   if (cached) return cached;
 
-  // Crisp 384x384 globally cached matte parchment canvas scaled 0.75x from 512 logical layout (~10 MB total across 35 tokens! #167)
+  // Razor-sharp 512x512 globally cached matte parchment canvas for 1:1 2x Retina display crispness (#190)
   const size = 512;
-  const pixelSize = 384;
+  const pixelSize = 512;
   const canvas = document.createElement('canvas');
   canvas.width = pixelSize;
   canvas.height = pixelSize;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.scale(pixelSize / size, pixelSize / size);
 
   const cx = size / 2;
   const cy = size / 2;
@@ -303,9 +302,10 @@ function getMedallionCanvasTexture(
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   tex.generateMipmaps = true;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   tex.needsUpdate = true;
   medallionTextureCache.set(cacheKey, tex);
   return tex;

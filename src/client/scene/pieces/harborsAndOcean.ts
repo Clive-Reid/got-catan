@@ -222,13 +222,13 @@ function createPolarAnnulusGeometry(
 
 /**
  * Layer 1: Seamless 12x-tiled Grand-Feu Deep Royal-Navy Horological Enamel & Gold Graduation Track
- * (1024x256 per 30° arc -> 4x lower GPU VRAM, still ~34px per degree razor-sharp!).
+ * (1536x384 per 30° arc -> razor-sharp ~51px per degree on 2x Retina displays!).
  */
 function createHorologicalEnamelTextures(): HorologicalEnamelTextures {
   const W = 2048;
   const H = 512;
-  const outW = 1024;
-  const outH = 256;
+  const outW = 1536;
+  const outH = 384;
 
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = outW;
@@ -796,11 +796,11 @@ function drawAstrolabeTile(
 }
 
 /**
- * Layer 2: Single 1024x1024 (5x5 grid) transparent burnished-gold Emblem & Numeral Atlas
- * giving ~205x205 square 1:1 resolution per medallion (4x lower GPU VRAM, zero stretch!).
+ * Layer 2: Single 1536x1536 (5x5 grid) transparent burnished-gold Emblem & Numeral Atlas
+ * giving ~307x307 square 1:1 Retina resolution per medallion with zero circumferential stretch!
  */
 function createHorologicalAtlasTextures(): HorologicalAtlasTextures {
-  const SIZE = 1024;
+  const SIZE = 1536;
   const CELL = SIZE / ATLAS_GRID;
 
   const colorCanvas = document.createElement('canvas');
@@ -1240,14 +1240,13 @@ function getCachedHarborBadgeTexture(type: HarborType): THREE.CanvasTexture {
 function createHarborMedallionTexture(type: HarborType): THREE.CanvasTexture {
   const pal = HARBOR_PALETTE[type];
   const size = 512;
-  const outSize = 384;
+  const outSize = 512;
   const canvas = document.createElement('canvas');
   canvas.width = outSize;
   canvas.height = outSize;
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.scale(outSize / size, outSize / size);
     const cx = size / 2;
     const cy = size / 2;
 
@@ -1433,9 +1432,9 @@ const NARROW_SEA_FRAG = /* glsl */ `
     color += uSpecColor * (specBroad + specSparkle);
     color = mix(color, uFoamColor, clamp(surfFoam + rimFoam, 0.0, 0.62));
 
-    // Smooth exponential distance fog blending seamlessly into the scene background
-    float camDist = length(cameraPosition - vWorldPos);
-    float fogFactor = 1.0 - exp(-pow(camDist * uFogDensity, 2.0));
+    // Radial-from-island horizon blend starting ONLY well outside the Astrolabe ring:
+    // 0% haze around Westeros & harbors, seamless blend into coastal sky dome at the far horizon!
+    float fogFactor = smoothstep(uAstrolabeRadius * 1.45, uAstrolabeRadius * 4.8, distCenter);
     color = mix(color, uHorizonColor, clamp(fogFactor, 0.0, 1.0));
 
     gl_FragColor = vec4(color, 1.0);
